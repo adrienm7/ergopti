@@ -937,7 +937,7 @@ _KCT_GroupScope(Mode) {
 	try {
 		Commands := _SC_KeyCombinationCommands(Fixture.options)
 		Id := Mode == "recommended" ? "scope_restore" : "scope_clear"
-		AssertEqual(1, MenuRenderer_AppendCommand(Rendered, "key_combinations_group", Id, Commands),
+		AssertEqual(1, DrawDeclaredCommand(Rendered, "key_combinations_group", Id, Commands),
 			"the shared combination submenu declares its own bulk command")
 		ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", 0, "uint")
 		Receipt := (_MenuDispatchCallbacks[ItemId])()

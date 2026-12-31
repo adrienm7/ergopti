@@ -224,30 +224,6 @@ _MMBD_Groups(Root) {
 Test("manifest build: a declared parent draws its built child",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMBD_Groups))
 
-_MMBD_AppendGroup(Root) {
-	Good := Map("type", "group", "id", "g", "i18n", "k.b"), Root["m"] := [Good]
-	Child := Menu(), Child.Add("inside", (*) => 0)
-	Target := Menu(), Builders := Map("g", () => Child)
-	AssertTrue(MenuRenderer_AppendGroup(Target, "m", "g", Builders))
-	AssertEqual("Bee/s|", _MMFX_Native(Target))
-	AssertTrue(MenuRenderer_AppendGroup(Target, "m", "g", Builders, 1))
-	AssertEqual("Bee/g/s|", _MMFX_Native(Target), "the same parent is updated in place")
-	Target := Menu()
-	for Case_ in [["menu", "g", Builders, 0], [Target, "g", "b", 0], [Target, "g", Builders, 2], [Target, "g", Builders, "1"],
-			[Target, "z", Builders, 0], [Target, "g", Map(), 0], [Target, "g", Map("g", Child), 0]]
-		AssertFalse(MenuRenderer_AppendGroup(Case_[1], "m", Case_[2], Case_[3], Case_[4]))
-	for Field, Value in Map("type", "list", "i18n", "", "platforms", ["hs"]) {
-		Bad := Good.Clone(), Bad[Field] := Value, Root["m"] := [Bad]
-		AssertFalse(MenuRenderer_AppendGroup(Target, "m", "g", Builders), "refused for its " . Field)
-	}
-	Root["m"] := [Good, Good.Clone()]
-	AssertFalse(MenuRenderer_AppendGroup(Target, "m", "g", Builders))
-	Hidden := Good.Clone(), Hidden["platforms"] := ["hs"], Root["m"] := [Hidden, Good]
-	AssertTrue(MenuRenderer_AppendGroup(Target, "m", "g", Builders), "another platform's twin does not count")
-}
-Test("manifest build: one declared parent joins a caller's menu",
-	() => _MMFX_With(Map(), _MMFX_Strings(), _MMBD_AppendGroup))
-
 
 
 

@@ -23,9 +23,8 @@
 
 ; Draws the single command row of menu m and returns the native menu as text.
 _MMGC_Drawn(Getters, Commands := unset) {
-	Target := Menu()
-	Count := MenuRenderer_AppendCommand(Target, "m", "c", IsSet(Commands) ? Commands : Map("c", (*) => 0), Getters)
-	Text := Count . ":" . _MMFX_Native(Target)
+	Target := MenuRenderer_Build("m", "Cat", Map(), , , IsSet(Commands) ? Commands : Map("c", (*) => 0), Getters)
+	Text := TrayMenuItemCount(Target) . ":" . _MMFX_Native(Target)
 	MenuDispatcher_PruneMenu(Target)
 	return Text
 }

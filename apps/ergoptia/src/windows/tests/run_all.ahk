@@ -148,6 +148,7 @@ _TestResultsBeginRun()
 #Include support/pixel_probe.ahk
 #Include support/core/native_a11y_tree.ahk
 #Include support/child_receipt.ahk
+#Include support/declared_command.ahk
 
 ; Stubs second — they define ScriptInformation, Features, SendNewResult,
 ; WrapTextIfSelected, DeadKey, ToggleCapsLock, etc., which infra/ files

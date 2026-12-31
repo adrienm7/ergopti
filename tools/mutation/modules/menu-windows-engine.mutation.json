@@ -369,13 +369,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (Item == false or _MR_Get(Item, \"type\") != \"toggle\") {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "An absent row is false, whose type _MR_Get reads as the empty string, so the second half of the same condition refuses it with the same log line."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "if (_MR_Get(Item, \"checked_when\", 0) is Array) {",
 			"original": "0",
 			"replacement": "1",
@@ -814,13 +807,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "return _MR_RenderGroup(TargetMenu, Selected, \"LLM\", GroupBuilders, ManifestKey, \"\", Disabled)",
-			"original": "\"LLM\"",
-			"replacement": "\"\"",
-			"reason": "The category is only handed to _MR_BuildBuiltinGroup, which never reads that parameter, and only for a group without a builder, which the refusal above excludes."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Label := _MR_Get(Item, \"caption_source\") == \"native\" ? \"\" : t(I18nKey)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -966,13 +952,6 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the second text is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "return _MR_RenderGroup(TargetMenu, Selected, \"LLM\", GroupBuilders, ManifestKey, \"\", Disabled)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "State readers that are no Map answer nothing in either spelling: every reader of them asks `is Map` first and the text itself is never shown."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",

@@ -2102,23 +2102,6 @@ MenuRenderer_CheckRow(ManifestKey, CheckId, Commands, StateGetters := unset) {
 		IsSet(StateGetters) ? StateGetters : Map(), "check")
 }
 
-/**
- * Appends one declared command to a menu assembled by its native owner.
- * @param {Menu} TargetMenu Native menu receiving the command.
- * @param {String} ManifestKey Canonical menu declaration.
- * @param {String} CommandId Declared command identifier.
- * @param {Map} Commands Owner callbacks indexed by command identifier.
- * @returns {Integer} Number of rows drawn.
- */
-MenuRenderer_AppendCommand(TargetMenu, ManifestKey, CommandId, Commands, StateGetters := unset) {
-	Item := _MR_FindItemById(ManifestKey, CommandId)
-	if !(Item is Map) || _MR_Get(Item, "type") != "command" || !_MR_IsForAhk(Item)
-		return 0
-	if Object.Prototype.HasOwnProp.Call(_MR_RenderCommand, "Call")
-		return 0
-	return _MR_RenderCommand(TargetMenu, Item, ManifestKey, Commands, IsSet(StateGetters) ? StateGetters : Map())
-}
-
 ; Renders a category's master switch as a checkbox row, in manifest order.
 ;
 ; The row is labelled by the toggle's one ``i18n`` key, ticked from its
@@ -2327,26 +2310,6 @@ MenuRenderer_CategoryGateCommand(Category) {
 	return (*) => ToggleCategoryAllFeatures(Category, !IsCategoryGated(Category))
 }
 
-; Renders ONE declared toggle into a menu a driver builds itself.
-;
-; The IA submenu is assembled natively row by row and does not go through
-; MenuRenderer_Build, but its switch is still the manifest's row: the same
-; label, tick and command lookup as every other category, from the same code.
-; @param TargetMenu {Menu} The menu being built.
-; @param ManifestKey {String} Manifest array holding the toggle (e.g. "llm_menu").
-; @param ToggleId {String} The toggle row's id.
-; @param Commands {Map} Command id → callback.
-; @param StateGetters {Map} checked_when / disabled_when key → getter.
-; @returns {Integer} 1 when the row was drawn, 0 otherwise.
-MenuRenderer_AppendToggle(TargetMenu, ManifestKey, ToggleId, Commands, StateGetters) {
-	Item := _MR_FindItemById(ManifestKey, ToggleId)
-	if (Item == false or _MR_Get(Item, "type") != "toggle") {
-		try LoggerError("MenuRenderer", "No toggle '{1}' in '{2}' — the category switch is not drawn.", ToggleId, ManifestKey)
-		return 0
-	}
-	return _MR_RenderToggle(TargetMenu, Item, ManifestKey, Commands, StateGetters)
-}
-
 ; Render a manifest-path feature toggle.
 _MR_RenderFeature(ResultMenu, Item, CategoryName) {
 	Path := _MR_Get(Item, "path")
@@ -2475,33 +2438,6 @@ _MR_RenderSectionHeader(ResultMenu, Item) {
 	Label := MenuSectionTitle(t(I18nKey))
 	ResultMenu.Add(Label, (*) => "")
 	ResultMenu.Disable(Label)
-}
-
-/**
- * Appends one current declared group while retaining its genuine native Menu.
- * @param {Menu} TargetMenu Detached native destination.
- * @param {String} ManifestKey Current declaration owner.
- * @param {String} GroupId Declared group identity.
- * @param {Map} GroupBuilders Genuine native child builders.
- * @param {Integer} Disabled Explicit resolved greying fact, zero or one.
- * @returns {Boolean} Whether the complete parent was attached.
- */
-MenuRenderer_AppendGroup(TargetMenu, ManifestKey, GroupId, GroupBuilders, Disabled := false) {
-	if !(TargetMenu is Menu) || !(GroupBuilders is Map)
-		|| Type(Disabled) != "Integer" || (Disabled != 0 && Disabled != 1)
-		return false
-	Selected := false, Matches := 0
-	for Item in _MR_GetMenuDef(ManifestKey) {
-		if Item is Map && _MR_IsForAhk(Item) && _MR_Get(Item, "id") == GroupId {
-			Selected := Item
-			Matches += 1
-		}
-	}
-	if Matches != 1 || _MR_Get(Selected, "type") != "group"
-		|| Type(_MR_Get(Selected, "i18n")) != "String" || _MR_Get(Selected, "i18n") == ""
-		|| !GroupBuilders.Has(GroupId) || !HasMethod(GroupBuilders[GroupId], "Call")
-		return false
-	return _MR_RenderGroup(TargetMenu, Selected, "LLM", GroupBuilders, ManifestKey, "", Disabled)
 }
 
 ; Render a named group submenu. A group declaring ``checked_when`` ticks its

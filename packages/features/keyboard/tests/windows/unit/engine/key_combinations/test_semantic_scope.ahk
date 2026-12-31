@@ -71,7 +71,7 @@ _KCT_SemanticScope(Shape, Mode) {
 			ReloadsBefore := _MLA_ReloadCount()
 			Rendered := Menu()
 			Id := Mode == "recommended" ? "scope_restore" : "scope_clear"
-			AssertEqual(1, MenuRenderer_AppendCommand(Rendered, "key_combinations_group", Id,
+			AssertEqual(1, DrawDeclaredCommand(Rendered, "key_combinations_group", Id,
 				_SC_KeyCombinationCommands(Fixture.options)))
 			ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", 0, "uint")
 			; Only a [section] line has a twin the writer cannot tell apart: a root dotted

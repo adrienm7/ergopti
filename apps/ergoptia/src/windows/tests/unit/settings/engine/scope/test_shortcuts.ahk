@@ -38,7 +38,7 @@ _ScopeShortcutsCase(Mode, FromManifest := false) {
 		Commands := %Factory%(Fixture.options)
 		Id := Mode == "clear" ? "scope_clear" : "scope_restore"
 		if FromManifest
-			Drawn := MenuRenderer_AppendCommand(Rendered, "shortcuts_menu", Id, Commands)
+			Drawn := DrawDeclaredCommand(Rendered, "shortcuts_menu", Id, Commands)
 		else
 			Drawn := _ScopeTestRenderCommand(Rendered, "shortcuts_menu", Id, Commands)
 		AssertEqual(Drawn, 1, "the Shortcuts submenu must draw " . Id)

@@ -36,7 +36,7 @@ _SRR_DeclaredRestoreRow(Builder, MenuKey, Factory, Id := "scope_restore") {
 	Commands := %Factory%()
 	Rendered := Menu()
 	try {
-		AssertEqual(1, MenuRenderer_AppendCommand(Rendered, MenuKey, Id, Commands),
+		AssertEqual(1, DrawDeclaredCommand(Rendered, MenuKey, Id, Commands),
 			MenuKey . " must declare the " . Id . " row for Windows")
 		AssertEqual(t(Id == "scope_clear" ? "common.clear_to_system" : "common.restore_recommended"),
 			_SRR_LabelAt(Rendered, 0))

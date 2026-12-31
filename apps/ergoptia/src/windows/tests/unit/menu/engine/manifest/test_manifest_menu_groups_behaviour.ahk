@@ -121,12 +121,6 @@ _MMGR_Groups(Root) {
 	Child := Menu(), Child.Add("inside", (*) => 0)
 	Item := Map("type", "group", "id", "g", "i18n", "k.title")
 	Root["m"] := [Item], Root["accented_letters_group"] := [Map("type", "letter_picker")]
-	Append() => MenuRenderer_AppendGroup(Menu(), "m", "g", Map("g", () => Child))
-	AssertEqual(1, Append())
-	for Key in ["", 5] {
-		Item["i18n"] := Key
-		AssertEqual(0, Append(), "a parent needs its caption key")
-	}
 	Item["i18n"] := ""
 	Target := Menu()
 	_MR_RenderGroup(Target, Item, "Cat", Map("g", () => Child), "m")

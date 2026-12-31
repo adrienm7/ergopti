@@ -260,7 +260,7 @@ _HotstringsScopeManifestRows() {
 			Id := Mode == "clear" ? "scope_clear" : "scope_restore"
 			Rendered := Menu()
 			try {
-				AssertEqual(1, MenuRenderer_AppendCommand(Rendered, "hotstrings_menu", Id, Commands),
+				AssertEqual(1, DrawDeclaredCommand(Rendered, "hotstrings_menu", Id, Commands),
 					"hotstrings_menu must declare " . Id)
 				ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", 0, "uint")
 				Assert(_MenuDispatchCallbacks.Has(ItemId))
