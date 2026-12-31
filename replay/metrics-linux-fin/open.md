@@ -1,6 +1,6 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 25 files, {"killed":8833,"equivalent":287,"timeout":28,"survived":11,"invalid":2}.
+Code measured: `d03c065f9b`. 26 files, {"killed":8946,"equivalent":288,"timeout":28,"survived":11,"invalid":2}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: conjunction -> false
