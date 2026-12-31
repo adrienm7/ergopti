@@ -1490,7 +1490,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset) {",
+			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset) {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
@@ -1498,7 +1498,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset) {",
+			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset) {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
@@ -1698,7 +1698,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := \"\", StateGetters := \"\", Disabled := unset) {",
+			"source": "_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := \"\", StateGetters := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,

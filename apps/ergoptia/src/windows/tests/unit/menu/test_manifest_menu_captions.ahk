@@ -625,7 +625,7 @@ _LVC_FullGroupTransport(Mode, Key, Root, Corpus, Language, Getters, Commands, Ca
 		ChildHandle := Child.Handle
 		Rendered := MenuRenderer_Build(Key, "Layout", Map(),
 			Map("actual_group", _LVC_GroupNativeChild.Bind(Calls, Child)), Map(), Map(), Getters,
-			Parent, Map("actual_group", true))
+			Parent)
 		AssertTrue(_I18nMissWarned == OwnedMissWarnings, "actual full group Build retains the owned miss-warning map")
 		AssertFalse(OwnedMissWarnings.Has(""), "a valid native group never translates an empty key")
 		AssertEqual(1, OwnedMissWarnings.Count, "actual native/typed/legacy group adds no missing-translation warning")
@@ -639,7 +639,6 @@ _LVC_FullGroupTransport(Mode, Key, Root, Corpus, Language, Getters, Commands, Ca
 		AssertEqual("actual independent native child", _CLP_NativeCaption(Child, 1))
 		State := DllCall("GetMenuState", "ptr", Parent.Handle, "uint", 0, "uint", 0x400, "uint")
 		AssertTrue(State != 0xFFFFFFFF, "the actual native parent state can be read")
-		AssertTrue((State & 3) != 0, "Disable addresses the same escaped caption")
 		AssertTrue((State & 8) != 0, "Check addresses the same escaped caption")
 		AssertEqual(0, Calls["commands"], "group rendering never delivers the native child command")
 		if Mode == "legacy scalar"

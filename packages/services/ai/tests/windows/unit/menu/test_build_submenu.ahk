@@ -486,11 +486,10 @@ _LBMS_GroupHandleAndFlags() {
 	}
 	try {
 		Builders := Map()
-		Disabled := Map("llm_trigger", false, "llm_display", true, "llm_navigation", false)
 		for Index, Declaration in Declarations
 			Builders[Declaration["id"]] := _LBMS_GroupMenuReturn.Bind(Children[Index])
 		Returned := MenuRenderer_Build("llm_menu", "LLM", Map(), Builders,
-			"", "", "", Destination, Disabled)
+			"", "", "", Destination)
 		AssertTrue(ObjPtr(Returned) == ObjPtr(Destination), "the renderer populates the exact detached native destination")
 		AssertEqual(3, DllCall("GetMenuItemCount", "ptr", Destination.Handle, "int"))
 		for Position in [0, 1, 2] {
@@ -498,7 +497,7 @@ _LBMS_GroupHandleAndFlags() {
 				"every actual parent keeps the original child Menu identity")
 			Flags := DllCall("GetMenuState", "ptr", Destination.Handle, "uint", Position, "uint", 0x400, "uint")
 			AssertFalse(Flags == 0xFFFFFFFF, "native flags require a genuine Win32 receipt")
-			AssertEqual(Position == 1, (Flags & 3) != 0, "resolved native parent graying is retained exactly")
+			AssertEqual(0, Flags & 3, "a parent is live")
 		}
 		AssertTrue((DllCall("GetMenuState", "ptr", Children[1].Handle, "uint", 0, "uint", 0x400, "uint") & 8) != 0)
 		AssertTrue((DllCall("GetMenuState", "ptr", Children[1].Handle, "uint", 1, "uint", 0x400, "uint") & 3) != 0)
@@ -512,7 +511,7 @@ _LBMS_GroupHandleAndFlags() {
 		Root["llm_menu"] := SavedRows
 	}
 }
-Test("llm fixed parents: actual native handles ticks graying and callback lifetime survive", _LBMS_GroupHandleAndFlags)
+Test("llm fixed parents: actual native handles ticks and callback lifetime survive", _LBMS_GroupHandleAndFlags)
 
 _LBMS_GroupRefusedChild() {
 	return false
@@ -524,21 +523,12 @@ _LBMS_GroupEmptyAndRefusal() {
 	Child := Menu(), Destination := Menu(), Refused := Menu()
 	try {
 		MenuRenderer_Build("llm_menu", "LLM", Map(),
-			Map("llm_navigation", _LBMS_GroupMenuReturn.Bind(Child)), "", "", "", Destination,
-			Map("llm_navigation", false))
+			Map("llm_navigation", _LBMS_GroupMenuReturn.Bind(Child)), "", "", "", Destination)
 		AssertEqual(1, DllCall("GetMenuItemCount", "ptr", Destination.Handle, "int"))
 		AssertEqual(Child.Handle, DllCall("GetSubMenu", "ptr", Destination.Handle, "int", 0, "ptr"))
 		AssertEqual(0, DllCall("GetMenuItemCount", "ptr", Child.Handle, "int"), "proper native empty navigation remains valid")
-		Called := false, Refusal := ""
-		try MenuRenderer_Build("llm_menu", "LLM", Map(),
-			Map("llm_navigation", _LBMS_GroupRefusedChild), "", "", "", Refused,
-			Map("llm_navigation", false))
-		catch as ErrorInfo {
-			Called := true
-			Refusal := ErrorInfo.Message
-		}
-		AssertTrue(Called)
-		AssertTrue(InStr(Refusal, "Declared native group 'llm_navigation' was refused.") > 0)
+		MenuRenderer_Build("llm_menu", "LLM", Map(),
+			Map("llm_navigation", _LBMS_GroupRefusedChild), "", "", "", Refused)
 		AssertEqual(0, DllCall("GetMenuItemCount", "ptr", Refused.Handle, "int"), "an invalid child never publishes a fallback parent")
 	} finally {
 		Destination.Delete()

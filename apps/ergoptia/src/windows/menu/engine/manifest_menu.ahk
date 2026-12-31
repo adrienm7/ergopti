@@ -185,10 +185,8 @@ _MR_Get(Obj, Key, Default := "") {
 ;
 ; An optional empty target keeps caller-owned references used by native repaint
 ; callbacks while the shared declaration still owns command and separator order.
-; Optional GroupDisabled maps declared ids to resolved native Boolean greying.
-; Such groups must return a genuine Menu before any parent is attached.
 ; Returns the populated Menu object.
-MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := "", ListProviders := "", Commands := "", StateGetters := "", TargetMenu := unset, GroupDisabled := unset) {
+MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := "", ListProviders := "", Commands := "", StateGetters := "", TargetMenu := unset) {
 	if IsSet(TargetMenu) && (!(TargetMenu is Menu)
 			|| TrayMenuItemCount(TargetMenu) != 0)
 		throw Error("A manifest menu target must be an empty native menu.")
@@ -209,15 +207,6 @@ MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := 
 		StateGetters := Map()
 	}
 
-	if IsSet(GroupDisabled) {
-		if !(GroupDisabled is Map)
-			throw Error("Native group greying must be a Map.")
-		for Id, Disabled in GroupDisabled {
-			if Type(Id) != "String" || Id == "" || Type(Disabled) != "Integer"
-				|| (Disabled != 0 && Disabled != 1)
-				throw Error("Native group greying requires an explicit Boolean fact.")
-		}
-	}
 	; Inside a deferred build, each row's cost is its own probe segment
 	; (MenuDeferredProbe); elsewhere the token is 0 and every step returns at once.
 	ProbeToken := MenuDeferred_ProbeBegin(ManifestKey)
@@ -320,13 +309,7 @@ MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := 
 				ItemCount++
 
 			} else if ItemType == "group" {
-				Id := _MR_Get(Item, "id")
-				if IsSet(GroupDisabled) && GroupDisabled.Has(Id) {
-					if !_MR_RenderGroup(Result, Item, CategoryName, GroupBuilders, ManifestKey, StateGetters, GroupDisabled[Id])
-						throw Error("Declared native group '" . Id . "' was refused.")
-				} else {
-					_MR_RenderGroup(Result, Item, CategoryName, GroupBuilders, ManifestKey, StateGetters)
-				}
+				_MR_RenderGroup(Result, Item, CategoryName, GroupBuilders, ManifestKey, StateGetters)
 				ItemCount++
 
 			} else if ItemType == "letter_picker" {
@@ -2514,7 +2497,7 @@ _MR_DeclaredReplayGroupIdentity(Item, ManifestKey) {
 	return _MR_ReplayIdentity(ManifestKey, _MR_Get(Item, "id"), "container")
 }
 
-_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := "", StateGetters := "", Disabled := unset) {
+_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := "", StateGetters := "") {
 	if Item.Has("disabled_reason_key") {
 		Root := _MR_GetManifestRoot(), SourceRows := _MR_GetMenuDef(ManifestKey)
 		Source := _MR_ReasonedGroupSnapshot(SourceRows)
@@ -2530,8 +2513,6 @@ _MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := ""
 		Row := MenuRenderer_GroupRow(ManifestKey, Id, Sub, StateGetters)
 		if !(Row is Map) || Row["submenu"] != Sub
 			return false
-		if IsSet(Disabled) && Disabled
-			Row["disabled"] := true
 		CurrentRoot := _MR_GetManifestRoot()
 		if CurrentRoot != Root || !Root.Has(ManifestKey) || Root[ManifestKey] != SourceRows
 			|| !_MR_ReasonedGroupCurrent(Source) || !_MR_ReasonedGroupCurrent(States)
@@ -2577,8 +2558,6 @@ _MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := ""
 	if ReplayGroup != ""
 		MenuReloadReplay_SetMenuIdentity(Sub, ReplayGroup)
 	ResultMenu.Add(Label, Sub)
-	if IsSet(Disabled) && Disabled
-		ResultMenu.Disable(Label)
 	if (_MR_Get(Item, "checked_when", 0) is Array) {
 		if MenuRenderer_ResolveCheckedWhen(ManifestKey, Id, StateGetters) {
 			try ResultMenu.Check(Label)

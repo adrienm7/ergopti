@@ -60,10 +60,8 @@ _MMBD_Target(Root) {
 	AssertThrows(() => MenuRenderer_Build("m", "Cat", Map(), , , Commands, , Target), "a filled target is refused")
 	AssertThrows(() => MenuRenderer_Build("m", "Cat", Map(), , , Commands, , "menu"))
 	AssertEqual("Title|", _MMFX_Native(Target))
-	for Facts in ["text", Map("g", 2), Map("g", "1"), Map("", 1), Map(5, 1)]
-		AssertThrows(((Commands, Target, Value) => MenuRenderer_Build("m", "Cat", Map(), , , Commands, , , Value)).Bind(Commands, Target, Facts), "greying is an explicit fact")
 }
-Test("manifest build: a supplied target must be empty and its greying explicit",
+Test("manifest build: a supplied target must be an empty menu",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMBD_Target))
 
 _MMBD_Platform(Root) {
@@ -187,16 +185,14 @@ _MMBD_Groups(Root) {
 	Item := Map("type", "group", "id", "g", "i18n", "k.amp"), Root["m"] := [Item]
 	Child := Menu(), Child.Add("inside", (*) => 0), Built := {N: 0}
 	Builders := Map("g", () => (Built.N += 1, Child)), Getters := Map("on", () => 1)
-	Draw(Disabled := unset) {
+	Draw() {
 		Target := Menu()
-		Drawn := _MR_RenderGroup(Target, Item, "Cat", Builders, "m", Getters, Disabled?)
+		Drawn := _MR_RenderGroup(Target, Item, "Cat", Builders, "m", Getters)
 		return (Drawn ? "drawn " : "refused ") . _MMFX_Native(Target)
 	}
 	AssertEqual("drawn R&D/s|", Draw())
 	Item["checked_when"] := ["on"]
 	AssertEqual("drawn R&D/c/s|", Draw())
-	AssertEqual("drawn R&D/g/c/s|", Draw(1))
-	AssertEqual("drawn R&D/c/s|", Draw(0))
 	Getters["on"] := () => 0
 	AssertEqual("drawn R&D/s|", Draw())
 	Item.Delete("checked_when")

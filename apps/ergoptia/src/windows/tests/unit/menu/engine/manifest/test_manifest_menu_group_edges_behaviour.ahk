@@ -86,7 +86,7 @@ _MMGE_Titles(Root) {
 	Refused := Map("type", "group", "id", "g", "i18n", "k.value", "caption_getters", ["n"], "disabled_reason_key", "k.why")
 	Root["m"] := [Refused]
 	AssertEqual("0", String(_MR_RenderGroup(Menu(), Refused, "Cat", Map("g", () => Child), "m",
-		Map("n", () => 5), 1)), "a refused caption draws no grayed parent either")
+		Map("n", () => 5))), "a refused caption draws no grayed parent either")
 }
 Test("group edges: a counted title keeps its ampersand and its route", () => _MMGE_With(_MMGE_Titles))
 

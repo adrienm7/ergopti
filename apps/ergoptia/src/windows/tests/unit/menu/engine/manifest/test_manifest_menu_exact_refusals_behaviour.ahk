@@ -57,8 +57,8 @@ _MMER_EntryOwners(Root) {
 	Item := Map("type", "group", "id", "g", "i18n", "k.a", "caption_count_policy", Map())
 	Root["m"] := [Item]
 	Asked := {N: 0}, Builders := Map("g", () => (Asked.N += 1, Menu()))
-	AssertEqual("no refusal", _MMPC_Message(() => MenuRenderer_Build("m", "Cat", Map(), Builders, , , , , Map("g", 1))),
-		"a malformed count drops the row before its graying is applied")
+	AssertEqual("no refusal", _MMPC_Message(() => MenuRenderer_Build("m", "Cat", Map(), Builders)),
+		"a malformed count drops the row")
 	AssertEqual(0, Asked.N)
 	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title")]
 	Commands := Map("c", (*) => 0)

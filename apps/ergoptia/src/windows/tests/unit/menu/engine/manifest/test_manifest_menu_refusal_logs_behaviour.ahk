@@ -176,17 +176,6 @@ _MMRL_UnsuppliedMaps(Root) {
 Test("manifest refusals: a build given no group builder and no provider keeps its other rows",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_UnsuppliedMaps))
 
-_MMRL_GreyingShape(Root) {
-	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title")]
-	Message := ""
-	try MenuRenderer_Build("m", "Cat", Map(), , , Map("c", (*) => 0), , , "grey")
-	catch Error as Failure
-		Message := Failure.Message
-	AssertTrue(InStr(Message, "Map") > 0, "a graying fact of another shape is refused by name: " . Message)
-}
-Test("manifest refusals: group graying that is no map is refused",
-	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_GreyingShape))
-
 _MMRL_CapabilityLogs(Root) {
 	Root["capabilities"] := Map("bare", Map(), "text", "x", "eng", Map("reason_key", "k.missing"))
 	Root["m"] := [Map("type", "toggle", "id", "sw", "i18n", "k.title", "checked_when", ["on"],
