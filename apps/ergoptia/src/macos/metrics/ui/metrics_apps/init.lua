@@ -46,6 +46,7 @@ local ConfigPaths = require("settings.engine.paths")
 local TimerScheduler = require("core.events.timer_scheduler")
 local CategoryStore = require("metrics.engine.apps.category_store")
 local PrivateCopies = require("metrics.adapters.private_copies")
+local GOAL_MINUTES = require("settings.engine.keys").LEAF.GOAL_MINUTES
 
 local LOG = "metrics_apps"
 
@@ -742,6 +743,14 @@ local function prompt_pick_app(generation, webview)
 	return true
 end
 
+--- Stores the daily goal, then tells the page the goal in use.
+--- @param minutes any What the page asks for.
+local function store_goal(minutes, generation, webview)
+	require("metrics.ui.menu.stored_minutes").store(nil, GOAL_MINUTES, minutes)
+	return submit_javascript(generation, webview,
+		string.format("window.takeDailyGoal(%d);", require("metrics.engine").minutes(GOAL_MINUTES)), "daily goal")
+end
+
 local function handle_bridge_message(msg, generation, webview)
 	if not is_current_window(generation, webview) then return false end
 	if type(msg) ~= "table" then return end
@@ -760,6 +769,9 @@ local function handle_bridge_message(msg, generation, webview)
 		return schedule_continuation(BRIDGE_DEFER_DELAY_SEC, generation, webview,
 			function() prompt_pick_app(generation, webview) end,
 			"Apps picker prompt")
+	elseif act == "goal" then
+		return schedule_continuation(BRIDGE_DEFER_DELAY_SEC, generation, webview,
+			function() store_goal(body.minutes, generation, webview) end, "Daily goal")
 	else
 		Logger.warn(LOG, "Unknown bridge action received: %s.", tostring(act))
 	end
@@ -947,8 +959,9 @@ local function inject_payload(generation, webview, manifest, categories, icons, 
 	local function publish()
 		-- Application names are data keys: JavaScript object literals treat
 		-- __proto__ specially, while JSON.parse preserves the exact own key.
-		local code = string.format("window.publishMetricsAppsData(JSON.parse(%s),JSON.parse(%s),JSON.parse(%s),{manifest_revision:%d,categories_revision:%d%s});",
+		local code = string.format("window.publishMetricsAppsData(JSON.parse(%s),JSON.parse(%s),JSON.parse(%s),{manifest_revision:%d,categories_revision:%d,goal_minutes:%d%s});",
 			Json.quote(manifest), Json.quote(categories), Json.quote(icons), manifest_revision, categories_revision,
+			require("metrics.engine").minutes(GOAL_MINUTES),
 			manifest_incomplete == true and ",manifest_incomplete:true" or "")
 		return submit_javascript(generation, webview, code, label .. " publication", function(applied)
 			if applied then

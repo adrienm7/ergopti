@@ -46,6 +46,7 @@ global _LogsDir := _ConfigDir . "logs\"
 #Include ../settings/engine/io.ahk
 #Include ../settings/engine/scope/scope.ahk
 #Include ../metrics/engine/filters.ahk
+#Include ../metrics/engine/system/presence.ahk
 #Include ../metrics/engine/shortcuts.ahk
 #Include support/metrics/wpm_widget_state_contract.ahk
 #Include support/settings/journal_fixtures.ahk

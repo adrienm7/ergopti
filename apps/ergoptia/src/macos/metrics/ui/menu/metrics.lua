@@ -34,6 +34,7 @@ local ManifestMenu  = require("menu.engine.manifest_menu")
 local Manifest      = require("menu.engine.manifest_reader")
 local Logger        = require("core.logger.engine.logger")
 local ParentSource = require("menu.engine.frames.parent_source")
+local StoredMinutes = require("metrics.ui.menu.stored_minutes")
 
 local LOG = "menu_metrics"
 local exclusion_transactions = setmetatable({}, { __mode = "k" })
@@ -379,13 +380,7 @@ function M.build(ctx)
 	--- Chooses the pause after which nobody is there.
 	--- @param minutes integer One of the choices of the manifest's row.
 	local function choose_idle(minutes)
-		local previous = state.keystats_idle_minutes
-		state.keystats_idle_minutes = minutes
-		if save_prefs() ~= true then
-			state.keystats_idle_minutes = previous
-			return false
-		end
-		kl_mod.set_minutes(ConfigKeys.LEAF.IDLE_MINUTES, minutes)
+		if not StoredMinutes.store(ctx, ConfigKeys.LEAF.IDLE_MINUTES, minutes) then return false end
 		updateMenu()
 		return true
 	end

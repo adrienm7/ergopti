@@ -693,6 +693,10 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 		case "pick", "edit":
 			if which == "apps"
 				KLWV_QueueAppsEditor(entry, Epoch, msg)
+		case "goal":
+			; The configuration is written once this callback has returned.
+			if which = "apps"
+				TimerArmOneShotMs(KLWV_AnswerGoal.Bind(which, Epoch, msg), 1)
 		case "range_consumed":
 			KLWV_ConsumeRangeStage(which, Epoch, entry, msg)
 		case "metrics_export", "metrics_purge":
@@ -1288,6 +1292,25 @@ KLWV_PageScript(Entry, Script) {
 	if !Entry.Has("navigation_url")
 		return Script
 	return "if(location.href===" . JsonStringLiteral(Entry["navigation_url"]) . "){" . Script . "}"
+}
+
+/**
+ * Stores the daily goal a page asks for, if it asks for one, then tells it the goal in use.
+ * @param {String} Msg {"action":"goal"}, with "minutes" to change it.
+ */
+KLWV_AnswerGoal(which, Epoch, Msg, StoreFn := KL_Presence_Store) {
+	if !KLWV_IsCurrent(which, Epoch)
+		return
+	Asked := 0
+	try Asked := JsonParse(Msg)
+	catch as Failure
+		try LoggerWarn("Keystats", "A daily goal without valid JSON was refused: {1}.", Failure.Message)
+	if Asked is Map && Asked.Has("minutes")
+		StoreFn.Call(ConfigKey.METRICS_GOAL_MINUTES, Asked["minutes"])
+	Entry := KLWV.windows[which]
+	try Entry["webview"].PostWebMessageAsString(KLWV_PageMessage(Entry, '{"type":"goal","minutes":' . KLPresence.goal_minutes . "}"))
+	catch as Failure
+		try LoggerError("Keystats", "The daily goal was not sent to the page: {1}.", Failure.Message)
 }
 
 /** Tag every pushed envelope so a replacement document refuses a queued predecessor. */

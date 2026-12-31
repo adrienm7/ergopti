@@ -923,6 +923,7 @@
 					}
 					// The KPIs this host cannot measure, each with its reason key.
 					window.metricsUnmeasured = (blob.driver_meta && blob.driver_meta.unmeasured) || {};
+					window.takeDailyGoal(blob.goal_minutes);
 				}
 
 				function apply_prefetch(blob) {
@@ -1002,11 +1003,13 @@
 							if (window.metrics_rebuild) window.metrics_rebuild.show_progress(payload.progress);
 							return;
 						}
-						if (!payload || payload.type !== 'prefetch') return;
+						if (payload.type === 'goal') window.takeDailyGoal(payload.minutes);
+						if (payload.type !== 'prefetch') return;
 						apply_prefetch(payload.blob);
 					});
 					try {
 						window.chrome.webview.postMessage(JSON.stringify({ action: 'ready' }));
+						window.chrome.webview.postMessage(JSON.stringify({ action: 'goal' }));
 					} catch (_) {}
 					return;
 				}

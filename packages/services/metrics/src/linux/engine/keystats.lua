@@ -2083,6 +2083,7 @@ function M.get_dashboard_payload(opts)
 		metrics_manifest = manifest,
 		user_categories  = categories,
 		app_icons        = {},
+		goal_minutes     = Minutes.get(LEAF.GOAL_MINUTES),
 		_prefetch_data   = prefetch,
 		metrics_manifest_incomplete = not manifest_complete or nil,
 		driver_meta      = { os = "linux", heatmap_id = "sc_kb", unmeasured = M.unmeasured_kpis() },

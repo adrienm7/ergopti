@@ -7,6 +7,16 @@
 let appliedManifestRevision = -1;
 let appliedCategoriesRevision = -1;
 
+// The daily goal, until the host says the one it stores (metrics.goal_minutes).
+let dailyGoalMinutes = 120;
+
+/** The goal the host stores: at the opening, then after each change, kept or refused. */
+window.takeDailyGoal = function (minutes) {
+	if (!(minutes > 0) || minutes === dailyGoalMinutes) return;
+	dailyGoalMinutes = minutes;
+	if (Object.keys(manifestData).length > 0) renderDashboard();
+};
+
 /** Refuses invalid revisions before any component is mutated. */
 function validatePublicationRevision(revision) {
 	if (!Number.isSafeInteger(revision) || revision < 0) {
@@ -39,6 +49,7 @@ const metricsAppsPublications = {
 		}
 		validatePublicationRevision(revisions.manifest_revision);
 		validatePublicationRevision(revisions.categories_revision);
+		window.takeDailyGoal(revisions.goal_minutes);
 		let changed = false;
 		if (revisions.manifest_revision > appliedManifestRevision) {
 			manifestData = newManifest || {};

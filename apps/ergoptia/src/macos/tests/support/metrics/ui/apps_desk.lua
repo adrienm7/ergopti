@@ -25,6 +25,7 @@ local OWNERS = {
 	"metrics.engine.journal.log_manager", "metrics.engine.reader.sqlite_reader",
 	"metrics.engine.context_tracker", "apps.engine.picker", "core.ui.adapters.webview_result",
 	"platform.focus.running_application", "core.ui.adapters.own_window", "core.fs.engine.native_path",
+	"metrics.engine", "metrics.ui.menu.stored_minutes",
 }
 
 --- Records every log line with its level, formatted as the file would hold it.
@@ -60,6 +61,21 @@ local function install_scheduler(desk)
 			return true
 		end,
 	}
+end
+
+--- The daily goal, as the menu's preferences hold it.
+local function install_goal(desk)
+	desk.goal = 120
+	package.loaded["metrics.engine"] = { minutes = function(leaf)
+		helpers.assert_eq(leaf, "goal_minutes")
+		return desk.goal
+	end }
+	package.loaded["metrics.ui.menu.stored_minutes"] = { store = function(_, leaf, minutes)
+		helpers.assert_eq(leaf, "goal_minutes")
+		if desk.goal_refused then return false end
+		desk.goal = minutes
+		return true
+	end }
 end
 
 --- The category file and the disk cache, held in memory.
@@ -313,6 +329,8 @@ function M.load(scenario, spec)
 			install_builder(desk)
 			install_store(desk)
 			local module = helpers.load_with_stubs("metrics.ui.metrics_apps", hs_overrides(desk))
+			-- The dashboard asks for these two at the time it needs them.
+			install_goal(desk)
 			scenario(module, desk)
 		end, debug.traceback)
 		io.open = original_open

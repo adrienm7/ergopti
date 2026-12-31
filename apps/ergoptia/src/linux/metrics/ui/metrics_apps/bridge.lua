@@ -213,6 +213,13 @@ local function handle(payload, state, request)
 		return begin_edit(payload, state, request)
 	end
 
+	-- The payload says the goal in use: the new one, or the former when it was refused.
+	if action == "goal" then
+		local saved = require("metrics.engine.minutes").set(require("settings.engine.keys").LEAF.GOAL_MINUTES, payload.minutes)
+		if saved then return reply_with(state, request, { saved = true }) end
+		return refuse_edit(state, request, "healthcheck.status.failed")
+	end
+
 	-- macOS answers this with a native chooser listing the known applications.
 	-- Linux has no equivalent modal, and saying so is the honest answer: the
 	-- page can fall back to its own list. Returning nil would be indistinguishable
@@ -228,11 +235,12 @@ end
 --- @return table|nil
 function M.on_message(payload, state, context)
 	if type(payload) == "table" then
-		payload = { action = payload.action, app = payload.app, cat = payload.cat, score = payload.score }
+		payload = { action = payload.action, app = payload.app, cat = payload.cat, score = payload.score,
+			minutes = payload.minutes }
 	end
 	local action = type(payload) == "table" and payload.action or payload
 	if action ~= "ready" and action ~= "refresh" and action ~= "export"
-		and action ~= "edit" and action ~= "pick" then return nil end
+		and action ~= "edit" and action ~= "pick" and action ~= "goal" then return nil end
 	local read = action == "ready" or action == "refresh" or action == "pick" or action == "export"
 	return Requests.run(state, context, function(request) return handle(payload, state, request) end, not read)
 end

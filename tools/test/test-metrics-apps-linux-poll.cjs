@@ -31,6 +31,7 @@ if (start === -1 || end === -1) {
 const script = html.slice(start, end + '})();'.length);
 
 const calls = { bootstrap: 0, live: 0 };
+let goal = null;
 const window = {
 	__ergopti_host_capabilities: { document_bridge: true },
 	webkit: { messageHandlers: { metrics_apps_bridge: { postMessage() {} } } },
@@ -39,6 +40,9 @@ const window = {
 	},
 	receive_live_update() {
 		calls.live += 1;
+	},
+	takeDailyGoal(minutes) {
+		goal = minutes;
 	}
 };
 const sandbox = {
@@ -54,11 +58,13 @@ vm.runInContext(script, sandbox);
 const answer = (manifest) =>
 	window.__hostBridgeResponse('metrics_apps_bridge', false, {
 		metrics_manifest: manifest,
+		goal_minutes: 90,
 		driver_meta: {
 			unmeasured: { space_switches: 'platform_reason.desktop_changes_need_workspace_interface' }
 		}
 	});
 answer({ '2026-09-24': { firefox: { chars: 10 } } });
+assert.equal(goal, 90, 'the daily goal this computer stores comes with the first paint');
 // The KPIs the host cannot measure travel with the first paint, so the cards
 // read « — » and the reason rather than a zero that looks measured.
 assert.equal(

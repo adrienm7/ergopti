@@ -53,6 +53,23 @@ local function edit(spec, message, body)
 	end)
 end
 
+H.describe("application dashboard goal", function()
+	H.it("the daily goal of the page is stored, or its refusal is said (apps-goal)", function()
+		local Minutes = require("metrics.engine.minutes")
+		local set, asked, stores = Minutes.set, {}, true
+		Minutes.set = function(leaf, minutes) asked[#asked + 1] = { leaf, minutes }; return stores end
+		apps(nil, function(W)
+			local notices = {}
+			W.state.notify_error = function(key) notices[#notices + 1] = key end
+			local kept = W.ask({ action = "goal", minutes = 45 }).saved
+			stores = false
+			H.assert_eq({ kept, W.ask({ action = "goal", minutes = "many" }).saved }, { true, false })
+			H.assert_eq({ asked, notices }, { { { "goal_minutes", 45 }, { "goal_minutes", "many" } }, { "healthcheck.status.failed" } })
+		end)
+		Minutes.set = set
+	end)
+end)
+
 H.describe("application dashboard messages", function()
 	H.it("opening reads the whole history, a poll only the manifest (apps-read)", function()
 		apps(nil, function(W, _, lines)

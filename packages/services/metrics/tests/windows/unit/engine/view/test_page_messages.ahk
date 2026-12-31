@@ -90,6 +90,25 @@ Test("Page messages: what a window owns is checked again after each step (messag
 ; ===========================
 ; ===========================
 
+_DPM_Goal(Home) {
+	Entry := Dashboard_Window(Home, "apps", 3), Stored := [], Before := KLPresence.goal_minutes
+	Store(Path, Minutes) => (Stored.Push(Path . "=" . Minutes), IsInteger(Minutes) ? KLPresence.goal_minutes := Minutes : 0)
+	KLPresence.goal_minutes := 120
+	try {
+		_DPM_Send(Entry, '{"action":"goal"}')
+		Dashboard_LetTimersRun()
+		AssertEqual('/{"type":"goal","minutes":120}/', _DPM_Left(Home), "an opened page hears the goal in use")
+		KLWV_AnswerGoal("apps", 3, '{"action":"goal","minutes":45}', Store)
+		KLWV_AnswerGoal("apps", 3, '{"action":"goal","minutes":"many"}', Store)
+		KLWV_AnswerGoal("apps", 3, "words", Store)
+		KLWV_AnswerGoal("apps", 2, '{"action":"goal","minutes":60}', Store)
+		AssertEqual("metrics.goal_minutes=45 metrics.goal_minutes=many", Stored[1] . " " . Stored[2] . (Stored.Length = 2 ? "" : " more"))
+		Heard := '{"type":"goal","minutes":45}'
+		AssertEqual("/" . Heard . Heard . Heard . "/", StrReplace(_DPM_Left(Home), "|"), "after a change it kept or refused")
+	} finally KLPresence.goal_minutes := Before
+}
+Test("Page messages: the daily goal is stored, then said (message-goal)", Dashboard_Run.Bind(_DPM_Goal))
+
 _DPM_Ready(Home) {
 	Entry := Dashboard_Window(Home), Path := KLPF_PrefetchPath("apps", Home.Root)
 	_DPM_Send(Entry, '{"action":"ready"}')

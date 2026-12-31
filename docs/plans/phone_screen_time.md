@@ -69,13 +69,24 @@ for the uses it lists, and a keyboard that counts time is none of them. The page
 the makers are data (`background.json`), each with the page it was written from;
 a maker without a page that was read is absent rather than guessed.
 
-## 3. Still to do
+## 3. The computers
+
+- Each hour of an application is its measured time (`manifest.app_hours`), no
+  longer a share of the day by the characters typed.
+- The time stops after `metrics.idle_minutes` without keyboard or mouse (5, or
+  never), unless a program keeps the screen on: one rule, `presence.lua`. On the
+  phones the screen turns itself off, which already stops the time.
+- `metrics.goal_minutes` keeps the daily goal of the page.
+- A Linux desktop that answers neither GNOME's nor freedesktop's question does
+  not say that a video plays.
+
+## 4. Still to do
 
 - iOS: the grayed row, then the report extension and the EU reading, once the
   entitlement is decided.
 - Show `metrics_apps` in the web frame, with its goals and categories.
 - Shared core: `android` and `ios` accepted by `devices.os`, one list from
-  application to category for all systems, goals that are saved.
+  application to category for all systems.
 - To try on a real phone: the usage access page of each maker, the job after a
   night, the cost in battery (`dumpsys batterystats`), and the steps of each
   maker on a current version.

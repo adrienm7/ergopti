@@ -1023,19 +1023,22 @@ const goalCases = [
 		name: 'latest accepted goal',
 		answers: ['60', '90', { accept: true }],
 		defaults: [120, 60, 90],
-		goals: [60, 90, 90]
+		goals: [60, 90, 90],
+		stored: [60, 90, 90]
 	},
 	{
 		name: 'cancelled prompt',
 		answers: ['60', null, { accept: true }],
 		defaults: [120, 60, 60],
-		goals: [60, 60, 60]
+		goals: [60, 60, 60],
+		stored: [60, 60]
 	},
 	{
 		name: 'unchanged input bounds',
 		answers: ['0', '1440', '60', '-1', { accept: true }],
 		defaults: [120, 120, 120, 60, 60],
-		goals: [120, 120, 60, 60, 60]
+		goals: [120, 120, 60, 60, 60],
+		stored: [60, 60]
 	}
 ];
 for (const host of ['windows', 'macos', 'linux']) {
@@ -1106,6 +1109,13 @@ for (const host of ['windows', 'macos', 'linux']) {
 				page.diagnostics.some((entry) => entry.level === 'error'),
 				false,
 				'the actual page must render without fixture errors'
+			);
+			assert.deepEqual(
+				page.posts
+					.map((post) => (typeof post === 'string' ? JSON.parse(post) : { ...post }))
+					.filter(({ action, minutes }) => action === 'goal' && minutes),
+				vector.stored.map((minutes) => ({ action: 'goal', minutes })),
+				'each accepted goal is given to the host to store'
 			);
 		});
 	}

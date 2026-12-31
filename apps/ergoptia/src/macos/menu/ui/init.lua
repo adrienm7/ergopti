@@ -369,8 +369,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- SYNCHRONOUSLY inside the script-control eventtap callback, the same tap
 		-- that carries the key needed to un-pause. It also ran twice per toggle,
 		-- once from the listener and once from the menu refresh that follows.
-		-- The icon depends on exactly two inputs; when neither moved there is
-		-- nothing to redraw.
+		-- The icon depends on two inputs only; nothing to redraw when neither moved.
 		-- The logos live in the shared tree's tray/data folder, which the app
 		-- ships. Each state draws its own file: a missing one is never drawn
 		-- as the other state (TRAY-05), and an unreachable shared tree reports
@@ -1322,8 +1321,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			L.info("menu", "Log level set to %s.", level)
 			-- The menubar tree is cached and only rebuilt when _menu_dirty is set.
 			-- Without this the Debug submenu kept showing the previous level and
-			-- its checkmark indefinitely — the menu asserting a setting the engine
-			-- no longer has.
+			-- its checkmark indefinitely — a setting the engine no longer has.
 			_menu_dirty = true
 			if type(schedule_menu_refresh) == "function" then schedule_menu_refresh() end
 			return true
@@ -1831,6 +1829,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if type(updateMenu) == "function" then updateMenu() end
 		return true
 	end)
+	-- The page of the applications changes the daily goal.
+	require("metrics.ui.menu.stored_minutes").bind(state, transactional_save_prefs)
 	-- A layout that changed while it is the emulated one reloads the emulation:
 	-- an uninstalled one stays chosen and stops, a reinstalled one resumes
 	-- (maintainer decision, 2026-11-12), and the menu shows its new state.

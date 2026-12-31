@@ -129,7 +129,7 @@ function answerRecords() {
 	const days = recordedDays();
 	const day = goalDay(days);
 	if (!day) return nothingRecorded();
-	const goal = window._goalStore.daily_min * MINUTE_MS;
+	const goal = dailyGoalMinutes * MINUTE_MS;
 	const shown = days.slice(0, days.indexOf(day) + 1).slice(-ANSWER_GOAL_DAYS);
 	const scale = durationScale(shown.map(({ active }) => active).concat(goal));
 	return {

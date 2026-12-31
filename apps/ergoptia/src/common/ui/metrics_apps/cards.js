@@ -178,27 +178,25 @@ function longestStreak(days, fits) {
 	return best;
 }
 
-// The goal lives as long as the window: a page the macOS host serves as text has
-// no storage of its own.
-window._goalStore = window._goalStore || { daily_min: 120 };
-
 /** The day the goal is read on: the one chosen, else the last recorded. */
 function goalDay(days) {
 	return days.find((day) => day.key === currentSelectedDate) || days[days.length - 1] || null;
 }
 
 function editGoal() {
-	const answer = prompt(_t('ui_apps.goal_prompt'), String(window._goalStore.daily_min));
+	const answer = prompt(_t('ui_apps.goal_prompt'), String(dailyGoalMinutes));
 	const minutes = parseInt(answer || '', 10);
 	if (!(minutes > 0 && minutes < DAY_MINUTES)) return;
-	window._goalStore.daily_min = minutes;
+	dailyGoalMinutes = minutes;
 	renderDashboard();
+	// The host stores it, then says the goal in use (takeDailyGoal).
+	postBridge({ action: 'goal', minutes });
 	// Said only when the goal changes: opening the view reads the card itself.
 	setText('kpi-goal-status', $id('kpi-goal-progress').textContent);
 }
 
 function renderGoal(days) {
-	const goal = window._goalStore.daily_min;
+	const goal = dailyGoalMinutes;
 	const day = goalDay(days);
 	const done = day ? day.active / MINUTE_MS : 0;
 	const share = Math.min(100, (done / goal) * 100);

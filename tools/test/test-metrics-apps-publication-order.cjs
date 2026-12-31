@@ -505,6 +505,42 @@ for (const host of ['windows', 'linux']) {
 	});
 }
 
+for (const host of ['windows', 'macos', 'linux']) {
+	test(`${host} says the daily goal it stores, first and after a change it kept or refused`, () => {
+		const f = loadMetricsAppsPage(host);
+		f.elements.set('kpi-goal-value', f.context.document.createElement('div'));
+		const shown = () => f.elements.get('kpi-goal-value').textContent;
+		const manifest = { '2026-10-01': { Editor: { app_time_ms: 60000, chars: 10 } } };
+		const payload = { metrics_manifest: manifest };
+		const hear = (data) => f.messageListeners[0].callback({ data });
+		const say = {
+			windows: (minutes) => hear({ type: 'goal', minutes }),
+			macos: (minutes) => f.context.takeDailyGoal(minutes),
+			linux: (minutes) =>
+				f.context.__hostBridgeResponse(
+					'metrics_apps_bridge',
+					false,
+					encodeURIComponent(JSON.stringify({ ...payload, goal_minutes: minutes }))
+				)
+		}[host];
+		if (host === 'windows') hear({ type: 'prefetch', blob: payload });
+		if (host === 'macos')
+			f.context.publishMetricsAppsData(
+				manifest,
+				{},
+				{},
+				{
+					manifest_revision: 1,
+					categories_revision: 1,
+					goal_minutes: 90
+				}
+			);
+		else say(90);
+		const heard = [shown(), ...[45, undefined].map((minutes) => (say(minutes), shown()))];
+		assert.deepEqual(heard, ['90\u00A0min', '45\u00A0min', '45\u00A0min']);
+	});
+}
+
 test('defensive order control exposes native publishers only after the final external script', () => {
 	const phases = [];
 	const page = loadMetricsAppsPage('macos', (name, context) => {
