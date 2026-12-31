@@ -42,13 +42,17 @@ const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const SOURCES = path.join('src', 'keyboard');
-/** The engines of the packages: the words, the tap-hold keys and the shortcuts, each with its generated part. */
-const ENGINES = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].flatMap((id) =>
-	['src', '_generated']
-		.map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
-		// An engine whose tables are read, not written.
-		.filter((folder) => fs.existsSync(folder))
-);
+/** The engine every package has for Android, written by hand or generated. */
+const PACKAGES = repoPaths.abs('packages');
+const ENGINES = fs
+	.readdirSync(PACKAGES)
+	.flatMap((group) =>
+		fs.readdirSync(path.join(PACKAGES, group)).map((name) => path.join(PACKAGES, group, name))
+	)
+	.flatMap((folder) =>
+		['src', '_generated'].map((half) => path.join(folder, half, 'android/engine'))
+	)
+	.filter((folder) => fs.existsSync(folder));
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
 const PLATFORM =

@@ -100,11 +100,6 @@
 			"en": "A phone lets no keyboard act on its other applications.",
 			"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
 		},
-		"phone_has_it": {
-			"state": "absent",
-			"en": "The phone measures it already, in its own settings.",
-			"fr": "Le téléphone le mesure déjà, dans ses propres réglages."
-		},
 		"phone_lab": {
 			"state": "absent",
 			"en": "Made for a computer. The same tool is on the website.",

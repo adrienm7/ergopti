@@ -923,6 +923,7 @@ public class Clavier
 	public void onStartInputView(EditorInfo a, boolean restarting) {
 		Opening.begins(Opening.SHOWN);
 		super.onStartInputView(a, restarting);
+		ScreenJob.shown(this, now());
 		if (turning && former) {
 			started = a;
 			return;

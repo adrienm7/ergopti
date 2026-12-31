@@ -2825,6 +2825,16 @@
 				]
 			},
 			{
+				"title": "Temps dans chaque application",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "screenTime",
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
 				"title": "Ce qui a été tapé",
 				"rows": [
 					{

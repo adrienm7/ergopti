@@ -5,6 +5,7 @@
 		<include domain="file" path="sauvegarde.json"/>
 		<include domain="file" path="layouts/"/>
 		<include domain="file" path="mots-appris.json"/>
+		<include domain="file" path="temps-ecran.db"/>
 		<include domain="file" path="presse-papiers.json"/>
 		<include domain="file" path="captures/"/>
 		<include domain="file" path="memes/"/>
@@ -15,6 +16,7 @@
 		<include domain="file" path="sauvegarde.json"/>
 		<include domain="file" path="layouts/"/>
 		<include domain="file" path="mots-appris.json"/>
+		<include domain="file" path="temps-ecran.db"/>
 		<include domain="file" path="presse-papiers.json"/>
 		<include domain="file" path="captures/"/>
 		<include domain="file" path="memes/"/>

@@ -1,0 +1,65 @@
+{
+	"_comment": "What to change on the phones whose maker stops applications behind Android's back. Each step is written from the page named by source, in our own words; brands are what Android gives as the maker of the phone, in small letters. A maker without a page we could read is left out rather than guessed. The words are those of the versions these pages describe: a phone may name them otherwise.",
+	"makers": [
+		{
+			"name": "Xiaomi, Redmi, Poco",
+			"brands": ["xiaomi", "redmi", "poco"],
+			"source": "https://dontkillmyapp.com/xiaomi",
+			"steps": [
+				"Autorisations de l’application : activer « Démarrage automatique en arrière-plan ».",
+				"Économie de batterie de l’application : choisir « Aucune restriction ».",
+				"Liste des applications récentes : tirer l’application vers le bas pour la verrouiller."
+			]
+		},
+		{
+			"name": "Samsung",
+			"brands": ["samsung"],
+			"source": "https://dontkillmyapp.com/samsung",
+			"steps": [
+				"Batterie : retirer l’application de la liste des applications en veille.",
+				"Batterie : désactiver « Mettre en veille les applications inutilisées », qui agit au bout de trois jours.",
+				"Applications > l’application > Batterie > Optimisation de la batterie > Toutes les applications : ne pas optimiser."
+			]
+		},
+		{
+			"name": "Huawei",
+			"brands": ["huawei"],
+			"source": "https://dontkillmyapp.com/huawei",
+			"steps": [
+				"Batterie > Lancement d’applications : choisir « Gérer manuellement » et tout activer.",
+				"Gestionnaire de démarrage, s’il existe : autoriser l’application."
+			]
+		},
+		{
+			"name": "OnePlus",
+			"brands": ["oneplus"],
+			"source": "https://dontkillmyapp.com/oneplus",
+			"steps": [
+				"Optimisation de la batterie : choisir « Ne pas optimiser ».",
+				"Liste des applications récentes : verrouiller l’application.",
+				"S’il le faut encore, désactiver l’optimisation avancée et la batterie adaptative."
+			]
+		},
+		{
+			"name": "Oppo",
+			"brands": ["oppo"],
+			"source": "https://dontkillmyapp.com/oppo",
+			"steps": [
+				"Démarrage automatique : autoriser l’application.",
+				"Infos de l’application > Utilisation de la batterie : activer « Exécuter en arrière-plan ».",
+				"Optimisation de la batterie : la désactiver pour l’application."
+			]
+		},
+		{
+			"name": "Vivo",
+			"brands": ["vivo"],
+			"source": "https://dontkillmyapp.com/vivo",
+			"steps": [
+				"Plus de paramètres > Applications > Démarrage automatique : activer l’application.",
+				"Batterie > Forte consommation en arrière-plan : activer l’application.",
+				"Optimisation de la batterie : choisir « Non optimisée ».",
+				"Liste des applications récentes : verrouiller l’application."
+			]
+		}
+	]
+}

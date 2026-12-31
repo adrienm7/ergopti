@@ -73,6 +73,11 @@ const INPUTS = Object.freeze(
 		// The statistics count as the computers do: the same cases, and the times below.
 		'{ergoptia.shared}/tests/corpus/keystats/',
 		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
+		'{metrics}/src/android/engine/',
+		'{metrics}/catalog/common/phone_screen_time.json',
+		'{metrics}/catalog/common/db/schema.sql',
+		'{ergoptia.shared}/metrics/data/db/queries.sql',
+		'{tools.codegen}/metrics/codegen-keystats-queries.cjs',
 		'{packages}/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json',
 		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
 		// The times of the statistics, how long a workflow may wait, and what one may hold.

@@ -68,6 +68,7 @@ public class SystemBackupTest {
 
 	@Before
 	public void phone() throws Exception {
+		ScreenLog.restart();
 		Vault.box = SecretsTest.box();
 		Transport.TAKEN.clear();
 		c.getApplicationInfo().nativeLibraryDir = "/none";
@@ -118,6 +119,7 @@ public class SystemBackupTest {
 			.commit();
 		c.getSharedPreferences(Stats.FILE, 0).edit().putString("2026-12-29", "100,2,60000,120,10").commit();
 		c.getSharedPreferences(Aims.FILE, 0).edit().putString("azerty", "4;q:4:0.1:-0.05").commit();
+		ScreenLog.hide(c, "org.hidden", true);
 		put("layouts/own-mine.json", "{}");
 		put("layouts/notes.txt", "no layout");
 		Learned l = new Learned(c);
@@ -163,6 +165,8 @@ public class SystemBackupTest {
 	/** The same application on a phone where nothing was done, with what the backup took. */
 	private void anotherPhone() throws Exception {
 		erase(c.getFilesDir());
+		ScreenLog.restart();
+		c.deleteDatabase(ScreenLog.FILE);
 		p.edit().clear().commit();
 		for (String n : new String[] { Stats.FILE, Aims.FILE }) c.getSharedPreferences(n, 0).edit().clear().commit();
 		for (Map.Entry<String, byte[]> f : Transport.TAKEN.entrySet()) put(f.getKey(), f.getValue());
@@ -194,6 +198,7 @@ public class SystemBackupTest {
 			Assert.assertEquals("100,2,60000,120,10", c.getSharedPreferences(Stats.FILE, 0).getString("2026-12-29", ""));
 			Assert.assertEquals("4;q:4:0.1:-0.05", c.getSharedPreferences(Aims.FILE, 0).getString("azerty", ""));
 			Assert.assertEquals("[Zorblax]", new Learned(c).known().toString());
+			Assert.assertEquals("[org.hidden]", ScreenLog.hidden(c).toString());
 			Assert.assertEquals(3, ClipFile.read(Clips.file(c)).size());
 			for (String f : new String[] {
 				"layouts/own-mine.json",
@@ -388,6 +393,35 @@ public class SystemBackupTest {
 		p.edit().putString("theme", "dark").commit();
 		agent.onRestoreFinished();
 		Assert.assertEquals("dark", p.getString("theme", ""));
+	}
+
+	/** A folder that is not empty stands where the file goes: neither the copy nor the removal can be made. */
+	private static void block(File f) {
+		erase(f);
+		Assert.assertTrue(new File(f, "taken").mkdirs());
+	}
+
+	@Test
+	public void screenTimeThatCannotBeCopiedStopsNothingElse() throws Exception {
+		used();
+		int all = backup(NEAR, LIMIT).size();
+		block(new File(c.getFilesDir(), "temps-ecran.db"));
+		List<String> gone = backup(NEAR, LIMIT);
+		Assert.assertEquals(all - 1, gone.size());
+		Assert.assertFalse(gone.toString(), gone.toString().contains("temps-ecran"));
+	}
+
+	@Test
+	public void screenTimeThatCannotBeKeptStopsNothingElse() throws Exception {
+		used();
+		backup(NEAR, LIMIT);
+		anotherPhone();
+		File came = new File(c.getFilesDir(), "temps-ecran.db");
+		Assert.assertTrue(came.isFile() || came.createNewFile());
+		ScreenLog.restart();
+		block(c.getDatabasePath(ScreenLog.FILE));
+		agent.onRestoreFinished();
+		Assert.assertTrue("kept for a next time", came.isFile());
 	}
 
 	/** Android asks for whole files alone; the older way is refused, and a limit that fell is only told. */

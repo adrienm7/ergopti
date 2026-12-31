@@ -1,0 +1,61 @@
+{
+	"_comment": "How a phone tells the time in each application from what its system wrote down. seamMs: an application that shows another of its screens leaves the front for less than this. silenceMs: no application stays in front so long without any event, its end was lost. keptDays: how far back the system surely still has the events; Android says « a few days » and its source ten. readMs: the least time between two readings asked by the keyboard. jobMs: a reading without the keyboard, a few times a day. shownDays: a day older than that is erased. listed: how many applications the settings show, the longest first. today: the days of the first of the two sums. sql: what a phone asks of the tables, a passage being a row of events_app_switch; the time in each hour is asked as on the computers (manifest.app_hours of queries.sql). categories: the numbers of Android's ApplicationInfo.category in the words of the page of the computers.",
+	"seamMs": 1000,
+	"silenceMs": 43200000,
+	"keptDays": 7,
+	"readMs": 900000,
+	"jobMs": 21600000,
+	"shownDays": 365,
+	"today": 1,
+	"weekDays": 7,
+	"listed": 10,
+	"tables": ["meta", "devices", "events_app_switch", "events_system"],
+	"sql": {
+		"value": "SELECT value FROM meta WHERE key=?",
+		"nextSwitch": "SELECT COALESCE(MAX(id),0)+1 FROM events_app_switch",
+		"nextSystem": "SELECT COALESCE(MAX(id),0)+1 FROM events_system",
+		"unname": "UPDATE events_app_switch SET next_app=NULL WHERE next_app=?",
+		"sums": "SELECT prev_app, SUM(duration_ms) AS ms FROM events_app_switch WHERE date>=? GROUP BY prev_app ORDER BY ms DESC, prev_app",
+		"passages": "SELECT date, prev_app, next_app, COUNT(*) FROM events_app_switch WHERE next_app IS NOT NULL GROUP BY date, prev_app, next_app",
+		"system": "SELECT date, action, metadata_json FROM events_system",
+		"apps": "SELECT * FROM (SELECT prev_app FROM events_app_switch UNION SELECT next_app FROM events_app_switch) WHERE prev_app IS NOT NULL ORDER BY 1"
+	},
+	"categories": [
+		{
+			"android": 0,
+			"id": "games"
+		},
+		{
+			"android": 1,
+			"id": "music"
+		},
+		{
+			"android": 2,
+			"id": "video"
+		},
+		{
+			"android": 3,
+			"id": "photography"
+		},
+		{
+			"android": 4,
+			"id": "social"
+		},
+		{
+			"android": 5,
+			"id": "news"
+		},
+		{
+			"android": 6,
+			"id": "navigation"
+		},
+		{
+			"android": 7,
+			"id": "productivity"
+		},
+		{
+			"android": 8,
+			"id": "utility"
+		}
+	]
+}

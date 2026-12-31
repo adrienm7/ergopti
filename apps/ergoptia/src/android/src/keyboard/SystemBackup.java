@@ -29,7 +29,8 @@ public final class SystemBackup extends BackupAgent {
 	static final String ON = "systemBackup";
 	/** Where the settings travel: their own file also holds the keys of the sites, which are secrets. */
 	private static final String FILE = "sauvegarde.json",
-		SETTINGS = "settings";
+		SETTINGS = "settings",
+		SCREEN = "temps-ecran.db";
 	/** The other files of numbers, each text by its name. */
 	private static final String[] NUMBERS = { Stats.FILE, Aims.FILE };
 	/** Where Android does not tell how much it takes, the limit its documentation gives. */
@@ -78,6 +79,7 @@ public final class SystemBackup extends BackupAgent {
 	/** What the user wrote, copied or chose among their pictures, the smallest and the dearest first. */
 	private void typed() {
 		take(Learned.file(this));
+		screen();
 		boolean copies = take(Clips.file(this));
 		take(Fond.file(this));
 		if (take(Memes.list(this))) for (Memes.Meme m : Memes.all(this)) take(Memes.file(this, m), Memes.small(this, m));
@@ -86,6 +88,18 @@ public final class SystemBackup extends BackupAgent {
 				if (!k.picture.isEmpty()) take(Clips.picture(this, k), Clips.thumbnail(this, k));
 		} catch (IOException e) {
 			Log.w("Clavier", "pictures left out of the backup: " + e.getClass().getSimpleName());
+		}
+	}
+
+	/** The time in each application, which says as much about someone as what they write. */
+	private void screen() {
+		File copy = new File(getFilesDir(), SCREEN);
+		try {
+			if (ScreenLog.copy(this, copy)) take(copy);
+		} catch (IOException e) {
+			Log.w("Clavier", "screen time left out of the backup: " + e.getClass().getSimpleName());
+		} finally {
+			if (copy.exists() && !copy.delete()) Log.w("Clavier", "screen time of the backup not deleted");
 		}
 	}
 
@@ -146,6 +160,12 @@ public final class SystemBackup extends BackupAgent {
 				Log.e("Clavier", "settings of the backup unreadable", e);
 			}
 			if (!came.delete()) Log.w("Clavier", "settings of the backup not deleted");
+		}
+		File screen = new File(getFilesDir(), SCREEN);
+		if (screen.isFile()) try {
+			ScreenLog.takes(this, screen, System.currentTimeMillis());
+		} catch (IOException e) {
+			Log.e("Clavier", "screen time of the backup not kept", e);
 		}
 		mend(this);
 	}

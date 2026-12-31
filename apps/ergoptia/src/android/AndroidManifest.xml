@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{application_id}" android:versionCode="{version_code}" android:versionName="{version_name}">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" package="{application_id}" android:versionCode="{version_code}" android:versionName="{version_name}">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
   <!-- Each is asked only when the user turns the matching option on. -->
   <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
@@ -15,7 +15,11 @@
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <!-- Without a question too: the strength and the length the user gives to the vibration of the keys. -->
   <uses-permission android:name="android.permission.VIBRATE"/>
+  <!-- Which application is in front, for the time in each one. Android grants it in its own settings alone, never by a question; only ScreenLog.java uses it. The lint takes it for one that no user can grant. -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
   <queries>
+    <!-- The home screens, which are no application one spends time in. -->
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
     <!-- The names of the applications, as known words. -->
@@ -35,6 +39,8 @@
       <intent-filter><action android:name="android.service.textservice.SpellCheckerService"/></intent-filter>
       <meta-data android:name="android.view.textservice.scs" android:resource="@xml/speller"/>
     </service>
+    <!-- Reads the time in each application a few times a day, once the user allows it. -->
+    <service android:name="keyboard.ScreenJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
     <!-- Android calls it when a sensitive copy has had its time. -->
     <receiver android:name="keyboard.Forget" android:exported="false"/>
     <!-- Layouts for Android's own settings of a physical keyboard: only its list is read, by Android. -->

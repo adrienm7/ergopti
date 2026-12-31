@@ -77,6 +77,44 @@ public enum Texts {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	}
 
+	public enum ScreenTime {
+		public static let about: String = "Combien de temps passe dans chaque application, et le passage de l’une à l’autre, comme sur l’ordinateur. Android le note déjà : le clavier lui demande ces notes et les garde sur cet appareil."
+		public static let allow: String = "Autoriser dans Android"
+		public static let allowHow: String = "Dans la page qui s’ouvre : choisir l’application, puis activer l’accès. Rien n’est lu avant."
+		public static let today: String = "Aujourd’hui"
+		public static let week: String = "7 derniers jours"
+		public static let none: String = "Rien pour l’instant."
+		public static let hide: String = "Masquer « {app} »"
+		public static let hideHow: String = "Son temps et son nom sont effacés et ne sont plus notés."
+		public static let hideYes: String = "Masquer"
+		public static let hidden: String = "Applications masquées"
+		public static let countAgain: String = "Compter de nouveau"
+		public static let forget: String = "Effacer le temps d’écran"
+		public static let forgetHow: String = "Tous les jours notés sont effacés de cet appareil. Le compte repart de maintenant."
+		public static let forgetYes: String = "Effacer"
+	}
+
+	public enum Background {
+		public static let title: String = "Fonctionnement en arrière-plan"
+		public static let summary: String = "Ce que le téléphone laisse faire, clavier fermé"
+		public static let state: String = "État actuel"
+		public static let about: String = "Pour économiser la batterie, certains téléphones arrêtent les applications. Le clavier marche quand même et le temps d’écran se rattrape : seul un rappel peut arriver en retard."
+		public static let battery: String = "Batterie"
+		public static let saved: String = "Optimisée"
+		public static let free: String = "Sans restriction"
+		public static let activity: String = "Activité en arrière-plan"
+		public static let forbidden: String = "Interdite"
+		public static let lastRead: String = "Dernière lecture du temps d’écran"
+		public static let never: String = "Jamais"
+		public static let lost: String = "Jours manquants"
+		public static let noneLost: String = "Aucun"
+		public static let before: String = "Avant le {day}"
+		public static let open: String = "Ouvrir la batterie dans Android"
+		public static let openHow: String = "Dans la liste, afficher toutes les applications, choisir le clavier, puis « Ne pas optimiser »."
+		public static let maker: String = "Ces téléphones ont leurs propres réglages, en plus de ceux d’Android. Les noms changent un peu d’une version à l’autre."
+		public static let source: String = "D’après {source}"
+	}
+
 	public enum Themes {
 		public static let copy: String = "Copier le thème"
 		public static let copyHint: String = "Couleurs et forme des touches, en une ligne"

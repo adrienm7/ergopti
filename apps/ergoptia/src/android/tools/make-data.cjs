@@ -23,6 +23,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
+const { SOURCE, parse: parseQueries, render } = require(
+	repoPaths.abs('tools', 'codegen/metrics/codegen-keystats-queries.cjs')
+);
 const { sequences } = require('./sequence-texts.cjs');
 const { texts: workflows } = require('./workflow-texts.cjs');
 
@@ -198,6 +201,44 @@ function statistics() {
 	return { periods, figures, timings };
 }
 
+/**
+ * How the time in each application is told, the tables it is kept in and what is asked of them: the tables of the
+ * computers, as their schema creates them, and their question for the hours.
+ */
+function screenTime() {
+	const catalog = repoPaths.abs('metrics', 'catalog/common');
+	const { tables, sql, ...rules } = readJson(path.join(catalog, 'phone_screen_time.json'));
+	const schema = fs
+		.readFileSync(path.join(catalog, 'db/schema.sql'), 'utf8')
+		.replace(/--.*$/gm, '');
+	const create = tables.flatMap((table) => {
+		const found = schema
+			.split(';')
+			.map((statement) => statement.trim())
+			.filter((statement) =>
+				new RegExp(`^CREATE (?:TABLE IF NOT EXISTS ${table} \\(|INDEX .* ON ${table}\\()`).test(
+					statement
+				)
+			);
+		if (!found.some((statement) => statement.startsWith('CREATE TABLE')))
+			throw new Error(`schema.sql creates no table ${table}`);
+		return found.map((statement) => statement.replace(/\s+/g, ' '));
+	});
+	const queries = parseQueries(fs.readFileSync(path.join(repoPaths.REPO_ROOT, SOURCE), 'utf8'));
+	const hours = render(queries, 'manifest.app_hours', 'native', { where: '' });
+	return { ...rules, create, sql: { ...sql, hours } };
+}
+
+/** The makers whose phones stop applications, a list being one text cut by lines. */
+const background = () => ({
+	makers: readJson(touch('background.json')).makers.map(({ name, brands, source, steps }) => ({
+		name,
+		brands: brands.join('\n'),
+		source,
+		steps: steps.join('\n')
+	}))
+});
+
 const rowsOf = (pages) =>
 	Object.values(pages).flatMap((sections) => sections.flatMap(({ rows }) => rows));
 
@@ -271,6 +312,8 @@ function sharedClass() {
 		{
 			Settings: settingsTable(settingsPages().pages),
 			Statistics: statistics(),
+			ScreenTime: screenTime(),
+			Background: background(),
 			Workflows: workflows(),
 			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),

@@ -47,15 +47,15 @@
 			"category": "statistics",
 			"importance": 2,
 			"since": {
-				"computers": "1.0.0"
+				"computers": "1.0.0",
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["slot:screenTime"]
 			},
 			"systems": {
-				"android": {
-					"reason": "phone_has_it"
-				},
-				"ios": {
-					"reason": "phone_has_it"
-				},
+				"android": "done",
+				"ios": "planned",
 				"windows": "done",
 				"macos": "done",
 				"linux": "done"
@@ -66,13 +66,13 @@
 				"en": {
 					"name": "Time in each application",
 					"summary": "A second dashboard shows where the hours of the day go.",
-					"details": "By application, by category and by hour, with the number of switches between them. It works once the statistics are on.",
+					"details": "By application, by category and by hour, with the number of switches between them. On a computer, it works once the statistics are on. On Android, one touch opens the page where the phone allows it, and an application can be hidden.",
 					"keywords": ["screen time", "apps", "productivity"]
 				},
 				"fr": {
 					"name": "Le temps dans chaque application",
 					"summary": "Un second tableau montre où passent les heures de la journée.",
-					"details": "Par application, par catégorie et par heure, avec le nombre de passages de l’une à l’autre. Il marche une fois les statistiques activées.",
+					"details": "Par application, par catégorie et par heure, avec le nombre de passages de l’une à l’autre. Sur l’ordinateur, il marche une fois les statistiques activées. Sur Android, un appui ouvre la page où le téléphone l’autorise, et une application peut être masquée.",
 					"keywords": ["temps d’écran", "applications", "productivité"]
 				}
 			}

@@ -66,7 +66,8 @@ public final class Reglages
 		HELD = 21,
 		PHYSICAL = 22,
 		STATS = 23,
-		WORKFLOWS = 24;
+		WORKFLOWS = 24,
+		BACKGROUND = 25;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -93,6 +94,7 @@ public final class Reglages
 		"Clavier physique",
 		"Statistiques de frappe",
 		Shared.Workflows.TITLE,
+		Shared.Texts.BACKGROUND_TITLE,
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -120,6 +122,7 @@ public final class Reglages
 		Icons.KEYS,
 		Icons.CHART,
 		Icons.BOLT,
+		Icons.DIALS,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -640,6 +643,9 @@ public final class Reglages
 			case STATS:
 				settings.draw(mode, "stats");
 				break;
+			case BACKGROUND:
+				BackgroundPage.rows(ui);
+				break;
 			case GESTURES:
 				gestures();
 				break;
@@ -818,6 +824,7 @@ public final class Reglages
 		);
 		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
+		entry(BACKGROUND, Shared.Texts.BACKGROUND_SUMMARY);
 		ui.menu("Android");
 		ui.link(
 			"Claviers d’Android",
@@ -2007,6 +2014,7 @@ public final class Reglages
 		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
 		else if (slot.equals("shortcuts")) Shortcuts.rows(ui, again);
 		else if (slot.equals("stats")) StatsPage.rows(ui, System.currentTimeMillis(), again);
+		else if (slot.equals("screenTime")) ScreenPage.rows(ui, System.currentTimeMillis(), again);
 		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
 		else if (slot.equals("sequences")) new StrikesPage(ui, again).rows();
 		else if (slot.equals("system")) PhysicalPage.system(ui);
@@ -2322,7 +2330,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Les statistiques de frappe, activées à l’origine, ne gardent que des nombres pour chaque jour : jamais le texte, ni l’application où il est écrit, ni rien d’un mot de passe ou d’un champ privé. Elles se désactivent et s’effacent dans « Statistiques de frappe ». Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Les statistiques de frappe, activées à l’origine, ne gardent que des nombres pour chaque jour : jamais le texte, ni l’application où il est écrit, ni rien d’un mot de passe ou d’un champ privé. Elles se désactivent et s’effacent dans « Statistiques de frappe ». Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications proposés pendant la frappe, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Le temps dans chaque application n’est noté qu’après l’autorisation donnée dans les réglages d’Android : l’application utilisée, l’heure et la durée, jamais ce qu’elle montre. Il reste sur l’appareil, un an au plus ; une application peut être masquée, et tout s’efface dans « Statistiques de frappe ». Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
