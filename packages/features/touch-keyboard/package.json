@@ -29,7 +29,7 @@
 		"catalog/common",
 		"!catalog/common/boards",
 		"!catalog/common/settings/{en,profiles}.json",
-		"!catalog/common/{braille*,caps_word,chords,dates,dictation,drawn,gestures,loops,mail,modes,morse,pen,practice,statistics,strikes,texts,tuning,typing}.json",
+		"!catalog/common/{action_icons,braille*,caps_word,chords,dates,dictation,drawn,gestures,loops,mail,modes,morse,navigation,pen,practice,statistics,strikes,texts,tuning,typing}.json",
 		"types",
 		"README.md",
 		"CHANGELOG.md",
