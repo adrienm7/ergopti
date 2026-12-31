@@ -56,6 +56,7 @@ local _last_win_time        = 0
 -- cannot be one driver's private variable — the Linux driver had no such filter
 -- at all precisely because this list was never shared.
 local PrivateWindow = require("metrics.engine.view.private_window")
+local PrivacyContext = require("metrics.engine.privacy.context")
 local ConfigKeys = require("settings.engine.keys")
 
 local function get_private_keywords()
@@ -418,7 +419,7 @@ function M.sample_physical_context(owner, token)
 			for _, key in ipairs({ "active_app_name", "active_app_bundle", "active_app_path", "active_app_pid" }) do
 				if not rawequal(observed[key], original[key]) then return false end
 			end
-			local allowed = require("metrics.engine.privacy.context").allows_logging(observed)
+			local allowed = PrivacyContext.allows_logging(observed)
 			if not current() or allowed ~= true then return false end
 			local permitted = binding.may_persist()
 			if not current() then return false end
@@ -909,11 +910,18 @@ function M.is_initialized()
 	return _state ~= nil
 end
 
+--- Whether nothing may be kept of the application in front.
+--- @return boolean
+local function active_app_refused()
+	return PrivacyContext.refuses_application(_state, _state.active_app_bundle, _state.active_app_path)
+end
+
 --- Returns the unpersisted foreground duration for the active application.
 --- App-time events are normally committed only on a focus transition. The
 --- dashboard also needs the open interval so a long uninterrupted work block
 --- is visible before the user leaves that application.
---- @return table|nil Snapshot { app, duration_ms }, or nil when no app is tracked.
+--- @return table|nil Snapshot { app, duration_ms }, or nil when no app is tracked
+---         or when it is one nothing may be kept of.
 function M.get_active_app_snapshot()
 	if not require_state("get_active_app_snapshot") then return nil end
 	if type(_state.active_app_name) ~= "string" or _state.active_app_name == ""
@@ -921,6 +929,7 @@ function M.get_active_app_snapshot()
 	then
 		return nil
 	end
+	if active_app_refused() then return nil end
 	local now = hs.timer.absoluteTime() / 1000000
 	return {
 		app         = _state.active_app_name,
@@ -941,7 +950,8 @@ function M.close_active_app()
 		return false
 	end
 	local now = hs.timer.absoluteTime() / 1000000
-	local duration_ms = math.max(0, math.floor(now - _state.active_app_start))
+	local duration_ms = active_app_refused() and 0
+		or math.max(0, math.floor(now - _state.active_app_start))
 	if duration_ms > 0 and type(_log_manager.log_app_switch) == "function" then
 		-- `next_app=nil` persists as SQL NULL, so aggregate switches_to is not
 		-- polluted with a fictitious "engine stopped" application.
@@ -975,6 +985,7 @@ function M.split_active_app_at_midnight(previous_date)
 	local elapsed_today_ms = os.difftime(os.time(wall), os.time(midnight)) * 1000
 	local total_elapsed_ms = math.max(0, math.floor(now - _state.active_app_start))
 	local previous_day_ms = math.max(0, total_elapsed_ms - elapsed_today_ms)
+	if active_app_refused() then previous_day_ms = 0 end
 	if previous_day_ms > 0 and type(_log_manager.log_app_switch) == "function" then
 		_log_manager.log_app_switch(
 			_state.active_app_name,
@@ -1064,6 +1075,8 @@ function M.update_private_status()
 	if not _state.roi_window_id or previous_window ~= _state.roi_window_id or previous_title ~= title then
 		discard_roi_word()
 	end
+	-- What the filters say of the window left, asked before its flags are replaced.
+	local left_allowed = PrivacyContext.allows_logging(_state)
 	_state.is_private_window = PrivateWindow.matches(title, get_private_keywords())
 	require_modifier_settlement()
 
@@ -1075,14 +1088,15 @@ function M.update_private_status()
 	local now = hs.timer.absoluteTime() / 1000000
 
 	-- Log intra-app window switches (tab changes, new windows in the same app).
-	if _last_win_title and _last_win_title ~= title and _state.active_app_name then
+	-- A title names the page or the file: it passes the filters a key does.
+	if left_allowed and _last_win_title and _last_win_title ~= title and _state.active_app_name then
 		local duration_ms = math.floor(now - _last_win_time)
 		if duration_ms > 1000 then
 			_log_manager.append_log({
 				type        = "window_switch",
 				app         = _state.active_app_name,
 				prev_title  = _last_win_title,
-				next_title  = title,
+				next_title  = PrivacyContext.allows_logging(_state) and title or nil,
 				duration_ms = duration_ms,
 			})
 			Logger.debug(LOG, "Window switch logged in '%s' (%d ms).", _state.active_app_name, duration_ms)
@@ -1194,6 +1208,14 @@ function M.app_watcher_cb(app_name, event_type, app_object)
 		and type(_state.active_app_start) == "number"
 	local interval_start = continues_interval and _state.active_app_start or now
 
+	-- Each reader crosses into a process that may already be terminating. Keep
+	-- the reads independent so one refusal cannot suppress the remaining state
+	-- publication or retain the previous application's AX observer. They come
+	-- first: the switch below may not name an application the user excluded.
+	local new_bundle, ok_bundle = read_active_app_property(app_object, "bundleID", app_name)
+	local new_path, ok_path = read_active_app_property(app_object, "path", app_name)
+	local new_pid, ok_pid = read_active_app_property(app_object, "pid", app_name)
+
 	-- Log time spent in the previous app before switching context.
 	if _state.active_app_name and _state.active_app_name ~= app_name then
 		-- A typing run captures its app/title when its first key arrives. Detach
@@ -1206,19 +1228,18 @@ function M.app_watcher_cb(app_name, event_type, app_object)
 		-- login window can take the focus after the lock edge closed the interval,
 		-- and its time belongs to the passive period alone (metrics-passive-partition).
 		local duration_ms = _state.passive_kind and 0 or now - (_state.active_app_start or now)
-		Logger.debug(LOG, "App switch: '%s' → '%s' (%.0f ms).",
-			_state.active_app_name, app_name, duration_ms)
-		if type(_log_manager.log_app_switch) == "function" then
-			_log_manager.log_app_switch(_state.active_app_name, app_name, duration_ms)
+		-- An application excluded by the user keeps neither its time nor its name,
+		-- whichever side of the switch it is on.
+		if not active_app_refused() then
+			local next_app = not PrivacyContext.refuses_application(_state, new_bundle, new_path) and app_name or nil
+			Logger.debug(LOG, "App switch: '%s' → '%s' (%.0f ms).",
+				_state.active_app_name, next_app or "excluded", duration_ms)
+			if type(_log_manager.log_app_switch) == "function" then
+				_log_manager.log_app_switch(_state.active_app_name, next_app, duration_ms)
+			end
 		end
 	end
 
-	-- Each reader crosses into a process that may already be terminating. Keep
-	-- the reads independent so one refusal cannot suppress the remaining state
-	-- publication or retain the previous application's AX observer.
-	local new_bundle, ok_bundle = read_active_app_property(app_object, "bundleID", app_name)
-	local new_path, ok_path = read_active_app_property(app_object, "path", app_name)
-	local new_pid, ok_pid = read_active_app_property(app_object, "pid", app_name)
 	local identified = ok_bundle and ok_path and ok_pid
 		and identified_foreground(app_name, new_bundle, new_path, new_pid)
 	if not identified then _state.foreground_refresh_pending = true end

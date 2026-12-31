@@ -40,7 +40,10 @@
 					<label for="search" data-i18n="learned_words.search"></label>
 					<input type="search" id="search" autocomplete="off" spellcheck="false" />
 				</p>
-				<h2 id="count" class="count" aria-live="polite"></h2>
+				<h2 id="count" class="count"></h2>
+				<!-- What a search found, for a screen reader. A status, not a live heading: Orca drops
+				     what a heading says when it changes along with the rest of the page. -->
+				<p id="found" class="theme-sr-only" role="status" aria-live="polite"></p>
 				<p id="empty" hidden></p>
 				<table id="words" class="words" aria-labelledby="count">
 					<thead>
@@ -53,7 +56,7 @@
 					<tbody id="list"></tbody>
 				</table>
 				<section role="region" id="never" aria-labelledby="never-count" hidden>
-					<h2 id="never-count" class="count" aria-live="polite"></h2>
+					<h2 id="never-count" class="count"></h2>
 					<table class="words" aria-labelledby="never-count">
 						<tbody id="never-list"></tbody>
 					</table>
@@ -74,6 +77,7 @@
 			<button type="button" id="forget-all" data-i18n="learned_words.forget_all"></button>
 			<button type="button" id="close" data-i18n="common.close"></button>
 		</footer>
+		<script src="../search_status.js"></script>
 		<script src="script.js"></script>
 	</body>
 </html>
