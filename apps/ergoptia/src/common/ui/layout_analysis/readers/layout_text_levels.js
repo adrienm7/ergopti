@@ -1,4 +1,4 @@
-// packages/analysis/analyzer/src/common/layout_text_levels.js
+// packages/analysis/analyzer/src/common/readers/layout_text_levels.js
 
 /**
  * ==============================================================================

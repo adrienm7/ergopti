@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const { losses, readers } = require('./own_samples.cjs');
 
-const { F, read } = readers('layout_formats_keyman.js');
+const { F, read } = readers('readers/layout_formats_keyman.js');
 
 module.exports = async () => {
 	const { layout, unmapped, format } = read('sample.kmn');

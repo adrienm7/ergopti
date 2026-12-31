@@ -21,7 +21,7 @@ const OWN = repoPaths.abs('tools.test', 'fixtures', 'layout-formats', 'own');
 
 /**
  * The readers with one more file of formats.
- * @param {string} file - That file, e.g. 'layout_formats_touch.js'.
+ * @param {string} file - That file, e.g. 'readers/layout_formats_touch.js'.
  * @returns {{F: object, read: function(string, object=): object}} LAYOUT_FORMATS, and
  *   what reads a sample by its name, then the same text pasted without it.
  */
@@ -29,7 +29,7 @@ function readers(file) {
 	const F = load('layout_formats.js', 'LAYOUT_FORMATS');
 	load(file, null, {
 		LAYOUT_FORMATS: F,
-		LAYOUT_US_KEYS: load('layout_us_keys.js', 'LAYOUT_US_KEYS')
+		LAYOUT_US_KEYS: load('readers/layout_us_keys.js', 'LAYOUT_US_KEYS')
 	});
 	const read = (name, tools = {}) => {
 		const text = fs.readFileSync(path.join(OWN, name), 'utf8');

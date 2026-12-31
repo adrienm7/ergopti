@@ -21,7 +21,7 @@ const formats = (globals = {}) => load('layout_formats.js', 'LAYOUT_FORMATS', gl
 
 /** The module of the text levels, over a formats module. */
 const textLevels = (LAYOUT_FORMATS) =>
-	load('layout_text_levels.js', 'LAYOUT_TEXT_LEVELS', { LAYOUT_FORMATS });
+	load('readers/layout_text_levels.js', 'LAYOUT_TEXT_LEVELS', { LAYOUT_FORMATS });
 
 /** A plain copy, so that values of another realm compare. */
 const plain = (value) => JSON.parse(JSON.stringify(value));

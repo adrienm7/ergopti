@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const { keys, losses, readers } = require('./own_samples.cjs');
 
-const { F, read } = readers('layout_formats_touch.js');
+const { F, read } = readers('readers/layout_formats_touch.js');
 
 module.exports = async () => {
 	const board = read('sample.heliboard.json', { held: true });

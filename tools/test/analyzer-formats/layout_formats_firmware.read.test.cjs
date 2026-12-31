@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const { keys, losses, readers } = require('./own_samples.cjs');
 
-const { F, read } = readers('layout_formats_firmware.js');
+const { F, read } = readers('readers/layout_formats_firmware.js');
 
 const TOP = 'KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP';
 const HOME = 'KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon';

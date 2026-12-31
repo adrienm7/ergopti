@@ -132,11 +132,11 @@
 		'../layout_editor/toml_prelude.js',
 		'../vendor/smol-toml.js',
 		'../layout_analysis/layout_formats.js',
-		'../layout_analysis/layout_us_keys.js',
-		'../layout_analysis/layout_formats_keyman.js',
-		'../layout_analysis/layout_formats_system.js',
-		'../layout_analysis/layout_formats_touch.js',
-		'../layout_analysis/layout_formats_firmware.js'
+		'../layout_analysis/readers/layout_us_keys.js',
+		'../layout_analysis/readers/layout_formats_keyman.js',
+		'../layout_analysis/readers/layout_formats_system.js',
+		'../layout_analysis/readers/layout_formats_touch.js',
+		'../layout_analysis/readers/layout_formats_firmware.js'
 	]);
 	// The bridge of the app's window (host_bridge.js names every bridge).
 	const BRIDGE = 'ergotype_bridge';

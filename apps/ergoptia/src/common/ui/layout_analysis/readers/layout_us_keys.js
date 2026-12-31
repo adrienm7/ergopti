@@ -1,4 +1,4 @@
-// packages/analysis/analyzer/src/common/layout_us_keys.js
+// packages/analysis/analyzer/src/common/readers/layout_us_keys.js
 
 /**
  * ==============================================================================

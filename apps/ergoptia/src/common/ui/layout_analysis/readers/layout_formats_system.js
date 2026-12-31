@@ -1,4 +1,4 @@
-// packages/analysis/analyzer/src/common/layout_formats_system.js
+// packages/analysis/analyzer/src/common/readers/layout_formats_system.js
 
 /**
  * ==============================================================================

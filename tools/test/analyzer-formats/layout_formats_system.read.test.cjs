@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const { losses, readers } = require('./own_samples.cjs');
 
-const { F, read } = readers('layout_formats_system.js');
+const { F, read } = readers('readers/layout_formats_system.js');
 const scancodes = { 10: 'KeyQ', 11: 'KeyW', 12: 'KeyE', '1a': 'BracketLeft', 39: 'Space' };
 
 /** An Android key map: the keys it renames, its accents. */

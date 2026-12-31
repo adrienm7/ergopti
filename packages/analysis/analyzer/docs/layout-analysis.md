@@ -1392,7 +1392,7 @@ all is refused with a stable code (`format_unknown`, `format_invalid`,
 
 ### Formats of other keyboards
 
-Each of these readers lives in a file loaded after `layout_formats.js` and `layout_us_keys.js`, and joins it with `add` (its name, the extensions of
+Each of these readers lives in a file of `src/common/readers`, loaded after `layout_formats.js` and `layout_us_keys.js`, and joins it with `add` (its name, the extensions of
 its files, how its content is recognized, its reader). A format of this list is recognized by its content alone, before the
 others.
 
