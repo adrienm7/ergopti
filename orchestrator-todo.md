@@ -280,6 +280,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Phones' joint tip** (android-actions-rest, expected late afternoon of 31 December): start `ios-keyboard.yml` (apple) and `android-emulator.yml`, then send it to every phone session, `common_search` and coverage-phones.
 - [ ] **OwnedAutomationQueryWorker.swift**: the maintainer agreed on 31 December to regroup the doubled session check; swift part 1 does it on `mutation/swift-fin`.
 - [ ] **Texts approved by the maintainer on 31 December, 14:35 (Paris)**: notifications Android and iOS, FAQ on permissions, typing statistics, phrase typed five times (its option not decided), complete and light application, GIF, voices. Given word for word to `phone_notifications`, `phone_widgets_android`, phone-language-files; each lands with its code.
+- [ ] **Decisions of 31 December, 14:40 (Paris)**: the APK budget follows the measured size, 10 % slack kept, two lines (complete, light) with phone-language-files; Orca: measure and choose the best announcement, then a stricter rule (unstable-tests); phrase typed five times: ON at first, new privacy wording to approve; themes: drawn keys, season theme by choice, one category for feasts.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
