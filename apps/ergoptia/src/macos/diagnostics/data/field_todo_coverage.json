@@ -1556,6 +1556,18 @@
 			"title": "Programs the app starts end with it, on the installed app",
 			"checks": [],
 			"not_testable": "A person quits and kills the installed signed app and reads the process list; the C decisions are unit-tested under a scripted kernel (CPOSIXCompatibilityTests) and the suspended start, the peer and the mapped image on a hosted Mac (OwnedSuspendedImageTests, ManagedOllamaAPIWorkerTests)."
+		},
+		{
+			"id": "mutation_notices",
+			"title": "What the app says when something fails",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_start_no_launcher",
+			"title": "Start with the launcher stopped",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
 	]
 }

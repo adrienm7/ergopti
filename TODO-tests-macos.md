@@ -565,6 +565,8 @@ Hands needed:
       real Mac » of the [page](docs/plans/mutation-lots/metrics-macos.md); steps 12 to 17 try the repair of a history
       file and the purge question.
 - [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** `npm run test:ci-readers`; `node tools/test/run-macos-swift-launcher.cjs`; the Lua suite once; the screen reader walk with VoiceOver; the 148 mutants of the Go helpers only macOS can judge.
+- [ ] <!-- field-point: mutation_notices --> **What the app says when something fails:** write `x = [` as a line of `config.toml`, change a setting: the other lines stay; delete an MLX model that is in use: the title does not say « Deleted »; with the AI off, each gray row gives its reason; make `config.toml` read-only and choose a model: a notice says it was not saved; a workflow whose step fails ends.
+- [ ] <!-- field-point: mutation_start_no_launcher --> **Start with the launcher stopped:** the app starts without remapping, keeps its menu and says so once ([page](docs/plans/mutation-lots/entry-points.md)).
 
 ## Layout matrix plan (code work)
 

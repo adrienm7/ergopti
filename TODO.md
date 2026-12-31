@@ -429,8 +429,11 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
         and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, an
         offer drawn after its last answer and the retry of a model download ([ai-linux](docs/plans/mutation-lots/ai-linux.md)).
-  - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
-        of exiting. With the lot `entry-points`.
+  - [ ] **Linux without its tap-hold engine:** the daemon stops when `TapHold.init` refuses; keep the menu and the typing features
+        and say so, as macOS does.
+  - [ ] **Two Windows programs older than their source:** rebuild `ergopti_nav_owner.dll` with
+        [its six repairs](docs/plans/mutation-lots/outside_lots_c_dll.patch) (`bench.yml`, input `native_patch`; it waits for the maintainer),
+        then remove the patch; replace `ergopti_network_pac.exe` by the one the Windows CI builds, then check that it matches its source.
   - [ ] **The AI menu on Windows:** with the AI off, its gray rows give no reason (`RowDisabled` of `menu_main.ahk`; Linux
         and macOS leave the graying to the shared rule, which says why); check there the reply of a provider that
         comes twice, and the notice of an application's prompt or an excluded application that is not saved.
@@ -461,8 +464,7 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says
         nothing of today ([tools-structure-plan](docs/plans/mutation-lots/tools-structure-plan.md), « Seen, not fixed »).
-  - [ ] **Seen by the lot of the tools:** no gate runs the `*_test.py` files of `tools/`: decide which one does.
-        `format.cjs --staged` hides the formatter error. The key-combination probe runs in no workflow, and `CONTROL` of
+  - [ ] **Seen by the lot of the tools:** `format.cjs --staged` hides the formatter error. The key-combination probe runs in no workflow, and `CONTROL` of
         `test_windows_key_combination_source_roster.py` matches no file.
   - [ ] **A damaged settings line `x = a[`, where it is still misread, on Windows** (the shared readers end it with its line
         since c5504740d8): `migrate_records.ahk` (`_ConfigMigrateRecordScan`) counts its bracket, and also knows an array by

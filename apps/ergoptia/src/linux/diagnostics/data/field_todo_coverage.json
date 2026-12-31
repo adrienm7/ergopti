@@ -726,6 +726,24 @@
 			"title": "Statistics over a lock, a purge and a stopped child",
 			"checks": [],
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_notices",
+			"title": "What the app says when something fails",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_hook_restart",
+			"title": "CapsWord and digits over a lost keyboard",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_plain_file_system",
+			"title": "An update on an unusual file system",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
 	]
 }

@@ -466,6 +466,9 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       comment of the personal file survives a save from the editor.
 - [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** `node tools/test/run-linux-window-switch-receipts.cjs` in a real session; the screen reader walk with Orca.
 - [ ] <!-- field-point: mutation_metrics --> **Statistics over a lock, a purge and a stopped child:** lock for a minute with an application in front, then unlock: its time is counted once. Purge with the safety copy on an unplugged drive, then plug it back: the copy is rewritten. Kill the `sqlite3` child of the running daemon: the next figures are still saved.
+- [ ] <!-- field-point: mutation_notices --> **What the app says when something fails:** with the AI off, each gray row gives its reason; make `config.toml` read-only and choose a model: a notice says it was not saved; cut the network during a word download: the next language still comes; a workflow whose step fails ends.
+- [ ] <!-- field-point: mutation_hook_restart --> **CapsWord and digits over a lost keyboard:** unplug the keyboard while CapsWord is on, or while a digit is held, and plug it back: Caps Lock is off, no digit repeats and the driver still answers.
+- [ ] <!-- field-point: mutation_plain_file_system --> **An update on an unusual file system:** install an update with the application on a file system without `O_TMPFILE` (NFS, FAT): it is published whole ([page](docs/plans/mutation-lots/outside_lots_c.md)).
 
 ## Layout matrix plan (code work)
 
