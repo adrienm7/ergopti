@@ -467,6 +467,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/servers/test_ollama_runtime_uninstall.ahk"] := true
 		Names["unit/ai/servers/test_ollama_terminal_utf8_decoder.ahk"] := true
 		Names["unit/ai/servers/test_ollama_uninstall_ports.ahk"] := true
+		Names["unit/ai/servers/test_ollama_window_paused.ahk"] := true
 		Names["unit/ai/servers/test_ollama_window_session.ahk"] := true
 		Names["unit/ai/servers/test_orphan_cleanup_pid.ahk"] := true
 		Names["unit/ai/servers/test_remote_curl_terminal_classification.ahk"] := true
@@ -2504,6 +2505,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_ollama_runtime_uninstall.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_ollama_terminal_utf8_decoder.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_ollama_uninstall_ports.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_ollama_window_paused.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_ollama_window_session.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_orphan_cleanup_pid.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_remote_curl_terminal_classification.ahk
