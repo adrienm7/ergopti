@@ -77,14 +77,18 @@ final class KeyboardUITests: XCTestCase {
 	private func key(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
 
 	/// Opens a field, and waits for our keyboard rather than the one of iOS.
-	private func open(_ field: String) -> XCUIElement {
-		let field = app.descendants(matching: .any).matching(identifier: field).firstMatch
+	private func open(_ field: String) -> XCUIElement { open(app.descendants(matching: .any).matching(identifier: field).firstMatch) }
+
+	/// - Parameter again: What brings the field back in sight once the app was started again.
+	@discardableResult
+	private func open(_ field: XCUIElement, again: () -> Void = {}) -> XCUIElement {
 		for _ in 1..<KeyboardUITests.openings {
 			touch(field)
 			if key("back").waitForExistence(timeout: KeyboardUITests.patience / Double(KeyboardUITests.openings)) { return field }
 			picture("late-keyboard")
 			// Started again, with the same settings: the process of our keyboard is there now.
 			app.launch()
+			again()
 		}
 		touch(field)
 		waitForTheKeys()
@@ -194,6 +198,21 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
 		XCTAssertEqual(key("KeyQ").label.lowercased(), "a", "the keys are those of the layout chosen")
 		picture("azerty")
+	}
+
+	/// Its own key hides it, and the field, which was never left, calls it back: in run 52839650263 it did not come the third
+	/// time. The app is not started again here: a keyboard that does not come back is the fault looked for.
+	func testComesBackEachTimeItWasHidden() {
+		let field = open("try")
+		press("KeyT")
+		for time in 1...10 {
+			app.buttons["bar-hide"].tap()
+			XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard closes")
+			field.tap()
+			let isBack = key("back").waitForExistence(timeout: KeyboardUITests.patience)
+			if !isBack { picture("not-back-\(time)") }
+			XCTAssertTrue(isBack, "the keyboard came back \(time - 1) times out of 10")
+		}
 	}
 
 	/// A slide to the left of Backspace removes a word at each step, here two steps and a half.
@@ -472,9 +491,7 @@ final class KeyboardUITests: XCTestCase {
 	/// What the search finds opens its page on the row found.
 	func testFindsASetting() {
 		let search = app.searchFields.firstMatch
-		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
-		search.tap()
-		waitForTheKeys()
+		open(search)
 		// Found one letter after the other, as a finger writes it: the first ones find the most settings.
 		for letter in "largeur" { search.typeText(String(letter)) }
 		let found = app.descendants(matching: .any).matching(identifier: "found-width").firstMatch
@@ -549,10 +566,12 @@ final class KeyboardUITests: XCTestCase {
 
 	func testChangesTheLayout() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
-		layouts.tap()
-		app.searchFields.firstMatch.tap()
-		waitForTheKeys()
+		let choose = {
+			for _ in 0..<4 where !layouts.isHittable { self.app.swipeUp() }
+			layouts.tap()
+		}
+		choose()
+		open(app.searchFields.firstMatch, again: choose)
 		picture("search")
 		XCTAssertTrue(app.buttons["layout-ergopti"].waitForExistence(timeout: KeyboardUITests.patience))
 	}

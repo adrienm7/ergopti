@@ -90,6 +90,17 @@ function checkHidden() {
 		`${at('59:57.404')}, hidden before, not shown again though iOS said that a keyboard came`
 	]);
 	assert.deepEqual(lostOf(back), [back[2]]);
+	// Called and not shown, our own code is what stopped.
+	const stuck = openingsOf(
+		[
+			app('59:55.283', 'the keyboard left'),
+			app('59:57.404', came),
+			line('59:57.500', 'memory called: 48726 KB, at most 58022 KB')
+		].join('\n')
+	);
+	assert.deepEqual(stuck.map(verdictOf), [
+		`${at('59:57.404')}, called by iOS, never shown: it stopped in what it does before it appears`
+	]);
 	assert.equal(beganAt(back[2]), Date.parse('2026-12-30T14:59:57.404Z'));
 }
 
@@ -106,7 +117,7 @@ function checkEarly() {
 	const read = (...parts) =>
 		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
 	const controller = read('keyboard', 'KeyboardViewController.swift');
-	for (const said of ['log("at start")', 'notice("shown on ', 'opening.log(over:'])
+	for (const said of ['log("at start")', 'log("called")', 'notice("shown on ', 'opening.log(over:'])
 		assert.ok(controller.includes(said), `the keyboard says ${said}`);
 	const watch = read('app', 'KeyboardWatch.swift');
 	for (const said of ['a field waits for a keyboard', 'the keyboard left', 'a keyboard came, '])

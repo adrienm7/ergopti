@@ -294,6 +294,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
+		// Said first: a keyboard that is called and never shown would have stopped in what follows.
+		Memory.log("called")
 		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
 		start()
 		followSteps()

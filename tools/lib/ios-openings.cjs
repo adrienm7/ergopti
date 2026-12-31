@@ -31,6 +31,7 @@ const STEPS = Object.freeze({
 	came: /^a keyboard came, /,
 	asked: /^memory at start: /,
 	ready: /^opening (?:first|again) over /,
+	called: /^memory called: /,
 	shown: /^shown on /
 });
 /** Those the application says, which has a process of its own. */
@@ -58,7 +59,7 @@ function isFirst(step, last) {
 /**
  * Reads the openings of a log.
  * @param {string} log Lines of « log show --style compact », in order.
- * @returns {Array<{at: string, pid?: string, touched?: number, came?: number, asked?: number, ready?: number, shown?: number}>} Each
+ * @returns {Array<{at: string, pid?: string, touched?: number, came?: number, asked?: number, ready?: number, called?: number, shown?: number}>} Each
  *   opening: when it began as the log writes it, the process of our keyboard, and the time of each step it reached.
  */
 function openingsOf(log) {
@@ -86,13 +87,15 @@ function openingsOf(log) {
 /** What became of an opening, by the last step it reached. */
 const ENDS = [
 	['shown', 'it came'],
+	['called', 'called by iOS, never shown: it stopped in what it does before it appears'],
 	['ready', 'never shown: iOS kept its own keyboard'],
 	['asked', 'never ready: it ended, or still works'],
 	['came', 'hidden before, not shown again though iOS said that a keyboard came']
 ];
 
 /** When an opening began, in milliseconds. */
-const beganAt = ({ touched, came, asked, shown }) => touched ?? came ?? asked ?? shown;
+const beganAt = ({ touched, came, asked, called, shown }) =>
+	touched ?? came ?? asked ?? called ?? shown;
 
 /**
  * Says what became of an opening.
