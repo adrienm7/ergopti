@@ -60,21 +60,25 @@ Windows: `test-windows-proxy-override-e2e.cjs` gives the worker a size of zero. 
 AHK meta tests read or run them too. Moving these to the download the driver takes would free some 200
 lines; it needs a real Windows.
 
-Written and never read, left in place: `$destination` and `$manifestPath` in `ollama_managed_files.ps1`,
-`$Retired` in `ergopti_updater_swap.ps1`.
+## Repaired afterwards
 
-## Seen, not repaired
+On `mutation/repairs_powershell`, each with a test seen red first; the changed sources were judged again.
 
-- `NO_PROXY=[::1]` refuses every download on Windows, where curl ignores such an entry.
-- The staged swap compares the size of its copy alone, not its digest.
-- The updater still names itself `ErgoptiPlus-Updater/1.0`.
-- The suite `windows-scripts` runs on Linux only.
+- `NO_PROXY=[::1]`, or any entry curl ignores, refused every download on Windows.
+- The swap checks the digest of the copy it installs, no longer its size alone.
+- The updater names the present product and version to a server, on the three systems.
+- A first write of the diagnostic that failed left a file that refused the next ones, and no archive was made.
+- The variables written and never read are gone; `npm run test:powershell-unread-variables` finds them.
+- Three tests of the suite `windows-scripts` also run in the Windows CI, under Windows PowerShell 5.1. The others
+  cannot: their doubles need Linux or the .NET of PowerShell 7, or would let a missed call change the machine.
 
 ## To try on a real Windows
 
 None of this was tried here.
 
 - Every script under Windows PowerShell 5.1, started as the driver starts it.
+- An update from this version to the next one: the swap now receives the digest.
+- A download with `HTTPS_PROXY` set and `NO_PROXY=[::1]`.
 - The C# of the assemblies beside the scripts, COM, the registry, the access rights, the elevation prompt.
 - An uninstallation the Recycle Bin refuses: the app must keep its name.
 - A window scanned with no word in it, then with one (repaired here, in a script of the system lot).
