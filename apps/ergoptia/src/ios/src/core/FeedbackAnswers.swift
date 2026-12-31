@@ -33,9 +33,9 @@ public struct FeedbackSettings: Equatable, Sendable {
 
 /// Decides what each event gives to the hand and to the ear, one after the other: what matters most wins, and no letter
 /// waits for it.
-public struct FeedbackAnswers {
+public struct FeedbackAnswers: Sendable {
 	/// A sound to play.
-	public enum Sound: Equatable, Sendable {
+	public enum Sound: Hashable, Sendable {
 		/// The click of iOS, which has one for every key.
 		case phone
 		/// The user's own file.
@@ -139,9 +139,22 @@ public struct FeedbackAnswers {
 		return Timbre(voice: voice, rules: catalog.synthesis, roles: catalog.roles)
 	}
 
-	/// The samples of a sound of ours, and how many it has each second.
-	public func samples(_ id: String, _ role: String, take: Int) -> (heard: [Float], rate: Double) {
-		(timbre(id).made(role, take: take), catalog.synthesis.rate)
+	/// The slowest and the fastest a sound is played.
+	private static let speeds = 0.5...2.0
+	/// Spreads the takes evenly over the variation, however many they are.
+	private static let golden = 0.618_033_988_749_895
+
+	/// A sound of ours as a file to play, at the pitch the user wants: played faster, it is higher.
+	public func file(_ id: String, _ role: String, take: Int, _ settings: FeedbackSettings) -> Data {
+		let timbre = timbre(id)
+		let whole = Double(catalog.limits.mostForce)
+		// A note stays in tune with the others.
+		let isNote = role == catalog.roles[0].id && timbre.voice.scale != nil
+		let place = (Double(take + 1) * Self.golden).truncatingRemainder(dividingBy: 1)
+		let moved = isNote ? 0 : Double(settings.variation) / whole * (2 * place - 1)
+		let speed = min(max(Double(settings.pitch) / whole * (1 + moved), Self.speeds.lowerBound), Self.speeds.upperBound)
+		let samples = timbre.made(role, take: take).map { Int16((Double($0) * Double(Int16.max)).rounded()) }
+		return Wave.file(samples, rate: Int((catalog.synthesis.rate * speed).rounded()))
 	}
 
 	/// Every sound that these settings may ask for, to have it ready before the first key.

@@ -250,6 +250,22 @@ public class FeelTest extends Bench {
 		Assert.assertEquals(-1, Skin.felt);
 	}
 
+	/** The pitch of a key moves a little from one stroke to the next, but a note stays in tune with the others. */
+	@Test
+	public void aNoteStaysInTune() throws Exception {
+		start(1080);
+		for (String voice : new String[] { "marimba", "wood" }) {
+			edit().putBoolean(Feel.SOUND, true).putString(Feel.SET, voice).putInt("sound_variation", 20).commit();
+			v.rebuild();
+			ShadowSoundPool p = loaded();
+			for (int i = 0; i < 4; i++) tap(Board.CHAR, "KeyP");
+			java.util.Set<Float> rates = new java.util.HashSet<Float>();
+			for (java.io.File f : k.getCacheDir().listFiles())
+				for (ShadowSoundPool.Playback one : p.getPathPlaybacks(f.getPath())) rates.add(one.rate);
+			Assert.assertEquals(voice + rates, voice.equals("wood"), rates.size() > 1);
+		}
+	}
+
 	/** During a call the keys are silent, unless the user wants them; and they follow the phone when asked. */
 	@Test
 	@Config(shadows = { FeelTest.Ears.class, FeelTest.Skin.class })

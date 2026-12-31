@@ -22,11 +22,11 @@ public enum Wave {
 			let force = min(1, time / edge, (seconds - time) / edge)
 			return Int16(sum * force * volume * Double(Int16.max))
 		}
-		return file(samples)
+		return file(samples, rate: rate)
 	}
 
 	/// One channel of samples of 16 bits.
-	static func file(_ samples: [Int16]) -> Data {
+	static func file(_ samples: [Int16], rate: Int) -> Data {
 		func bytes(_ number: some FixedWidthInteger) -> Data { withUnsafeBytes(of: number.littleEndian) { Data($0) } }
 		/// A part of the file: its name, its size, then what it holds.
 		func part(_ name: String, _ content: Data) -> Data { Data(name.utf8) + bytes(UInt32(content.count)) + content }

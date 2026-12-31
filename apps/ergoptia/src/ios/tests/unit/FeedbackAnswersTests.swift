@@ -106,6 +106,23 @@ final class FeedbackAnswersTests: XCTestCase {
 			XCTAssertTrue(ready.contains(try XCTUnwrap(sound)))
 			before = sound
 		}
-		XCTAssertGreaterThan(answers.samples("wood", "letter", take: 1).heard.count, 1000)
+	}
+
+	/// How many samples a second the file of a sound says it has.
+	private func rate(_ file: Data) -> Int { file[24..<28].reversed().reduce(0) { $0 << 8 | Int($1) } }
+
+	/// Each take is a little apart from the others, except a note, which stays in tune.
+	func testThePitch() throws {
+		let answers = FeedbackAnswers(try catalog())
+		var settings = try usual()
+		settings.variation = 0
+		let usual = rate(answers.file("wood", "letter", take: 0, settings))
+		settings.pitch = 200
+		XCTAssertEqual(rate(answers.file("wood", "letter", take: 0, settings)), usual * 2)
+		(settings.pitch, settings.variation) = (100, 10)
+		let rates = (0..<4).map { rate(answers.file("wood", "letter", take: $0, settings)) }
+		XCTAssertEqual(Set(rates).count, rates.count)
+		XCTAssertTrue(rates.allSatisfy { abs($0 - usual) <= usual / 10 })
+		XCTAssertEqual(rate(answers.file("piano", "letter", take: 3, settings)), usual)
 	}
 }

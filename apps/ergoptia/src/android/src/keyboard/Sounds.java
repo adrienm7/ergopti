@@ -182,7 +182,10 @@ final class Sounds {
 	 */
 	synchronized void play(String name, float place, int step, float volume, float pitch, float varied, boolean waits) {
 		int[] ids = there.get(name);
-		float rate = Math.max(SLOWEST, Math.min(FASTEST, pitch * (1 + varied * (2 * varies.nextFloat() - 1))));
+		// A note stays in tune with the others.
+		float moved =
+			ids != null && ids.length > Shared.Feedback.SYNTHESIS_TAKES ? 0 : varied * (2 * varies.nextFloat() - 1);
+		float rate = Math.max(SLOWEST, Math.min(FASTEST, pitch * (1 + moved)));
 		int take = ids == null ? 0 : take(name, place, step, ids.length);
 		if (ids != null && ids[take] != 0) pool.play(ids[take], volume, volume, 1, 0, rate);
 		else if (waits) {
