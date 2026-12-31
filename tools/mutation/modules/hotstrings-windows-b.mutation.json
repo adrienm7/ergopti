@@ -1989,13 +1989,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
-			"source": "if !IsSet(UIA)",
-			"original": "!IsSet(UIA)",
-			"replacement": "(false)",
-			"reason": "The whole driver holds the reader of the desktop: only a build without it leaves it out."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
 			"source": "this.CancelTimer := 0",
 			"original": "0",
 			"replacement": "1",
