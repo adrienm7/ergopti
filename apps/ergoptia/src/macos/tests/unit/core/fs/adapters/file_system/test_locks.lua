@@ -30,7 +30,7 @@ end
 
 --- Destinations whose lock pathnames sort in the given order.
 local function sorted_destinations()
-	local paths = { "/w/a", "/w/b", "/w/c" }
+	local paths = { "/w/a", "/w/b", "/w/c", "/w/d" }
 	table.sort(paths, function(left, right) return lock_path(left) < lock_path(right) end)
 	return paths
 end
@@ -43,17 +43,19 @@ helpers.describe("FileSystem.acquire_write_locks", function()
 			local opened, closed = {}, {}
 			world.before.open = function(path) opened[#opened + 1] = path end
 			world.before.close = function(path) closed[#closed + 1] = path end
-			local group, committed, detail = fs.acquire_write_locks({ ordered[3], ordered[1], ordered[2] })
+			local group, committed, detail = fs.acquire_write_locks({ ordered[3], ordered[4], ordered[1], ordered[2] })
 			helpers.assert_eq({ committed, detail }, { true })
-			local locks = { lock_path(ordered[1]), lock_path(ordered[2]), lock_path(ordered[3]) }
+			local locks = {}
+			for index, path in ipairs(ordered) do locks[index] = lock_path(path) end
 			helpers.assert_eq(opened, locks)
-			helpers.assert_eq(world.take_trace(), TAKEN .. "\n" .. TAKEN .. "\n" .. TAKEN)
-			helpers.assert_eq(group.resolved_paths, { ["/w/a"] = "/w/a", ["/w/b"] = "/w/b", ["/w/c"] = "/w/c" })
+			helpers.assert_eq(world.take_trace(), table.concat({ TAKEN, TAKEN, TAKEN, TAKEN }, "\n"))
+			helpers.assert_eq(group.resolved_paths, { ["/w/a"] = "/w/a", ["/w/b"] = "/w/b",
+				["/w/c"] = "/w/c", ["/w/d"] = "/w/d" })
 			helpers.assert_eq({ group.committed, group.released }, { true, false })
 			returns(pack(fs.release_write_locks(group)), true)
 			helpers.assert_eq({ group.committed, group.released }, { false, true })
-			helpers.assert_eq(closed, { locks[3], locks[2], locks[1] })
-			helpers.assert_eq(world.take_trace(), GIVEN_BACK .. "\n" .. GIVEN_BACK .. "\n" .. GIVEN_BACK)
+			helpers.assert_eq(closed, { locks[4], locks[3], locks[2], locks[1] })
+			helpers.assert_eq(world.take_trace(), table.concat({ GIVEN_BACK, GIVEN_BACK, GIVEN_BACK, GIVEN_BACK }, "\n"))
 			returns(pack(fs.release_write_locks(group)), true)
 			helpers.assert_eq(world.take_trace(), "", "a released group is released once")
 			helpers.assert_eq(world.log, {})
@@ -246,7 +248,7 @@ helpers.describe("FileSystem.release_write_locks", function()
 	helpers.it("retries only the member that is still held, and reports the first refusal", function()
 		local ordered = sorted_destinations()
 		with_locks(function(world, fs)
-			local group = fs.acquire_write_locks(ordered)
+			local group = fs.acquire_write_locks({ ordered[1], ordered[2], ordered[3] })
 			world.take_trace()
 			local stuck = { [lock_path(ordered[1])] = "one", [lock_path(ordered[3])] = "three" }
 			world.before.unlock = function(path) if stuck[path] then return world.reply(nil, stuck[path]) end end

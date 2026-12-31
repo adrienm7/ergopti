@@ -479,13 +479,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
-			"source": "table.sort(routes, function(left, right) return left.lock_path < right.lock_path end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "lock_seen admits each lock path once, so two compared paths are never equal."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
 			"source": "if owner.staging and owner.staging.released ~= true then",
 			"original": "true",
 			"replacement": "false",
