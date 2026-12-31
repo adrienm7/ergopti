@@ -1278,6 +1278,7 @@
 		"test:keyboard-hook-guard-contract": "node ./tools/test/test-keyboard-hook-guard-contract.cjs",
 		"test:auto-click-resize-vectors": "node ./tools/test/test-auto-click-resize-vectors.cjs",
 		"test:launcher-sleep-registry": "node ./tools/test/test-launcher-sleep-registry.cjs",
+		"test:launcher-test-helper-names": "node ./tools/test/test-launcher-test-helper-names.cjs",
 		"test:no-plan-refs-in-source": "node ./tools/test/test-no-plan-refs-in-source.cjs",
 		"test:wpm-constants-single-source": "node ./tools/test/test-wpm-constants-single-source.cjs",
 		"test:wpm-child-fixture-canon": "node ./tools/test/test-wpm-child-fixture-canon.cjs",

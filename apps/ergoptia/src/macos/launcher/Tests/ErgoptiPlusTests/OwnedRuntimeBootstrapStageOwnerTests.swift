@@ -33,7 +33,7 @@ final class OwnedRuntimeBootstrapStageOwnerTests: XCTestCase {
 		try offMainThread { try install.publishFirstInstallation() }
 		return install
 	}
-	private func copy() throws -> Set<String> { Set(try FileManager.default.subpathsOfDirectory(atPath: fixture.stage.path)) }
+	private func stagedPaths() throws -> Set<String> { Set(try FileManager.default.subpathsOfDirectory(atPath: fixture.stage.path)) }
 
 	// ==================================
 	// ===== 1.1) Who is given it =====
@@ -102,14 +102,14 @@ final class OwnedRuntimeBootstrapStageOwnerTests: XCTestCase {
 	func testAProcessBornFromTheHelperRemovesNothing() throws {
 		let install = try published()
 		let stage = try XCTUnwrap(Stage.acquire(afterPublication: install, fixture.site.helper))
-		let before = try copy()
+		let before = try stagedPaths()
 		let child = bornProcess()
 		if child == 0 { _exit(stage.retire() ? 1 : 0) }
 		XCTAssertGreaterThan(child, 0)
 		var status: Int32 = -1
 		while waitpid(child, &status, 0) < 0 && errno == EINTR {}
 		XCTAssertEqual(status, 0, "it was told no")
-		XCTAssertEqual(try copy(), before)
+		XCTAssertEqual(try stagedPaths(), before)
 		XCTAssertTrue(stage.retire(), "its parent still may")
 	}
 
@@ -137,9 +137,9 @@ final class OwnedRuntimeBootstrapStageOwnerTests: XCTestCase {
 		let number = try XCTUnwrap(added.max()), saved = Darwin.dup(number), other = Darwin.open("/dev/null", O_RDONLY)
 		defer { Darwin.close(saved); Darwin.close(other) }
 		XCTAssertEqual(Darwin.dup2(other, number), number)
-		let whole = try copy()
+		let whole = try stagedPaths()
 		XCTAssertFalse(stage.retire())
-		let left = try copy()
+		let left = try stagedPaths()
 		XCTAssertTrue(left.contains("Helper.app/Contents/MacOS/program"), "the file in doubt stays")
 		XCTAssertLessThan(left.count, whole.count, "what comes before it is gone")
 		XCTAssertEqual(Darwin.dup2(saved, number), number)
@@ -152,15 +152,15 @@ final class OwnedRuntimeBootstrapStageOwnerTests: XCTestCase {
 	func testARemovalRefusedAtItsStartLooksAtTheWholeCopyAgain() throws {
 		let install = try published()
 		let stage = try XCTUnwrap(Stage.acquire(afterPublication: install, fixture.site.helper))
-		let before = try copy()
+		let before = try stagedPaths()
 		XCTAssertEqual(chmod(fixture.support.path, 0o777), 0)
 		XCTAssertFalse(stage.retire(), "others may write beside the copy")
 		XCTAssertEqual(chmod(fixture.support.path, 0o755), 0)
-		XCTAssertEqual(try copy(), before)
+		XCTAssertEqual(try stagedPaths(), before)
 		let added = fixture.helper.appendingPathComponent("Contents/added")
 		try Data().write(to: added)
 		XCTAssertFalse(stage.retire())
-		XCTAssertEqual(try copy(), before.union(["Helper.app/Contents/added"]))
+		XCTAssertEqual(try stagedPaths(), before.union(["Helper.app/Contents/added"]))
 	}
 
 	/// The same when it is the folder above that was lost from sight, and not the copy.
@@ -174,12 +174,12 @@ final class OwnedRuntimeBootstrapStageOwnerTests: XCTestCase {
 		let saved = Darwin.dup(added[1]), other = Darwin.open("/dev/null", O_RDONLY)
 		defer { Darwin.close(saved); Darwin.close(other) }
 		XCTAssertEqual(Darwin.dup2(other, added[1]), added[1])
-		let whole = try copy()
+		let whole = try stagedPaths()
 		XCTAssertFalse(stage.retire())
 		XCTAssertEqual(Darwin.dup2(saved, added[1]), added[1])
 		try Data().write(to: fixture.helper.appendingPathComponent("Contents/added"))
 		XCTAssertFalse(stage.retire())
-		XCTAssertEqual(try copy(), whole.union(["Helper.app/Contents/added"]))
+		XCTAssertEqual(try stagedPaths(), whole.union(["Helper.app/Contents/added"]))
 	}
 
 	func testTwoThreadsThatAskAtOnceBothLearnThatItIsRemoved() throws {

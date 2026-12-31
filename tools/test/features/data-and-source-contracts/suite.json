@@ -1480,6 +1480,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],
 			"repro": "npm run test:user-features-lists"
+		},
+		{
+			"id": "launcher-test-helper-names",
+			"ordinal": 1466,
+			"name": "no launcher test class names a helper as an NSObject member, which only a Mac refuses to build",
+			"cmd": "node",
+			"args": ["tools/test/test-launcher-test-helper-names.cjs"],
+			"repro": "npm run test:launcher-test-helper-names"
 		}
 	]
 }
