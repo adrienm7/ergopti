@@ -7,9 +7,9 @@
 ; `script.reading_font` and `script.reading_spacing`, chosen in the
 ; Configuration menu and kept in config.toml. Every window's host seeds them
 ; before the page's scripts (ReadingPrefs_SeedScript, beside _i18n_locale) as
-; window.__ergopti_reading, which _shared/ui/a11y_prefs.js applies before the
+; window.__ergopti_reading, which common/ui/a11y_prefs.js applies before the
 ; first paint: the font through its stylesheet beside that script
-; (_shared/ui/fonts/, shipped in the bundle and served by the virtual host),
+; (common/ui/fonts/, shipped in the bundle and served by the virtual host),
 ; the WCAG 1.4.12 spacing through theme.css.
 ;
 ; FEATURES & RATIONALE:

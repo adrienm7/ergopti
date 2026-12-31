@@ -119,7 +119,7 @@ _SBE_MixedPayloadIsTreatedAsAMove() {
 ; A repeatable action carries its repetition count in the payload
 ; ("{Up 2}"), so the table's open Send text is closed with a concrete count here.
 _SBE_LayerPayloads() {
-	SharedDir := A_ScriptDir . "\..\..\_shared"
+	SharedDir := A_ScriptDir . "\..\..\common"
 	Ctx := KeymapLayers_LoadContext(SharedDir)
 	Result := KeymapLayers_Load("windows", Ctx, FileRead(SharedDir . "\layouts\data\layers.recommended.toml", "UTF-8"))
 	Assert(Result["ok"] && Result["layers"].Has(NAV_LAYER_ID),

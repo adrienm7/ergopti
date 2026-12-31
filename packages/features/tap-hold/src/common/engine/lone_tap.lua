@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/lone_tap.lua
+--- common/tap_hold/engine/lone_tap.lua
 
 --- ==============================================================================
 --- MODULE: Lone Modifier Tap Window (shared)
@@ -23,7 +23,7 @@
 ---    apply_tap_minimum).
 --- 4. One rule for the Lua drivers; the Windows driver ports it in AHK
 ---    (keyboard/engine/keys/constants.ahk TapHoldTapWindowSec). The bounds are the
----    shared value schema's (_shared/settings/data/value_schema).
+---    shared value schema's (common/settings/data/value_schema).
 --- ==============================================================================
 
 local ValueCheck = require("settings.engine.value_check")

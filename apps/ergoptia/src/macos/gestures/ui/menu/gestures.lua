@@ -7,7 +7,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Manifest-Driven: Structure (slot groups, separators, action buttons) is
----    read from ``_shared/menu_manifest.json`` via ``infra/manifest_menu``.
+---    read from ``common/menu_manifest.json`` via ``infra/manifest_menu``.
 ---    Dynamic blocks (slot items) and the scope rows' behaviour (scope_restore,
 ---    scope_clear) are supplied as handlers so runtime state stays in Lua.
 --- ==============================================================================

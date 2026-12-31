@@ -67,7 +67,7 @@ const DELAY_PROMPTS = ['menu.settings.delay_prompt', 'menu.llm.debounce_prompt']
 check('catalogues', () => {
 	for (const locale of LOCALES) {
 		const catalogue = fillCatalogue(
-			JSON.parse(read(`${PLUS}/_shared/core/i18n/data/locales/${locale}.json`))
+			JSON.parse(read(`${PLUS}/common/core/i18n/data/locales/${locale}.json`))
 		);
 		for (const key of RETIRED) assert(!(key in catalogue), `${locale} still carries ${key}`);
 		for (const key of SHARED) assert(typeof catalogue[key] === 'string', `${locale} lacks ${key}`);
@@ -87,7 +87,7 @@ check('catalogues', () => {
 check('the shared port row label', () => {
 	for (const locale of LOCALES) {
 		const catalogue = fillCatalogue(
-			JSON.parse(read(`${PLUS}/_shared/core/i18n/data/locales/${locale}.json`))
+			JSON.parse(read(`${PLUS}/common/core/i18n/data/locales/${locale}.json`))
 		);
 		assert.strictEqual(
 			(catalogue[PORT_LABEL].match(/%s/g) || []).length,
@@ -117,7 +117,7 @@ check('the shared port row label', () => {
 });
 
 check('no source reads a retired key', () => {
-	const roots = [`${PLUS}/windows`, `${PLUS}/macos`, `${PLUS}/linux`, `${PLUS}/_shared`];
+	const roots = [`${PLUS}/windows`, `${PLUS}/macos`, `${PLUS}/linux`, `${PLUS}/common`];
 	const hits = [];
 	const skipped = (name) => ['node_modules', 'locales', '.git'].includes(name);
 	for (const file of roots.flatMap((dir) => filesUnder(path.join(ROOT, dir), skipped))) {

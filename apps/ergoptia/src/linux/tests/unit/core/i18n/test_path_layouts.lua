@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: Locale Files Resolve In Every Shipped Layout
 --- DESCRIPTION:
---- core/i18n/engine/locale.lua used to find _shared/core/i18n/data/locales by cutting three levels
+--- core/i18n/engine/locale.lua used to find common/core/i18n/data/locales by cutting three levels
 --- off its OWN chunk name. The test runner loads it through an absolute
 --- checkout path, where that happens to work, so the suite was green while:
 ---   - the .deb and .rpm (/usr/lib/ergopti/infra/locale.lua) read
----     /usr/lib/_shared/core/i18n/data/locales — a directory no package owns;
+---     /usr/lib/common/core/i18n/data/locales — a directory no package owns;
 ---   - a checkout launch ("./core/i18n/engine/locale.lua") read nothing at all.
 --- Every lookup then returned its raw key: the tray menu said
 --- "menu.global.reload" and the first-run notification its key names.

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/edits.lua
+--- common/dictionary/engine/words/edits.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Words A Mistake Away (Shared)

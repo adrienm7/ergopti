@@ -7,11 +7,11 @@
  * Generates `@ergopti/editor _generated/layer_editor/layer_data.js`, everything the
  * navigation layer editor page knows about keys and actions, from the shared
  * layer sources:
- *   - _shared/layouts/data/keycodes/physical_keys.json (codes, kinds, geometry);
- *   - _shared/layouts/data/keycodes/keyboard_forms.json (the JIS and ABNT boards);
- *   - _shared/layouts/data/layer_actions.toml (actions, groups, OS availability);
- *   - _shared/layouts/data/layers.recommended.toml (Ergopti's recommended layer);
- *   - _shared/tap_hold/data/defaults.toml (the layers a hold key can enter).
+ *   - common/layouts/data/keycodes/physical_keys.json (codes, kinds, geometry);
+ *   - common/layouts/data/keycodes/keyboard_forms.json (the JIS and ABNT boards);
+ *   - common/layouts/data/layer_actions.toml (actions, groups, OS availability);
+ *   - common/layouts/data/layers.recommended.toml (Ergopti's recommended layer);
+ *   - common/tap_hold/data/defaults.toml (the layers a hold key can enter).
  *
  * FEATURES & RATIONALE:
  * 1. One answer for availability: whether an action, a modifier, a parameter
@@ -19,7 +19,7 @@
  *    (tools/lib/layouts/keymap-layers.cjs) with a one-binding probe file, so the page
  *    offers exactly what the drivers' loaders accept and states the vocabulary's
  *    reason for what they refuse.
- * 2. Classic script: `_shared/ui/*` pages load plain `<script src>` tags, and
+ * 2. Classic script: `common/ui/*` pages load plain `<script src>` tags, and
  *    the Linux and macOS hosts inline them, so the data is a top-level const
  *    the page scripts read, not a module or a fetch.
  * 3. Labels are locale keys: a catalogue action reuses its sg_actions.<id>

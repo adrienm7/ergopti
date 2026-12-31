@@ -92,7 +92,7 @@ _LLM_Menu_ConfigBlockReason() => ""
 ; The brands come from the shared backends.json itself, not a copy: a hand-kept
 ; table here missed the MTPLX backend the payload lists, and every catalogue
 ; test then failed on its absent brand.
-LLM_GetBackendBrands() => JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\ai\data\backends.json", "UTF-8"))["backends"]
+LLM_GetBackendBrands() => JsonParse(FileRead(A_ScriptDir . "\..\..\common\ai\data\backends.json", "UTF-8"))["backends"]
 
 ; Minimal WebView2 stand-in so the class reference in the (never-called here)
 ; ShowWeb path loads. The tests never create a webview.
@@ -119,7 +119,7 @@ SetTimer(_LlmMbWatchdog, -60000)
 ; shared timing registry; _SharedDir above is a stub folder for the catalogue.
 #Include ../core/text/engine/toml/helpers.ahk
 #Include ../core/timing/engine/config.ahk
-TimingsLoadShared(A_ScriptDir . "\..\..\_shared")
+TimingsLoadShared(A_ScriptDir . "\..\..\common")
 
 
 

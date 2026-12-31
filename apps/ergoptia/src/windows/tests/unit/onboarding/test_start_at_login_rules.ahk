@@ -189,9 +189,9 @@ Test("startup rules: the user's shortcut is kept, a created one names its folder
 _SALR_Checkout(Folder) {
 	Sources := _SALG_Sources()
 	DirCreate(Folder . "\windows\core\lifecycle\engine")
-	DirCreate(Folder . "\_shared\updater\data")
+	DirCreate(Folder . "\common\updater\data")
 	FileAppend(Sources["bundle"], Folder . "\windows\core\lifecycle\engine\bundle.ahk", "UTF-8")
-	FileAppend(Sources["defaults"], Folder . "\_shared\updater\data\defaults.json", "UTF-8")
+	FileAppend(Sources["defaults"], Folder . "\common\updater\data\defaults.json", "UTF-8")
 	Script := Folder . "\windows\" . Identifiers.App.AHK
 	FileAppend(Sources["entry"], Script, "UTF-8")
 	return Script

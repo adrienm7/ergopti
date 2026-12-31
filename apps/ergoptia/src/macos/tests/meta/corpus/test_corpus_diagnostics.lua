@@ -6,20 +6,20 @@
 --- Replays the shared diagnostics corpora against the shared Lua modules the
 --- macOS driver runs, so this port and the AHK one are held to the same
 --- golden vectors:
---- 1. _shared/tests/corpus/healthcheck/errors_tail_vectors.json through
+--- 1. common/tests/corpus/healthcheck/errors_tail_vectors.json through
 ---    healthcheck.snapshot.parse_errors_tail (the window's recent issues).
---- 2. _shared/tests/corpus/diagnostics/issue_link_vectors.json through
+--- 2. common/tests/corpus/diagnostics/issue_link_vectors.json through
 ---    diagnostics.issue_link (the prefilled GitHub issue URL and the pasted report).
---- 3. _shared/tests/corpus/diagnostics/redaction_vectors.json through
+--- 3. common/tests/corpus/diagnostics/redaction_vectors.json through
 ---    diagnostics.redact with the rules of
----    _shared/diagnostics/data/redaction.json (what leaves the machine).
---- 4. _shared/tests/corpus/diagnostics/issue_report_vectors.json through
+---    common/diagnostics/data/redaction.json (what leaves the machine).
+--- 4. common/tests/corpus/diagnostics/issue_report_vectors.json through
 ---    diagnostics.issue_report (the bug report text).
---- 5. _shared/tests/corpus/healthcheck/action_vectors.json through
+--- 5. common/tests/corpus/healthcheck/action_vectors.json through
 ---    healthcheck.actions (what the diagnostics page may ask its host to do).
---- 6. _shared/tests/corpus/diagnostics/error_policy_vectors.json through
+--- 6. common/tests/corpus/diagnostics/error_policy_vectors.json through
 ---    diagnostics.error_policy (when a logged ERROR opens the error window).
---- 7. _shared/tests/corpus/diagnostics/error_report_vectors.json through
+--- 7. common/tests/corpus/diagnostics/error_report_vectors.json through
 ---    diagnostics.error_report (the report the error window shows and sends).
 --- Each corpus fails loudly when unreadable or empty: a replay over zero
 --- vectors would report success while checking nothing.
@@ -29,7 +29,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 --- Reads and decodes one shared corpus.
---- @param rel string Path under _shared/.
+--- @param rel string Path under common/.
 --- @return table
 local function read_corpus(rel)
 	local path = helpers.shared(rel)

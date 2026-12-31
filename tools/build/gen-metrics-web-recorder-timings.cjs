@@ -5,7 +5,7 @@
  * MODULE: Web Recorder Timings Generator
  * DESCRIPTION:
  * Writes {packages}/services/metrics/_generated/web/recorder_timings.js: the
- * [keystats] timings of _shared/core/timing/data/constants.toml that the web
+ * [keystats] timings of common/core/timing/data/constants.toml that the web
  * typing recorder (recorder.js) reads, as an ES module a browser
  * imports. A page cannot read TOML cheaply, and copying the values into the
  * recorder would let the web simulation drift from the drivers.

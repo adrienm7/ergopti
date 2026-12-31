@@ -11,7 +11,7 @@
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver_root = assert(source:match("^(.*)/tests/fixtures/core/native_event_loop_sleep_receipts%.lua$"))
 package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;"
-	.. driver_root .. "/../_shared/?.lua;" .. driver_root .. "/../_shared/?/init.lua;" .. package.path
+	.. driver_root .. "/../common/?.lua;" .. driver_root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here). The
 -- loop names sleep by its resolved path, never through PATH, so a controlled
 -- case swaps that one answer for its private executable.

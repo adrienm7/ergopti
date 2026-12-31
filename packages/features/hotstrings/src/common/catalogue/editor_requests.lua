@@ -1,10 +1,10 @@
---- _shared/hotstrings/engine/catalogue/editor_requests.lua
+--- common/hotstrings/engine/catalogue/editor_requests.lua
 
 --- ==============================================================================
 --- MODULE: Personal Hotstring Editor Requests (Shared)
 --- DESCRIPTION:
 --- The macOS and Linux answer to what the personal hotstring editor
---- (_shared/ui/hotstring_editor, bridge hsEditor) asks its host for beyond its
+--- (common/ui/hotstring_editor, bridge hsEditor) asks its host for beyond its
 --- own data: the clipboard text for a new hotstring, an export saved where the
 --- user chooses, and the editor's own file.
 ---

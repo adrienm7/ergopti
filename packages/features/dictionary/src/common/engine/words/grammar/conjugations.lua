@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/grammar/conjugations.lua
+--- common/dictionary/engine/words/grammar/conjugations.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, A Verb And Its Subject (Shared)

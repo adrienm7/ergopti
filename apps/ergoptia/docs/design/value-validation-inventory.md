@@ -8,7 +8,7 @@ pages read, taken on 2026-11-13 for the TODO item « One validation contract for
 user-entered value ». It records what each place checks today, so the migration to the
 shared schema can be followed family by family. Paths are relative to
 `apps/ergoptia/` (`W/` = `windows/`, `M/` = `macos/`, `L/` = `linux/`,
-`S/` = `_shared/`); line numbers are those of `dev` at 2026-11-13 22:30 Paris.
+`S/` = `common/`); line numbers are those of `dev` at 2026-11-13 22:30 Paris.
 
 ## The contract
 

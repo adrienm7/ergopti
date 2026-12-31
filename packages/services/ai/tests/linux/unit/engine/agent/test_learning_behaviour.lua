@@ -27,7 +27,7 @@ local function write(path, text)
 end
 
 local function config()
-	return assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../_shared/ai/data/agent.json"))))
+	return assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../common/ai/data/agent.json"))))
 end
 
 --- The threshold the shipped rule gives after one decision from `before`.

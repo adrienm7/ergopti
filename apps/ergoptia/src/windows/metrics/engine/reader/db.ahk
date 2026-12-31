@@ -70,7 +70,7 @@ class KLReadConst {
 ; ================================
 
 ; Resolve the canonical schema.sql path. The shared schema lives at
-; `apps/ergoptia/src/_shared/metrics/data/db/schema.sql`; _StaticDir already
+; `apps/ergoptia/src/common/metrics/data/db/schema.sql`; _StaticDir already
 ; resolves to the right root in both dev and compiled modes.
 KLR_ResolveSchemaPath() {
 		global _SharedDir
@@ -137,7 +137,7 @@ KLR_LoadPurgeSchema(db) {
 ; The utc_offset_min migration's shape, read from the shared schema: every raw
 ; events_* table of schema.sql carries the column, last, with one definition
 ; (maintainer decision KMD-1; the same statements as
-; _shared/metrics/engine/utc_offset_column.lua).
+; common/metrics/engine/utc_offset_column.lua).
 ; @returns {Map} tables {Array} and definition {String}; throws on a schema
 ;   that does not spell them.
 KLR_UtcOffsetShape() {

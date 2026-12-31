@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: User Workflow Store, Runner and Owner (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/shortcuts/engine/workflows/store.lua,
+; The AutoHotkey port of common/shortcuts/engine/workflows/store.lua,
 ; runner.lua and owner.lua: workflows.json and workflow_approvals.json in the
 ; config folder, each checked by the model; the run of one workflow at a time
 ; with the registry deadline of every effect; and the owner the run_workflow

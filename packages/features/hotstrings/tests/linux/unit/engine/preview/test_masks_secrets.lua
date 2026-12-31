@@ -19,7 +19,7 @@
 --- Four hand-written lists is four chances for one to drift, and the drift is
 --- silent in the worst direction: a field that stops being classified as a
 --- secret does not error, it starts being shown. So the answer lives in
---- _shared/hotstrings/data/personal_info/fields.toml and the vectors below are the
+--- common/hotstrings/data/personal_info/fields.toml and the vectors below are the
 --- shared corpus, replayed unmodified.
 ---
 --- WHY THE PHONE NUMBER IS A TEST CASE AND NOT AN OMISSION:
@@ -36,10 +36,10 @@ local Mask = helpers.load_module("hotstrings.engine.personal_info.mask")
 --- @return table
 local function corpus()
 	local root = helpers.driver_root and helpers.driver_root() or "."
-	local path = root .. "/../_shared/tests/corpus/personal_info/mask_vectors.json"
+	local path = root .. "/../common/tests/corpus/personal_info/mask_vectors.json"
 	local fh = io.open(path, "r")
 	if not fh then
-		fh = io.open("../_shared/tests/corpus/personal_info/mask_vectors.json", "r")
+		fh = io.open("../common/tests/corpus/personal_info/mask_vectors.json", "r")
 	end
 	helpers.assert_true(fh ~= nil,
 		"the shared corpus must be readable — a masking test that cannot find its "
@@ -219,7 +219,7 @@ end)
 
 --- The bubble must read identically on all three drivers, and that is a claim
 --- about output, not about intent — macOS and Linux render it in Lua, Windows in
---- AutoHotkey. _shared/hotstrings/data/personal_info/preview_vectors.toml is where the
+--- AutoHotkey. common/hotstrings/data/personal_info/preview_vectors.toml is where the
 --- answer lives; this driver proves it satisfies it, and the other two are held
 --- to the same file rather than to a description of it.
 ---

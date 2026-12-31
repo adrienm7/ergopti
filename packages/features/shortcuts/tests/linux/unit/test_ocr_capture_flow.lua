@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: OCR Capture Shared Flow (Linux)
 --- DESCRIPTION:
---- The answers of _shared/shortcuts/engine/ocr_capture.lua: the clipboard text
+--- The answers of common/shortcuts/engine/ocr_capture.lua: the clipboard text
 --- of the words read, the one outcome of each run with its notice and log
 --- line, and the owner that admits one run at a time.
 --- ==============================================================================

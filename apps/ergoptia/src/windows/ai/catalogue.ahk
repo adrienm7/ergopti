@@ -21,7 +21,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../_shared/ai/data/display_policy.ahk
+#Include ../../common/ai/data/display_policy.ahk
 #Include ../_generated/llm_profiles_data.ahk
 #Include engine/api/remote_formats.ahk
 #Include engine/settings/profiles.ahk

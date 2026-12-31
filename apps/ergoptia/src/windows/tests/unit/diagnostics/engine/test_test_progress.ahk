@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Test Progress Line
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/diagnostics/test_progress_vectors.json against
+; Replays common/tests/corpus/diagnostics/test_progress_vectors.json against
 ; the AutoHotkey twin of the shared progress line (macOS and Linux replay the
 ; same file), then checks the input probes use it: the SendEvent/SendInput
 ; check announced « about 10 s » and showed nothing until its result
@@ -19,7 +19,7 @@
 
 ; The shared vectors.
 _TPR_Corpus() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\diagnostics\test_progress_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\diagnostics\test_progress_vectors.json"
 	return JsonParse(FileRead(Path, "UTF-8"))
 }
 

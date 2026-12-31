@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/delay_rules.lua
+--- common/hotstrings/engine/matcher/delay_rules.lua
 
 --- ==============================================================================
 --- MODULE: The Delays Between Two Keys (shared)

@@ -318,7 +318,7 @@ final class OwnedLogDirectoryTests: XCTestCase {
 
 	private static let localesDirectory = URL(fileURLWithPath: #filePath)
 		.deletingLastPathComponent()
-		.appendingPathComponent("../../../../_shared/core/i18n/data/locales")
+		.appendingPathComponent("../../../../common/core/i18n/data/locales")
 		.standardizedFileURL.path
 
 	private func makeRoot() throws -> URL {

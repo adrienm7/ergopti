@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Diagnostics Configuration Reducer Tests (Windows / AHK)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/healthcheck/configuration_vectors.json through
+; Replays common/tests/corpus/healthcheck/configuration_vectors.json through
 ; HealthCheck_ConfigurationRows, the AHK port of healthcheck.configuration:
 ; booleans, numbers and manifest enum values are exact, every other string keeps
 ; only its length, every list only its item count, and a key the manifest does

@@ -4,9 +4,9 @@
 ; MODULE: Managed Ollama Uninstall
 ; DESCRIPTION:
 ; Uninstalls the Ollama Ergopti installed (OLL-11 of the 2026-11-20 managed
-; Ollama campaign). The sequence ports _shared/ai/engine/ollama/
+; Ollama campaign). The sequence ports common/ai/engine/ollama/
 ; runtime_uninstall.lua, which macOS and Linux run, and replays the same
-; vectors (_shared/tests/corpus/llm/ollama_uninstall_vectors.json): nothing is
+; vectors (common/tests/corpus/llm/ollama_uninstall_vectors.json): nothing is
 ; removed while a download or an installation runs; the models go first,
 ; through the running daemon, only when the user chose so; then the daemon
 ; stops; then the managed root goes, its models folder kept unless removed.

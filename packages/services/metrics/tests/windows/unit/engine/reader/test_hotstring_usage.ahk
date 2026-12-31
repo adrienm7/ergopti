@@ -8,7 +8,7 @@
 ; ==============================================================================
 
 _KHU_Vectors() {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\metrics\hotstring_usage_vectors.json", "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\metrics\hotstring_usage_vectors.json", "UTF-8"))
 }
 
 ; Opens a trigger as a vault opens its envelopes.

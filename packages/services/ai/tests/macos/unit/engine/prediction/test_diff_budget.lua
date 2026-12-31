@@ -16,7 +16,7 @@ local function bounded(full, corrected)
 end
 
 -- The longest word the shared parser resource policy admits on every driver
--- (_shared/ai/data/parser_limits.json: (n + 1)^2 grid cells).
+-- (common/ai/data/parser_limits.json: (n + 1)^2 grid cells).
 local LONG_WORD = 500
 
 helpers.describe("prediction diff is bounded", function()

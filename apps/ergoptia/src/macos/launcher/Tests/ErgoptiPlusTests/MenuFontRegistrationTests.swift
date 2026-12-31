@@ -38,7 +38,7 @@ final class MenuFontRegistrationTests: XCTestCase {
 		)
 		XCTAssertEqual(
 			directory.path,
-			"/Applications/Any.app/Contents/Resources/apps/ergoptia/src/_shared/ui/fonts"
+			"/Applications/Any.app/Contents/Resources/apps/ergoptia/src/common/ui/fonts"
 		)
 	}
 

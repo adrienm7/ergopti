@@ -5,7 +5,7 @@
  * MODULE: API Model-Extras And Thinking-Off Single-Source Guard
  * DESCRIPTION:
  * Per-model body fields live in exactly ONE place —
- * _shared/ai/data/api_providers.json: providers.<id>.model_extras, and
+ * common/ai/data/api_providers.json: providers.<id>.model_extras, and
  * providers.<id>.thinking_dialect, how each provider carries the reasoning
  * controls of the model families of thinking_off.json (e.g.
  * reasoning_effort:none for the qwen3 family, which covers Cerebras'

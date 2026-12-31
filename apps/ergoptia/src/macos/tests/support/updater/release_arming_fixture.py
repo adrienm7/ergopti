@@ -163,7 +163,7 @@ def run_case(driver, temporary, mode, lua):
                     lua,
                     "-",
                     str(driver),
-                    str(driver.parent / "_shared"),
+                    str(driver.parent / "common"),
                     str(app),
                     str(staged),
                     str(parent.pid),

@@ -8,7 +8,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The shortcut's rule is the one of the Linux driver
----    (_shared/hotstrings/engine/catalogue/selected_text.lua).
+---    (common/hotstrings/engine/catalogue/selected_text.lua).
 --- 2. The driver's boot registers it with ui/window_toggle, which knows no page.
 --- ==============================================================================
 

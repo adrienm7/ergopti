@@ -26,7 +26,7 @@ local CaretFollow  = require("core.ui.ui.tooltip.caret_follow")
 local CategoryGlyph = require("hotstrings.engine.category_glyph")
 
 -- Corner arc radius for ALL tooltip rounding (single + stacked canvases). Read
--- from the shared cross-driver source (_shared/core/ui/data/tooltip/constants.toml → Config)
+-- from the shared cross-driver source (common/core/ui/data/tooltip/constants.toml → Config)
 -- so macOS and Windows round identically — never hardcode it here.
 local CORNER_RADIUS = Config.layout.corner_radius
 
@@ -257,7 +257,7 @@ end
 
 --- Generates a dark background color while injecting a slight tint hue if permitted.
 ---
---- The maths lives in _shared/core/ui/engine/tooltip/tint.lua and is shared with Linux.
+--- The math lives in common/core/ui/engine/tooltip/tint.lua and is shared with Linux.
 --- Keeping the hue while imposing one lightness and one saturation is what makes
 --- every category recognisable AND every panel equally readable — darkening each
 --- accent by a fixed amount instead produces visibly different brightnesses side
@@ -343,7 +343,7 @@ end
 --- docstring claimed to catch "any divergence in clamping or positioning". It
 --- pinned the clone; a divergence here was caught by nothing.
 ---
---- Mirrors _shared/core/ui/data/tooltip/layout.js resolvePosition + clampToScreen,
+--- Mirrors common/core/ui/data/tooltip/layout.js resolvePosition + clampToScreen,
 --- and the Windows _TooltipClampRect.
 --- @param anchor table|nil { type = "caret"|…, x, y, w, h }; nil = screen centre-bottom.
 --- @param canvas table { w, h } The canvas size in layout units.

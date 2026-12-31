@@ -5,7 +5,7 @@
  * MODULE: Wrap Symbol Catalogue Policy Gate
  * DESCRIPTION:
  * Pins the content policy of the shared wrap-selection catalogue
- * (_shared/keyboard/data/wrap_symbols/wrap_symbols.json), which every driver
+ * (common/keyboard/data/wrap_symbols/wrap_symbols.json), which every driver
  * renders and wraps with, as the maintainer approved it on 2026-12-20:
  *   1. Eight groups in order, each with its exact pairs.
  *   2. default_enabled is declared once per group, true only for the

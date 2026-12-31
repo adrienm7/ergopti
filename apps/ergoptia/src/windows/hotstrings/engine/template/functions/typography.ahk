@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Typography
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/typography.lua:
+; The AutoHotkey reader of common/hotstrings/engine/template/typography.lua:
 ; quotation marks and French typography.
 ;
 ; FEATURES & RATIONALE:

@@ -46,7 +46,7 @@
 
 ; Resolve the dashboard assets folder for a given page key (« typing »
 ; or « apps »). The dashboards live under
-; ``<repo>/apps/ergoptia/src/_shared/ui/metrics_<key>/``.
+; ``<repo>/apps/ergoptia/src/common/ui/metrics_<key>/``.
 KLPF_AssetsDir(which) {
 		global _SharedDir
 		base := _SharedDir . "\ui\metrics_" . which . "\"

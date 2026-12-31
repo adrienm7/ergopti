@@ -8,7 +8,7 @@
 --- symbol, true or false for a pair the user switched; an absent symbol follows
 --- the catalogue's enabled_by_default) and the pairs the user added
 --- (`shortcuts.wrap_symbols.custom`). macOS keeps the same section, through the
---- same shared projection and publication rows (_shared/menu/wrap_preferences).
+--- same shared projection and publication rows (common/menu/wrap_preferences).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Same store as macOS, so a config.toml carried between the two keeps its

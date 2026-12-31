@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/studio_hotstrings.lua
+--- common/hotstrings/engine/studio_hotstrings.lua
 
 --- ==============================================================================
 --- MODULE: Studio Hotstrings (Shared)
@@ -51,7 +51,7 @@ local STAR_KEY = "star"
 -- ===================================
 -- ===================================
 
---- The most section ids one request may name (_shared/hotstrings/data/studio_hotstrings.json).
+--- The most section ids one request may name (common/hotstrings/data/studio_hotstrings.json).
 --- @param read_shared function The driver's reader: read_shared(relative) -> text or nil, absolute path.
 --- @return integer max_sections
 local function max_candidates(read_shared)

@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Diversity Temperature Corpus (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/temperature_vectors.json through the shared
---- algorithm (_shared/ai/engine/policy/temperature.lua), then proves the macOS backends'
+--- Replays common/tests/corpus/llm/temperature_vectors.json through the shared
+--- algorithm (common/ai/engine/policy/temperature.lua), then proves the macOS backends'
 --- entry point, ApiCommon.get_diversity_temperature, answers what the shared
 --- algorithm answers for the shipped inference.json policy.
 ---
@@ -26,7 +26,7 @@ local Temperature = require("ai.engine.policy.temperature")
 local TOLERANCE = 1e-9
 
 --- Reads and decodes one shared file.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table decoded
 local function read_json(relative)
 	local fh = assert(io.open(helpers.shared(relative), "r"), "cannot open " .. relative)

@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local POSIX = package.config:sub(1, 1) == "/"
-local DATA = "/_shared/core/network/data/"
+local DATA = "/common/core/network/data/"
 
 local OVERRIDE = '{"schema_version":1,"storage_key":"network.proxy_override","default":"","direct":"direct"}'
 

@@ -10,7 +10,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Launcher authority: the developer launcher sets the variable named by
-;    dev_source.environment in _shared/core/text/data/identifiers.json (the one the macOS
+;    dev_source.environment in common/core/text/data/identifiers.json (the one the macOS
 ;    and Linux developer runs use). A compiled build ignores it: its includes
 ;    are embedded, so a source edit cannot reach it.
 ; 2. Exact match: the root must name the clone this script runs from. A root
@@ -33,7 +33,7 @@
 ;    (index.lock, a merge, cherry-pick, revert or rebase marker in the gitdir).
 ;    A fast-forward that moved 651 files once reloaded on the first file that
 ;    settled, and the successor booted from a half-updated tree. The policy is
-;    the macOS and Linux one (_shared/core/lifecycle/engine/reload/gate.lua),
+;    the macOS and Linux one (common/core/lifecycle/engine/reload/gate.lua),
 ;    pinned by tools/test/test-reload-gate-single-source.cjs. The hold never
 ;    expires: it is the safe side, and a stale index.lock is reported.
 ; 6. Same configuration: boot.ahk reads the installed build's paths.toml in a
@@ -69,7 +69,7 @@ global _DevSourceWatcher := 0
 ; ==================================
 
 ; The developer variable's name, read from the shared identifiers.
-; @param SharedDir {String} The _shared folder.
+; @param SharedDir {String} The common folder.
 ; @returns {String}
 DevSource_EnvironmentName(SharedDir) {
 	Data := JsonParse(FileRead(SharedDir . "\core\text\data\identifiers.json", "UTF-8"))
@@ -154,7 +154,7 @@ DevSource_DeriveRoot(ScriptDir) {
 	if (FileExist(Root . "\.git") == "")
 		return ""
 	; The repository's own tree, a file and not a folder of that name.
-	Attributes := FileExist(Root . "\apps\ergoptia\src\_shared\core\text\data\identifiers.json")
+	Attributes := FileExist(Root . "\apps\ergoptia\src\common\core\text\data\identifiers.json")
 	if (Attributes == "" || InStr(Attributes, "D"))
 		return ""
 	return Root

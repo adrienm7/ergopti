@@ -2,7 +2,7 @@
 
 --- ==============================================================================
 --- BRIDGE HANDLER: Action Picker
---- Handles JS→Lua messages from _shared/ui/action_picker/.
+--- Handles JS→Lua messages from common/ui/action_picker/.
 --- Bridge name: "action_picker_bridge"
 ---
 --- THE PROTOCOL THIS SPEAKS IS THE PAGE'S, NOT AN INVENTED ONE.

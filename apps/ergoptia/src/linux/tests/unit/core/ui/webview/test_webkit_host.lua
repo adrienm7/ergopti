@@ -30,8 +30,8 @@ local function exact_bridge_registry(names)
 end
 
 -- Resolve the driver root so we can test path resolution against real directories.
--- helpers.driver_root() returns .../linux; the _shared/ui/ dir is at
--- the app folder's _shared/ui/, relative to the linux driver.
+-- helpers.driver_root() returns .../linux; the common/ui/ dir is at
+-- the app folder's common/ui/, relative to the linux driver.
 local DRIVER_ROOT = helpers.driver_root()
 
 helpers.describe("core.ui.ui.webkit_host", function()
@@ -141,18 +141,18 @@ helpers.describe("core.ui.ui.webkit_host", function()
   -- ==========================================================================
 
   helpers.describe("resolve_ui_root()", function()
-    helpers.it("resolves _shared/ui/ from the driver root", function()
+    helpers.it("resolves common/ui/ from the driver root", function()
       local ui_root = WH.resolve_ui_root(DRIVER_ROOT)
       helpers.assert_true(ui_root ~= "", "resolves to non-empty path")
-      helpers.assert_true(ui_root:find("_shared/ui"), "contains _shared/ui")
+      helpers.assert_true(ui_root:find("common/ui"), "contains common/ui")
       -- Verify it's a real directory (contains host_bridge.js)
-      helpers.assert_true(ui_root:match("_shared/ui$") ~= nil, "ends with _shared/ui")
+      helpers.assert_true(ui_root:match("common/ui$") ~= nil, "ends with common/ui")
     end)
 
 		helpers.it("preserves native path bytes after successful probes (webview-native-path)", function()
 			local driver = '/tmp/ergopti\\checkout/linux'
-			local ui = driver .. "/../_shared/ui"
-			local locales = driver .. "/../_shared/core/i18n/data/locales"
+			local ui = driver .. "/../common/ui"
+			local locales = driver .. "/../common/core/i18n/data/locales"
 			local reader = require("core.fs.engine.regular_file_reader")
 			local original_open = reader.open_source
 			reader.open_source = function(path)
@@ -208,10 +208,10 @@ helpers.describe("core.ui.ui.webkit_host", function()
   end)
 
   helpers.describe("resolve_locales_dir()", function()
-    helpers.it("resolves _shared/core/i18n/data/locales/ from the driver root", function()
+    helpers.it("resolves common/core/i18n/data/locales/ from the driver root", function()
       local dir = WH.resolve_locales_dir(DRIVER_ROOT)
       helpers.assert_true(dir ~= "", "resolves to non-empty path")
-      helpers.assert_true(dir:find("_shared/core/i18n/data/locales"), "contains expected path")
+      helpers.assert_true(dir:find("common/core/i18n/data/locales"), "contains expected path")
     end)
   end)
 
@@ -432,9 +432,9 @@ helpers.describe("core.ui.ui.webkit_host", function()
   -- ==========================================================================
 
   helpers.describe("build_app_html()", function()
-    helpers.it("returns error HTML when _shared/ui/ not found", function()
+    helpers.it("returns error HTML when common/ui/ not found", function()
       local html = WH.build_app_html("/nonexistent", "action_picker", "fr")
-      helpers.assert_true(html:find("_shared/ui/ not found"), "correct error message")
+      helpers.assert_true(html:find("common/ui/ not found"), "correct error message")
     end)
 
     helpers.it("returns error HTML for nonexistent app", function()

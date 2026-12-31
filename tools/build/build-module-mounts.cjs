@@ -5,7 +5,7 @@
  * MODULE: Module Mounts
  * DESCRIPTION:
  * A package under packages/ can hold code the app tree still serves from its
- * old folder: the three WebView hosts open pages under _shared/ui, inline or
+ * old folder: the three WebView hosts open pages under common/ui, inline or
  * serve their scripts by relative path, the release ships that tree, and the
  * site publishes it (restructure plan section 9.12). manifest/paths.json lists
  * these places in `mounts`: each `to` folder receives an exact copy of the

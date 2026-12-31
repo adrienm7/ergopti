@@ -173,7 +173,7 @@ const EXPECTED_DATA =
 const EXPECTED_RULES =
 	header(OUT_RULES, [P.typing]) +
 	'// The analyzer twin of the drivers rules, its source text verbatim.\n' +
-	'// isHotstringWordChar: _shared/core/text/engine/utils_core.lua\n' +
+	'// isHotstringWordChar: common/core/text/engine/utils_core.lua\n' +
 	'// is_hotstring_word_char. layoutMagicChar: magic_key_rules.lua layout_default.\n\n' +
 	"const QUOTE_WORD_BOUNDARIES = new Set(['\\u00A0', '\\u0061', '\\u202F']);\n\n" +
 	'/** @type {(char: string|null|undefined) => boolean} */\n' +

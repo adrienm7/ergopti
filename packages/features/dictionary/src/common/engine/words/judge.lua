@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/judge.lua
+--- common/dictionary/engine/words/judge.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Whether To Change A Word (Shared)

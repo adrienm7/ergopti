@@ -11,18 +11,18 @@ from types import ModuleType
 
 OWNER_PATH = "tools/diagnostics/number_row_current_test_causal.py"
 NETWORK_PATH = "tools/diagnostics/number_row_current_network_causal.py"
-NETWORK_SHA = "3db62ff3b38321ec47d56262530ea9c493882fcdab4e28b64c7b883f82191274"
+NETWORK_SHA = "29bb6080edc4b28004fd55b5156c932bc71860ac2af38ec865fd85562be09b7f"
 TEST_PATH = (
     "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
 )
 # Independently reviewed fixture v3 (maintainer review, 2026-11-21); neither a
 # transcript nor an approval may select another test image or move the
 # permitted causal assertion.
-CURRENT_TEST_SHA = "769b8165854f4dd4d7b854385adca1f273c5d3149f5fbdece4b524fd7d9d64ca"
+CURRENT_TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2"
 CURRENT_TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
 CURRENT_ASSERTION_LINE = 339
 ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
-ROSTER_SHA = "0c4ffdec63b8e39830ab482a527432db9ef95abb92a673b20b2904878864e86e"
+ROSTER_SHA = "7c4e4e3acce1c0509f8579c544ad15281be24c7317ba7cc7066a25e483ced04a"
 LAUNCHER = "apps/ergoptia/src/macos/launcher/"
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",
@@ -36,7 +36,7 @@ CONTROL_INPUTS = {
     # retired release exceptions were read from.
     ".github/ci/dev_release_qualification_exceptions.json": "qualification-policy",
     ".github/ci/stable_release_qualification_exception.json": "qualification-policy",
-    "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json": (
+    "apps/ergoptia/src/common/tests/corpus/layouts/number_row_levels.json": (
         "selected-test-runtime-fixture"
     ),
 }

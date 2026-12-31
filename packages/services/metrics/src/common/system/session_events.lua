@@ -1,4 +1,4 @@
---- _shared/metrics/engine/system/session_events.lua
+--- common/metrics/engine/system/session_events.lua
 
 --- ==============================================================================
 --- MODULE: Typing Session Events (Shared)

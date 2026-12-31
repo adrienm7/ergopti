@@ -1,9 +1,9 @@
-﻿; _shared/ai/data/local_server_fingerprint.ahk
+﻿; common/ai/data/local_server_fingerprint.ahk
 
 ; ==============================================================================
 ; MODULE: Local Server Fingerprint
 ; DESCRIPTION:
-; AHK twin of _shared/ai/engine/local_servers/fingerprint.lua. Two catalogue rows may
+; AHK twin of common/ai/engine/local_servers/fingerprint.lua. Two catalogue rows may
 ; share a default address (oMLX and vLLM on 8000); the OpenAI models listing has
 ; the same shape for both, but each project fills a field of its model objects
 ; with its own value. This reads those declared values and decides which row of a

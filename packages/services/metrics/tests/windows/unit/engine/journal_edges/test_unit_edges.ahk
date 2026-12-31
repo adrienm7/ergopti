@@ -26,7 +26,7 @@ _KUE_Declare(Device, Unit := "utf16") {
 ; An open store holding these rows.
 _KUE_Run(Body, Home) {
 	global _SharedDir
-	Saved := _SharedDir, _SharedDir := A_ScriptDir . "\..\..\_shared"
+	Saved := _SharedDir, _SharedDir := A_ScriptDir . "\..\..\common"
 	Db := SQLite_Open(":memory:")
 	try {
 		AssertTrue(KLR_LoadSchema(Db) && KLR_EnsureTypingProjectionTable(Db))

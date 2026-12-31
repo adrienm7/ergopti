@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Selection Translation Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/translate_vectors.json through the shared
---- translation helpers (_shared/ai/engine/prediction/translate.lua), which macOS and Linux
+--- Replays common/tests/corpus/llm/translate_vectors.json through the shared
+--- translation helpers (common/ai/engine/prediction/translate.lua), which macOS and Linux
 --- use and the AutoHotkey port replays too: the binding parameter, the target
 --- language it resolves to, the prompt, the user turn and the answer reading.
 --- ==============================================================================

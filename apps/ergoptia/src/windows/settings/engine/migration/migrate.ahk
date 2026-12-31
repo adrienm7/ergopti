@@ -6,8 +6,8 @@
 ; Versions config.toml at boot, before anything applies or saves it. It reads
 ; ``[_meta] schema_version``, runs the shared registry's steps for the ``ahk``
 ; driver in order, and publishes the migrated file once, after a verified
-; byte-exact backup. The Windows counterpart of _shared/settings/engine/migration/migrate.lua;
-; the registry is _shared/settings/data/config_schema/migrations.toml and the decision
+; byte-exact backup. The Windows counterpart of common/settings/engine/migration/migrate.lua;
+; the registry is common/settings/data/config_schema/migrations.toml and the decision
 ; record docs/adr/009-config-versioning.md.
 ;
 ; FEATURES & RATIONALE:
@@ -15,9 +15,9 @@
 ;    step is a list of ops from a closed set (rename, rename_prefix,
 ;    move_section, merge_into, map_value, wrap_value, rebuild_map, encode_value, delete,
 ;    delete_when, set_if_absent, set_if_absent_when, import_companion)
-;    and this file holds their only Windows semantics. The corpus under _shared/tests/corpus/config_migrations is
+;    and this file holds their only Windows semantics. The corpus under common/tests/corpus/config_migrations is
 ;    replayed here, by the Lua engine and by the JS reference, so the three
-;    cannot drift; _shared/tests/corpus/config_migration_registries pins which
+;    cannot drift; common/tests/corpus/config_migration_registries pins which
 ;    registries all three accept.
 ; 2. The loader's model. A section is a ``[header]`` path and a key one entry
 ;    inside it, exactly as the typed TOML parse returns them. Booleans stay
@@ -49,7 +49,7 @@
 ; ===========================
 ; ===========================
 
-; The shipped registry. Its path relative to _shared/ is pinned to the Lua
+; The shipped registry. Its path relative to common/ is pinned to the Lua
 ; engine's REGISTRY_PATH by tools/test/test-config-migrations.cjs. Constants
 ; live in function statics so no include order can leave them unset.
 ConfigMigrateRegistryPath() {

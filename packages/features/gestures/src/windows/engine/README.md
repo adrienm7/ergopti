@@ -4,7 +4,7 @@
 
 Maps user-configurable gesture slots (3-finger tap, 4-finger tap, left/right/up/down swipe) to actions. Each slot holds one action key read from the features manifest; a user-facing picker (`shortcuts/ui/action_picker/`) lets the user reassign slots without reloading. Also provides three always-available gestures: screenshot (GDI+ region capture), paste-plain (strips rich formatting), and left-button click-lock for drag gestures.
 
-## Ports used (`_shared/core/ports/`)
+## Ports used (`common/core/ports/`)
 
 | Port              | Usage                                                                 |
 | ----------------- | --------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ Maps user-configurable gesture slots (3-finger tap, 4-finger tap, left/right/up/
 | `TimerScheduler`  | Debounce timer for window-cycle focus events                          |
 | `WindowInfo`      | `WinGetList` / `WinActivate` for the window-cycle action              |
 
-## Shared data (`_shared/shortcuts/data/actions/`)
+## Shared data (`common/shortcuts/data/actions/`)
 
 `actions.toml` — catalogue of all assignable action identifiers. The driver never parses it: it loads `_generated/action_catalogue.ahk`, generated from it by `npm run codegen:action-catalogue`.
 

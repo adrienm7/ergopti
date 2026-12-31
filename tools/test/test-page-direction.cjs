@@ -5,7 +5,7 @@
  * MODULE: Shared Page Writing Direction Gate (PCK-22)
  * DESCRIPTION:
  * No app window set dir for Arabic or Hebrew: the text was translated and the
- * layout stayed left to right on the three drivers. _shared/ui/page_locale.js
+ * layout stayed left to right on the three drivers. common/ui/page_locale.js
  * now owns the root lang and dir. This gate checks that:
  * 1. every shared page loads ../page_locale.js in its head, right after
  *    a11y_prefs.js and so before its own scripts and i18n.js: the direction
@@ -28,8 +28,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
-const I18N_DATA = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/core/i18n/data');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const I18N_DATA = path.resolve(__dirname, '../../apps/ergoptia/src/common/core/i18n/data');
 const SCRIPT = path.join(UI, 'page_locale.js');
 
 // Hebrew, Arabic, Syriac, Thaana, NKo and their presentation forms.

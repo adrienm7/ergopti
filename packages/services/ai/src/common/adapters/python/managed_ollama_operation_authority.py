@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_ollama_operation_authority.py
+# common/ai/adapters/python/managed_ollama_operation_authority.py
 """Retain one original operation through immutable private handoff files."""
 
 import hashlib

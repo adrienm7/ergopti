@@ -4,8 +4,8 @@
 --- MODULE: Healthcheck
 --- DESCRIPTION:
 --- The diagnostics window of the Hammerspoon driver: a snapshot of the runtime
---- state in the version 2 shape of _shared/diagnostics/data/schema.json,
---- shown by the shared page _shared/ui/healthcheck/.
+--- state in the version 2 shape of common/diagnostics/data/schema.json,
+--- shown by the shared page common/ui/healthcheck/.
 ---
 --- This is the entry point: requiring "diagnostics.ui.healthcheck" returns the public API
 --- (run / show_window / config / event_tap_telemetry). The implementation is

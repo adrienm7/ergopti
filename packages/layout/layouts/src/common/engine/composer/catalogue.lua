@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/catalogue.lua
+--- common/layouts/engine/composer/catalogue.lua
 
 --- ==============================================================================
 --- MODULE: Layout Catalogue (Shared)
@@ -10,7 +10,7 @@
 --- it is the very file the index describes, the registry otherwise). The
 --- Windows driver applies the same rules in
 --- layouts/engine/keylayout/catalogue.ahk; both replay the shared
---- vectors of _shared/tests/corpus/layouts/catalogue_vectors.json.
+--- vectors of common/tests/corpus/layouts/catalogue_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. PURE Lua: no driver imports, no io/network/OS calls. Reading, writing,

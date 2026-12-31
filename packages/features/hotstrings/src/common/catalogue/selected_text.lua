@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/selected_text.lua
+--- common/hotstrings/engine/catalogue/selected_text.lua
 
 --- ==============================================================================
 --- MODULE: Selected Text of a New Hotstring (shared by macOS and Linux)

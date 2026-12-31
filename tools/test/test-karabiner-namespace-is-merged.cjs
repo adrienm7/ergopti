@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: The Karabiner and Gesture Action Namespaces Are One
  * DESCRIPTION:
- * macos/keyboard/data/actions.json and _shared/shortcuts/data/actions/actions.toml
+ * macos/keyboard/data/actions.json and common/shortcuts/data/actions/actions.toml
  * describe the same actions. Until 2026-08-03 they overlapped on 18 ids out of 73
  * and nothing compared them, so a feature could be reachable from a remapped key
  * and unreachable from a swipe with no symptom anywhere.
@@ -43,7 +43,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const KARABINER = appPath('macos', 'keyboard', 'data', 'actions.json');
 
 // Floors — a walk that collapses would find nothing missing and pass having

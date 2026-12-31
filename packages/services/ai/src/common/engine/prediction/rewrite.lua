@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/rewrite.lua
+--- common/ai/engine/prediction/rewrite.lua
 
 --- ==============================================================================
 --- MODULE: Rewrite Request Helpers — Shared Lua Implementation
@@ -22,7 +22,7 @@
 ---    (a few words) would truncate a rewritten sentence.
 ---
 --- The AutoHotkey port is windows/ai/engine/prediction/rewrite.ahk. Both are pinned by
---- _shared/tests/corpus/llm/rewrite_vectors.json.
+--- common/tests/corpus/llm/rewrite_vectors.json.
 --- ==============================================================================
 
 local M = {}

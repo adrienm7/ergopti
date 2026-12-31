@@ -33,10 +33,10 @@
 # tray checks clicked today.
 #
 # The branch, the report folder and the base config key are the field_report
-# names of apps/ergoptia/src/_shared/core/text/data/identifiers.json; the git steps are
+# names of apps/ergoptia/src/common/core/text/data/identifiers.json; the git steps are
 # the ones tools/dev/field-report/field-report-git.sh runs for the two shell collectors. The
 # logs folder and file names, the installed paths.toml and the default
-# configuration folder come from _shared/core/fs/data/paths/app_dirs.toml
+# configuration folder come from common/core/fs/data/paths/app_dirs.toml
 # ([logs.windows]: %LOCALAPPDATA%\<app folder>\logs, [config.windows]:
 # %LOCALAPPDATA%\<app folder>\paths.toml and %LOCALAPPDATA%\<app folder>\config).
 #
@@ -63,7 +63,7 @@
 #   token needs elevation); the console's and the UAC state are.
 # - The field run needs a developer driver of this clone already running
 #   (tools/dev/run-app/run-windows-dev.ps1): the collector asks it, through the shared
-#   protocol (_shared/diagnostics/data/field_run_protocol.json, diagnostics/engine/field_run/field_run.ahk), to
+#   protocol (common/diagnostics/data/field_run_protocol.json, diagnostics/engine/field_run/field_run.ahk), to
 #   run its steps (windows/diagnostics/data/field_run_steps.json: boot cost, network,
 #   composer, the two input probes after a notice asking not to type) without
 #   their windows, and copies the results. It never starts
@@ -128,7 +128,7 @@ function Log([string]$Message) { [Console]::Out.WriteLine("[field-report] $Messa
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { Fail 'This collector runs on Windows only.' }
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).ProviderPath.TrimEnd('\')
-$SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia', 'src', '_shared')
+$SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia', 'src', 'common')
 $Identifiers = Get-Content -Raw -Encoding UTF8 -LiteralPath (
 	[IO.Path]::Combine($SharedRoot, 'core', 'text', 'data', 'identifiers.json')) | ConvertFrom-Json
 if (-not $Identifiers.PSObject.Properties['field_report']) { Fail 'identifiers.json has no field_report group.' }

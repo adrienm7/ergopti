@@ -46,9 +46,9 @@ _WPMWidget_NeedTiming(Section, Key, Missing) {
 
 ; Builds scan code name → burst role from the canon's [typing_burst] and the
 ; physical-key registry, the index macOS and Linux build in
-; _shared/metrics/engine/wpm/typing_keys.lua. A key absent from it is text.
+; common/metrics/engine/wpm/typing_keys.lua. A key absent from it is text.
 ; @param Canon {Map} The parsed wpm_widget constants.
-; @param SharedRoot {String} The _shared folder (a test seam).
+; @param SharedRoot {String} The common folder (a test seam).
 ; @returns {Map}
 WPMWidget_TypingBurstIndex(Canon, SharedRoot := unset) {
 		global _SharedDir
@@ -178,7 +178,7 @@ WPMWidget_ShouldShow(TooltipUp, Now, LastInput, LastBreak, PointerEnds) {
 				&& !PointerEnds && !WPMWidget_BurstEnded(LastInput, LastBreak)
 }
 
-; Reads _shared/metrics/data/wpm_widget/constants.toml — the canon macOS and Linux
+; Reads common/metrics/data/wpm_widget/constants.toml — the canon macOS and Linux
 ; draw from too — and the timings registry into WPMWidgetConst. No key carries
 ; a copied default: one missing key keeps the widget off and names itself.
 ; @returns {Integer} true when every key was read.
@@ -186,7 +186,7 @@ WPMWidget_LoadSharedConst() {
 		global _SharedDir
 		wpm_c := ParseTomlFile(_SharedDir . "\metrics\data\wpm_widget\constants.toml")
 		if !wpm_c.Count {
-				LoggerError("WPMWidget", "_shared/metrics/data/wpm_widget/constants.toml not found — the widget stays off.")
+				LoggerError("WPMWidget", "common/metrics/data/wpm_widget/constants.toml not found — the widget stays off.")
 				return false
 		}
 		Missing := []

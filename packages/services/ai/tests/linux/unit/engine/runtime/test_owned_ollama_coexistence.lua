@@ -27,7 +27,7 @@ local restore = helpers.keep_loaded({ "ai.engine.local_servers.runtime_repair", 
 
 -- Both ports come from the one shared source the drivers read.
 local DEFAULTS = (function()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/ai/data/defaults.json", "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/ai/data/defaults.json", "r"))
 	local text = handle:read("*a"); handle:close()
 	return assert(Json.decode(text))
 end)()

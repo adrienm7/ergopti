@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 require("tests.lua.layouts.star_slot_contract")(helpers, require("core.text.engine.json"),
-	helpers.driver_root() .. "/../_shared", "linux")
+	helpers.driver_root() .. "/../common", "linux")
 require("tests.lua.layouts.keyboard_assignment_contract")(helpers)
 
 --- Runs fn with a fake native capture reporting `rows` for the probed keys.

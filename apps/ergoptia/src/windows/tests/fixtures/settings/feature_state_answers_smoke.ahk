@@ -30,7 +30,7 @@ global _FSA_FOLDER := A_Temp . "\ergopti_feature_state_answers\", _FSA_DRIVER_FO
 global _ConfigDir := _FSA_FOLDER
 global _AhkSubDir := _FSA_DRIVER_FOLDER
 global _DriverDir := A_ScriptDir . "\..\..\.."
-global _SharedDir := A_ScriptDir . "\..\..\..\..\_shared"
+global _SharedDir := A_ScriptDir . "\..\..\..\..\common"
 global HSE_RepeatEnabled := true
 
 ; This is the production boot dependency order: canonical config helpers,

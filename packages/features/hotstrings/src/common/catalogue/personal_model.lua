@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/personal_model.lua
+--- common/hotstrings/engine/catalogue/personal_model.lua
 
 --- ==============================================================================
 --- MODULE: Personal Editor Source Preservation

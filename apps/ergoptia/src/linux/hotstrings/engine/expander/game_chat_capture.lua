@@ -7,7 +7,7 @@
 --- (game chat phase 2, layout.game_chat_vision): the user opens the game's chat
 --- and draws a rectangle around its input box with the region tools; the
 --- drawing is found in the game window, the region it covers becomes the
---- reference (fractions of the window, _shared/layouts/engine/emulation/
+--- reference (fractions of the window, common/layouts/engine/emulation/
 --- game_chat_vision.lua ref_of_selection) and the PNG is kept in the
 --- configuration folder's game_chat/. The menu (layouts/ui/menu/layouts.lua) only
 --- calls run; the twin of macos/hotstrings/engine/expander/game_chat_capture.lua.

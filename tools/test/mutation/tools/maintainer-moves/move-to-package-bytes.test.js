@@ -25,7 +25,7 @@ import { ENGINE, LINT, PKG, PREPARED, world } from './lib/package-world.js';
 const MOVED = `${PKG}/src/windows/engine/x.ahk`;
 
 test('a moved script keeps a link that only held at its old place', (t) => {
-	const script = '; [o](../../../_shared/other.md)\n';
+	const script = '; [o](../../../common/other.md)\n';
 	const repo = world(t, { more: { [`${ENGINE}/x.ahk`]: script } });
 	const run = repo.run('move-to-package.cjs', [PREPARED, '--apply']);
 	assert.equal(run.status, 0, run.stderr + run.stdout);

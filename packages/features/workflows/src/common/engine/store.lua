@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/workflows/store.lua
+--- common/shortcuts/engine/workflows/store.lua
 
 --- ==============================================================================
 --- MODULE: User Workflow Store (Shared)

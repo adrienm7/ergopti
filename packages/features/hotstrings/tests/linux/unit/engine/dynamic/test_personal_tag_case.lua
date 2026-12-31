@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Personal @-Tag Case (hcd-5-tag-case)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/personal_info/tag_case_vectors.json through the
+--- Replays common/tests/corpus/personal_info/tag_case_vectors.json through the
 --- real manager: a personal tag follows the typed case, one field per letter
 --- (maintainer decision HCD-5, 2026-11-21). A one-letter tag is a registered
 --- rule, a longer one the fire-time combo resolver; both must type the values
@@ -19,7 +19,7 @@ local Engine = require("hotstrings.engine.dynamic.core")
 --- Reads the shared vectors.
 --- @return table
 local function read_corpus()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/personal_info/tag_case_vectors.json", "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/personal_info/tag_case_vectors.json", "r"))
 	local raw = handle:read("*a")
 	handle:close()
 	return require("core.text.engine.json").decode(raw)

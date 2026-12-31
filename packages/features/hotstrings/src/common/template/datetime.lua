@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/datetime.lua
+--- common/hotstrings/engine/template/datetime.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Dates

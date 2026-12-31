@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The file ports of Ergopti Studio's saved « My typing » read: the last
 --- complete projection of db.sqlite, kept beside it in the keystats cache
---- folder (_shared/metrics/engine/view/studio_ngrams.lua owns its format,
+--- folder (common/metrics/engine/view/studio_ngrams.lua owns its format,
 --- path and use).
 ---
 --- FEATURES & RATIONALE:

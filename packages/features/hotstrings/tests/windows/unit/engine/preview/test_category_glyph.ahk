@@ -11,7 +11,7 @@
 ; row). These cases pin the Windows side:
 ;
 ; 1. The resolver and the badge geometry answer the cross-driver vectors of
-;    _shared/tests/corpus/hotstrings/category_glyph_vectors.json.
+;    common/tests/corpus/hotstrings/category_glyph_vectors.json.
 ; 2. A magic-key row typed through the real prefix watcher carries its
 ;    category's glyph, and the built tooltip Gui draws it first, as one
 ;    chip control that ends before the output text; the trigger label

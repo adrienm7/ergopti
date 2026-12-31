@@ -18,7 +18,7 @@ local Contract = require("tests.lua.settings.legacy_folder_migration_contract")
 local Migration = require("settings.engine.migration.legacy_folder_migration")
 local AppDirs = require("core.fs.engine.app_dirs")
 
-Contract.run(helpers, helpers.driver_root() .. "/../_shared")
+Contract.run(helpers, helpers.driver_root() .. "/../common")
 
 -- The oldest and the newest former folder names (products.json app.former).
 local FORMER = AppDirs.migration.former_linux

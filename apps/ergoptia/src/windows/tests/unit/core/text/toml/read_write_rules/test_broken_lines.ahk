@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: TOML Broken Lines (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/toml/broken_line_vectors.json through the document
+; Replays common/tests/corpus/toml/broken_line_vectors.json through the document
 ; reader the editors write with and the flat reader the driver starts from, as the
 ; macOS and Linux suites do through their readers
-; (_shared/tests/lua/core_text/toml_reader/broken_line_vectors_contract.lua).
+; (common/tests/lua/core_text/toml_reader/broken_line_vectors_contract.lua).
 ;
 ; ROOT CAUSE ENCODED:
 ; The document reader opened a value on every line, one that assigns nothing

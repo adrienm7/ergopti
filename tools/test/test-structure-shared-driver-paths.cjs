@@ -29,7 +29,7 @@ const ADAPTERS = [
 	'apps/ergoptia/src/macos/adapters/file_system.lua',
 	'apps/ergoptia/src/linux/adapters/file_system.lua'
 ];
-const PROBE = 'apps/ergoptia/src/_shared/zz_probe_migrate.lua';
+const PROBE = 'apps/ergoptia/src/common/zz_probe_migrate.lua';
 
 function run() {
 	// Once S04 has landed, the adapters are gone and so is the case.

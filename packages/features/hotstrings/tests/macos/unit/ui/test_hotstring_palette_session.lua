@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Palette Session Test (macOS driver)
 --- DESCRIPTION:
 --- Holds the macOS host of the hotstring palette to the page contract the
---- three drivers share (_shared/tests/lua/hotstrings/editor/palette_session_contract.lua).
+--- three drivers share (common/tests/lua/hotstrings/editor/palette_session_contract.lua).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

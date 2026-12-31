@@ -27,7 +27,7 @@ table(test, open, [
 		'a module a tool loads in embedded Lua',
 		JS,
 		'`require("text.x")`',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; read as a load)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; read as a load)'
 	],
 	[
 		'of the driver it names',
@@ -61,13 +61,13 @@ table(test, open, [
 		'a dotted name a source is checked for',
 		JS,
 		's.includes("text.x")',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua)'
 	],
 	[
 		'in Python too',
 		'{tools}/zz/x.py',
 		's.find("text.x") + s.count(\'text.x\')',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua)'
 	],
 	['not in a shell script', '{tools}/zz/x.sh', 's.find("text.x")'],
 	['not a word', '{tools}/linux/x.cjs', 's.includes("word")'],
@@ -78,14 +78,14 @@ table(test, open, [
 		'the tag of an embedded log line',
 		JS,
 		'`Logger.error("text.x", m)`',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua)'
 	],
 	['a word there is no module', '{tools}/linux/x.cjs', '`Logger.error("word", m)`'],
 	[
 		'a key read raw from an alias',
 		JS,
 		'`rawget(modules, "text.x")`',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua)'
 	],
 	['a word there is no module either', '{tools}/linux/x.cjs', '`rawget(modules, "word")`'],
 	['another file type runs no Lua', '{docs}/x.md', '`require("text.x")`'],
@@ -93,7 +93,7 @@ table(test, open, [
 		'a workflow does',
 		'{docs}/x.yml',
 		'run: luajit -e \'require("text.x")\'',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; read as a load)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; read as a load)'
 	]
 ]);
 
@@ -102,8 +102,8 @@ table(test, open, [
 		'the end of a call spelled in full elsewhere',
 		JS,
 		'a(`require("text.x").trim(t)`, \'text.x").trim\')',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; read as a load)',
-		"lua-module-quoted: 'text.x\").trim' => 'core.text.x\").trim' (~/_shared/lua/text/x.lua)"
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; read as a load)',
+		"lua-module-quoted: 'text.x\").trim' => 'core.text.x\").trim' (~/common/lua/text/x.lua)"
 	],
 	[
 		'of a driver’s module',
@@ -122,15 +122,15 @@ table(test, open, [
 		'a name in escaped quotes the file also requires',
 		JS,
 		'a("\\"text.x\\"", \'require("text.x")\')',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; read as a load)',
-		'lua-module-quoted: \\"text.x\\" => \\"core.text.x\\" (~/_shared/lua/text/x.lua)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; read as a load)',
+		'lua-module-quoted: \\"text.x\\" => \\"core.text.x\\" (~/common/lua/text/x.lua)'
 	],
 	[
 		'also as a pattern',
 		JS,
 		'a("\\"text.x\\"", /require."text\\.x"/)',
-		'path-regex: text\\.x => core\\.text\\.x (~/_shared/lua/text/x.lua)',
-		'lua-module-quoted: \\"text.x\\" => \\"core.text.x\\" (~/_shared/lua/text/x.lua)'
+		'path-regex: text\\.x => core\\.text\\.x (~/common/lua/text/x.lua)',
+		'lua-module-quoted: \\"text.x\\" => \\"core.text.x\\" (~/common/lua/text/x.lua)'
 	],
 	['not one it does not', JS, 'a("\\"text.x\\"")'],
 	['nor one nobody has', JS, 'a("\\"none.x\\"", \'require("none.x")\')'],
@@ -143,8 +143,8 @@ table(test, open, [
 		'the token of a call',
 		JS,
 		'a(\'string:text.x\', `require("text.x")`)',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; read as a load)',
-		"lua-module-quoted: 'string:text.x' => 'string:core.text.x' (~/_shared/lua/text/x.lua)"
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; read as a load)',
+		"lua-module-quoted: 'string:text.x' => 'string:core.text.x' (~/common/lua/text/x.lua)"
 	],
 	[
 		'of a driver’s module there too',
@@ -164,7 +164,7 @@ table(test, open, [
 		'a module key spelled as a field',
 		JS,
 		'`package.loaded.json = 1`',
-		'lua-module-field: package.loaded.json => package.loaded["core.json"] (~/_shared/lua/json.lua)'
+		'lua-module-field: package.loaded.json => package.loaded["core.json"] (~/common/lua/json.lua)'
 	],
 	[
 		'of the driver, in the preloads',
@@ -177,7 +177,7 @@ table(test, open, [
 		'a load in long brackets',
 		JS,
 		'require [[text.x]]',
-		'lua-module-quoted: require [[text.x]] => require [[core.text.x]] (~/_shared/lua/text/x.lua)'
+		'lua-module-quoted: require [[text.x]] => require [[core.text.x]] (~/common/lua/text/x.lua)'
 	],
 	[
 		'of any level',
@@ -194,7 +194,7 @@ table(test, open, [
 		'a module name in a regular expression',
 		JS,
 		'x = /text\\.x/.test(s)',
-		'path-regex: text\\.x => core\\.text\\.x (~/_shared/lua/text/x.lua)'
+		'path-regex: text\\.x => core\\.text\\.x (~/common/lua/text/x.lua)'
 	],
 	[
 		'of the driver the tool names',
@@ -212,7 +212,7 @@ table(test, open, [
 	['a module that keeps its name', JS, 'f(/kept\\.y/)'],
 	['a setting is one', '{tools}/linux/x.cjs', 'f(/llm\\.profile/)'],
 	['a text of the interface is one', '{tools}/linux/x.cjs', 'f(/failure\\.title/)'],
-	['a page may name anything', '~/_shared/z.js', 'f(/text\\.x/)'],
+	['a page may name anything', '~/common/z.js', 'f(/text\\.x/)'],
 	['a division is no expression', JS, 'a /text\\.x/ b'],
 	['a longer name', JS, 'f(/text\\.xy/)']
 ]);
@@ -225,27 +225,27 @@ table(test, () => listed('MODULE_NAME_FILES'), [
 		'a tool that keeps module names in tables: a key’s value',
 		JS,
 		"x = { a: 'text.x' }",
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; in a listed table)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; in a listed table)'
 	],
 	[
 		'an element, a word included',
 		JS,
 		"x = ['json', 'text.x']",
-		'lua-module: json => core.json (~/_shared/lua/json.lua; in a listed table)',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; in a listed table)'
+		'lua-module: json => core.json (~/common/lua/json.lua; in a listed table)',
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; in a listed table)'
 	],
 	[
 		'an argument',
 		JS,
 		"f('json')",
-		'lua-module: json => core.json (~/_shared/lua/json.lua; in a listed table)'
+		'lua-module: json => core.json (~/common/lua/json.lua; in a listed table)'
 	],
 	[
 		'a comparison',
 		JS,
 		"if (a === 'json' || a != 'text.x')",
-		'lua-module: json => core.json (~/_shared/lua/json.lua; in a listed table)',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua; in a listed table)'
+		'lua-module: json => core.json (~/common/lua/json.lua; in a listed table)',
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua; in a listed table)'
 	],
 	['not a text in other quotes', JS, 'x = ["json"]'],
 	['not a text in the middle of an expression', JS, "x = 'json'"],
@@ -257,7 +257,7 @@ table(test, () => listed('MODULE_MEMBER_FILES'), [
 		'a tool that names a method by its record',
 		JS,
 		"x = 'text.x.build'",
-		"lua-module-member: 'text.x.build' => 'core.text.x.build' (~/_shared/lua/text/x.lua)"
+		"lua-module-member: 'text.x.build' => 'core.text.x.build' (~/common/lua/text/x.lua)"
 	],
 	['of a module nobody moves', JS, "x = 'none.x.build'"],
 	['another tool’s records are its own', '{tools}/zz/y.cjs', "x = 'text.x.build'"]

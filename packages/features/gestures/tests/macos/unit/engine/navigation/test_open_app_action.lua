@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: open_app and its app parameter (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/app_vectors.json, which the
+--- Replays common/tests/corpus/action_parameters/app_vectors.json, which the
 --- Linux and Windows suites replay too, through the real gesture validator and
---- the /usr/bin/open arguments of _shared/apps/engine, then runs the
+--- the /usr/bin/open arguments of common/apps/engine, then runs the
 --- action with the value stored for its binding against a recording process
 --- owner.
 ---

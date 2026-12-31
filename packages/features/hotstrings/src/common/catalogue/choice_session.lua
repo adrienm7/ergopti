@@ -1,9 +1,9 @@
---- _shared/hotstrings/engine/catalogue/choice_session.lua
+--- common/hotstrings/engine/catalogue/choice_session.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Choice Session (Shared)
 --- DESCRIPTION:
---- The page contract of the choice list (_shared/ui/hotstring_palette/page/choice_list.js) for
+--- The page contract of the choice list (common/ui/hotstring_palette/page/choice_list.js) for
 --- the macOS and Linux hosts: the palette's window showing the results one trigger
 --- holds. It offers the rows and settles exactly once, with the row chosen or with a
 --- cancellation, whichever way the window ends. The Windows host answers the same

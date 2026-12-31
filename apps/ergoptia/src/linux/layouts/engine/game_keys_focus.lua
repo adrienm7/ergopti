@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The owner of what a listed game (layout.game_keys_apps) changes while it has
 --- the focus: its tap-holds, game mode and chat mode (maintainer decision of
---- 2026-12-07, _shared/layouts/engine/emulation/game_chat.lua) and the session
+--- 2026-12-07, common/layouts/engine/emulation/game_chat.lua) and the session
 --- layout. In game mode Ergopti is off for the game and the session layout is a
 --- QWERTY one of the user's list, so every game binding sits at its QWERTY
 --- place; the game's chat key opens chat mode, where Ergopti types again (over

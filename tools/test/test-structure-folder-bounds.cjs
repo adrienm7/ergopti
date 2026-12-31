@@ -170,9 +170,9 @@ function countsTest() {
 		'linux/deep/__pycache__/a.pyc',
 		'linux/deep/.cache/a.txt',
 		// Today's shared Lua stands under lua/, beside the driver folder it serves.
-		'_shared/lua/full/a.lua',
-		'_shared/lua/test/full/a.lua',
-		'_shared/tests/full/a.lua',
+		'common/lua/full/a.lua',
+		'common/lua/test/full/a.lua',
+		'common/tests/full/a.lua',
 		// A file at the top of a tree is no module of that name.
 		'macos/deep.lua',
 		...Census.DRIVERS.flatMap((driver) => many(`${driver}/input`, 2))
@@ -180,12 +180,12 @@ function countsTest() {
 	assert.deepEqual(
 		folders.map((f) => [`${f.tree}/${f.folder}`, f.entries, f.tests, f.violation]),
 		[
-			['_shared/lua', 2, false, null],
-			['_shared/lua/full', 1, false, 'singleton_parity'],
-			['_shared/lua/test', 1, true, 'singleton'],
-			['_shared/lua/test/full', 1, true, 'singleton'],
-			['_shared/tests', 1, true, 'singleton'],
-			['_shared/tests/full', 1, true, 'singleton'],
+			['common/lua', 2, false, null],
+			['common/lua/full', 1, false, 'singleton_parity'],
+			['common/lua/test', 1, true, 'singleton'],
+			['common/lua/test/full', 1, true, 'singleton'],
+			['common/tests', 1, true, 'singleton'],
+			['common/tests/full', 1, true, 'singleton'],
 			['linux/deep', 3, false, null],
 			['linux/deep/__pycache__', 1, false, null],
 			['linux/deep/.cache', 1, false, null],

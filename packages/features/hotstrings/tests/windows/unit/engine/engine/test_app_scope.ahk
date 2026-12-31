@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Applications With Personal Hotstrings Only (hotstrings-personal-only-apps)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/app_scope_vectors.json through
+; Replays common/tests/corpus/hotstrings/app_scope_vectors.json through
 ; hotstrings/engine/catalogue/app_scope.ahk (macOS and Linux replay it against the
 ; shared Lua module), each source of hotstrings as the Spec its registrar makes,
 ; then the real matcher: a silenced pack entry leaves its place to a personal one,

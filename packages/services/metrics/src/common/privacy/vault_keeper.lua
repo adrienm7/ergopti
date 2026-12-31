@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/vault_keeper.lua
+--- common/metrics/engine/privacy/vault_keeper.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Keeper (Shared)

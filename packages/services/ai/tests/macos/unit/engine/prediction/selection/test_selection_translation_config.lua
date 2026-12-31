@@ -49,7 +49,7 @@ helpers.describe("selection translation shared files", function()
 				world.files[path] = false
 				local reader = key == "config" and Translation.config
 					or key == "names" and Translation.locale_names or Translation.choices
-				raises("_shared/" .. path .. " is unreadable", reader)
+				raises("common/" .. path .. " is unreadable", reader)
 			end)
 		end
 	end)
@@ -57,7 +57,7 @@ helpers.describe("selection translation shared files", function()
 	helpers.it("raises for a file that is not JSON", function()
 		Fixture.with(function(Translation, world)
 			world.files[Fixture.FILES.config] = "{ broken"
-			raises("_shared/ai/data/translate.json is not valid JSON: ", Translation.config)
+			raises("common/ai/data/translate.json is not valid JSON: ", Translation.config)
 		end)
 	end)
 

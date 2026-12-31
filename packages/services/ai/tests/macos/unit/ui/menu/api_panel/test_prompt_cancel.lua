@@ -90,7 +90,7 @@ local function run_add_fixture(prompt_result, confirm_choice, seed_entries)
 		package.loaded["core.ui.engine.notifications"] = { notify = function() return true end }
 		local command_renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
+			manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
 			json_decode = require("core.fs.adapters.json_codec").decode,
 			i18n = {
 			get = package.loaded["core.i18n.engine.i18n"].get,

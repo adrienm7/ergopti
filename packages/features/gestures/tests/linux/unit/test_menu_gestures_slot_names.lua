@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 local check = require("tests.lua.menu.row_text")
 
-local SHARED_ROOT = "../_shared"
+local SHARED_ROOT = "../common"
 
 helpers.describe("gesture slot names", function()
 	helpers.it("names every slot by its translated gesture.slots text", function()

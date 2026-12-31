@@ -70,7 +70,7 @@ local function with_profiles_fixture(options, body)
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
 			manifest_path = function()
-				return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json"
+				return helpers.driver_root() .. "../common/menu/data/menu_manifest.json"
 			end,
 			json_decode = require("core.text.engine.json").decode,
 			i18n = package.loaded["core.i18n.engine.i18n"],

@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: OCR Capture (Windows port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keep_awake/ocr_capture_vectors.json, which the
-; macOS and Linux suites replay through _shared/shortcuts/engine/ocr_capture.lua,
+; Replays common/tests/corpus/keep_awake/ocr_capture_vectors.json, which the
+; macOS and Linux suites replay through common/shortcuts/engine/ocr_capture.lua,
 ; through shortcuts/engine/ocr_capture.ahk.
 ;
 ; ROOT CAUSE ENCODED:

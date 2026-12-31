@@ -4,13 +4,13 @@
  * ==============================================================================
  * MODULE: Layout Analysis Engine Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/analysis_engine.js measures a layout on n-gram
+ * common/ui/layout_analysis/analysis_engine.js measures a layout on n-gram
  * counts for the site's /studio page and the app's Ergopti Studio. This gate
  * holds it to the definitions of packages/analysis/analyzer/docs/layout-analysis.md.
  *
  * WHAT IS CHECKED:
  * 1. Metrics: every reference vector of
- *    _shared/tests/corpus/layout_analysis/metric_vectors.json gives the value
+ *    common/tests/corpus/layout_analysis/metric_vectors.json gives the value
  *    computed by hand from its definition, and the per-key heatmap data blames
  *    the keys of each event.
  * 2. Exact keystrokes: the key n-grams rebuilt from character n-gram tables

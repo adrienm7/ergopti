@@ -4,7 +4,7 @@
 ; MODULE: User Workflow Runner and Owner (Windows)
 ; DESCRIPTION:
 ; Drives shortcuts/engine/workflows/runner.ahk and effects.ahk over recording
-; ports, as _shared/tests/lua/workflows/workflow_owner_contract.lua and
+; ports, as common/tests/lua/workflows/workflow_owner_contract.lua and
 ; workflow_runner_contract.lua drive the shared owner on macOS and Linux:
 ; every step reaches its port, a failure is told naming its step, kind and
 ; reason, a screen step without the screen services is named, Escape stops a

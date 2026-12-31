@@ -75,7 +75,7 @@ const REGISTRY = JSON.parse(
 			'apps',
 			'ergoptia',
 			'src',
-			'_shared',
+			'common',
 			'layouts',
 			'data',
 			'keycodes',

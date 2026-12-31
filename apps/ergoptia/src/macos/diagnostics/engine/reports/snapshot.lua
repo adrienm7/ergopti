@@ -4,9 +4,9 @@
 --- MODULE: Diagnostic Snapshot Collector (macOS)
 --- DESCRIPTION:
 --- Gathers the environment facts of the cross-driver diagnostic snapshot
---- (_shared/core/logger/data/diagnostic_snapshot.json) and logs them as one INFO
+--- (common/core/logger/data/diagnostic_snapshot.json) and logs them as one INFO
 --- line once per session, after boot. Formatting is shared with Linux through
---- _shared/diagnostics/engine/snapshot.lua; the OS probes live in
+--- common/diagnostics/engine/snapshot.lua; the OS probes live in
 --- platform/system/info.lua.
 ---
 --- FEATURES & RATIONALE:

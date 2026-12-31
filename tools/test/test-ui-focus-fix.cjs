@@ -59,7 +59,7 @@ const THIRD_PARTY = [
 	'windows/vendor/ComVar.ahk',
 	'windows/vendor/Promise.ahk',
 	'macos/vendor/hs_asm/',
-	'_shared/ui/vendor/'
+	'common/ui/vendor/'
 ];
 
 // Every tree that can open a window, the detectors each extension runs and
@@ -73,7 +73,7 @@ const SCAN_ROOTS = [
 	{ dir: 'windows', min: 100, detectors: { '.ahk': ['windows'], '.ps1': ['powershell'] } },
 	{ dir: 'linux', min: 100, detectors: { '.lua': ['linux'], '.sh': ['shell'] } },
 	{
-		dir: '_shared',
+		dir: 'common',
 		min: 50,
 		detectors: {
 			'.lua': ['macos', 'linux'],

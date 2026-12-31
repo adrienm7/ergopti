@@ -41,12 +41,12 @@ OWNER = "macos/ai/engine/ollama/managed_ollama_runtime.py"
 COPIES = {
     OWNER: SOURCE / "macos/engine/ollama/managed_ollama_runtime.py",
     "macos/ai/engine/managed_bootstrap_http.py": SOURCE / "macos/engine/managed_bootstrap_http.py",
-    "_shared/ai/adapters/python/managed_ollama_runtime.py": SOURCE
+    "common/ai/adapters/python/managed_ollama_runtime.py": SOURCE
     / "common/adapters/python/managed_ollama_runtime.py",
-    "_shared/ai/adapters/python/managed_source_alias.py": SOURCE
+    "common/ai/adapters/python/managed_source_alias.py": SOURCE
     / "common/adapters/python/managed_source_alias.py",
 } | {
-    "_shared/core/network/" + name: REPOSITORY / APPLICATION / "_shared/core/network" / name
+    "common/core/network/" + name: REPOSITORY / APPLICATION / "common/core/network" / name
     for name in (
         "adapters/python_network_proxy_policy.py",
         "data/proxy_policy.json",
@@ -195,9 +195,9 @@ class Sandbox:
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
         self.owner = self.application / OWNER
-        self.data = self.application / "_shared/ai/data"
+        self.data = self.application / "common/ai/data"
         self.data.mkdir(parents=True)
-        self.timings = self.application / "_shared/core/timing/data/constants.toml"
+        self.timings = self.application / "common/core/timing/data/constants.toml"
         self.timings.parent.mkdir(parents=True)
         self.set_margin(MARGIN)
         self.home = self.root / "home"

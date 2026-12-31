@@ -31,13 +31,13 @@ local ERRORS_FILE = HOME .. "/.local/state/" .. FOLDER .. "/logs/Ergoptia_errors
 local function load_bridge(controls)
 	controls = controls or {}
 	local Json = require("core.text.engine.json")
-	-- Each document is named by its path under _shared, wherever it lives.
+	-- Each document is named by its path under common, wherever it lives.
 	local function shared_document(relative)
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "rb"))
 		local value = Json.decode(file:read("*a")); assert(file:close()); return value
 	end
 	local sharing_schema = require("diagnostics.engine.healthcheck.snapshot").load_config(function(path)
-		return helpers.driver_root() .. "/../_shared/" .. path
+		return helpers.driver_root() .. "/../common/" .. path
 	end).schema
 	local context = {
 		deferred = {}, shown = 0, hidden = 0, pushed = {}, performed = {}, stored = {}, warnings = {},
@@ -132,7 +132,7 @@ local function load_bridge(controls)
 		saved[name] = package.loaded[name]
 		package.loaded[name] = stub
 	end
-	local fh = io.open(helpers.driver_root() .. "/../_shared/diagnostics/data/redaction.json", "rb")
+	local fh = io.open(helpers.driver_root() .. "/../common/diagnostics/data/redaction.json", "rb")
 	context.redaction = require("core.text.engine.json").decode(fh:read("*a"))
 	fh:close()
 

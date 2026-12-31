@@ -10,7 +10,7 @@
  *   - <site_demo>/metrics_apps_prefetch.json    (metrics_apps dashboard)
  *
  * The blobs follow the exact bridge-less bootstrap contract implemented in
- * _shared/ui/metrics_typing/index.html and _shared/ui/metrics_apps/index.html:
+ * common/ui/metrics_typing/index.html and common/ui/metrics_apps/index.html:
  *
  *   metrics_typing: { metrics_manifest, app_icons, driver_meta, keycode_layout,
  *                     _prefetch_data: { historical, today } }

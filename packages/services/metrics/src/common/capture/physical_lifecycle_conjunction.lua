@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_lifecycle_conjunction.lua
+--- common/metrics/engine/capture/physical_lifecycle_conjunction.lua
 
 --- Combines exact engine/system writer facts without granting history permission.
 local M = {}

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Backspace Steps per Text Host (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/backspace_step_vectors.json, the
+; Replays common/tests/corpus/hotstrings/backspace_step_vectors.json, the
 ; table of what one Backspace erases in a Win32 EDIT, a RichEdit and Chromium
 ; measured on 2026-11-17, through HSE_BackspaceSegments, and its host classes
 ; through HSE_BackspaceHostFamily. The Backspace undo counts its steps there.
@@ -23,7 +23,7 @@
 
 _CHBS_Corpus() {
 	static Corpus := JsonParse(FileRead(A_ScriptDir
-		. "\..\..\_shared\tests\corpus\hotstrings\backspace_step_vectors.json", "UTF-8"))
+		. "\..\..\common\tests\corpus\hotstrings\backspace_step_vectors.json", "UTF-8"))
 	return Corpus
 }
 

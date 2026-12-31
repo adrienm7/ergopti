@@ -1,4 +1,4 @@
-﻿; _shared/tap_hold/engine/buffered_data_snapshot_owner.ahk
+﻿; common/tap_hold/engine/buffered_data_snapshot_owner.ahk
 #Requires AutoHotkey v2.0
 
 ; Pure source images, not configuration/input admission. Normal boot owns this

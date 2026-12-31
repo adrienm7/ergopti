@@ -36,7 +36,7 @@ const SOFT_HYPHEN = /\u00AD/g;
 
 const page = vm.createContext({});
 for (const file of ['_generated/layer_data.js', 'layer_model.js'])
-	vm.runInContext(fs.readFileSync(appPath('_shared', 'ui', 'layer_editor', file), 'utf8'), page);
+	vm.runInContext(fs.readFileSync(appPath('common', 'ui', 'layer_editor', file), 'utf8'), page);
 const [data, model] = vm.runInContext('[LAYER_EDITOR_DATA, LayerModel]', page);
 
 (async () => {
@@ -47,7 +47,7 @@ const [data, model] = vm.runInContext('[LAYER_EDITOR_DATA, LayerModel]', page);
 		fitWords('Sélection jusqu’au début du document', ROOM, LINES).lines[1].endsWith('…'),
 		'a label too long is seen'
 	);
-	const folder = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+	const folder = appPath('common', 'core', 'i18n', 'data', 'locales');
 	const files = fs.readdirSync(folder).filter((name) => name.endsWith('.json'));
 	assert.equal(files.length, LOCALES);
 	const cut = [];

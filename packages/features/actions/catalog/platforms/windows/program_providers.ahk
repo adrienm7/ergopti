@@ -1,4 +1,4 @@
-﻿; _shared/shortcuts/data/actions/program_providers.ahk
+﻿; common/shortcuts/data/actions/program_providers.ahk
 
 ; ==============================================================================
 ; MODULE: Program Provider Policy

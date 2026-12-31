@@ -1,4 +1,4 @@
--- _shared/metrics/data/db/purge_schema.sql
+-- common/metrics/data/db/purge_schema.sql
 --
 -- ============================================================================
 -- ERGOPTI METRICS — PURGE TOMBSTONES
@@ -22,7 +22,7 @@
 -- every row would go. So a time counts only when it reads as a date and an hour
 -- that exist. Without its UTC instant a tombstone is held at its own ts, without
 -- its ts at its UTC instant, and with neither it erases nothing
--- (_shared/tests/corpus/keystats/purge_damaged_vectors.json).
+-- (common/tests/corpus/keystats/purge_damaged_vectors.json).
 -- Each driver runs this file after schema.sql and
 -- media_schema.sql on every open; every statement is idempotent. Derived rows
 -- of the purge day that a later flush adds back stay.

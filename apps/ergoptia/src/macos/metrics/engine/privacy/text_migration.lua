@@ -10,12 +10,12 @@
 ---
 --- WHAT IS HERE AND WHAT IS SHARED:
 --- The state machine — cursor discipline, the fail-closed rule, idempotence —
---- lives in _shared/metrics/engine/privacy/text_migration_runner.lua, because Linux runs
+--- lives in common/metrics/engine/privacy/text_migration_runner.lua, because Linux runs
 --- the identical algorithm and a second copy would be a second place for the
 --- rule that protects the user's data to rot. What is here is the macOS half:
 --- rows read and written through the SQLite handle sqlite_writer owns, and the
 --- scheduler port that keeps the pass off the typing path (the public surface
---- and the slicing live in _shared/metrics/engine/privacy/text_migration_driver.lua).
+--- and the slicing live in common/metrics/engine/privacy/text_migration_driver.lua).
 ---
 --- WHY IT RUNS IN SLICES:
 --- Hammerspoon is single-threaded, so a straight loop over a year of history
@@ -27,7 +27,7 @@
 --- The rows live in a cache rebuilt from data.sql, which holds every row as it
 --- was first written, in the folder the user may sync. Once the cached rows are
 --- sealed, the same slices copy the ledger with its text sealed and replace it
---- (_shared/metrics/engine/journal/ledger_rewrite.lua). The copy resumes after a
+--- (common/metrics/engine/journal/ledger_rewrite.lua). The copy resumes after a
 --- restart, and the meta row that names the vault is written only at its end.
 ---
 --- FEATURES & RATIONALE:

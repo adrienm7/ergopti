@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/learned_addresses.lua
+--- common/dictionary/engine/learned_addresses.lua
 
 --- ==============================================================================
 --- MODULE: Learned Addresses (Shared)

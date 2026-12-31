@@ -86,12 +86,12 @@ _SLW_Silent() => _SLW_Toggle("nothing created")
 _SLW_Conflict() {
 	_SLW.source := 0
 	Driver := A_ScriptDir . "\checkout\windows"
-	for Part in ["\windows\core\lifecycle\engine", "\_shared\updater\data", "\..\profile\startup_private"]
+	for Part in ["\windows\core\lifecycle\engine", "\common\updater\data", "\..\profile\startup_private"]
 		DirCreate(A_ScriptDir . "\checkout" . Part)
 	FileAppend("#Requires Autohotkey v2.0+`n#Include core/lifecycle/engine/bundle.ahk`n#Include updater/updater.ahk`n",
 		Driver . "\" . Identifiers.App.AHK)
 	FileAppend('global BUNDLE_VERSION := "__BUNDLE_VERSION__"`n', Driver . "\core\lifecycle\engine\bundle.ahk")
-	FileAppend('{"github":{"owner":"someone","repo":"product"}}', A_ScriptDir . "\checkout\_shared\updater\data\defaults.json")
+	FileAppend('{"github":{"owner":"someone","repo":"product"}}', A_ScriptDir . "\checkout\common\updater\data\defaults.json")
 	_SLW_Say("available=" . StartAtLoginCommandAvailable())
 	FileCreateShortcut(Driver . "\" . Identifiers.App.AHK, _SLW_Folder() . "\Mine.lnk", Driver)
 	_SLW_Say("available=" . StartAtLoginCommandAvailable())

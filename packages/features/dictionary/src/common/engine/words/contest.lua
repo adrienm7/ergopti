@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/contest.lua
+--- common/dictionary/engine/words/contest.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Answers That Compete (Shared)

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/text_migration_core.lua
+--- common/metrics/engine/privacy/text_migration_core.lua
 
 --- ==============================================================================
 --- MODULE: Typed-Text Migration Plan (shared)

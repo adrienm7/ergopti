@@ -163,20 +163,20 @@ end)
 
 helpers.describe("shared tree paths", function()
 	helpers.it("joins every form of request to one resolved root", function()
-		with_paths({ configdir = "/src/macos", disk = { ["/src/_shared"] = DIRECTORY } }, function(Paths, seen)
+		with_paths({ configdir = "/src/macos", disk = { ["/src/common"] = DIRECTORY } }, function(Paths, seen)
 			for _, case in ipairs({
-				{ Paths.shared("a/b.json"), "/src/_shared/a/b.json" },
-				{ Paths.shared(""), "/src/_shared" }, { Paths.shared(), "/src/_shared" },
-				{ Paths.shared_root(), "/src/_shared" },
-				{ Paths.shared_llm_path("models.json"), "/src/_shared/ai/data/models.json" },
-				{ Paths.shared_llm_path(""), "/src/_shared/ai/data" }, { Paths.shared_llm_path(), "/src/_shared/ai/data" },
+				{ Paths.shared("a/b.json"), "/src/common/a/b.json" },
+				{ Paths.shared(""), "/src/common" }, { Paths.shared(), "/src/common" },
+				{ Paths.shared_root(), "/src/common" },
+				{ Paths.shared_llm_path("models.json"), "/src/common/ai/data/models.json" },
+				{ Paths.shared_llm_path(""), "/src/common/ai/data" }, { Paths.shared_llm_path(), "/src/common/ai/data" },
 			}) do helpers.assert_eq(case[1], case[2]) end
-			helpers.assert_eq(seen.probed, { "/src/macos/_shared", "/src/_shared" }, "the root is resolved once")
+			helpers.assert_eq(seen.probed, { "/src/macos/common", "/src/common" }, "the root is resolved once")
 		end)
 	end)
 
 	helpers.it("answers nil for every request when the tree is unreachable", function()
-		with_paths({ configdir = "/src/macos", disk = { ["/src/_shared"] = FILE } }, function(Paths)
+		with_paths({ configdir = "/src/macos", disk = { ["/src/common"] = FILE } }, function(Paths)
 			helpers.assert_nil(Paths.shared_root())
 			helpers.assert_nil(Paths.shared("a"))
 			helpers.assert_nil(Paths.shared())

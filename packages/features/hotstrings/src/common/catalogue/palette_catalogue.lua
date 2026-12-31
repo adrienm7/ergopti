@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/palette_catalogue.lua
+--- common/hotstrings/engine/catalogue/palette_catalogue.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Palette Catalogue (Shared)

@@ -81,8 +81,8 @@ local root, path = assert(arg[1]), assert(arg[2])
 package.path = root .. "/apps/ergoptia/src/macos/?.lua;"
     .. root .. "/apps/ergoptia/src/macos/?/init.lua;"
     .. root .. "/apps/ergoptia/src/macos/tests/stubs/?.lua;"
-    .. root .. "/apps/ergoptia/src/_shared/?.lua;"
-    .. root .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+    .. root .. "/apps/ergoptia/src/common/?.lua;"
+    .. root .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 local helpers = require("tests.helpers")
 local Config = helpers.load_with_stubs("keyboard.engine.runtime.config")
 local candidate = Config.build_default_state({ { id = "tab" } }, {})

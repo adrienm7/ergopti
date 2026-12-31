@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/personal_adoption.lua
+--- common/hotstrings/engine/catalogue/personal_adoption.lua
 
 --- ==============================================================================
 --- MODULE: Personal Source Adoption Projection (Shared)

@@ -70,7 +70,7 @@ local function in_scratch(body)
 	scratch = assert(uv.fs_realpath(scratch))
 	local entry = assert(package.searchpath("ergopti_hotstrings", package.path))
 	local world = { scratch = scratch, driver = assert(uv.fs_realpath(entry)):match("^(.*)/") }
-	world.shared = assert(uv.fs_realpath(world.driver .. "/../_shared"))
+	world.shared = assert(uv.fs_realpath(world.driver .. "/../common"))
 	write(scratch .. "/probe.lua", (PROBE:gsub("ROOTS }", function()
 		return '"' .. table.concat(ROOTS, '", "') .. '" }'
 	end)))

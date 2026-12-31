@@ -26,7 +26,7 @@
 ---     it moved one workspace without wrapping.
 ---
 --- FEATURES & RATIONALE:
---- 1. One rule: where a step lands comes from _shared/keyboard/engine,
+--- 1. One rule: where a step lands comes from common/keyboard/engine,
 ---    the rule the macOS and Windows drivers use, pinned by a shared corpus.
 --- 2. A query that fails is reported, never read as "workspace 0": the action
 ---    then presses the desktop's own shortcut, which is the plain step. A

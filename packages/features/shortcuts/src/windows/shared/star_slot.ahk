@@ -1,14 +1,14 @@
-﻿; _shared/shortcuts/data/star_slot.ahk
+﻿; common/shortcuts/data/star_slot.ahk
 
 ; ==============================================================================
 ; MODULE: Shared ★ Key Slot Policy
 ; DESCRIPTION:
-; Portable AHK twin of _shared/shortcuts/engine/star_slot_core.lua: the
+; Portable AHK twin of common/shortcuts/engine/star_slot_core.lua: the
 ; ordinary Win+★ slot (meta_star) of the key that types the real ★ at its base
 ; level, whose default opens the hotstrings editor wherever the layout has such
 ; a key (maintainer's decision of 2026-11-21). The configured magic key never
 ; moves it. Both implementations replay
-; _shared/tests/corpus/shortcuts/star_slot_vectors.json; native probing and
+; common/tests/corpus/shortcuts/star_slot_vectors.json; native probing and
 ; acquisition stay in the driver.
 ; ==============================================================================
 
@@ -102,7 +102,7 @@ StarSlotSelectSource(Source, KnownCodes) {
 ; =======================================
 
 /**
- * Resolves the same ordinary-slot decision as _shared/shortcuts/engine/star_slot_core.lua.
+ * Resolves the same ordinary-slot decision as common/shortcuts/engine/star_slot_core.lua.
  * @param {Map} Options Manifest default, stored action, native evidence and gates.
  * @returns {Map} Detached native-acquisition and configured-action decision.
  */

@@ -134,7 +134,7 @@ ends), 306 listed as equivalent, 1 that is not a program, none left.
 - `diagnostics/bench/test_metrics_reader_bench.lua` (another lot) fails after
   `test_pointer_focus_privacy.lua`: `coverage_hook` of the shared
   `platform/spawned_script.lua` does not know its own path once it was loaded as
-  `linux/../_shared`.
+  `linux/../common`.
 
 ## To try on a real machine
 
@@ -168,7 +168,7 @@ purge behavior just because no test reaches it (parent's rule).
   newest own tombstone is kept; a refused replacement answers "not finished" and
   is retried at the next start. The shared rule is `M.ledger_survivors` in
   `common/maintenance.lua`, with its vectors in
-  `_shared/tests/corpus/keystats/purge_rewrite_vectors.json`. Linux regenerates
+  `common/tests/corpus/keystats/purge_rewrite_vectors.json`. Linux regenerates
   from the store and does not call the rule.
 - The F24 release mask is excluded from statistics by its origin, not by its code.
 - Each shipped bug has its own `fix` commit with its test seen red.
@@ -198,7 +198,7 @@ Done (commit `fix(metrics): rewrite the safety copy's ledger after a purge`):
   at an unplugged drive's mount point is not taken for the copy.
 - Shared text `dialog.metrics.backup_purge_pending` (21 locales), shown by
   `transfer_service.lua`.
-- Shared cases `_shared/tests/lua/metrics/backup_refresh_contract.lua`, run by
+- Shared cases `common/tests/lua/metrics/backup_refresh_contract.lua`, run by
   the Linux and macOS suites.
 - Linux: `ledger.lua` calls `after_purge` once its regenerated `data.sql` covers
   a new purge, before recording it.

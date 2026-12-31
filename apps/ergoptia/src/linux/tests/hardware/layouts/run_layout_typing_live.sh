@@ -48,7 +48,7 @@ cleanup() {
 }
 trap cleanup EXIT
 # The application's XDG folder, as the driver resolves it.
-APP_FOLDER="$(LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit -e 'io.write(require("core.fs.engine.app_dirs").linux.folder_name)')" || exit 1
+APP_FOLDER="$(LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' luajit -e 'io.write(require("core.fs.engine.app_dirs").linux.folder_name)')" || exit 1
 mkdir -p "${SCRATCH}/home" "${SCRATCH}/config/${APP_FOLDER}" "${SCRATCH}/runtime"
 chmod 700 "${SCRATCH}/runtime"
 

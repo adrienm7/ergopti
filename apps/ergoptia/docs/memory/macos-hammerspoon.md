@@ -123,7 +123,7 @@ to `.accessory`. One start is harmless; a start in a loop is the blank tile
 that flickered twice a second on 2026-12-20 when the assistant's 500 ms follow
 timer relaunched an icon that kept exiting with 0. Two rules follow. Every
 automatic relaunch of a helper goes through
-`_shared/core/process/engine/relaunch_breaker.lua` or a named bound pinned in
+`common/core/process/engine/relaunch_breaker.lua` or a named bound pinned in
 `tests/meta/lua_safety/test_helper_relaunch_bounds.lua`; a refused admission
 stays silent because its caller is often a timer. Every other bundle the build
 produces or installs declares `LSUIElement` or `LSBackgroundOnly`:
@@ -253,7 +253,7 @@ receiver failure code in its closed list.
 
 ### project-managed-ollama-catalogue-is-a-release-output
 
-`_shared/ai/data/managed_ollama_release.json` is never committed: the build
+`common/ai/data/managed_ollama_release.json` is never committed: the build
 generates it from the native producer and seals it in the bundle, and each
 release attaches it as an asset. The developer app runs the clone's Python and
 shared data, so without it the owned Ollama install refused at
@@ -497,7 +497,7 @@ false. Use an explicit nil check for booleans.
 
 ### project-lua-runners-redirect-a-real-home
 
-Both Lua runners call `test.runner_home` (`_shared/tests/lua/core/runner_home.lua`)
+Both Lua runners call `test.runner_home` (`common/tests/lua/core/runner_home.lua`)
 before any module loads: a HOME outside the temporary directories is replaced,
 for that process, by a fresh scratch directory through an `os.getenv` wrapper
 that also hides the XDG base directories, and the directory is removed on exit.
@@ -1452,7 +1452,7 @@ that wrote `&amp;` read back as typing nothing on that key on macOS
 Auto-reload watchers must debounce and hold reload while any bulk writer is
 rewriting the tree, including Git, cloud sync, and rsync. The Windows developer
 source watcher (`core/lifecycle/engine/dev_source.ahk`) applies the same
-policy as `_shared/core/lifecycle/engine/reload/gate.lua`, pinned by
+policy as `common/core/lifecycle/engine/reload/gate.lua`, pinned by
 `tools/test/test-reload-gate-single-source.cjs`: change a marker or a settle
 window in both.
 
@@ -2525,7 +2525,7 @@ pins and needs Go, the Xcode Command Line Tools and python3 3.11.4 or newer.
   (the 2026-10-30 `native_child_status=64`), a refusal stage or `not_reached`
   names where it broke.
 - `field_network_hosts`: the hosts are the keys of
-  `_shared/core/text/data/identifiers.json` (`github`, `github_api` for the update feed,
+  `common/core/text/data/identifiers.json` (`github`, `github_api` for the update feed,
   `huggingface`, `ollama`, `ollama_registry`), one HEAD after the other; the
   registry is probed at `/v2/` because its root answers 503; any answer below
   500 passes, a failure names the native reason by host key. Nothing is

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared JS Reachability
  * DESCRIPTION:
- * `_shared/modules/**\/*.js` holds logic meant to be ONE implementation across
+ * `common/modules/**\/*.js` holds logic meant to be ONE implementation across
  * three drivers. A module earns that only two ways:
  *   - **runtime-mirrored** — a driver file names it, so the port it was extracted
  *     from is really reading from it or mirroring it deliberately; or
@@ -44,12 +44,12 @@ const { TREES_REL } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.join(ROOT, 'apps/ergoptia/src/_shared');
+const SHARED_ROOT = path.join(ROOT, 'apps/ergoptia/src/common');
 // The folders of the canonical shared JS algorithms, each named on its own so
 // the list follows them wherever the layout puts them.
 const MODULE_DIRS = [
-	path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data'),
-	path.join(ROOT, 'apps/ergoptia/src/_shared/core/ui/data/tooltip'),
+	path.join(ROOT, 'apps/ergoptia/src/common/core/network/data'),
+	path.join(ROOT, 'apps/ergoptia/src/common/core/ui/data/tooltip'),
 	repoPaths.abs('updater', 'data')
 ];
 const DRIVERS = ['windows', 'macos', 'linux'];
@@ -69,7 +69,7 @@ function corpusFiles() {
 	const out = [];
 	for (const d of DRIVERS) out.push(...walk(path.join(ROOT, 'apps/ergoptia/src', d)));
 	out.push(...walk(path.join(ROOT, 'tools')));
-	out.push(...walk(path.join(ROOT, 'apps/ergoptia/src/_shared')));
+	out.push(...walk(path.join(ROOT, 'apps/ergoptia/src/common')));
 	return out.filter((f) => /\.(js|cjs|mjs|lua|ahk|c|h)$/.test(f));
 }
 
@@ -96,7 +96,7 @@ const blobs = files.map((f) => {
 
 const unreachable = [];
 for (const mod of modules) {
-	// The module's path under _shared, as a driver names it.
+	// The module's path under common, as a driver names it.
 	const rel = path.relative(SHARED_ROOT, mod).replace(/\\/g, '/');
 	const src = fs.readFileSync(mod, 'utf8');
 	const base = path.basename(mod, '.js');
@@ -110,7 +110,7 @@ for (const mod of modules) {
 	const isMirrored = blobs.some(
 		(b) =>
 			b.rel.startsWith(`${TREES_REL}/`) &&
-			!b.rel.startsWith('apps/ergoptia/src/_shared/') &&
+			!b.rel.startsWith('apps/ergoptia/src/common/') &&
 			!/\/tests?\//.test(b.rel) &&
 			(b.src.includes(`tooltip/${base}`) || b.src.includes(rel))
 	);

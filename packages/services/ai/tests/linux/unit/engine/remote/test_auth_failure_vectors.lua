@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Authentication Failure Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/auth_failure_vectors.json through the shared
+--- Replays common/tests/corpus/llm/auth_failure_vectors.json through the shared
 --- failure classifier the prediction retry policy consults, so a refused key is
 --- never retried while every other failure keeps the retry policy.
 --- ==============================================================================
@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 package.path = SHARED .. "?.lua;" .. SHARED .. "?/init.lua;" .. package.path
 
 local FailureClass = require("ai.engine.policy.failure_class")

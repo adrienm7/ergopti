@@ -4,7 +4,7 @@
 ; MODULE: Game Keys Tests (Windows)
 ; DESCRIPTION:
 ; « Touches de jeu » (maintainer decision of 2026-11-26). Replays the shared
-; vectors macOS and Linux replay (_shared/tests/corpus/layouts/
+; vectors macOS and Linux replay (common/tests/corpus/layouts/
 ; game_keys_vectors.json), then drives the held-key primitive through its
 ; fake injection boundary (_SendHook): an emulated key the system layout
 ; types goes out down on press, again on each auto-repeat, up on release; a

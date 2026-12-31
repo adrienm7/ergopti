@@ -51,7 +51,7 @@ local _last_win_title       = nil
 local _last_win_time        = 0
 
 -- Incognito / private browsing window title markers. The list itself lives in
--- _shared/metrics/engine/view/private_window.lua: "drop keystrokes typed in a private
+-- common/metrics/engine/view/private_window.lua: "drop keystrokes typed in a private
 -- window" is one of the four categories of the shared no-persist corpus, so it
 -- cannot be one driver's private variable — the Linux driver had no such filter
 -- at all precisely because this list was never shared.

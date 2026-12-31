@@ -1,4 +1,4 @@
---- _shared/updater/engine/config_backup/core.lua
+--- common/updater/engine/config_backup/core.lua
 
 --- ==============================================================================
 --- MODULE: Configuration Backup (Shared)
@@ -6,7 +6,7 @@
 --- Owns the timestamped backup of the whole user configuration that a release
 --- install from the Versions window makes before anything is downloaded, and
 --- the restore of such a backup. The rules (which files, where, what name) are
---- the `config_backup` block of _shared/updater/data/defaults.json; the
+--- the `config_backup` block of common/updater/data/defaults.json; the
 --- macOS and Linux drivers supply the folders and the file I/O.
 ---
 --- FEATURES & RATIONALE:

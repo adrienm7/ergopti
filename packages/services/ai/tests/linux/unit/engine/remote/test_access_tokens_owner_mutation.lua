@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Access Token Owner, Slot by Slot (Linux)
 --- DESCRIPTION:
---- Pins _shared/ai/engine/api/access_tokens.lua through its own ports: what a
+--- Pins common/ai/engine/api/access_tokens.lua through its own ports: what a
 --- slot holds after each outcome, which waiters are told what, the exact log
 --- records, the staged answer of a client that answers while it is called, and
 --- the retry pause to the second.
@@ -444,7 +444,7 @@ helpers.describe("Access token owner: the signature schedule", function()
 			assertion = { key_type = "service_account", body = { assertion = "{assertion}" }, issuer_field = "client_email",
 				private_key_field = "private_key", scope = "https://scope.example/all", lifetime_seconds = 600 },
 		}))
-		local fh = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/crypto/rs256_vectors.json", "r"))
+		local fh = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/crypto/rs256_vectors.json", "r"))
 		local pem_body = Json.decode(fh:read("*a")).keys.rsa2048_pkcs8.body
 		fh:close()
 		local key = Json.encode({ type = "service_account", client_email = "sa@p1.example",

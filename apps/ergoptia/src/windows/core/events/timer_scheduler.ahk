@@ -4,7 +4,7 @@
 ; MODULE: TimerScheduler Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the TimerScheduler port contract defined in
-; apps/ergoptia/src/_shared/core/ports/TimerScheduler.spec.js. Wraps AHK's SetTimer
+; apps/ergoptia/src/common/core/ports/TimerScheduler.spec.js. Wraps AHK's SetTimer
 ; behind four canonical methods (TimerAfter, TimerEvery, TimerCancel,
 ; TimerCancelAll) so domain modules can schedule deferred work without
 ; calling SetTimer directly.
@@ -37,8 +37,8 @@
 global _TIMER_ADAPTER_REGISTRY := Map()
 global _TIMER_ADAPTER_NEXT_ID  := 0
 global TIMER_ADAPTER_MAX_INTERVAL_MS := 0xFFFFFFFF
-; Longest relative delay any driver arms, as _shared/core/text/engine/number_policy.lua
-; MAX_TIMER_DELAY_MS; _shared/tests/corpus/timer/delay_ceiling_vectors.json pins it.
+; Longest relative delay any driver arms, as common/core/text/engine/number_policy.lua
+; MAX_TIMER_DELAY_MS; common/tests/corpus/timer/delay_ceiling_vectors.json pins it.
 global TIMER_MAX_DELAY_MS := 2 ** 53
 
 ; Whether a relative delay in milliseconds may reach a native timer: a finite

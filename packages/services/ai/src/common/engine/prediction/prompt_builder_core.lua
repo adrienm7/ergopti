@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/prompt_builder_core.lua
+--- common/ai/engine/prediction/prompt_builder_core.lua
 
 --- ==============================================================================
 --- MODULE: PromptBuilder — Shared Lua Implementation
@@ -8,7 +8,7 @@
 --- Derives all backend request parameters from the current buffer and a
 --- configuration object. No OS calls; fully deterministic and unit-testable.
 ---
---- This module is the Lua counterpart of _shared/core/text/data/domain/PromptBuilder.js.
+--- This module is the Lua counterpart of common/core/text/data/domain/PromptBuilder.js.
 --- All constants and algorithms MUST stay in sync with the JS reference.
 ---
 --- CONSTANTS (canonical — all drivers MUST use these exact values):

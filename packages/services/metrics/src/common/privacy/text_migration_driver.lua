@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/text_migration_driver.lua
+--- common/metrics/engine/privacy/text_migration_driver.lua
 
 --- ==============================================================================
 --- MODULE: Typed-Text At-Rest Migration Driver Surface (Shared)

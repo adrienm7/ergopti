@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Tooltip Caret Geometry Corpus Consumer (AHK)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tooltip/caret_vectors.json against
+; Replays common/tests/corpus/tooltip/caret_vectors.json against
 ; core/ui/engine/caret_geometry.ahk, the code the UIA worker and the tooltip
 ; position cascade call. macOS and Linux replay the same vectors against
-; _shared/core/ui/engine/tooltip/caret.lua.
+; common/core/ui/engine/tooltip/caret.lua.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -23,7 +23,7 @@
 ; Throws when the corpus is missing: the cross-driver contract going missing
 ; must fail this suite, never skip it.
 _TtCaretCorpus_Load() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\caret_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\tooltip\caret_vectors.json"
 	if !FileExist(Path)
 		throw Error("tooltip caret corpus not found at '" . Path . "'")
 	return JsonParse(FileRead(Path, "UTF-8"))
@@ -93,7 +93,7 @@ Test("[corpus:tooltip-caret] every shared caret vector replays through caret_geo
 ; aware process places windows in, on monitors of other scales and with
 ; negative coordinates.
 _TtCaretCorpus_Monitors() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\caret_monitor_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\tooltip\caret_monitor_vectors.json"
 	if !FileExist(Path)
 		throw Error("tooltip caret monitor corpus not found at '" . Path . "'")
 	Vectors := JsonParse(FileRead(Path, "UTF-8"))["vectors"]

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Owned Runtimes Inventory Tests
  * DESCRIPTION:
- * Keeps the owned runtimes registry (_shared/core/network/data/owned_runtimes.json, which
+ * Keeps the owned runtimes registry (common/core/network/data/owned_runtimes.json, which
  * {ergoptia.docs}/design/owned-runtimes.md renders) complete for the three drivers: every
  * external program the driver code starts, as derived from the code by
  * tools/test/lib/spawned-tools.cjs, is in the `programs` of one of that
@@ -188,7 +188,7 @@ check('a vendor executable named only in the shared identifiers is a Windows pro
 	// so no driver source types its name; the extractor reads the shared group.
 	const derived = Spawned.spawnedTools('windows');
 	assert.deepEqual(derived.get('ergopti_lua_export'), [
-		'apps/ergoptia/src/_shared/core/text/data/identifiers.json'
+		'apps/ergoptia/src/common/core/text/data/identifiers.json'
 	]);
 });
 
