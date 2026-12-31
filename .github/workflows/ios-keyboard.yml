@@ -79,7 +79,8 @@ jobs:
         run: |
           set -euo pipefail
           # A new branch has nothing before it, and a rewritten one may have lost it: then the app is built.
-          if git fetch --no-tags --depth=1 --filter=blob:none origin "$BEFORE"; then
+          if ! printf '%s' "$BEFORE" | grep -qE '^0+$' &&
+            bash tools/ci/runner/retry-network.sh git fetch --no-tags --depth=1 --filter=blob:none origin "$BEFORE"; then
             git diff --name-only --no-renames -z "$BEFORE" HEAD | node tools/lib/ios-app.cjs reached | tee -a "$GITHUB_OUTPUT"
           else
             echo 'ios=true' | tee -a "$GITHUB_OUTPUT"
