@@ -52,7 +52,9 @@ const USUAL = Object.freeze({
 
 const DRAWN = Object.assign(
 	{},
-	...['sky', 'nature', 'materials', 'feasts', 'play'].map((name) => require(`./${name}.cjs`).scenes)
+	...['sky', 'nature', 'plants', 'materials', 'feasts', 'parties', 'sports', 'retro', 'shapes'].map(
+		(name) => require(`./${name}.cjs`).scenes
+	)
 );
 
 /** The color moved toward black or white, whichever is farther from the other one, until both contrast. */
