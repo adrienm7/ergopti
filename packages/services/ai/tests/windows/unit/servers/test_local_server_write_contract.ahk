@@ -185,7 +185,7 @@ Test("local server write contract: a change reads and writes one source", _LSWC_
 _LSKC_Unsaved(World) {
 	World.Entries["alpha"] := _LSWC_Entry()
 	Receipt := World.Native.Capture("alpha")
-	for Index, Verdict in [0, false, "", Map("saved", false), Map("saved", "1"), Map("saved", 2), Map("saved", 1.0)] {
+	for Index, Verdict in [0, false, "", Map(), Map("saved", false), Map("saved", "1"), Map("saved", 2), Map("saved", 1.0)] {
 		World.ApplyVerdict := Verdict
 		AssertEqual(false, World.Native.Apply(Receipt, Map("token", "new")), "unsaved answer " . Index)
 		AssertEqual(true, World.Native.IsCurrent(Receipt), "an unsaved change retires nothing")

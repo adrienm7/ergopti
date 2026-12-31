@@ -87,25 +87,8 @@ _LORO_TargetPaths() {
 	Remove(Name, Target) {
 		Target.Delete(Name)
 	}
-	for Name in _LORO_Target() {
-		if Name == "port" || Name == "started_tick" || Name == "deadline_ms"
-			continue
+	for Name in _LORO_Target()
 		_LORO_TargetCase(Remove.Bind(Name), false, Name . " absent")
-	}
-	; A number that is absent is refused too, before anything is asked.
-	for Name in ["port", "started_tick", "deadline_ms"] {
-		W := _LORO_World()
-		try {
-			W.Target.Delete(Name)
-			Refused := false
-			try W.Run()
-			catch Error
-				Refused := true
-			AssertEqual(true, Refused, Name . " absent")
-			AssertEqual("", W.Take(), Name . " absent starts nothing")
-			AssertEqual(false, W.Owner.HasOwner(), Name)
-		} finally W.Close()
-	}
 }
 Test("owned runtime admission: a target path that is not local or lacks a field is refused (ollama-runtime-admission)", _LORO_TargetPaths)
 

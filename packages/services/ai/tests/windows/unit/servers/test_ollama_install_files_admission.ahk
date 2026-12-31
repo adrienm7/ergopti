@@ -170,10 +170,7 @@ _NFP_ConstructionRefusals() {
 		Options["capture_bytes"] := Value
 		_NFP_AssertError(_NFP_Caught(() => OllamaInstallFilesPort(Options), "capture " . Value), "TypeError", Paths, , "capture " . Value)
 	}
-	Unbounded := _NFP_Options()
-	Unbounded.Delete("capture_bytes")
-	AssertThrows(() => OllamaInstallFilesPort(Unbounded), "a port without a capture limit is refused")
-	for Name in ["helper", "powershell"] {
+	for Name in ["helper", "powershell", "capture_bytes"] {
 		Options := _NFP_Options()
 		Options.Delete(Name)
 		_NFP_AssertError(_NFP_Caught(() => OllamaInstallFilesPort(Options), "absent " . Name), "TypeError", Paths, , "absent " . Name)

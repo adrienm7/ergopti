@@ -55,8 +55,8 @@ LocalServerAuthTokenAllowed(ProviderId, Token, Servers) {
 }
 
 LocalServerAuthModelsReceipt(Result) {
-	if !(Result is Map) || !(Result.Get("ok", 0) is Integer) || Result["ok"] != true
-			|| !(Result.Get("status", 0) is Integer) || Result["status"] != 200
+	if !(Result is Map) || !(Result.Get("ok", "") is Integer) || Result["ok"] != true
+			|| !(Result.Get("status", "") is Integer) || Result["status"] != 200
 		return false
 	if !(Result.Get("body", 0) is String) || Result.Get("body_truncated", false) == true
 		return false

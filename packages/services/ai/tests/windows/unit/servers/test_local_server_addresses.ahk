@@ -88,6 +88,16 @@ _LSWC_ConfiguredView(World) {
 		World.Entries[Id].Set(Changes*)
 		AssertEqual("TypeError", Type(_LSWC_Refusal(ObjBindMethod(World.Native, "Target", Id))), Changes[1])
 	}
+	; A view that lost its entry or its provider is not the entry named 0.
+	for Name in ["entry_id", "provider"] {
+		World.Entries[Id] := _LSWC_Entry(Valid*), World.Servers[Id] := World.Servers[Id].Clone()
+		World.Entries[Id][Name == "entry_id" ? "Id" : "Provider"] := "0"
+		Kept := World.Servers[Id].Delete(Name)
+		Err := _LSWC_Refusal(ObjBindMethod(World.Native, "Target", Id))
+		AssertEqual("TypeError", Type(Err), "a view without " . Name)
+		AssertContains(Err.Message, "must come from the validated native API owner", Name)
+		World.Servers[Id][Name] := Kept
+	}
 }
 Test("local server sweep contract: a configured view accepts only its own loopback entry", _LSWC_With.Bind(_LSWC_ConfiguredView))
 

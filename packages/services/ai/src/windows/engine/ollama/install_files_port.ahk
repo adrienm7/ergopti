@@ -29,7 +29,7 @@ class OllamaInstallFilesPort {
 	__New(Options) {
 		if !(Options is Map) || !this._Local(Options.Get("helper", ""))
 				|| !this._Local(Options.Get("powershell", ""))
-				|| !(Options.Get("capture_bytes", 0) is Integer)
+				|| !(Options.Get("capture_bytes", "") is Integer)
 				|| Options["capture_bytes"] <= 0
 			throw TypeError("File port requires explicit native paths and captured output policy.")
 		for Name in ["spawn", "on_physical", "on_error"]

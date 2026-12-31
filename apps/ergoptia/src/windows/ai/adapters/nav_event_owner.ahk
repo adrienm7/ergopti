@@ -2511,7 +2511,7 @@ _LLM_NavEventOwnerTerminalRegistrationRetain(Frame) {
 	}
 	for Id, Identity in Frame["models"] {
 		if !_LLM_NavEventOwnerTerminalRegistrationPlainMap(Identity)
-				|| !(Identity.Get("id", 0) is Integer) || Identity["id"] <= 1
+				|| !(Identity.Get("id", "") is Integer) || Identity["id"] <= 1
 				|| Identity["id"] > Frame["next_layout"]
 			throw ValueError("A retained terminal model cell is malformed.")
 		Models[Id] := Map("model", Identity["model"], "id", Identity["id"])
@@ -2553,7 +2553,7 @@ _LLM_NavEventOwnerTerminalRegistrationObjectsCurrent(Frame, CheckModels) {
 		Identity := Frame["models"][Id]
 		if !_LLM_NavEventOwnerTerminalRegistrationPlainMap(Identity)
 				|| Identity.Get("model", 0) != Expected["model"]
-				|| !(Identity.Get("id", 0) is Integer) || Identity["id"] != Expected["id"]
+				|| !(Identity.Get("id", "") is Integer) || Identity["id"] != Expected["id"]
 			return false
 	}
 	return true
@@ -2839,7 +2839,7 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 				|| !(CanonicalSource.Get("model", 0) is Map)
 				|| Recipe.Get("model", 0) != CanonicalSource["model"]
 				|| !(Recipe.Get("layout_id", 0) is String)
-				|| !(Recipe["layout_id"] == CanonicalSource.Get("layout_name", 0))
+				|| !CanonicalSource.Has("layout_name") || !(Recipe["layout_id"] == CanonicalSource["layout_name"])
 				|| !(Recipe.Get("scan", 0) is String) || !RegExMatch(Recipe["scan"], "^SC[0-9A-F]{3}$")
 				|| !(Recipe.Get("index", "") is Integer) || !(Recipe.Get("keycode", "") is Integer)
 			throw ValueError("The pending recipe does not belong to the captured canonical source.")
@@ -3116,7 +3116,7 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 			Recipe := Source["capture"].Call(Sc, Shift, false, false)
 			if !(Recipe is Map) || !Recipe.Has("model") || !(Recipe["model"] is Map)
 					|| ObjPtr(Recipe["model"]) != ObjPtr(Source["model"])
-					|| Recipe.Get("layout_id", 0) != Source["layout_name"]
+					|| Recipe.Get("layout_id", "") != Source["layout_name"]
 					|| Recipe.Get("scan", 0) != Sc
 				throw ValueError("KLE registration changed its model during capture.")
 			; A borrowed recipe can observe Has/Get/__Item; authenticate after those reads.
@@ -4107,7 +4107,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		if !(Id is Integer) || !Registry.Records.Has(Id)
 			throw ValueError("The historical terminal row is not retained.")
 		Record := Registry.Records[Id]
-		if !(Snapshot.Get("admission_stamp", 0) is Integer) || Snapshot["admission_stamp"] != Record.Stamp
+		if !(Snapshot.Get("admission_stamp", "") is Integer) || Snapshot["admission_stamp"] != Record.Stamp
 				|| !Record.CommitCell.Committed || !EpochCurrent(Record.Epoch) || Record.Owner != _LLM_NavEventOwnerTerminalRouteOwner
 				|| Snapshot.Get("owner", 0) != Record.Owner || Snapshot.Get("route_generation", 0) != Record.Generation
 				|| Snapshot.Get("route_layout_id", 0) != Record.Layout || Payload.Get("state", 0) != Record.Neutral

@@ -160,6 +160,7 @@ _LNQW_MalformedRetainCase() {
 	_LNQW_AssertRetain(Model, (F) => F["models"][7] := 5, "no model cell")
 	for Id in [0, 1, 6, "5", 5.0]
 		_LNQW_AssertRetain(Model, _LNQW_SetModelId.Bind(Id), "layout identity " . Id)
+	_LNQW_AssertRetain(Model, (F) => F["models"][7].Delete("id"), "no layout identity")
 	for Id in [2, 5]
 		_LNQW_AssertRetain("", _LNQW_SetModelId.Bind(Id), "layout identity " . Id . " is allocated")
 }
@@ -224,6 +225,7 @@ _LNQW_ObjectsCase() {
 			"model cell replaced", (F) => F["models"][7] := 5,
 			"model exchanged", (F) => F["models"][7]["model"] := Map("name", "model"),
 			"model identity changed", (F) => F["models"][7]["id"] := 4,
+			"model identity lost", (F) => F["models"][7].Delete("id"),
 			"model identity retyped", (F) => F["models"][7]["id"] := 5.0) {
 		AssertFalse(_LNQW_ObjectsAfter(Change), Name)
 		AssertFalse(_LNQW_ObjectsAfter(Change, false), Name . " while building")

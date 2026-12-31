@@ -261,7 +261,7 @@ _LSMC_Without(Name) {
 }
 
 _LSMC_Construction() {
-	Refused := [0, _LSMC_Without("servers"), _LSMC_Limits("servers", []),
+	Refused := [0, _LSMC_Without("servers"), _LSMC_Limits("servers", []), _LSMC_Without("timeout_ms"), _LSMC_Without("poll_ms"),
 		_LSMC_Limits("timeout_ms", 0), _LSMC_Limits("timeout_ms", -1),
 		_LSMC_Limits("timeout_ms", "1000"), _LSMC_Limits("timeout_ms", 0.5), _LSMC_Limits("timeout_ms", 2147483648),
 		_LSMC_Limits("poll_ms", 0), _LSMC_Limits("poll_ms", -1),
@@ -271,8 +271,6 @@ _LSMC_Construction() {
 		AssertEqual("TypeError", Type(Err), "refused options " . Index)
 		AssertContains(Err.Message, "catalogue and positive timing limits", "refused options " . Index)
 	}
-	for Name in ["timeout_ms", "poll_ms"]
-		AssertThrows(ObjBindMethod(LocalServerModelsOwner, "Call", _LSMC_Without(Name)), "a missing " . Name . " is refused")
 	for Options in [_LSMC_Limits("timeout_ms", 1), _LSMC_Limits("timeout_ms", 2147483647), _LSMC_Limits("poll_ms", 1)]
 		AssertTrue(LocalServerModelsOwner(Options).RetryPending(), "a fresh owner owes nothing")
 	for Name in ["request", "timer", "clock", "on_error"] {

@@ -179,7 +179,7 @@ _LNQC_CanonicalCase() {
 		"text", (P) => P.Canonical["active"] := "1", "no model", (P) => P.Canonical["model"] := 0,
 		"another model", (P) => P.Canonical["model"] := Map(), "another layout", (P) => P.Canonical["layout_name"] := "other",
 		"another case", (P) => P.Canonical["layout_name"] := StrUpper(P.Canonical["layout_name"]),
-		"no layout name", _LNQC_UnnameLayout)
+		"no layout name", _LNQC_UnnameLayout.Bind("1"), "no layout name, a layout named 0", _LNQC_UnnameLayout.Bind("0"))
 	for Row in [["layout_id", 5], ["scan", 16], ["scan", "sc010"], ["scan", "SC10"], ["scan", "SC0100"], ["scan", "XC010"],
 			["index", "0"], ["keycode", "0"], ["model", 0]]
 		Changes["recipe " . Row[1] . " <" . Row[2] . ">"] := _LNQC_SetRecipe.Bind(Row[1], Row[2])
@@ -201,12 +201,12 @@ _LNQC_CanonicalCase() {
 	_LNQC_AssertRefused("The pending canonical recipe changed its neutral descriptor.", Neutral)
 }
 
-; A source without a name, while every layout recipe names the layout 1.
-_LNQC_UnnameLayout(Parts) {
+; A source without a name, while every layout recipe names one.
+_LNQC_UnnameLayout(Name, Parts) {
 	Parts.Canonical.Delete("layout_name")
 	for , Admission in Parts.Recipes
 		if Admission["recipe"] is Map
-			Admission["recipe"]["layout_id"] := "1"
+			Admission["recipe"]["layout_id"] := Name
 }
 
 _LNQC_SetRecipe(Name, Value, Parts) {

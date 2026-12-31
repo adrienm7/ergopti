@@ -345,7 +345,7 @@ _LSWC_AssertIdle(World) {
 _LSWC_Construction(World) {
 	Refused := [["order", "absent"], ["order", Map()], ["order", []], ["servers", "absent"], ["servers", []],
 		["models_owner", "absent"], ["models_owner", {}], ["poll_ms", 0], ["poll_ms", -1],
-		["poll_ms", "20"], ["poll_ms", 0.5], ["poll_ms", 2147483648]]
+		["poll_ms", "20"], ["poll_ms", 0.5], ["poll_ms", 2147483648], ["poll_ms", "absent"]]
 	for Index, Changes in Refused {
 		Err := _LSWC_Refusal(ObjBindMethod(LocalServersOwner, "Call", World.Options(Changes*)))
 		AssertEqual("TypeError", Type(Err), "refused options " . Index)
@@ -353,7 +353,6 @@ _LSWC_Construction(World) {
 	}
 	Err := _LSWC_Refusal(ObjBindMethod(LocalServersOwner, "Call", 0))
 	AssertContains(Err.Message, "catalogue, curl owner and positive polling cadence")
-	AssertThrows(ObjBindMethod(LocalServersOwner, "Call", World.Options("poll_ms", "absent")), "a missing cadence is refused")
 	for Limit in [1, 2147483647]
 		AssertTrue(LocalServersOwner(World.Options("poll_ms", Limit)) is LocalServersOwner)
 	for Name in ["entry", "capture_source", "source_current", "admit", "apply", "clock", "max_age"]

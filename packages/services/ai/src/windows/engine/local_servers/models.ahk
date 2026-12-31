@@ -29,9 +29,9 @@ class LocalServerModelsOwner extends _LocalServerModelsTimerNativeAdapter {
 	 */
 	__New(Options) {
 		if !(Options is Map) || !(Options.Get("servers", 0) is Map)
-				|| !(Options.Get("timeout_ms", 0) is Integer) || Options["timeout_ms"] <= 0
+				|| !(Options.Get("timeout_ms", "") is Integer) || Options["timeout_ms"] <= 0
 				|| Options["timeout_ms"] > 0x7FFFFFFF
-				|| !(Options.Get("poll_ms", 0) is Integer) || Options["poll_ms"] <= 0
+				|| !(Options.Get("poll_ms", "") is Integer) || Options["poll_ms"] <= 0
 			throw TypeError("Models ownership requires catalogue and positive timing limits.")
 		this.Options := Options.Clone()
 		this.Records := Map()

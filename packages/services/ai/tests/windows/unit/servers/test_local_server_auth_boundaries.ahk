@@ -160,7 +160,7 @@ _LSAB_Receipts() {
 	for Value in [0, "x", []]
 		AssertEqual(false, LocalServerAuthModelsReceipt(Value))
 	for Index, Refused in [
-			_LSAB_Receipt(Map("ok", false)), _LSAB_Receipt(Map("ok", "1")),
+			_LSAB_Receipt(0, "ok"), _LSAB_Receipt(0, "status"), _LSAB_Receipt(Map("ok", false)), _LSAB_Receipt(Map("ok", "1")),
 			_LSAB_Receipt(Map("ok", 2)), _LSAB_Receipt(Map("status", "200")),
 			_LSAB_Receipt(Map("status", 199)), _LSAB_Receipt(Map("status", 201)), _LSAB_Receipt(0, "body"),
 			_LSAB_Receipt(Map("body", 4)), _LSAB_Receipt(Map("body_truncated", true)),

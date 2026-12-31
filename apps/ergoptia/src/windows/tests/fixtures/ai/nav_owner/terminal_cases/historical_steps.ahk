@@ -111,6 +111,7 @@ _LNQH_ReceiptCase(Snapshot, *) {
 	}
 	for Value in [Snapshot["admission_stamp"] + 1, 0, Snapshot["admission_stamp"] . ""]
 		_LNQH_AssertStep(Withdrawn, _LNQH_Changed(Snapshot, ["admission_stamp"], Value), "stamp <" . Value . ">")
+	_LNQH_AssertStep(Withdrawn, _LNQH_Changed(Snapshot, ["admission_stamp"]), "no stamp")
 	Changed := _LNQH_Changed(Snapshot, ["route", "route_id"], 18)
 	_LNQH_AssertStep(Withdrawn, Changed, "another route identity")
 	AssertEqual(0, Stamp(Changed))

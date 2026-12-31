@@ -32,7 +32,7 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 		if !(Options is Map) || !(Options.Get("order", 0) is Array)
 				|| Options["order"].Length == 0 || !(Options.Get("servers", 0) is Map)
 				|| !(Options.Get("models_owner", 0) is LocalServerModelsOwner)
-				|| !(Options.Get("poll_ms", 0) is Integer) || Options["poll_ms"] <= 0 || Options["poll_ms"] > 0x7FFFFFFF
+				|| !(Options.Get("poll_ms", "") is Integer) || Options["poll_ms"] <= 0 || Options["poll_ms"] > 0x7FFFFFFF
 			throw TypeError("Local servers require catalogue, curl owner and positive polling cadence.")
 		for Name in ["entry", "capture_source", "source_current", "admit", "apply", "clock", "max_age"]
 			if !HasMethod(Options.Get(Name, 0), "Call")
@@ -129,8 +129,8 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 
 	_EntryMatches(Id, Server, Entry) {
 		if SubStr(Id, 1, 11) == "configured:"
-			return Entry.Get("Id", "") == Server.Get("entry_id", 0)
-				&& Entry.Get("Provider", "") == Server.Get("provider", 0)
+			return Server.Has("entry_id") && Server.Has("provider")
+				&& Entry.Get("Id", "") == Server["entry_id"] && Entry.Get("Provider", "") == Server["provider"]
 				&& _LocalServerAuthLoopbackIdentity(Entry.Get("BaseUrl", 0)) is Map
 		return LocalServerAuthEntryMatches(Entry.Get("Provider", ""), Entry.Get("BaseUrl", ""), Id, this.Servers)
 	}
@@ -978,7 +978,7 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 				"model", Model != "" ? Model : Entry["Model"])
 			Result := this._Call("apply", Id, Changes, Held["source"],
 				ObjBindMethod(this, "_WriteAdmission", Claim), Fields.Has("model"))
-			if !(Result is Map) || !((Result.Get("saved", 0) is Integer) && Result["saved"] == true)
+			if !(Result is Map) || !((Result.Get("saved", "") is Integer) && Result["saved"] == true)
 				return false
 			PreviousCritical := Critical("On")
 			try {

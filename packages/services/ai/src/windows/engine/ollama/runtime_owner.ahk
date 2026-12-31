@@ -264,8 +264,8 @@ class OllamaRuntimeOwner {
 				if !(Receipt.Get(Name, 0) is String) || !(Receipt[Name] == Target[Name])
 					return false
 			Pid := Task.processId()
-			if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get("launcher_pid", 0) is Integer)
-					|| Receipt["launcher_pid"] != Pid || !(Receipt.Get("child_pid", 0) is Integer)
+			if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get("launcher_pid", "") is Integer)
+					|| Receipt["launcher_pid"] != Pid || !(Receipt.Get("child_pid", "") is Integer)
 					|| Receipt["child_pid"] <= 0 || Receipt["child_pid"] == Pid
 					|| !(Receipt.Get("child_created_filetime", 0) is Integer) || Receipt.Get("child_created_filetime", 0) <= 0
 					|| !this._True(Receipt.Get("leases_held", 0))
@@ -368,8 +368,8 @@ class OllamaRuntimeOwner {
 			if !(Receipt.Get(Name, 0) is String) || !(Receipt[Name] == Target[Name])
 				return false
 		Pid := Task.processId()
-		if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get("launcher_pid", 0) is Integer) || Receipt["launcher_pid"] != Pid
-				|| !(Receipt.Get("child_pid", 0) is Integer) || Receipt["child_pid"] <= 0
+		if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get("launcher_pid", "") is Integer) || Receipt["launcher_pid"] != Pid
+				|| !(Receipt.Get("child_pid", "") is Integer) || Receipt["child_pid"] <= 0
 				|| Receipt["child_pid"] == Pid || !(Receipt.Get("child_created_filetime", 0) is Integer)
 				|| Receipt.Get("child_created_filetime", 0) <= 0 || !this._True(Receipt.Get("leases_held", 0))
 				|| !(Receipt.Get("ready_file_identity", 0) is String)
@@ -448,7 +448,7 @@ class OllamaRuntimeOwner {
 	}
 
 	_ValidTarget(Target) {
-		if !(Target is Map) || !(Target.Get("port", 0) is Integer)
+		if !(Target is Map) || !(Target.Get("port", "") is Integer)
 				|| Target["port"] < 1 || Target["port"] > 65535
 			return false
 		for Name in ["managed_root", "version_path", "executable", "models_dir"]
@@ -464,8 +464,8 @@ class OllamaRuntimeOwner {
 			&& Target["executable"] == Target["version_path"] . "\ollama.exe"
 			&& Target["models_dir"] == Target["managed_root"] . "\models"
 			&& Target.Get("origin", "") == ("http://127.0.0.1:" . Target["port"])
-			&& Target.Get("started_tick", 0) is Integer && Target["started_tick"] > 0
-			&& Target.Get("deadline_ms", 0) is Integer && Target["deadline_ms"] > 0 && Target["deadline_ms"] <= 2147483647
+			&& Target.Get("started_tick", "") is Integer && Target["started_tick"] > 0
+			&& Target.Get("deadline_ms", "") is Integer && Target["deadline_ms"] > 0 && Target["deadline_ms"] <= 2147483647
 	}
 
 	_LocalPath(Path) {
