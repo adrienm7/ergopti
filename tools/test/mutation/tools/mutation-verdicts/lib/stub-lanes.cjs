@@ -77,6 +77,7 @@ async function openLane(options) {
 	const lane = {
 		namesKillers: name === 'windows',
 		confirmations: plan.confirms,
+		inRuns: plan.shares,
 		select: (_paths, mutant) =>
 			plan.uncovered?.includes(keyOf(mutant)) ? [] : plan.tests || ['t.py'],
 		hashOf: (file) => plan.hashes?.[file] || '1',
