@@ -38,6 +38,11 @@ equivalents.
 | `clipboard.ahk`        | 100 % | 1968 (24 by timeout) | 71                    |
 | `editor_replace.ahk`   | 100 % | 411                  | 12                    |
 
+`menu_style.ahk` was measured again on 31 December, from an empty cache with the repaired tool
+(`111fc556f4`), after `ca405c183b`: 100 % over 261 of 261 mutants, 255 killed (3 by timeout), 6
+equivalents. The three by timeout keep an event from coming, which a test waits for: run without
+the limit of the tool, each ends on a failed assertion.
+
 A change of a value computed while the script loads is judged by the whole suite, which takes
 half an hour or more for each. To see the others first, add `--mutant-budget=120`: it leaves only
 those, « not judged ». A run with `--budget` says nothing of an entry a test now kills: end with a

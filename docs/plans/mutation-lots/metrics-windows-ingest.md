@@ -38,6 +38,9 @@ The two invalid ones take the call away from `try KLWV_RecordCommittedIngest()` 
 KLWV_WarmOnIngestCommitted()`: a `try` alone does not load. With `try (0)` in their place,
 `test_state_edges.ahk` is red for each. `capture/password.ahk` was measured again by another session.
 
+`ca405c183b` then changed one line of `ingest.ahk`. Measured again from an empty cache with it: 100.00 % over
+571 of 571 mutants, 564 killed, 5 equivalent and the same 2 invalid.
+
 ## What was done
 
 - The first run left 15 survivors out of 1,287. Five are killed by `test_ingest_leftovers.ahk` and

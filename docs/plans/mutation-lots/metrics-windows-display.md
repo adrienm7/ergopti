@@ -23,6 +23,10 @@ case could change: the two survivors, the 26 equivalents and the two kills of it
 | `display.ahk`      |     811 |   99.75 % |  100.00 % |    786 |         25 |        0 |
 | `tray_readout.ahk` |     268 |  100.00 % |  100.00 % |    266 |          2 |        0 |
 
+`display.ahk` was measured again on 31 December, from an empty cache with the repaired tool
+(`111fc556f4`), after the repairs of its color rule (`ca405c183b`): 100.00 % over 775 of 775
+mutants, 750 killed, 25 equivalent, every kill named and confirmed alone.
+
 ## What this lot settled
 
 - `display.ahk` had 33 survivors on 29 December, answered since but not confirmed. The first
@@ -38,8 +42,6 @@ case could change: the two survivors, the 26 equivalents and the two kills of it
 
 - `WPMWidget._last_hs`, `_last_ai` and `_last_ac` are written at each key and read by
   tests only. They can go once the code may change.
-- `WPMWidget_Tick` writes again the rule `_WPMWidget_SourceHeld` holds, three times. One
-  owner would do.
 
 ## To try on a real Windows computer
 
