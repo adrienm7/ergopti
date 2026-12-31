@@ -523,6 +523,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/api_entries/test_apisurv_page.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/test_entry_id_case.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/test_owner_fences.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_browser_flush_and_retire.ahk"] := true
 		Names["unit/ai/ui_mutation/browser/test_browser_message_without_action.ahk"] := true
 		Names["unit/ai/ui_mutation/browser/test_browser_page_actions.ahk"] := true
 		Names["unit/ai/ui_mutation/browser/test_browser_page_payload.ahk"] := true
@@ -2568,6 +2569,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_apisurv_page.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_entry_id_case.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_owner_fences.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_flush_and_retire.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_message_without_action.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_page_actions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_page_payload.ahk
