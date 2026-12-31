@@ -57,6 +57,8 @@ plant(
 	'tools.lib/android-app.cjs',
 	`module.exports = require(${JSON.stringify(require.resolve('../lib/android-app.cjs'))});\n`
 );
+// The compiler of the data loads the pages of settings; this build compiles none.
+plant('tools.lib/menu/phone-pages.cjs', 'module.exports = {};\n');
 plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
 plant(`${APP}/tests/device/AndroidManifest.xml`, '<probe package="{application_id}"/>\n');
 plant(`${APP}/tests/device/Probe.java`, '');
