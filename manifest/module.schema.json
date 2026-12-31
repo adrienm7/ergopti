@@ -33,6 +33,18 @@
 			"pattern": "^(src|catalog|common|languages|platforms)/[^\\\\]+$",
 			"description": "The public entry, relative to the module folder; nothing else of the module may be imported from outside."
 		},
+		"starts": {
+			"type": "object",
+			"description": "For an application only: per platform, the file the system starts, relative to the module folder. Nothing imports such a folder, so this file stands for its index.",
+			"additionalProperties": false,
+			"properties": {
+				"windows": { "$ref": "#/$defs/start" },
+				"macos": { "$ref": "#/$defs/start" },
+				"linux": { "$ref": "#/$defs/start" },
+				"android": { "$ref": "#/$defs/start" },
+				"ios": { "$ref": "#/$defs/start" }
+			}
+		},
 		"test": {
 			"type": "string",
 			"minLength": 1,
@@ -73,6 +85,7 @@
 		}
 	},
 	"$defs": {
+		"start": { "type": "string", "pattern": "^src/.+" },
 		"support": {
 			"oneOf": [{ "const": true }, { "type": "string", "minLength": 10 }]
 		}

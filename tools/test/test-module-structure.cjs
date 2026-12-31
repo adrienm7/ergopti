@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules/modules.cjs');
 const structure = require('../lib/modules/module-structure.cjs');
+const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
 
 const PACKAGES = repoPaths.rel('packages');
 // The template's code folder; spelled once, as it is also a former root name.
@@ -267,8 +268,24 @@ assert.match(
 	'without its contract the same folder is refused'
 );
 
-// The real tree conforms.
-const files = modules.repositoryFiles(repoPaths.REPO_ROOT);
+// The real tree conforms. A copy the mounts write into the application counts for its package
+// only: a folder of copies alone needs no place in the template, and one written file there does.
+const planted = structure.copyTest(
+	[{ mount: `${structure.CORE_HOLDER}/a/copy.js` }, { mount: 'b.js' }],
+	[`${structure.CORE_HOLDER}/mirror`, 'other/mirror']
+);
+assert.deepEqual(
+	['a/copy.js', 'mirror/x.sh', 'a/mine.js', 'mirrored.sh'].map((at) =>
+		planted(`${structure.CORE_HOLDER}/${at}`)
+	),
+	[true, true, false, false]
+);
+assert.ok(
+	!planted('b.js') && !planted('other/mirror/x.sh'),
+	'outside the application, a file counts'
+);
+const isCopy = structure.copyTest(mountFiles());
+const files = modules.repositoryFiles(repoPaths.REPO_ROOT).filter((file) => !isCopy(file));
 const registry = modules.loadModules(repoPaths.REPO_ROOT, files);
 const problems = structure.checkStructure({
 	files,

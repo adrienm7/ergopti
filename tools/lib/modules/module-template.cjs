@@ -15,19 +15,24 @@
  *    window of the application is a page, so it may call the browser only.
  *    A script module.json lists under `programs` is a process of its own, which
  *    has no caller to hand it anything: rules 1 and 3 leave it out.
+ *    The application's core calls the system for the others, and only as CORE_CALLS lists.
  * 2. parity: a platform that module.json excuses with a reason has no folder
  *    of code, and a supported one has code or data to run.
  * 3. entry: each code folder has an index file, the one
- *    file another module may name, or the entry module.json gives. A folder a module mount serves needs none
+ *    file another module may name, or the entry module.json gives, or the file it says the
+ *    system starts when the module is an application. A folder a module mount serves needs none
  *    yet: its readers name each file at the old path until the mount goes.
  * 4. generated: every generated file sits in a _generated/ folder, which
  *    holds nothing a generator does not write. A public file of the site is the
- *    exception: its folder is its URL.
+ *    exception: its folder is its URL. In the application, a file written by hand around a
+ *    generated block stays in place.
  * ==============================================================================
  */
 
 'use strict';
 
+const crypto = require('node:crypto');
+const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
 const { PLATFORMS } = require('./modules.cjs');
 
@@ -46,8 +51,32 @@ const CODE_FILE = /\.(ahk|c|cjs|js|lua|mjs|py|sh|swift|ts|tsx|ps1)$/;
  * browser, unlike other common code; a call to Node or to the system is still refused there.
  */
 const PAGES = `${repoPaths.rel('ergoptia.shared')}/ui/`;
+/**
+ * The shared tests of the application, which call the system as every test may. Temporary:
+ * this line goes with the move of the drivers' tests to tests/<side>/ (TODO.md, « Move the
+ * tests of the drivers »), where the rule does not look.
+ */
+const TESTS_TO_MOVE = `${repoPaths.rel('ergoptia.shared')}/tests/`;
 /** The call a page may make. */
 const PAGE_CALL = 'browser page call';
+
+/**
+ * The application's core: the logger, the files, the clock and the network every module goes
+ * through (plan section 9.13). It is the common code that calls the system for the others.
+ */
+const CORE = `${repoPaths.rel('ergoptia.shared')}/core/`;
+/**
+ * The calls the core may make, and what each reaches. A call missing here is refused in the core
+ * as elsewhere, so a new way to reach the system is always seen.
+ */
+const CORE_CALLS = Object.freeze([
+	{ reaches: 'files, and the random source, which is one', call: /^io\.open$/ },
+	{ reaches: 'files', call: /^os\.(remove|rename)$/ },
+	{ reaches: 'the clock and the time zone', call: /^os\.(date|time)$/ },
+	{ reaches: 'the files of the driver', call: /^require\W+core\.fs\.(engine\.paths|adapters\.)$/ },
+	{ reaches: 'files, in Python', call: /^\.read_text\($/ },
+	{ reaches: 'nothing: urllib.parse splits an address', call: /^from urllib$/ }
+]);
 
 /** What declares the Swift targets of a module. */
 const SWIFT_PACKAGE = 'Package.swift';
@@ -112,20 +141,44 @@ const IMPURE = Object.freeze([
 const isPage = (file) => file.startsWith(PAGES);
 
 /**
+ * What the core may reach with a call.
+ * @param {string} call The call as it is written.
+ * @returns {{reaches: string, call: RegExp} | undefined} Undefined for a call it may not make.
+ */
+const coreCall = (call) => CORE_CALLS.find((allowed) => allowed.call.test(call));
+
+/**
+ * Every call of one common source that a rule could refuse, comments left out.
+ * @param {string} file Its path, which gives the language.
+ * @param {string} text Its text.
+ * @returns {{kind: string, call: string}[]} Each call as it is written, and its kind.
+ */
+function systemCalls(file, text) {
+	const language = IMPURE.find(({ files }) => files.test(file));
+	if (!language) return [];
+	const code = text.replace(language.comment, (_, quoted) =>
+		typeof quoted === 'string' ? quoted : ''
+	);
+	return language.calls.flatMap(({ kind, pattern }) =>
+		[...code.matchAll(new RegExp(pattern, `${pattern.flags}g`))].map(([call]) => ({
+			kind,
+			call: call.trim()
+		}))
+	);
+}
+
+/**
  * The impure calls of one common source, comments left out.
  * @param {string} file Its path, which gives the language.
  * @param {string} text Its text.
  * @returns {string[]} The kinds of call found.
  */
 function impureCalls(file, text) {
-	const language = IMPURE.find(({ files }) => files.test(file));
-	if (!language) return [];
-	const code = text.replace(language.comment, (_, quoted) =>
-		typeof quoted === 'string' ? quoted : ''
+	const refused = systemCalls(file, text).filter(
+		({ kind, call }) =>
+			!(kind === PAGE_CALL && isPage(file)) && !(file.startsWith(CORE) && coreCall(call))
 	);
-	return language.calls
-		.filter(({ kind, pattern }) => pattern.test(code) && !(kind === PAGE_CALL && isPage(file)))
-		.map(({ kind }) => kind);
+	return [...new Set(refused.map(({ kind }) => kind))];
 }
 
 /**
@@ -158,6 +211,24 @@ function programs(module, files, read, mounted) {
 }
 
 /**
+ * The third-party files whose bytes are the ones their manifest pins. Nobody wrote them here, so
+ * no rule on our code applies; an edited one is ours, and is judged.
+ * @param {string} manifestFile The vendor manifest, repository-relative.
+ * @param {(file: string) => string} read Reads one file.
+ * @returns {Set<string>} Their paths.
+ */
+function pinnedFiles(manifestFile, read) {
+	const folder = path.posix.dirname(manifestFile);
+	const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
+	return new Set(
+		JSON.parse(read(manifestFile))
+			.assets.map(({ file, sha256 }) => ({ file: `${folder}/${file}`, sha256 }))
+			.filter(({ file, sha256 }) => hash(read(file)) === sha256)
+			.map(({ file }) => file)
+	);
+}
+
+/**
  * Common files that make an OS or browser call.
  * @param {{dir: string, programs?: string[]}} module The module.
  * @param {string[]} files Its own files, repository-relative.
@@ -167,7 +238,7 @@ function programs(module, files, read, mounted) {
 function purity(module, files, read) {
 	return files
 		.filter((file) => file.startsWith(`${module.dir}/${SRC}/${COMMON}/`))
-		.filter((file) => !isProgram(module, file))
+		.filter((file) => !isProgram(module, file) && !file.startsWith(TESTS_TO_MOVE))
 		.map((file) => ({ key: file, detail: impureCalls(file, read(file)).join(', ') }))
 		.filter(({ detail }) => detail);
 }
@@ -198,7 +269,8 @@ function parity({ dir, platforms }, files) {
  * Source folders that hold code no mount serves, and no index file. The entry of Swift code is
  * the module's Package.swift, which names its targets: a Swift target has no file to import.
  * Rust code is entered the same way, through the Cargo.toml that names its library.
- * @param {{dir: string, entry?: string, programs?: string[]}} module The module.
+ * @param {{dir: string, entry?: string, starts?: Record<string, string>, programs?: string[]}} module
+ *   The module.
  * @param {string[]} files Its own files.
  * @param {Set<string>} mounted Every file a module mount copies.
  * @returns {{key: string, detail: string}[]} The breaches.
@@ -207,6 +279,7 @@ function entry(module, files, mounted) {
 	const { dir } = module;
 	const isPackaged = files.includes(`${dir}/${SWIFT_PACKAGE}`);
 	const isCrate = files.includes(`${dir}/${RUST_CRATE}`);
+	const entries = [module.entry, ...Object.values(module.starts || {})].map((at) => `${dir}/${at}`);
 	const read = (file) =>
 		CODE_FILE.test(file) &&
 		!mounted.has(file) &&
@@ -217,15 +290,29 @@ function entry(module, files, mounted) {
 		.map((side) => `${dir}/${SRC}/${side}`)
 		.filter((folder) => files.some((f) => f.startsWith(`${folder}/`) && read(f)))
 		.filter((folder) => !files.some((f) => f.startsWith(`${folder}/index.`)))
-		.filter((folder) => !`${dir}/${module.entry}`.startsWith(`${folder}/`))
+		.filter((folder) => !entries.some((file) => file.startsWith(`${folder}/`)))
 		.map((folder) => ({ key: folder, detail: 'no index file' }));
+}
+
+/** A block a generator writes inside a file, between its two marks. */
+const SPAN = /^.*\bBEGIN GENERATED\b[\s\S]*?\bEND GENERATED\b.*$/gm;
+
+/**
+ * Whether a file is written by hand around a generated block, so it stays where a person looks
+ * for it.
+ * @param {string} text Its text.
+ * @returns {boolean} False for a file that is nothing but blocks, or has none.
+ */
+function hasSpan(text) {
+	const rest = text.replace(SPAN, '');
+	return rest !== text && rest.trim() !== '';
 }
 
 /**
  * Generated files outside _generated/, and other files inside it.
  * @param {string[]} files The module's own files.
  * @param {Set<string>} outputs Every declared generator output.
- * @param {(file: string) => boolean} isPublic True for a file whose folder is its URL.
+ * @param {(file: string) => boolean} isPublic True for a file with a reason to stay in place.
  * @returns {{key: string, detail: string}[]} The breaches.
  */
 function generated(files, outputs, isPublic) {
@@ -238,4 +325,16 @@ function generated(files, outputs, isPublic) {
 		}));
 }
 
-module.exports = { impureCalls, purity, parity, entry, generated, programs };
+module.exports = {
+	CORE,
+	CORE_CALLS,
+	hasSpan,
+	systemCalls,
+	impureCalls,
+	pinnedFiles,
+	purity,
+	parity,
+	entry,
+	generated,
+	programs
+};
