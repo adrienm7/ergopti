@@ -118,6 +118,13 @@ test('a character leaves the count once the window has passed it', () => {
 	assert.equal(live.count(30500), 1, 'only the older one has left');
 });
 
+test('a character that left the window stays out, even for a time before', () => {
+	const live = round();
+	live.record(1, 0);
+	live.record(1, 10001);
+	assert.equal(live.count(5000), 1);
+});
+
 test('a retraction takes back only characters already typed at its time', () => {
 	const live = round();
 	live.record(1, 10);

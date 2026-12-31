@@ -47,7 +47,7 @@ function metricsHotstringComparator(order) {
 			? METRICS_HOTSTRING_ORDER.SAVED
 			: METRICS_HOTSTRING_ORDER.USES;
 	return (a, b) =>
-		b[order] - a[order] || b[other] - a[other] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+		b[order] - a[order] || b[other] - a[other] || Number(a.name > b.name) - Number(a.name < b.name);
 }
 
 /**
@@ -63,15 +63,14 @@ function metricsMsPerChar(chars, timeMs) {
 }
 
 /**
- * Sums usage rows by a key and ranks the sums.
+ * Sums usage rows by the fields that name them and ranks the sums.
  * @param {Array<object>} rows - { trigger, family, uses, saved_chars }.
- * @param {function(object): string} keyOf - The key of a row.
  * @param {function(object): object} labelOf - The fields that name a sum.
  * @param {string} order - One of METRICS_HOTSTRING_ORDER.
  * @param {number} perChar - Milliseconds per saved character.
  * @returns {Array<object>} Ranked sums with saved_ms and share (of uses).
  */
-function rankMetricsUsage(rows, keyOf, labelOf, order, perChar) {
+function rankMetricsUsage(rows, labelOf, order, perChar) {
 	if (order !== METRICS_HOTSTRING_ORDER.USES && order !== METRICS_HOTSTRING_ORDER.SAVED)
 		throw new RangeError(`metrics hotstrings: unknown order ${order}`);
 	const sums = new Map();
@@ -83,8 +82,9 @@ function rankMetricsUsage(rows, keyOf, labelOf, order, perChar) {
 		metricsHotstringCount(saved, 'saved_chars');
 		if (uses === 0) continue;
 		total += uses;
-		const key = keyOf(row);
-		const sum = sums.get(key) || { ...labelOf(row), uses: 0, saved_chars: 0 };
+		const label = labelOf(row);
+		const key = JSON.stringify(label);
+		const sum = sums.get(key) || { ...label, uses: 0, saved_chars: 0 };
 		sum.uses += uses;
 		sum.saved_chars += saved;
 		sums.set(key, sum);
@@ -106,7 +106,6 @@ function rankMetricsHotstrings(rows, options) {
 	const limit = metricsHotstringCount(options.limit, 'limit');
 	return rankMetricsUsage(
 		rows,
-		(row) => JSON.stringify([row.family || '', row.trigger]),
 		(row) => ({ name: row.trigger, family: row.family || '' }),
 		options.order,
 		metricsHotstringCount(options.msPerChar, 'msPerChar')
@@ -122,7 +121,6 @@ function rankMetricsHotstrings(rows, options) {
 function rankMetricsFamilies(rows, options) {
 	return rankMetricsUsage(
 		rows,
-		(row) => row.family || '',
 		(row) => ({ name: row.family || '' }),
 		options.order,
 		metricsHotstringCount(options.msPerChar, 'msPerChar')

@@ -282,7 +282,7 @@ test('what was kept under the former name of a state is read under its new one',
 			assert.deepEqual(cache.get(`coverage:a:${NOW}:one`), { of: 1 });
 			assert.deepEqual(cache.get('list'), ['t']);
 		}
-		openCache(folder, 'x').carry(new Map([[FORMER, NOW]]));
+		for (const cache of [moved, openCache(folder, 'x')]) cache.carry(new Map([[FORMER, NOW]]));
 		assert.equal(rowsOf(folder).length, rows + 1, 'said once');
 	});
 });
@@ -305,5 +305,25 @@ test('what a run kept under the new name is not replaced by what the former one 
 		cache.carry(new Map([[FORMER, NOW]]));
 		for (const one of [cache, openCache(folder, 'x')])
 			assert.equal(one.get(`coverage:${NOW}`), 'new');
+	});
+	// An earlier tool can run again, and write its own name for that state later.
+	inFolder((folder) => {
+		const cache = openCache(folder, 'x');
+		cache.set(`coverage:${NOW}`, 'new');
+		cache.set(`coverage:${FORMER}`, 'old');
+		cache.carry(new Map([[FORMER, NOW]]));
+		assert.equal(cache.get(`coverage:${NOW}`), 'new');
+	});
+});
+
+test('a state whose name was carried over can be given another one later', () => {
+	inFolder((folder) => {
+		const later = 'd'.repeat(64);
+		const cache = openCache(folder, 'x');
+		cache.judged('m1', 'killed', [['a', FORMER]]);
+		cache.carry(new Map([[FORMER, NOW]]));
+		const next = openCache(folder, 'x');
+		next.carry(new Map([[NOW, later]]));
+		assert.deepEqual(next.get('m1').tests, [['a', later]]);
 	});
 });
