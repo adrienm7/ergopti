@@ -780,7 +780,7 @@ local function with_daemon_wrap(body, options)
 				observe_hold_focus = function()
 					if state.on_focus_observe then state.on_focus_observe() end
 				end },
-			TapHold = { set_paused = noop, observe_copy_activity = noop }, shutdown = { request = noop }, perform_reload = noop,
+			TapHold = { is_initialized = function() return true end, set_paused = noop, observe_copy_activity = noop }, shutdown = { request = noop }, perform_reload = noop,
 			engine = { reset = function()
 				if state.on_reset then state.on_reset() end
 				state.resets = state.resets + 1

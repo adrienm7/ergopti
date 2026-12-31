@@ -479,7 +479,7 @@ function savedLinuxOneShotClosure(sources) {
 		manager.includes('local _native_hook = nil') &&
 		managerAt >= 0 &&
 		hookAt > managerAt &&
-		daemon.indexOf('TapHold.init({') > hookAt &&
+		daemon.indexOf('require("tap_hold.engine.start").run(TapHold, {') > hookAt &&
 		keystats.includes('require("tap_hold.engine.manager")') &&
 		// CapsWord is an ordinary executor action: handing its id back to the
 		// Hook would start the engine's second, settings-less CapsWord.
@@ -737,7 +737,7 @@ for (const [index, token] of [
 	],
 	[4, 'pcall(_input_ports.arm_one_shot, ctx.issuer, ctx.at_ms, current)'],
 	[5, 'require("metrics.engine.keystats")'],
-	[5, 'TapHold.init({'],
+	[5, 'require("tap_hold.engine.start").run(TapHold, {'],
 	[6, 'require("tap_hold.engine.manager")']
 ]) {
 	const changed = linuxSources.slice();

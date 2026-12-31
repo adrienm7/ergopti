@@ -49,6 +49,9 @@ local function add_tap_holds(map, tap_holds, live)
 	map:layer(tap_holds.nav_layer(), on)
 end
 
+-- The tap-dance fields of a keyboard without the tap-hold engine: no key has any.
+local NO_DANCE = { fields = { max_count = 1, taps = {}, holds = {} }, hold_of = function() return {} end }
+
 --- What a hold after some taps does: a layer, modifiers or an action.
 local function dance_hold_of(tap_holds)
 	local kinds = {}
@@ -99,15 +102,19 @@ end
 function M.snapshot(state)
 	local TapHolds, Gestures = require("tap_hold.engine.manager"), require("gestures.engine.manager")
 	local paused = type(state.is_paused) == "function" and state.is_paused() == true
+	-- Without the engine no tap-hold and no key combination runs: neither is drawn.
+	local remaps = TapHolds.is_initialized()
 	local name, levels = require("keyboard.ui.typed_layout").now()
 	local map = KeyboardMap.new({
 		os = OS, paused = paused, layout = name, levels = levels,
 		label = Gestures.get_action_label,
 		hold_label = function(modifiers) return KeyNames.combo_label(modifiers, OS, I18n.get) end,
-		dance = { fields = TapHolds.tap_dance_fields(), hold_of = dance_hold_of(TapHolds) },
+		dance = remaps and { fields = TapHolds.tap_dance_fields(), hold_of = dance_hold_of(TapHolds) } or NO_DANCE,
 	})
-	add_tap_holds(map, TapHolds, not paused)
-	add_pairs(map, TapHolds, not paused)
+	if remaps then
+		add_tap_holds(map, TapHolds, not paused)
+		add_pairs(map, TapHolds, not paused)
+	end
 	add_shortcuts(map, not paused)
 	map:sequences(require("shortcuts.engine.sequences").list())
 	map:gestures(Gestures.get_all_actions(), not paused and Gestures.is_enabled() == true,

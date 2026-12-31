@@ -165,7 +165,7 @@ function M.run(options)
 	env.tray_menu = { start = function() ui("tray"); return true end,
 		setFallbackMenu = function(_, _, quit) observed.tray_quit = quit end, pump = noop, destroy = noop }
 	-- The start-up line reads the feature switch before the engine state.
-	env.TapHold = { feature_enabled = function() return true end, is_active = function() return true end }
+	env.TapHold = { is_initialized = function() return true end, feature_enabled = function() return true end, is_active = function() return true end }
 	env.MagicKey = { get = function() return "★" end, init = noop }
 	-- The typing path's settings and catalogues are read before the hook starts.
 	env.RepeatKey = { is_enabled = function() record("typing.repeat_key"); return false end }

@@ -328,7 +328,7 @@ helpers.describe("Main early pause restoration", function()
 					}, engine = { reset = function() end },
 					perform_reload = function() end,
 					shutdown = { request = function() end },
-					TapHold = { set_paused = function(paused)
+					TapHold = { is_initialized = function() return true end, set_paused = function(paused)
 						helpers.assert_eq(pause_steps, { "roi" }, "pause retires ROI before native remapping")
 						pause_steps[#pause_steps + 1] = "remapper"
 						applications = applications + 1; helpers.assert_true(paused); return acknowledged

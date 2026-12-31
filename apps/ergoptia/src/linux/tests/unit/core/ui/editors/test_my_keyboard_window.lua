@@ -18,6 +18,7 @@ local MODULES = { "keyboard.ui.keyboard_map", "keyboard.ui.typed_layout" }
 local function engines(world)
 	return {
 		["tap_hold.engine.manager"] = {
+			is_initialized = function() return true end,
 			feature_enabled = function() return world.tap_holds end,
 			key_catalog = function() return { { id = "left_alt" }, { id = "caps_lock" } } end,
 			keys = function() return { left_alt = { tap_action = "backspace", hold_modifier = "ctrl+shift",
