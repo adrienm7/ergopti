@@ -43,8 +43,8 @@ const TREES = [
 	{ name: 'linux', dir: appPath('linux', 'tests'), ext: '.lua' }
 ];
 
-// Baseline: the highest count each pattern is allowed to reach. Regenerate with
-// --update-baseline ONLY after deliberately accepting the new occurrences.
+// Baseline: the highest count each pattern is allowed to reach. --update-baseline locks a
+// lower one in, and refuses a higher one: a debt is never written off by a command.
 const BASELINE_PATH = path.join(__dirname, 'false-greens-baseline.json');
 
 // A test body may delegate its assertions to a helper defined in the same file.
@@ -1367,6 +1367,13 @@ function main(args = process.argv.slice(2)) {
 	const counts = Object.fromEntries(Object.entries(findings).map(([k, v]) => [k, v.length]));
 
 	if (update) {
+		const recorded = readBaseline();
+		const raised = Object.keys(PATTERNS).filter((key) => counts[key] > recorded[key]);
+		if (raised.length > 0) {
+			const said = raised.map((key) => `${key} ${recorded[key]} -> ${counts[key]}`).join(', ');
+			console.error(`find-false-greens: a count only goes down, nothing written: ${said}`);
+			return 1;
+		}
 		fs.writeFileSync(BASELINE_PATH, JSON.stringify(counts, null, '\t') + '\n');
 		console.log(`find-false-greens: baseline written to ${rel(BASELINE_PATH)}`);
 		console.log(JSON.stringify(counts, null, '\t'));
@@ -1410,7 +1417,7 @@ function main(args = process.argv.slice(2)) {
 			`find-false-greens: ${regressions} new occurrence(s) above baseline — the ratchet only turns down.`
 		);
 		console.error(
-			'If an occurrence is genuinely justified, say why in the test and re-run with --update-baseline.'
+			'Make the test able to fail (skill false-green-tests); --update-baseline refuses a higher count.'
 		);
 		return 1;
 	}
