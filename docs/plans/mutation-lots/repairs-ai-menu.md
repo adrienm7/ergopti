@@ -31,6 +31,15 @@ Each repair has its own commit, with a test seen red first.
 | Ready state of the profiles | The manifest row is for Windows only      | The manifest row is for Windows only    |
 | Build reason                | No build coordinator                      | No build coordinator                    |
 
+## Measured
+
+- The mutants of the changed lines are all settled: 46 on macOS, killed; 52 on
+  Windows, 38 killed and 14 equivalent.
+- `api_panel.lua` whole: 1442 mutants, 1433 killed, the others equivalent. Two of
+  them were in an entry the tool refused for naming three lines; it names one now.
+- The five Windows files whole: **not finished**. See `left.md` in
+  `replay/repairs_ai_menu/` of the branch `coordination`.
+
 ## Seen, not repaired
 
 - `api_entries.ahk`: the key check that follows a save acquires its request owner

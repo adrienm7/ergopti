@@ -577,28 +577,48 @@
 			"source": "if not my_add_gen then return false end",
 			"original": "not my_add_gen",
 			"replacement": "false",
-			"reason": "Both sites admit the add command first, which proves no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries."
+			"reason": "add_system1_entry: add.admit(), two lines above, already proved that no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if not my_add_gen then return false end",
+			"original": "not my_add_gen",
+			"replacement": "false",
+			"reason": "The add action: add_commands_ready(), just above, already proved that no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
 			"source": "if not my_add_gen then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Both sites admit the add command first, which proves no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries."
+			"reason": "add_system1_entry: add.admit(), two lines above, already proved that no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if not my_add_gen then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The add action: add_commands_ready(), just above, already proved that no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
 			"source": "if _mutation_owner ~= nil then return false end",
 			"original": "_mutation_owner ~= nil",
 			"replacement": "false",
-			"reason": "The command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries."
+			"reason": "The removal of the active entry: the command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
 			"source": "if _mutation_owner ~= nil then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries."
+			"reason": "The removal of the active entry: the command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
