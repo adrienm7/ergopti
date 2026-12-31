@@ -27,6 +27,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/product/products.cjs');
+const { createClassList } = require('./support/class-list.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -190,6 +191,7 @@ function element(id, tag) {
 		innerHTML: '',
 		textContent: '',
 		className: '',
+		classList: createClassList(),
 		hidden: false,
 		checked: false,
 		disabled: false,
