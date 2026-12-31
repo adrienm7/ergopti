@@ -300,13 +300,6 @@
 		{
 			"file": "{ergoptia.linux}/platform/focus/atspi_focus.lua",
 			"source": "if not conclusive or not handles or not handles.window or not identity.active_scope then",
-			"original": "not conclusive or not handles or not handles.window or not identity.active_scope",
-			"replacement": "false",
-			"reason": "Without a verdict, a kept window or an active one, the reads below fail inside their pcall and give the same answer."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/focus/atspi_focus.lua",
-			"source": "if not conclusive or not handles or not handles.window or not identity.active_scope then",
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
@@ -808,31 +801,17 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/focus/compositor_focus.lua",
-			"source": "if kind ~= \"stdout\" or status == \"failed\" or status == \"stopped\" then return end",
-			"original": "\"failed\"",
-			"replacement": "\"\"",
-			"reason": "A failed or stopped source refuses each record and each new failure by itself, so reading on changes nothing."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/focus/compositor_focus.lua",
-			"source": "if kind ~= \"stdout\" or status == \"failed\" or status == \"stopped\" then return end",
-			"original": "\"stopped\"",
-			"replacement": "\"\"",
-			"reason": "A failed or stopped source refuses each record and each new failure by itself, so reading on changes nothing."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/focus/compositor_focus.lua",
 			"source": "if status == \"failed\" then return end",
 			"original": "\"failed\"",
 			"replacement": "\"\"",
-			"reason": "A failed or stopped source refuses each record and each new failure by itself, so reading on changes nothing."
+			"reason": "A failure empties the pending text itself, so the next search finds no line and ends the loop by itself."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/focus/compositor_focus.lua",
 			"source": "if status == \"failed\" then return end",
 			"original": "status == \"failed\"",
 			"replacement": "false",
-			"reason": "A failed or stopped source refuses each record and each new failure by itself, so reading on changes nothing."
+			"reason": "A failure empties the pending text itself, so the next search finds no line and ends the loop by itself."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/focus/compositor_focus.lua",
@@ -2614,14 +2593,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_devices = {}",
-			"original": "_devices = {}",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "After a replay the reader has no device open, which every reader of this list asks first, and a start writes it again."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "_forwarded_down = {}",
 			"original": "_forwarded_down = {}",
 			"replacement": "do end",
@@ -4179,13 +4150,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not admitted(ev) then",
-			"original": "not admitted(ev)",
-			"replacement": "false",
-			"reason": "The caller retires the row when its source is lost, and the emergency stop that follows a refusal cleans the same record."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if not admitted_shift(record, ev) or ports.current() ~= true then return false, \"row-post-commit-revoked\" end",
 			"original": "\"row-post-commit-revoked\"",
 			"replacement": "\"\"",
@@ -4422,20 +4386,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not desired or not admitted(ev) then return false, \"row-source-refused\" end",
-			"original": "not desired or not admitted(ev)",
-			"replacement": "false",
-			"reason": "The caller asked the same questions just before, and the look before the next write asks them again."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not desired or not admitted(ev) then return false, \"row-source-refused\" end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The caller asked the same questions just before, and the look before the next write asks them again."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if not dispatch or dispatch.engine ~= engine or engine ~= _remapper or dispatch.event.code ~= code",
 			"original": "or",
 			"replacement": "and",
@@ -4561,20 +4511,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not never_issued and (type(owner) ~= \"table\" or not forwarded",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The rows of the canceled part are compared one by one below or by the owner found for the key, so a row accepted too early here is refused there."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not observed or current ~= true or not _input_cleanup_current(ctx) then return false end",
-			"original": "not observed or current ~= true or not _input_cleanup_current(ctx)",
-			"replacement": "false",
-			"reason": "The custody always answers its view with its owners, and its debt was already refused by the same answer."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if not ok then return end",
 			"original": "not ok",
 			"replacement": "false",
@@ -4622,20 +4558,6 @@
 			"original": "false, \"ordinary\"",
 			"replacement": "nil",
 			"reason": "The caller only reads an outcome that is a table, and the other texts only word a log line."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not plan or not admitted(ev) then return false, \"ordinary\" end",
-			"original": "not plan or not admitted(ev)",
-			"replacement": "false",
-			"reason": "The caller asked the same questions just before, and the look before the next write asks them again."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not plan or not admitted(ev) then return false, \"ordinary\" end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The caller asked the same questions just before, and the look before the next write asks them again."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -4806,13 +4728,6 @@
 			"original": "\"ordinary\"",
 			"replacement": "\"\"",
 			"reason": "The caller only reads an outcome that is a table, and the other texts only word a log line."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if not record then return false, \"ordinary\" end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The caller asked the same questions just before, and the look before the next write asks them again."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -5358,13 +5273,6 @@
 			"replacement": "and",
 			"occurrence": 3,
 			"reason": "A debt can only come from a write of this cleanup, whose refusal already unsettled it, and the view always lists its owners."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if type(view) ~= \"table\" or view.busy ~= false or view.debt ~= false or type(view.owners) ~= \"table\"",
-			"original": "type(view) ~= \"table\" or view.busy ~= false or view.debt ~= false or type(view.owners) ~= \"table\"\n\t\t\tor view.owners[record.owner] ~= nil or view.owners[record.shift_owner] ~= nil",
-			"replacement": "false",
-			"reason": "The output custody always answers a view with its owners, and the debt was refused above, so these conditions cannot fail here."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -6286,13 +6194,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "or view.owners[record.owner] ~= nil or view.owners[record.shift_owner] ~= nil then settled = false end",
-			"original": "settled = false",
-			"replacement": "do end",
-			"reason": "An owner without a row is released without any write, and the roster is read again just below, so the answer is the same."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "original_source = forwarded.source }, forwarded.owner_source or forwarded.source)",
 			"original": "or",
 			"replacement": "and",
@@ -6566,31 +6467,10 @@
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "return delivered and accepted == true and sealed() and position_page(record) and sealed()",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "The answer of the observation is not read by its caller: a refused and an accepted one end the same way, the page having been told or not before this value is made."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return delivered and accepted == true and sealed() and position_page(record) and sealed()",
 			"original": "and",
 			"replacement": "or",
 			"occurrence": 4,
 			"reason": "Nobody reads this answer: the page has been told, and whether the page is still there changes nothing for anyone."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return delivered and accepted == true and sealed() and position_page(record) and sealed()",
-			"original": "delivered and accepted == true and sealed() and position_page(record) and sealed()",
-			"replacement": "nil",
-			"reason": "The answer of the observation is not read by its caller: a refused and an accepted one end the same way, the page having been told or not before this value is made."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return delivered and accepted == true and sealed() and position_page(record) and sealed()",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The answer of the observation is not read by its caller: a refused and an accepted one end the same way, the page having been told or not before this value is made."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -6615,48 +6495,6 @@
 			"replacement": "true",
 			"occurrence": 10,
 			"reason": "Nobody reads what the tick answers."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return false, \"could not release a key lost during queue overflow\"",
-			"original": "\"could not release a key lost during queue overflow\"",
-			"replacement": "\"\"",
-			"reason": "The refused write has already ended the capture."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return false, \"could not release a key lost during queue overflow\"",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The refused write has already ended the capture."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return false, \"could not release a key lost during queue overflow\"",
-			"original": "false, \"could not release a key lost during queue overflow\"",
-			"replacement": "nil",
-			"reason": "The refused write has already ended the capture."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return false, \"could not restore a key held during queue overflow\"",
-			"original": "\"could not restore a key held during queue overflow\"",
-			"replacement": "\"\"",
-			"reason": "The refused write has already ended the capture."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return false, \"could not restore a key held during queue overflow\"",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The refused write has already ended the capture."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return false, \"could not restore a key held during queue overflow\"",
-			"original": "false, \"could not restore a key held during queue overflow\"",
-			"replacement": "nil",
-			"reason": "The refused write has already ended the capture."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -7570,13 +7408,6 @@
 			"file": "{ergoptia.linux}/platform/input/uinput_writer.lua",
 			"source": "if not current(owner_current) then return nil end",
 			"original": "not current(owner_current)",
-			"replacement": "false",
-			"reason": "Every caller already asked: the owner's own answer covers the ports, and no call is made between the two questions."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/uinput_writer.lua",
-			"source": "if not current(record.owner_current) or sysname(record.fd) ~= record.sysname or not named_current(record) then return false end",
-			"original": "not current(record.owner_current) or sysname(record.fd) ~= record.sysname or not named_current(record)",
 			"replacement": "false",
 			"reason": "Every caller already asked: the owner's own answer covers the ports, and no call is made between the two questions."
 		},
