@@ -9,7 +9,11 @@
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.shared}/core/crypto/**/*.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/core/crypto/**/*.lua"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/crypto/**/*.lua",
+				"{packages}/features/hotstrings/tests/macos/unit/engine/template/test_template_runtime.lua",
+				"{packages}/services/ai/tests/macos/unit/engine/vectors/test_rs256_signer_vectors.lua"
+			]
 		},
 		{
 			"lane": "linux",
@@ -24,18 +28,28 @@
 			"mutate": ["{ergoptia.shared}/core/fs/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/fs/**/*.lua",
-				"{ergoptia.macos}/tests/unit/core/text/**/test_*path*.lua"
+				"{ergoptia.macos}/tests/unit/core/text/**/test_*path*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/hotstrings/test_custom_terminator_validation.lua",
+				"{packages}/features/gestures/tests/macos/unit/engine/actions/test_confirmation_lifecycle.lua",
+				"{packages}/services/ai/tests/macos/unit/engine/backends/test_local_server_notice_identity.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/ui/test_log_export_behaviour.lua"
 			]
 		},
 		{
 			"lane": "linux",
 			"mutate": ["{ergoptia.shared}/core/i18n/**/*.lua"],
-			"tests": ["{ergoptia.linux}/tests/unit/core/i18n/**/*.lua"]
+			"tests": [
+				"{ergoptia.linux}/tests/unit/core/i18n/**/*.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/common/language/test_language_rows.lua"
+			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.shared}/core/i18n/**/*.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/core/i18n/**/*.lua"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/i18n/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/about/test_frequency_rows.lua"
+			]
 		},
 		{
 			"lane": "linux",
@@ -47,7 +61,9 @@
 			"mutate": ["{ergoptia.shared}/core/lifecycle/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/lifecycle/**/*.lua",
-				"{ergoptia.macos}/tests/unit/settings/test_reload_*.lua"
+				"{ergoptia.macos}/tests/unit/settings/test_reload_*.lua",
+				"{packages}/services/ai/tests/macos/unit/engine/features/test_selection_translation_scope_ownership.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/builder/test_builder_rows_mut.lua"
 			]
 		},
 		{
@@ -64,7 +80,9 @@
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/logger/**/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/test_overrides_log_level.lua",
-				"{ergoptia.macos}/tests/unit/settings/test_paths_logs_dir.lua"
+				"{ergoptia.macos}/tests/unit/settings/test_paths_logs_dir.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/about/test_log_level_emojis.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/ui/test_log_export_behaviour.lua"
 			]
 		},
 		{
@@ -77,7 +95,10 @@
 			"mutate": ["{ergoptia.shared}/core/network/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/network/**/*.lua",
-				"{ergoptia.macos}/tests/unit/settings/test_network_*.lua"
+				"{ergoptia.macos}/tests/unit/settings/test_network_*.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/behaviour/test_checks_network_behaviour.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/ui/healthcheck/test_pac_check.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/adapters/field_check_ports/test_field_check_ports_network.lua"
 			]
 		},
 		{
@@ -95,7 +116,8 @@
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/timing/**/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/test_*timing*.lua",
-				"{ai.package}/tests/macos/unit/engine/test_owned_timer_slots.lua"
+				"{ai.package}/tests/macos/unit/engine/test_owned_timer_slots.lua",
+				"{packages}/services/metrics/tests/macos/unit/engine/journal/test_sqlite_writer_stored_rows.lua"
 			]
 		},
 		{
@@ -108,7 +130,10 @@
 			"mutate": ["{ergoptia.shared}/core/ui/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/ui/**/*.lua",
-				"{gestures}/tests/macos/unit/adapters/test_*switcher*.lua"
+				"{gestures}/tests/macos/unit/adapters/test_*switcher*.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/ui/error_dialog/test_error_dialog_window_guards.lua",
+				"{packages}/features/hotstrings/tests/macos/unit/ui/test_hotstrings_config_messages.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/builder/test_builder_rows_mut.lua"
 			]
 		}
 	],
