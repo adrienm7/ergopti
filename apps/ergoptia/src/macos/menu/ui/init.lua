@@ -1819,8 +1819,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	require("layouts.ui.layout_manager").set_nav_applier(function(text)
 		return require("keyboard.engine.layers.nav_layer_save").apply_text(text, { karabiner = karabiner })
 	end)
-	-- « Emulate without installing » in the layout editor stores the composed
-	-- layout as the emulated one, as the « Layout to emulate » menu does.
+	-- « Emulate without installing » in the layout editor chooses as the menu does.
 	require("layouts.ui.layout_manager").set_emulation_applier(function(id)
 		if not require("layouts.engine.registry.emulation_preferences").choose(state, save_prefs, id) then
 			return false, "emulate_not_saved", "the layout emulation settings were not saved"
@@ -1831,9 +1830,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if type(updateMenu) == "function" then updateMenu() end
 		return true
 	end)
-	-- A layout that changed while it is the emulated one reloads the emulation:
-	-- an uninstalled one stays chosen and stops, a reinstalled one resumes
-	-- (maintainer decision, 2026-11-12), and the menu shows its new state.
+	require("layouts.engine.registry.emulation_preferences").bind_switch(state, save_prefs, notifications.notify,
+		function() if type(updateMenu) == "function" then updateMenu() end end)
+	-- The emulated layout reloads when it changes: an uninstalled one stays chosen
+	-- and stops, a reinstalled one resumes (maintainer decision, 2026-11-12).
 	require("layouts.ui.layout_manager").set_layout_change_handler(function(id)
 		local Emulation = require("layouts.engine.registry.emulation")
 		if Emulation.status().id ~= id then return end

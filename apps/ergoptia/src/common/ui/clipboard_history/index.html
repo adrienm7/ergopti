@@ -39,6 +39,9 @@
 			<p id="memory-only" class="warning" data-i18n="clipboard_history.memory_only" hidden></p>
 		</header>
 		<main>
+			<!-- First: Orca puts the focus on a list that opens the page's main part, and
+			     then never reaches the copy shown beside it. -->
+			<h2 id="copies-title" class="read-only-text"></h2>
 			<ul
 				id="copies"
 				class="copies"

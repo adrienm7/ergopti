@@ -1127,6 +1127,7 @@ Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de s
 | [Toute disposition, sans l’installer](#layout-emulation) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [S’exercer à taper](#typing-trainer) | Oui | Oui | Oui | Non | Non |
 | [Faire sa propre disposition](#layout-lab) | Oui | Oui | Oui | Non | Non |
+| [Une autre disposition d’une seule touche](#layout-switch) | Oui | Oui | Oui | Oui | Oui |
 | [Des enchaînements plus doux sur Ergopti](#ergopti-shortcuts) | Oui | Oui | Oui | Oui | Oui |
 | [Une autre disposition pendant la pause](#layout-switch-on-pause) | Oui | Oui | Oui | Non | Non |
 
@@ -1153,6 +1154,12 @@ De courts exercices apprennent toute disposition, installée ou non. Ils viennen
 Une fenêtre modifie une disposition touche par touche, la mesure sur de vrais textes et la compare. Le résultat s’installe sur Windows, macOS et Linux.
 
 - Android, iOS : Fait pour un ordinateur. Le même outil est sur le site.
+
+<a id="layout-switch"></a>
+
+### Une autre disposition d’une seule touche
+
+Une touche, un raccourci ou un geste passe à la disposition suivante, à la précédente, à la dernière ou à une disposition choisie. Le passage se fait entre les dispositions utilisées récemment, sans ouvrir de menu, et un court message nomme la nouvelle. Sur un téléphone, une touche revient à la dernière disposition ou ouvre la liste.
 
 <a id="ergopti-shortcuts"></a>
 
@@ -1576,7 +1583,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Tout dans un seul fichier chiffré](#full-backup)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)
@@ -1597,5 +1604,5 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 - **0.30.0**: [GIF et mèmes](#gif-search)
 - **0.28.1**: [Un pavé numérique](#number-pad)
 - **0.27.0**: [La touche ★ luit quand elle sert](#star-key)
-- **0.16.0**: [Des centaines de dispositions](#phone-layouts), [Une aide pour les appuis à côté](#touch-aim), [Glisser sur une touche](#key-slides), [Des gestes à deux ou trois doigts](#phone-gestures), [Une couche tant que la touche est maintenue](#layer-while-held), [Vibration et son](#key-feedback), [Abréviations sur le téléphone](#phone-hotstrings), [Mots proposés](#word-suggestions), [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Des mots appris](#learned-words), [Dictée](#dictation), [Majuscules et points](#automatic-capitals), [Adresses e-mail](#email-addresses), [Lecture à voix haute](#reading-aloud), [Les mots collés ou coupés](#glued-words), [Une moitié pour chaque main](#split-keyboard), [Un vrai clavier aussi](#real-keyboard), [Huit formes](#keyboard-shapes), [La rangée du bas](#bottom-row), [Taille et marges](#keyboard-size), [Thèmes et couleurs](#keyboard-themes), [L’aspect des touches](#key-look), [La barre du haut](#top-bar), [Lecteurs d’écran](#phone-screen-reader), [Une copie des réglages](#phone-backup)
+- **0.16.0**: [Des centaines de dispositions](#phone-layouts), [Une aide pour les appuis à côté](#touch-aim), [Glisser sur une touche](#key-slides), [Des gestes à deux ou trois doigts](#phone-gestures), [Une couche tant que la touche est maintenue](#layer-while-held), [Vibration et son](#key-feedback), [Abréviations sur le téléphone](#phone-hotstrings), [Mots proposés](#word-suggestions), [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Des mots appris](#learned-words), [Dictée](#dictation), [Majuscules et points](#automatic-capitals), [Adresses e-mail](#email-addresses), [Lecture à voix haute](#reading-aloud), [Les mots collés ou coupés](#glued-words), [Une autre disposition d’une seule touche](#layout-switch), [Une moitié pour chaque main](#split-keyboard), [Un vrai clavier aussi](#real-keyboard), [Huit formes](#keyboard-shapes), [La rangée du bas](#bottom-row), [Taille et marges](#keyboard-size), [Thèmes et couleurs](#keyboard-themes), [L’aspect des touches](#key-look), [La barre du haut](#top-bar), [Lecteurs d’écran](#phone-screen-reader), [Une copie des réglages](#phone-backup)
 - **0.14.0**: [Correction pendant la frappe](#phone-correction)

@@ -203,7 +203,7 @@ local function emulation_writes()
 	helpers.it("writes the leaves of each choice in one batch", function()
 		for name, case in pairs({
 			layout = { function(Preferences) return Preferences.choose("ergol") end,
-				{ ["layout.emulated_layout"] = "ergol", ["layout.emulated_layout_recents"] = { "ergol", "bepo" } } },
+				{ ["layout.emulated_layout"] = "ergol", ["layout.emulated_layout_recents"] = { "ergol", "ergopti", "bepo" } } },
 			keys = { function(Preferences) return Preferences.set_game_keys(nil, "letters") end, { ["layout.game_keys"] = "letters" } },
 			app_keys = { function(Preferences) return Preferences.set_game_keys("Doom", "physical") end,
 				{ ["layout.game_keys_apps"] = { unciv = "letters", doom = "physical" } } },

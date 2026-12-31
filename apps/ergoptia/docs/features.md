@@ -1127,6 +1127,7 @@ Settings: Floating words-per-minute (WPM) widget · Color by input source · Inc
 | [Any layout, without installing it](#layout-emulation) | Yes | Yes | Yes | In another form | In another form |
 | [Typing practice](#typing-trainer) | Yes | Yes | Yes | No | No |
 | [Make a layout of your own](#layout-lab) | Yes | Yes | Yes | No | No |
+| [Another layout with one key](#layout-switch) | Yes | Yes | Yes | Yes | Yes |
 | [Easier sequences on Ergopti](#ergopti-shortcuts) | Yes | Yes | Yes | Yes | Yes |
 | [Another layout while paused](#layout-switch-on-pause) | Yes | Yes | Yes | No | No |
 
@@ -1153,6 +1154,12 @@ Short exercises teach any layout, installed or not. They come from real texts, a
 A window edits a layout key by key, measures it on real text and compares it. The result installs on Windows, macOS and Linux.
 
 - Android, iOS: Made for a computer. The same tool is on the website.
+
+<a id="layout-switch"></a>
+
+### Another layout with one key
+
+A key, a shortcut or a gesture goes to the next layout, the previous one, the last one used, or one chosen in advance. It walks the layouts used lately, without opening a menu, and a short notice names the new one. On a phone, a key comes back to the last layout or opens the list.
 
 <a id="ergopti-shortcuts"></a>
 
@@ -1576,7 +1583,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Everything in one encrypted file](#full-backup)
+- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Another layout with one key](#layout-switch), [Everything in one encrypted file](#full-backup)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)
@@ -1597,5 +1604,5 @@ Settings: Log level · Show a window for every error
 - **0.30.0**: [GIFs and memes](#gif-search)
 - **0.28.1**: [A number pad](#number-pad)
 - **0.27.0**: [The ★ key glows when it helps](#star-key)
-- **0.16.0**: [Hundreds of layouts](#phone-layouts), [Help for touches that miss](#touch-aim), [Slides on a key](#key-slides), [Gestures of two or three fingers](#phone-gestures), [A layer while the key is held](#layer-while-held), [Vibration and sound](#key-feedback), [Abbreviations on the phone](#phone-hotstrings), [Suggested words](#word-suggestions), [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Words it learns](#learned-words), [Dictation](#dictation), [Capitals and periods](#automatic-capitals), [E-mail addresses](#email-addresses), [Reading aloud](#reading-aloud), [Words glued or cut](#glued-words), [One half for each hand](#split-keyboard), [A real keyboard too](#real-keyboard), [Eight shapes](#keyboard-shapes), [The bottom row](#bottom-row), [Size and margins](#keyboard-size), [Themes and colors](#keyboard-themes), [The look of the keys](#key-look), [The top bar](#top-bar), [Screen readers](#phone-screen-reader), [A copy of the settings](#phone-backup)
+- **0.16.0**: [Hundreds of layouts](#phone-layouts), [Help for touches that miss](#touch-aim), [Slides on a key](#key-slides), [Gestures of two or three fingers](#phone-gestures), [A layer while the key is held](#layer-while-held), [Vibration and sound](#key-feedback), [Abbreviations on the phone](#phone-hotstrings), [Suggested words](#word-suggestions), [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Words it learns](#learned-words), [Dictation](#dictation), [Capitals and periods](#automatic-capitals), [E-mail addresses](#email-addresses), [Reading aloud](#reading-aloud), [Words glued or cut](#glued-words), [Another layout with one key](#layout-switch), [One half for each hand](#split-keyboard), [A real keyboard too](#real-keyboard), [Eight shapes](#keyboard-shapes), [The bottom row](#bottom-row), [Size and margins](#keyboard-size), [Themes and colors](#keyboard-themes), [The look of the keys](#key-look), [The top bar](#top-bar), [Screen readers](#phone-screen-reader), [A copy of the settings](#phone-backup)
 - **0.14.0**: [Correction as you type](#phone-correction)

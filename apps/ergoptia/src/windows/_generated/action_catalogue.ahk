@@ -227,6 +227,10 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "hotstring_palette" })
 	Items.Push({ Kind: "action", Id: "emoji_picker" })
 	Items.Push({ Kind: "action", Id: "leave_text_alone" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_next" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_previous" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_last" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_choose" })
 	Items.Push({ Kind: "action", Id: "learned_words" })
 	Items.Push({ Kind: "action", Id: "gif_search" })
 	Items.Push({ Kind: "action", Id: "clipboard_history" })
@@ -338,6 +342,10 @@ GestureActionCatalogueData() {
 	Actions["eject_all_disks"] := { Family: "sg", LabelKey: "sg_actions.eject_all_disks", Parameter: "", Confirm: false }
 	Actions["emoji_picker"] := { Family: "sg", LabelKey: "sg_actions.emoji_picker", Parameter: "", Confirm: false }
 	Actions["empty_trash"] := { Family: "sg", LabelKey: "sg_actions.empty_trash", Parameter: "", Confirm: true }
+	Actions["emulated_layout_choose"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_choose", Parameter: "layout_choice", Confirm: false }
+	Actions["emulated_layout_last"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_last", Parameter: "", Confirm: false }
+	Actions["emulated_layout_next"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_next", Parameter: "", Confirm: false }
+	Actions["emulated_layout_previous"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_previous", Parameter: "", Confirm: false }
 	Actions["end"] := { Family: "sg", LabelKey: "sg_actions.end", Parameter: "", Confirm: false }
 	Actions["enter"] := { Family: "sg", LabelKey: "sg_actions.enter", Parameter: "", Confirm: false }
 	Actions["escape"] := { Family: "sg", LabelKey: "sg_actions.escape", Parameter: "", Confirm: false }

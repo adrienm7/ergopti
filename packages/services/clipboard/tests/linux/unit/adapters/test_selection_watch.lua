@@ -86,6 +86,26 @@ helpers.describe("clipboard watch under Wayland", function()
 		end)
 	end)
 
+	helpers.it("listens to nothing without wl-paste, and may be asked again", function()
+		with_session(true, { missing = { ["wl-paste"] = true } }, function(world)
+			local listener = { on_change = function() end, on_end = function() end }
+			helpers.assert_eq(Counter.listen(listener, world.ports), false)
+			helpers.assert_eq(#world.programs, 0)
+			helpers.assert_eq(Counter.listen(listener, world.ports), false, "no listener was kept")
+		end)
+		with_session(true, {}, function(world)
+			local start = world.ports.start_process
+			world.ports.start_process = function() return { started = false, error = "ENOENT" } end
+			local listener = { on_change = function() end, on_end = function() end }
+			helpers.assert_eq(Counter.listen(listener, world.ports), false)
+			world.ports.start_process = start
+			helpers.assert_eq(Counter.listen(listener, world.ports), true)
+			helpers.assert_eq((pcall(Counter.listen, listener, world.ports)), false, "one listener at a time")
+			Counter.unlisten()
+			helpers.assert_true(world.programs[1].canceled)
+		end)
+	end)
+
 	helpers.it("goes through Xwayland where the compositor offers no watch, else gives up", function()
 		with_session(true, {}, function(world)
 			Watch.start(world.listener, world.ports)
@@ -167,6 +187,19 @@ helpers.describe("clipboard reader", function()
 		helpers.assert_eq(text, "hello")
 		reader.picture(100, function(answer) picture = answer end)
 		helpers.assert_eq(picture, "PNG bytes")
+	end)
+
+	helpers.it("stops the read under way, whose answer never comes", function()
+		local canceled, answered = 0, false
+		local reader = Reader.new(Watch.TOOL.X11, function()
+			return { started = true, cancel = function() canceled = canceled + 1 end }
+		end)
+		reader.cancel()
+		helpers.assert_eq(canceled, 0, "nothing is read yet")
+		reader.text(100, function() answered = true end)
+		reader.cancel()
+		reader.cancel()
+		helpers.assert_eq({ canceled, answered }, { 1, false })
 	end)
 
 	helpers.it("drops a content past the bound, through the real process owner", function()

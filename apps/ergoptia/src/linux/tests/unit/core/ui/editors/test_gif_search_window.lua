@@ -20,7 +20,7 @@ require("tests.lua.keyboard.gif_window_contract")({
 			end },
 			["settings.engine.paths"] = { state = function() return "/state/ergopti/" end },
 			["ai.engine.settings.api_token_store"] = {
-				probe_lock_async = function(_, done) done("open") end,
+				probe_lock_async = function(_, done) done(host.out_of_reach and "locked" or "open") end,
 				store_async = function(entry, key, _, done)
 					host.keys[entry] = key
 					done("secret:" .. entry)

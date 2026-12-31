@@ -89,6 +89,7 @@ return {
 	"tests.unit.layouts.engine.emulation.emulation.test_emulation_reload_contract",
 	"tests.unit.layouts.engine.emulation.emulation.test_emulation_saved_port_contract",
 	"tests.unit.layouts.engine.emulation.emulation.test_emulation_settings_contract",
+	"tests.unit.layouts.engine.emulation.emulation.test_emulation_switch_contract",
 	"tests.unit.layouts.engine.emulation.emulation.test_game_chat_bounds_contract",
 	"tests.unit.layouts.engine.emulation.emulation.test_game_chat_vision_bounds_contract",
 	"tests.unit.layouts.engine.emulation.emulation.test_game_keys_bounds_contract",
