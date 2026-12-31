@@ -132,12 +132,15 @@ Test-Case 'nothing is asked unless all is as it was admitted' {
 	New-Server
 	Assert-Equal (Invoke-Pull @{ ManagedHelperPath = 'C:\app\absent.ps1'; ManagedHelperSha256 = 'x' }).said $Refused 'what is no digest is refused before the file is looked for'
 	New-Server
-	[void](Invoke-Pull @{ ManagedRoot = 'C:\absent' })
-	Assert-Equal @($LASTEXITCODE, @([Drive]::Calls | Where-Object { $_ -match 'create' }), [System.IO.Directory]::Exists([Drive]::At('C:\absent'))) @(1, @(), $false) 'a folder that is gone is not made again'
+	[void](Invoke-Pull @{ ManagedRoot = "$ManagedFolder-gone" })
+	Assert-Equal @($LASTEXITCODE, @([Drive]::Calls | Where-Object { $_ -match 'create' }), [System.IO.Directory]::Exists([Drive]::At("$ManagedFolder-gone"))) @(1, @(), $false) 'a folder that is gone is not made again'
 	New-Server
 	$Bytes = [System.Text.Encoding]::UTF8.GetBytes("# ?`n") + [System.IO.File]::ReadAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1')); $Bytes[2] = 0xff
 	[System.IO.File]::WriteAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1'), $Bytes)
 	Assert-Equal @((Invoke-Pull @{ ManagedHelperSha256 = Get-FileDigest 'C:\app\ollama_managed_files.ps1' }).code, ($World.Why -match 'Unable to translate bytes \[FF\]')) @(1, $true) 'a letter that is not UTF-8'
+	New-Server
+	[System.IO.File]::WriteAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1'), [byte[]]@(0xef, 0xbb, 0xbf) + [System.IO.File]::ReadAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1')))
+	Assert-Equal @((Invoke-Pull @{ ManagedHelperSha256 = Get-FileDigest 'C:\app\ollama_managed_files.ps1' }).code, $World.Start) @(1, $null) 'nor a mark the build never writes'
 	New-Server; Set-Signed
 	$Signed = [System.IO.File]::ReadAllText([Drive]::At($SignedFile)) | ConvertFrom-Json; $Signed.PSObject.Properties.Remove('proxy_tunnel'); Write-WindowsFile $SignedFile ($Signed | ConvertTo-Json)
 	Assert-Equal @((Invoke-Pull).code, $World.Start) @(1, $null) 'a receipt that misses a part'

@@ -18,6 +18,7 @@ $Number = 1
 $Mandatory = @{ ManagedHelperPath = $Text; ManagedHelperSha256 = $Text; ManagedRoot = $Text; RootIdentity = $Text; PublishedPath = $Text; StageIdentity = $Text; TicketId = $Text; ManifestSha256 = $Text; RuntimeTicket = $Text; Port = $Number; StartedTick = $Number; DeadlineMs = $Number
 	ServeEnvironmentPath = $Text; ServeEnvironmentSha256 = $Text; VendorDirectory = $Text; VendorSha256 = $Text; ProxyPolicyPath = $Text; ProxyPolicySha256 = $Text; UpdaterDefaultsPath = $Text; UpdaterDefaultsSha256 = $Text; RouteOriginsPath = $Text; RouteOriginsSha256 = $Text
 	ProxyRelayContractPath = $Text; ProxyRelayContractSha256 = $Text; ProxyRelayDialMs = $Number; ProxyRelayHandshakeMs = $Number; ProxyRelayIdleMs = $Number; ProxyRelayProbeMs = $Number; ProxyListProbeMs = $Number }
+Set-StrictMode -Off
 . $Launcher @Mandatory
 $Digest = { param($Path) Get-Digest ([System.IO.File]::ReadAllBytes([Drive]::At($Path))) }
 
@@ -50,6 +51,9 @@ Test-Case 'code and settings are read only when they are the captured ones' {
 		Assert-Equal ($Said -match 'Unable to translate bytes \[FF\]') $true "a letter that is not UTF-8 in $($Row[0]): $Said"
 		Assert-Equal @([Drive]::Held) @()
 	}
+	[System.IO.File]::WriteAllBytes([Drive]::At('C:\app\a.ps1'), [byte[]](0xef, 0xbb, 0xbf, 39, 120, 39))
+	$Read = Read-OllamaRuntimeSource 'C:\app\a.ps1' (& $Digest 'C:\app\a.ps1'); $Read.stream.Dispose()
+	Assert-Equal ([int]$Read.block.Ast.Extent.Text[0]) 0xfeff 'the code is the captured one to its first letter: a mark is not taken off'
 	Write-WindowsFile 'C:\app\bad.ps1' 'if ('
 	Assert-Closed { Read-OllamaRuntimeSource 'C:\app\bad.ps1' (& $Digest 'C:\app\bad.ps1') } 'The captured managed runtime helper cannot be parsed.'
 }
@@ -93,6 +97,9 @@ Test-Case 'the scripts of the proxy are taken as one list, or not at all' {
 	[System.IO.File]::WriteAllBytes([Drive]::At('C:\vendor\ergopti_network_pac.ps1'), [byte[]](39, 0xff, 39))
 	$Said = 'read'; try { [void](Open-OllamaRuntimeVendor 'C:\vendor' (& $All)) } catch { $Said = $_.Exception.Message }
 	Assert-Equal @(($Said -match 'Unable to translate bytes \[FF\]'), @([Drive]::Held)) @($true, @()) $Said
+	[System.IO.File]::WriteAllBytes([Drive]::At('C:\vendor\ergopti_network_pac.ps1'), [byte[]](0xef, 0xbb, 0xbf, 39, 120, 39))
+	$Sources = Open-OllamaRuntimeVendor 'C:\vendor' (& $All); foreach ($Source in $Sources.Values) { $Source.stream.Dispose() }
+	Assert-Equal ([int]$Sources['ergopti_network_pac.ps1'].block.Ast.Extent.Text[0]) 0xfeff 'nor here'
 	Write-WindowsFile 'C:\vendor\ergopti_network_pac.ps1' "'other'"
 	Assert-Closed { Open-OllamaRuntimeVendor 'C:\vendor' $Captured } 'The runtime proxy dependency inventory changed.'
 	Write-WindowsFile 'C:\vendor\ergopti_network_pac.ps1' 'if ('
