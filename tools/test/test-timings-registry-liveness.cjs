@@ -21,7 +21,9 @@
  * 1. Runtime: a production source line (tests, vendor and generated code
  *    excluded) naming the quoted section and then the quoted key, which is how
  *    every driver reads it — `Timings.sec("ui", "layout_poll_ms")` on macOS and
- *    Linux, `TimingsGet("ui", "layout_poll_ms")` on Windows.
+ *    Linux, `TimingsGet("ui", "layout_poll_ms")` on Windows. The macOS launcher
+ *    reads the generated LauncherTimings instead: there the reader is Swift code
+ *    naming its constant, never the generated file, which names them all.
  * 2. Pinned copy: an entry of the PINS table of
  *    test-keystats-timings-single-source.cjs, or a `registry.<section>.<key>`
  *    comparison in one of the PIN_GATES below. A pinned copy is a driver literal
@@ -77,7 +79,14 @@ const SKIPPED_DIRECTORIES = new Set([
 	'vendor',
 	'_generated'
 ]);
+const GENERATED_SWIFT = /\.generated\.swift$/;
+/** Whether a file is written code, by its name. */
+const isSource = (name) => SOURCE_EXTENSIONS.test(name) && !GENERATED_SWIFT.test(name);
 const MIN_SOURCE_FILES = 1000;
+
+const LAUNCHER = 'macos/launcher';
+const LAUNCHER_TIMINGS = 'LauncherTimings.generated.swift';
+const LAUNCHER_CONSTANT = /static let (\w+) = RegistryDuration\(section: "(\w+)", key: "(\w+)"/g;
 
 // The generated macos/_generated/registry_limits.lua and
 // windows/_generated/registry_limits.ahk (RegistryLimitsCount, RegistryEarlyGet)
@@ -96,7 +105,7 @@ function productionSources() {
 			const abs = path.join(dir, entry.name);
 			if (entry.isDirectory()) {
 				if (!SKIPPED_DIRECTORIES.has(entry.name)) walk(abs);
-			} else if (SOURCE_EXTENSIONS.test(entry.name)) {
+			} else if (isSource(entry.name)) {
 				out.push({
 					rel: path.relative(SP, abs).split(path.sep).join('/'),
 					text: fs.readFileSync(abs, 'utf8')
@@ -108,8 +117,55 @@ function productionSources() {
 	return out;
 }
 
+/**
+ * The registry keys whose generated launcher constant some Swift code names.
+ * @param {string} generated The text of LauncherTimings.
+ * @param {string[]} readers The Swift sources and tests of the launcher.
+ * @returns {Set<string>} Each as "section.key".
+ */
+function launcherReads(generated, readers) {
+	const named = new Set(
+		readers.flatMap((text) =>
+			Array.from(text.matchAll(/\bLauncherTimings\.(\w+)/g), ([, name]) => name)
+		)
+	);
+	return new Set(
+		Array.from(generated.matchAll(LAUNCHER_CONSTANT))
+			.filter(([, name]) => named.has(name))
+			.map(([, , section, key]) => `${section}.${key}`)
+	);
+}
+
+/** @returns {Set<string>} launcherReads of the tree; its tests count, for the test_* keys. */
+function launcherReadsOfTree() {
+	const files = fs
+		.readdirSync(path.join(SP, LAUNCHER), { recursive: true })
+		.filter((name) => name.endsWith('.swift'));
+	const read = (name) => fs.readFileSync(path.join(SP, LAUNCHER, name), 'utf8');
+	const generated = files.find((name) => path.basename(name) === LAUNCHER_TIMINGS);
+	return launcherReads(
+		read(generated),
+		files.filter((name) => !GENERATED_SWIFT.test(name)).map(read)
+	);
+}
+
 function escape(text) {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Whether a source names the quoted section, then the quoted key, on one line. */
+function isQuoted(section, key, sources) {
+	const quoted = new RegExp(`["']${escape(section)}["'][^\\n]*["']${escape(key)}["']`);
+	return sources.some(({ text }) => quoted.test(text));
+}
+
+/** Whether a pin, or the comparison of a gate, keeps a driver's copy equal to a key. */
+function isPinned(section, key, pins, pinGateTexts) {
+	const chain = new RegExp(`\\bregistry\\.${escape(section)}\\.${escape(key)}\\b`);
+	return (
+		pins.some((p) => p.section === section && p.key === key) ||
+		pinGateTexts.some((text) => chain.test(text))
+	);
 }
 
 /**
@@ -118,9 +174,10 @@ function escape(text) {
  * @param {{rel: string, text: string}[]} sources Production sources.
  * @param {{section: string, key: string}[]} pins Pinned driver copies.
  * @param {string[]} pinGateTexts Sources of the gates comparing registry.<s>.<k>.
+ * @param {Set<string>} [launcher] The keys the macOS launcher reads, as "section.key".
  * @returns {{errors: string[], runtime: number, pinned: number}}
  */
-function analyse(registry, sources, pins, pinGateTexts) {
+function analyse(registry, sources, pins, pinGateTexts, launcher = new Set()) {
 	const errors = [];
 	let runtime = 0;
 	let pinned = 0;
@@ -130,17 +187,11 @@ function analyse(registry, sources, pins, pinGateTexts) {
 			continue;
 		}
 		for (const key of Object.keys(keys)) {
-			const quoted = new RegExp(`["']${escape(section)}["'][^\\n]*["']${escape(key)}["']`);
-			const reader = sources.find((s) => quoted.test(s.text));
-			if (reader) {
+			if (launcher.has(`${section}.${key}`) || isQuoted(section, key, sources)) {
 				runtime++;
 				continue;
 			}
-			const chain = new RegExp(`\\bregistry\\.${escape(section)}\\.${escape(key)}\\b`);
-			const isPinned =
-				pins.some((p) => p.section === section && p.key === key) ||
-				pinGateTexts.some((text) => chain.test(text));
-			if (isPinned) {
+			if (isPinned(section, key, pins, pinGateTexts)) {
 				pinned++;
 				continue;
 			}
@@ -281,6 +332,20 @@ function selfTest() {
 		analyse({ ui: { live_ms: 1, pinned_ms: 2 } }, [reader], pins, []),
 		0
 	);
+	const constants = ['live', 'ghost']
+		.map((name) => `static let ${name} = RegistryDuration(section: "ui", key: "${name}_ms", …)`)
+		.join('\n');
+	expectErrors(
+		'a launcher constant no Swift code names',
+		analyse(
+			{ ui: { live_ms: 1, ghost_ms: 3 } },
+			[],
+			[],
+			[],
+			launcherReads(constants, ['usleep(LauncherTimings.live.microseconds)'])
+		),
+		1
+	);
 	expectErrors(
 		'a key read under another section is not read',
 		analyse(
@@ -371,7 +436,13 @@ function main() {
 				'the walk is broken, and an empty reader set proves nothing'
 		);
 	const pinGateTexts = PIN_GATES.map((rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-	const result = analyse(registry, sources, [...PINS, ...SOURCE_PINS], pinGateTexts);
+	const result = analyse(
+		registry,
+		sources,
+		[...PINS, ...SOURCE_PINS],
+		pinGateTexts,
+		launcherReadsOfTree()
+	);
 	errors.push(...result.errors);
 	errors.push(...integerAnalysis(registry));
 	errors.push(...selfTest().map((f) => `self-test: ${f}`));
