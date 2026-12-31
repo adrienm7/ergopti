@@ -125,4 +125,14 @@ final class HotstringsTests: XCTestCase {
 			XCTAssertEqual(edit?.restore, "ab ")
 		}
 	}
+
+	/// A longer hotstring that would take the space of the user ends the chain before a shorter one.
+	func testALongerOneThatTakesTheSpaceEndsAChain() {
+		let hotstrings = Hotstrings()
+		hotstrings.links = 4
+		hotstrings.add("ab", "cd", [.wordStart], priority: 0)
+		hotstrings.add("cd", "ef", [.wordStart], priority: 0)
+		hotstrings.add("cd ", "gh", [.wordStart, .immediate], priority: 0)
+		XCTAssertEqual(hotstrings.press("ab", " ")?.insert, "cd ")
+	}
 }

@@ -281,4 +281,34 @@ final class TypistLimitsTests: XCTestCase {
 		XCTAssertFalse(try typist.draw(trace, keys: keys) { $0 })
 		XCTAssertEqual(field.before, drawn)
 	}
+
+	/// Nothing is erased in a field that is gone.
+	func testALineOfAFieldThatIsGoneIsNotErased() throws {
+		var gone: Field? = Field()
+		let typist = try typist(words: nil, target: gone)
+		gone = nil
+		typist.eraseLine(toEnd: false)
+		typist.undo()
+		XCTAssertEqual(field.before, "")
+	}
+
+	/// The word typed may be learned from its own offer alone, and to keep things as they are changes nothing.
+	func testOnlyTheWordTypedIsLearnedBesideItsCorrection() throws {
+		let words = try Fixtures.words()
+		let typist = try typist(words: words)
+		typist.options.learns = true
+		type("Ma reglle ", typist)
+		XCTAssertEqual(field.before, "Ma règle ")
+		(field.before, field.after) = ("Ma rè", "gle ")
+		typist.moved()
+		let tips = typist.tips()
+		let typed = try XCTUnwrap(tips.first { $0.label == "« reglle »" })
+		XCTAssertEqual(typist.answers(typed), [.learn("reglle"), .keep])
+		for tip in tips where tip != typed { XCTAssertEqual(typist.answers(tip), [], tip.label) }
+		XCTAssertEqual(typist.answers(Tip(label: "x", kind: .instead(after: "x"), removed: "x")), [])
+		typist.answer(.keep, typed)
+		XCTAssertFalse(words.knows("reglle"))
+		typist.answer(.learn("reglle"), typed)
+		XCTAssertTrue(words.knows("reglle"))
+	}
 }

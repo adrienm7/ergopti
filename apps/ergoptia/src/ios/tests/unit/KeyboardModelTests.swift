@@ -257,6 +257,12 @@ final class KeyboardModelTests: XCTestCase {
 		}
 	}
 
+	/// What opens and what closes says nothing of a sentence, even when nothing else stands there.
+	func testASentenceStartsAcrossItsQuotes() {
+		for text in ["", "\"(", "Fini. ", "Fini.) \"", "Fini\n("] { XCTAssertTrue(KeyboardModel.startsSentence(text), text) }
+		for text in ["Fini.", "Fini) \"", "\") ", "mot("] { XCTAssertFalse(KeyboardModel.startsSentence(text), text) }
+	}
+
 	/// Near an edge the likely letter wins; at its center a key is always its own.
 	func testTheAimFollowsTheLikelyLetterNearAnEdgeOnly() throws {
 		let model = try model { $0["reach"] = .number(60) }
@@ -506,6 +512,11 @@ final class KeyboardModelTests: XCTestCase {
 		write("bonjour", model)
 		model.typist.enter()
 		XCTAssertEqual(lessons(model).count, 1, "Enter ends a word too")
+		let bare = try self.model { ($0["lessons"], $0["starSpace"]) = (.flag(true), .flag(false)) }
+		field.before = ""
+		write("bjr★,", bare)
+		XCTAssertEqual(field.before, "bonjour,")
+		XCTAssertEqual(lessons(bare), [], "a hotstring wrote it")
 	}
 
 	func testTheActionsOfGestures() throws {
