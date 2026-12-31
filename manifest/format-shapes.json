@@ -155,6 +155,28 @@
 				"version": ["number"]
 			}
 		},
+		"actions-program-provider-rules": {
+			"version": 1,
+			"shape": {
+				"counts": ["table"],
+				"counts.choices": ["number"],
+				"counts.folder_entries": ["number"],
+				"counts.path_folders": ["number"],
+				"ports": ["list"],
+				"ports[]": ["string"],
+				"texts": ["table"],
+				"texts.command": ["table"],
+				"texts.command.first": ["string"],
+				"texts.command.rest": ["string"],
+				"texts.extension": ["table"],
+				"texts.extension.first": ["string"],
+				"texts.extension.rest": ["string"],
+				"texts.provider_id": ["table"],
+				"texts.provider_id.first": ["string"],
+				"texts.provider_id.rest": ["string"],
+				"version": ["number"]
+			}
+		},
 		"actions-script-chords": {
 			"version": 1,
 			"shape": {

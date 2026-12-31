@@ -37,7 +37,8 @@ small applications on macOS (`src/macos/*.app`), and `cloner_core` and
 `encryptor/format.json` (the encrypted file's layout), `secure_apps.json` (the
 protected applications) and `linux_app_identities.json` (the other names of a
 Linux application). `_generated/engine/` holds the Lua form of the last two,
-written by `node tools/codegen/app/codegen-secure-apps.cjs`; never edit it by hand.
+written by `node tools/codegen/app/codegen-secure-apps.cjs`, and the rules of the program
+list, whose source is in the actions catalog; never edit it by hand.
 
 ## Tests
 

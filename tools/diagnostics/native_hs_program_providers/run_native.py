@@ -32,10 +32,13 @@ API = "https://api.github.com/repos/Hammerspoon/hammerspoon/releases/tags/1.1.1"
 CONTRACT = "macos-native-hs-program-providers"
 BYTE_LIMIT = 32768
 TIMEOUT = 45
+# The shared policy and the rules it reads.
+APPS_ENGINE = "apps/ergoptia/src/common/apps/engine"
 PINS = (
     "apps/ergoptia/src/macos/core/process/adapters/program_providers.lua",
     "apps/ergoptia/src/macos/core/fs/engine/dir.lua",
-    "apps/ergoptia/src/common/apps/engine/program_providers.lua",
+    f"{APPS_ENGINE}/program_providers.lua",
+    f"{APPS_ENGINE}/program_provider_rules_data.lua",
     "apps/ergoptia/src/common/shortcuts/data/actions/program_providers.json",
     "apps/ergoptia/src/common/settings/engine/program_parameter.lua",
     "apps/ergoptia/src/common/core/text/engine/json.lua",

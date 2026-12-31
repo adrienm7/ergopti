@@ -27,6 +27,12 @@
 			"field": "version"
 		},
 		{
+			"id": "actions-program-provider-rules",
+			"files": ["{actions.catalog}/common/program_provider_rules.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
 			"id": "actions-script-chords",
 			"files": ["{actions.catalog}/common/script_chords.json"],
 			"version": 1

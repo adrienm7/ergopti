@@ -1919,6 +1919,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_physical_press_altgr.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_slots_model.ahk"] := true
+		Names["unit/shortcuts/engine/test_program_provider_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
 		Names["unit/shortcuts/engine/test_restore_row.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions.ahk"] := true
@@ -4016,6 +4017,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_press_altgr.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_slots_model.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_provider_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_restore_row.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions.ahk

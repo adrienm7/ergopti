@@ -8,22 +8,29 @@
 ; identities, tool eligibility and exact resource-retirement receipts.
 ; ==============================================================================
 
+#Include %A_LineFile%\..\..\..\..\..\windows\_generated\registry_limits.ahk
+#Include %A_LineFile%\..\..\..\..\..\windows\_generated\program_provider_rules.ahk
+
 /** Owns one bounded discovery session; page choices contain no absolute paths. */
 class ProgramProviderSession {
-	static MAX_SCAN := 256
-	static MAX_CHOICES := 64
-	static MAX_PATH_BYTES := 16384
-	static MAX_PATH_DIRECTORIES := 128
-	static MAX_ARGUMENT_BYTES := 1048576
-	static MAX_CATALOGUE_BYTES := 65536
+	static MAX_SCAN := ProgramProviderCounts()["folder_entries"]
+	static MAX_CHOICES := ProgramProviderCounts()["choices"]
+	static MAX_NAME_BYTES := RegistryLimitsCount("limits", "program_name_bytes")
+	static MAX_PATH_BYTES := RegistryLimitsCount("limits", "program_path_bytes")
+	static MAX_PATH_DIRECTORIES := ProgramProviderCounts()["path_folders"]
+	static MAX_ARGUMENT_BYTES := RegistryLimitsCount("limits", "program_arguments_bytes")
+	static MAX_CATALOGUE_BYTES := RegistryLimitsCount("limits", "program_catalogue_bytes")
 
 	__New(Raw, Ports) {
 		this.Providers := ProgramProviderCatalogue(Raw)
 		if !(this.Providers is Array) || !(Ports is Map)
 			throw TypeError("Program discovery requires a valid catalogue and native ports.")
-		for Name in ["route", "identity", "interpreter", "list", "retire"]
+		for Name in ProgramProviderPorts()
 			if !HasMethod(Ports.Get(Name, 0), "Call")
 				throw TypeError("Program discovery requires all native ownership ports.")
+		; Windows keeps its handles open between two calls, so giving them back is no option here.
+		if !HasMethod(Ports.Get("retire", 0), "Call")
+			throw TypeError("Program discovery requires all native ownership ports.")
 		this.Ports := Ports.Clone()
 		this.Generation := 0
 		this.Current := 0
@@ -142,7 +149,8 @@ class ProgramProviderSession {
 		Seen.CaseSense := "On"
 		for Name in Listed["names"] {
 			if !ProgramProviderClean(Name) || Name == "" || Name == "." || Name == ".."
-					|| StrPut(Name, "UTF-8") - 1 > 4096 || RegExMatch(Name, "[\\/:*?]") || Seen.Has(Name)
+					|| StrPut(Name, "UTF-8") - 1 > ProgramProviderSession.MAX_NAME_BYTES || Seen.Has(Name)
+					|| RegExMatch(Name, "[\\/:*?]") ; system-api: what Windows refuses in a file name
 				return false
 			Seen[Name] := true
 			Names.Push(Name)
@@ -268,31 +276,34 @@ ProgramProviderCatalogue(Raw) {
 				|| !(Data.Get("providers", 0) is Array) || !Data["providers"].Length
 			return false
 		Spans := JsonObjectMemberSpans(Raw)
-		if !Spans.Has("version") || !RegExMatch(Spans["version"]["text"],
-				"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$")
+		; JsonParse reads true as 1: only a number starts as one in the text.
+		if !Spans.Has("version") || !InStr("-0123456789", SubStr(Spans["version"]["text"], 1, 1))
 			return false
+		Rules := ProgramProviderTextRules()
 		Providers := [], Ids := Map(), Extensions := Map()
 		for Provider in Data["providers"] {
 			if !(Provider is Map) || Provider.Count != 5
-					|| !RegExMatch(Provider.Get("id", ""), "^[a-z_]+$") || Ids.Has(Provider["id"])
+				return false
+			Id := Provider.Get("id", "")
+			if !RegExMatch(Id, Rules["provider_id"]) || Ids.Has(Id)
 					|| !(Provider.Get("extensions", 0) is Array) || !(Provider.Get("prefix", 0) is Array)
 					|| !(Provider.Get("commands", 0) is Map)
 					|| !(Provider.Get("mode", 0) == "script" || Provider["mode"] == "executable")
 				return false
-			Ids[Provider["id"]] := true
+			Ids[Id] := true
 			for Platform, Commands in Provider["commands"] {
 				if !(Platform == "linux" || Platform == "hs" || Platform == "ahk") || !(Commands is Array)
 						|| (Provider["mode"] == "script" && !Commands.Length)
 					return false
 				for Command in Commands
-					if !ProgramProviderClean(Command) || !RegExMatch(Command, "^[A-Za-z0-9_.-]+$")
+					if !ProgramProviderClean(Command) || !RegExMatch(Command, Rules["command"])
 						return false
 			}
 			for Value in Provider["prefix"]
 				if !ProgramProviderClean(Value)
 					return false
 			for Extension in Provider["extensions"] {
-				if !ProgramProviderClean(Extension) || !RegExMatch(Extension, "^[a-z][a-z0-9]*$") || Extensions.Has(Extension)
+				if !ProgramProviderClean(Extension) || !RegExMatch(Extension, Rules["extension"]) || Extensions.Has(Extension)
 					return false
 				Extensions[Extension] := true
 			}
@@ -348,8 +359,9 @@ ProgramProviderClean(Value) {
 
 ProgramProviderAbsolute(Value) {
 	return ProgramProviderClean(Value) && StrPut(Value, "UTF-8") - 1 <= ProgramProviderSession.MAX_PATH_BYTES
-		&& (RegExMatch(Value, "^[A-Za-z]:[/\\]") || RegExMatch(Value, "^\\\\[^\\/]+\\[^\\/]+(?:\\.*)?\z"))
-		&& !RegExMatch(Value, "^\\\\[?.]\\")
+		&& (RegExMatch(Value, "^[A-Za-z]:[/\\]") ; system-api: a path from a drive letter
+		|| RegExMatch(Value, "^\\\\[^\\/]+\\[^\\/]+(?:\\.*)?\z")) ; system-api: a path on a network share
+		&& !RegExMatch(Value, "^\\\\[?.]\\") ; system-api: the device namespace
 }
 
 ProgramProviderArrayJson(Values) {
@@ -370,7 +382,10 @@ ProgramProviderMessage(Msg) {
 			return false
 		Raw := Spans["providerKey"]["text"], Position := 1
 		Key := _ProgramParameterString(Raw, &Position)
-		if !(Key is String) || Position <= StrLen(Raw) || !RegExMatch(Key, "^[0-9]+:[0-9]+$")
+		if !(Key is String) || Position <= StrLen(Raw)
+			return false
+		Parts := StrSplit(Key, ":")
+		if Parts.Length != 2 || Parts[1] == "" || Parts[2] == "" || !IsDigit(Parts[1]) || !IsDigit(Parts[2])
 			return false
 		Scalar := '{"version":1,"executable":"C:\\provider.exe","arguments":'
 			. Spans["programArguments"]["text"] . "}"

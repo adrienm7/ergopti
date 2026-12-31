@@ -141,6 +141,68 @@ local function limit_cases(helpers, F)
 	end)
 end
 
+--- The cases both readers of the catalogue replay (the Windows one too).
+local function shared_cases(helpers, F)
+	local Shared, Json = F.Shared, F.Json
+	local path = helpers.driver_root() .. "/../common/tests/corpus/shortcuts/program_provider_vectors.json"
+	local handle = assert(io.open(path, "r"), "cannot open " .. path)
+	local vectors = assert(Json.decode(handle:read("*a")), "the program provider vectors are not valid JSON")
+	handle:close()
+
+	helpers.it("admits the texts of the shared cases and no other", function()
+		local accepted, refused = 0, 0
+		for _, vector in ipairs(vectors.texts) do
+			local texts = { provider_id = "tool", command = "tool", extension = "tl" }
+			texts[vector.text] = vector.value
+			local found = Shared.catalogue(F.raw({ F.provider(texts.provider_id, "script", { texts.extension },
+				{ linux = { texts.command } }) }), "linux")
+			helpers.assert_eq(found ~= nil, vector.accepted, vector.text .. " " .. Json.encode(vector.value))
+			if vector.accepted then accepted = accepted + 1 else refused = refused + 1 end
+		end
+		helpers.assert_eq({ accepted >= 8, refused >= 15 }, { true, true }, "both answers are exercised")
+	end)
+
+	--- Scripts whose names have the lengths a limit asks for.
+	local function folder(count, longest)
+		local f = F.session()
+		for index = 1, count do
+			local name = string.format("%05d.sh", index)
+			if longest then name = string.rep("a", longest - #name) .. name end
+			f.file(name, true, false)
+		end
+		return f
+	end
+	local FIELDS = { folder_entries = "MAX_SCAN", choices = "MAX_CHOICES", name_bytes = "MAX_NAME_BYTES",
+		arguments_bytes = "MAX_ARGUMENT_BYTES", path_bytes = "MAX_PATH_BYTES", path_folders = "MAX_PATH_DIRECTORIES",
+		catalogue_bytes = "MAX_CATALOGUE_BYTES" }
+	local reached = {
+		folder_entries = function(count) return folder(count).owner.discover() end,
+		choices = function(count) return folder(count).owner.discover() end,
+		name_bytes = function(bytes) return folder(1, bytes).owner.discover() end,
+		arguments_bytes = function(bytes)
+			local f = folder(1)
+			return f.owner.resolve(f.key("00001.sh"), Json.array({ string.rep("a", bytes) }))
+		end,
+	}
+
+	helpers.it("stops at the limits of the shared cases", function()
+		for _, vector in ipairs(vectors.limits) do
+			helpers.assert_eq(Shared[FIELDS[vector.limit]], vector.value, vector.limit)
+			if type(vector.past) == "string" then
+				local at, past = reached[vector.limit](vector.value), reached[vector.limit](vector.value + 1)
+				helpers.assert_eq(at ~= nil, true, vector.limit .. ": the limit itself is admitted")
+				if vector.past == "refused" then
+					helpers.assert_nil(past, vector.limit .. ": one more is refused")
+				else
+					helpers.assert_eq({ #at.choices, at.truncated, #past.choices, past.truncated },
+						{ vector.value, false, vector.value, true }, vector.limit)
+				end
+			end
+		end
+		helpers.assert_eq(#vectors.limits, 7)
+	end)
+end
+
 --- Registers the cases in a driver suite.
 --- @param helpers table Driver test API.
 return function(helpers)
@@ -152,6 +214,10 @@ return function(helpers)
 	helpers.describe("program provider catalogue", function()
 		catalogue_shape_cases(helpers, F)
 		session_cases(helpers, F)
+	end)
+
+	helpers.describe("program provider shared cases", function()
+		shared_cases(helpers, F)
 	end)
 
 	require("tests.lua.apps.program_discovery_mutation_contract")(helpers)

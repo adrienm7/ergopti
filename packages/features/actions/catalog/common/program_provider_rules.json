@@ -1,0 +1,10 @@
+{
+	"version": 1,
+	"texts": {
+		"provider_id": { "first": "a-z_", "rest": "a-z_" },
+		"command": { "first": "A-Za-z0-9_.-", "rest": "A-Za-z0-9_.-" },
+		"extension": { "first": "a-z", "rest": "a-z0-9" }
+	},
+	"counts": { "folder_entries": 256, "choices": 64, "path_folders": 128 },
+	"ports": ["route", "identity", "interpreter", "list"]
+}

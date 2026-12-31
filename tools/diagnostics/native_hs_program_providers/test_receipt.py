@@ -16,10 +16,12 @@ import run_native as subject
 SHA = "a" * 40
 NONCE = "b" * 32
 # These literal expected values are authored independently from runner constants.
+APPS_ENGINE = "apps/ergoptia/src/common/apps/engine"
 EXPECTED_FILES = (
     "apps/ergoptia/src/macos/core/process/adapters/program_providers.lua",
     "apps/ergoptia/src/macos/core/fs/engine/dir.lua",
-    "apps/ergoptia/src/common/apps/engine/program_providers.lua",
+    f"{APPS_ENGINE}/program_providers.lua",
+    f"{APPS_ENGINE}/program_provider_rules_data.lua",
     "apps/ergoptia/src/common/shortcuts/data/actions/program_providers.json",
     "apps/ergoptia/src/common/settings/engine/program_parameter.lua",
     "apps/ergoptia/src/common/core/text/engine/json.lua",

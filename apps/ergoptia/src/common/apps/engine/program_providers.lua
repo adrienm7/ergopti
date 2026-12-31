@@ -5,8 +5,17 @@ local Json = require("core.text.engine.json")
 local Unicode = require("core.lifecycle.engine.compat.utf8")
 local TableUtil = require("core.text.engine.table_util")
 local Timings = require("core.timing.engine.timings")
-local M = { MAX_SCAN = 256, MAX_CHOICES = 64, MAX_NAME_BYTES = 4096, MAX_ARGUMENT_BYTES = 1048576,
-	MAX_CATALOGUE_BYTES = Timings.count("limits", "program_catalogue_bytes"), MAX_PATH_BYTES = 16384, MAX_PATH_DIRECTORIES = 128, MAX_SAFE_INTEGER = 9007199254740991 }
+local Rules = require("apps.engine.program_provider_rules_data")
+local M = {
+	MAX_SCAN = Rules.counts.folder_entries,
+	MAX_CHOICES = Rules.counts.choices,
+	MAX_NAME_BYTES = Timings.count("limits", "program_name_bytes"),
+	MAX_ARGUMENT_BYTES = Timings.count("limits", "program_arguments_bytes"),
+	MAX_CATALOGUE_BYTES = Timings.count("limits", "program_catalogue_bytes"),
+	MAX_PATH_BYTES = Timings.count("limits", "program_path_bytes"),
+	MAX_PATH_DIRECTORIES = Rules.counts.path_folders,
+	MAX_SAFE_INTEGER = 9007199254740991,
+}
 
 local function clean(value)
 	return type(value) == "string" and not value:find("%z") and Unicode.len(value) ~= nil
@@ -48,7 +57,7 @@ function M.catalogue(raw, platform)
 	local providers, ids, extensions = {}, {}, {}
 	for _, source in ipairs(data.providers) do
 		if not fields(source, 5)
-			or not clean(source.id) or not source.id:match("^[a-z_]+$") or ids[source.id]
+			or not clean(source.id) or not source.id:match(Rules.texts.provider_id) or ids[source.id]
 			or (source.mode ~= "script" and source.mode ~= "executable")
 			or not Json.is_array(source.extensions) or not Json.is_array(source.prefix)
 			or type(source.commands) ~= "table" or Json.is_array(source.commands) then return nil, "invalid_catalogue" end
@@ -57,12 +66,12 @@ function M.catalogue(raw, platform)
 			if (name ~= "linux" and name ~= "hs" and name ~= "ahk") or not Json.is_array(commands)
 				or source.mode == "script" and #commands == 0 then return nil, "invalid_catalogue" end
 			for _, command in ipairs(commands) do
-				if not clean(command) or not command:match("^[%w_.%-]+$") then return nil, "invalid_catalogue" end
+				if not clean(command) or not command:match(Rules.texts.command) then return nil, "invalid_catalogue" end
 			end
 		end
 		for _, argument in ipairs(source.prefix) do if not clean(argument) then return nil, "invalid_catalogue" end end
 		for _, extension in ipairs(source.extensions) do
-			if not clean(extension) or not extension:match("^[a-z][a-z0-9]*$") or extensions[extension] then
+			if not clean(extension) or not extension:match(Rules.texts.extension) or extensions[extension] then
 				return nil, "invalid_catalogue"
 			end
 			extensions[extension] = true
@@ -80,7 +89,7 @@ end
 function M.new(platform, raw, ports)
 	local providers, failure = M.catalogue(raw, platform)
 	if not providers then return nil, failure end
-	for _, name in ipairs({ "route", "list", "identity", "interpreter" }) do
+	for _, name in ipairs(Rules.ports) do
 		if type(ports) ~= "table" or type(ports[name]) ~= "function" then return nil, "ports_unavailable" end
 	end
 	if ports.retire ~= nil and type(ports.retire) ~= "function" then return nil, "ports_unavailable" end

@@ -23,6 +23,9 @@ M.PINNED = {
 	{ "number_row_level_text_bytes", 1024 },
 	{ "release_list_body_bytes", 8388608 },
 	{ "program_catalogue_bytes", 65536 },
+	{ "program_name_bytes", 4096 },
+	{ "program_arguments_bytes", 1048576 },
+	{ "program_path_bytes", 16384 },
 	{ "http_diagnostic_bytes", 65536 },
 	{ "proxy_packet_bytes", 65536 },
 	{ "shortcuts_reply_bytes", 65536 },
@@ -34,6 +37,9 @@ M.FIELDS = {
 	{ module = "layouts.engine.layout.number_row_native", field = "MAX_TEXT_BYTES", key = "number_row_level_text_bytes" },
 	{ module = "updater.engine.list_cache", field = "MAX_BODY_BYTES", key = "release_list_body_bytes" },
 	{ module = "apps.engine.program_providers", field = "MAX_CATALOGUE_BYTES", key = "program_catalogue_bytes" },
+	{ module = "apps.engine.program_providers", field = "MAX_NAME_BYTES", key = "program_name_bytes" },
+	{ module = "apps.engine.program_providers", field = "MAX_ARGUMENT_BYTES", key = "program_arguments_bytes" },
+	{ module = "apps.engine.program_providers", field = "MAX_PATH_BYTES", key = "program_path_bytes" },
 }
 
 --- Registers the contract on one driver's suite.

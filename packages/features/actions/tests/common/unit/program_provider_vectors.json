@@ -1,0 +1,43 @@
+{
+	"_comment": "What both readers of the provider catalogue admit: program_providers.lua and program_providers.ahk. `texts` replaces one text of a catalogue that is otherwise right; `limits` gives a discovery exactly the limit, or one more. A list or arguments past the limit are refused, choices past it are left out and said to be.",
+	"texts": [
+		{ "text": "provider_id", "value": "python", "accepted": true },
+		{ "text": "provider_id", "value": "power_shell", "accepted": true },
+		{ "text": "provider_id", "value": "_x", "accepted": true },
+		{ "text": "provider_id", "value": "", "accepted": false },
+		{ "text": "provider_id", "value": "Python", "accepted": false },
+		{ "text": "provider_id", "value": "python3", "accepted": false },
+		{ "text": "provider_id", "value": "power-shell", "accepted": false },
+		{ "text": "provider_id", "value": "-python", "accepted": false },
+		{ "text": "provider_id", "value": "python\n", "accepted": false },
+		{ "text": "provider_id", "value": "pythôn", "accepted": false },
+		{ "text": "command", "value": "python3.exe", "accepted": true },
+		{ "text": "command", "value": "Auto_Hot-Key64.exe", "accepted": true },
+		{ "text": "command", "value": "-", "accepted": true },
+		{ "text": "command", "value": "", "accepted": false },
+		{ "text": "command", "value": "bin/python3", "accepted": false },
+		{ "text": "command", "value": "bin\\python3", "accepted": false },
+		{ "text": "command", "value": "python 3", "accepted": false },
+		{ "text": "command", "value": " python3", "accepted": false },
+		{ "text": "command", "value": "python3\n", "accepted": false },
+		{ "text": "command", "value": "\npython3", "accepted": false },
+		{ "text": "command", "value": "pythôn", "accepted": false },
+		{ "text": "extension", "value": "py", "accepted": true },
+		{ "text": "extension", "value": "ps1", "accepted": true },
+		{ "text": "extension", "value": "", "accepted": false },
+		{ "text": "extension", "value": "PY", "accepted": false },
+		{ "text": "extension", "value": "7z", "accepted": false },
+		{ "text": "extension", "value": ".py", "accepted": false },
+		{ "text": "extension", "value": "p-y", "accepted": false },
+		{ "text": "extension", "value": "py\n", "accepted": false }
+	],
+	"limits": [
+		{ "limit": "folder_entries", "value": 256, "past": "refused" },
+		{ "limit": "choices", "value": 64, "past": "left_out" },
+		{ "limit": "name_bytes", "value": 4096, "past": "refused" },
+		{ "limit": "arguments_bytes", "value": 1048576, "past": "refused" },
+		{ "limit": "path_bytes", "value": 16384, "past": null },
+		{ "limit": "path_folders", "value": 128, "past": null },
+		{ "limit": "catalogue_bytes", "value": 65536, "past": null }
+	]
+}

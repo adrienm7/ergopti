@@ -5,6 +5,7 @@
 
 return {
 	shared = {
+		{ path = "tests/corpus/shortcuts/program_provider_vectors.json", kind = "file", sources = { "packages/features/actions/tests/common/unit/program_provider_vectors.json" } },
 		{ path = "hotstrings/engine/matcher/insertion_policy_data.lua", kind = "file", sources = { "packages/features/hotstrings/_generated/engine/matcher/insertion_policy_data.lua" } },
 		{ path = "metrics/data/metrics_general_category_aliases.json", kind = "file", sources = { "packages/services/metrics/_generated/metrics_general_category_aliases.json" } },
 		{ path = "hotstrings/engine/matcher/function_words_data.lua", kind = "file", sources = { "packages/features/hotstrings/_generated/engine/matcher/function_words_data.lua" } },
@@ -23,6 +24,7 @@ return {
 		{ path = "hotstrings/engine/personal_info/defaults.lua", kind = "file", sources = { "packages/features/hotstrings/_generated/engine/personal_info/defaults.lua" } },
 		{ path = "shortcuts/engine/actions/refused_actions.lua", kind = "file", sources = { "packages/features/actions/_generated/common/refused_actions.lua" } },
 		{ path = "shortcuts/engine/brightness_actions_data.lua", kind = "file", sources = { "packages/features/actions/_generated/common/brightness_actions_data.lua" } },
+		{ path = "apps/engine/program_provider_rules_data.lua", kind = "file", sources = { "packages/features/apps/_generated/engine/program_provider_rules_data.lua" } },
 		{ path = "layouts/engine/emulation/game_keys_data.lua", kind = "file", sources = { "packages/layout/layouts/_generated/common/engine/emulation/game_keys_data.lua" } },
 		{ path = "shortcuts/engine/actions/catalogue_data.lua", kind = "file", sources = { "packages/features/actions/_generated/common/catalogue_data.lua" } },
 		{ path = "tests/corpus/clipboard/history_vectors.json", kind = "file", sources = { "packages/services/clipboard/tests/common/unit/history_vectors.json" } },

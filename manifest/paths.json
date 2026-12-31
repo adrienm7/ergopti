@@ -709,6 +709,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/apps/engine/program_provider_rules_data.lua",
+			"from": ["{apps.package}/_generated/engine/program_provider_rules_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/apps/engine/linux_app_identities_data.lua",
 			"from": ["{apps.package}/_generated/engine/linux_app_identities_data.lua"],
 			"generated": true
@@ -880,6 +885,10 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/shortcuts/open_target_vectors.json",
 			"from": ["{actions}/tests/common/unit/open_target_vectors.json"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/shortcuts/program_provider_vectors.json",
+			"from": ["{actions}/tests/common/unit/program_provider_vectors.json"]
 		},
 		{
 			"to": "{ergoptia.shared}/tests/corpus/keep_awake/ocr_capture_vectors.json",

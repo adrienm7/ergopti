@@ -133,7 +133,7 @@ class Command(unittest.TestCase):
                 "skipped": 0,
                 "hammerspoon_version": "1.1.1",
                 "asset_digest": ASSET["digest"],
-                "source_hashes": {"paths": 8, "n": 1},
+                "source_hashes": {"paths": 9, "n": 1},
                 "scope": subject.SCOPE,
                 "scenarios": [{"scenario": "full"}, {"scenario": "shim"}],
             },
@@ -156,7 +156,7 @@ class Command(unittest.TestCase):
         self.assertEqual([c[0] for c in cases], ["full", "shim"])
         for case in cases:
             self.assertEqual(case[1:5], ("/app/bin", self.root, SHA, output))
-            self.assertEqual(case[5], {"paths": 8, "n": 1})
+            self.assertEqual(case[5], {"paths": 9, "n": 1})
             self.assertEqual(case[8], {"paths": 3, "n": 1})
         preference = ["/usr/bin/defaults", "read", "org.domain", "MJConfigFile"]
         self.assertEqual(

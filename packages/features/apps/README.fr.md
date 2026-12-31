@@ -49,6 +49,7 @@ propre App Cloner et son propre Encryptor : deux petites applications sur macOS 
 
 `_generated/engine/` contient la forme Lua des deux derniers. La commande
 `node tools/codegen/app/codegen-secure-apps.cjs` l’écrit ; elle ne se modifie jamais à la main.
+Il contient aussi les règles de la liste des programmes, dont la source est dans le catalogue des actions.
 
 ## Tests
 

@@ -324,6 +324,13 @@ const GENERATORS = [
 		outputs: ['{actions}/_generated/common/brightness_actions_data.lua']
 	},
 	{
+		script: 'codegen/actions/codegen-program-provider-rules.cjs',
+		outputs: [
+			'{apps.package}/_generated/engine/program_provider_rules_data.lua',
+			'{ergoptia.windows}/_generated/program_provider_rules.ahk'
+		]
+	},
+	{
 		script: 'codegen/app/codegen-secure-apps.cjs',
 		outputs: [
 			'{apps.package}/_generated/engine/secure_apps_data.lua',

@@ -3970,7 +3970,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "`catalog/common/` holds the hand-edited files: `app_cloner/families.json`,\n`encryptor/format.json` (the encrypted file's layout), `secure_apps.json` (the\nprotected applications) and `linux_app_identities.json` (the other names of a\nLinux application). `_generated/engine/` holds the Lua form of the last two,\nwritten by `node tools/codegen/app/codegen-secure-apps.cjs`; never edit it by hand."
+						"markdown": "`catalog/common/` holds the hand-edited files: `app_cloner/families.json`,\n`encryptor/format.json` (the encrypted file's layout), `secure_apps.json` (the\nprotected applications) and `linux_app_identities.json` (the other names of a\nLinux application). `_generated/engine/` holds the Lua form of the last two,\nwritten by `node tools/codegen/app/codegen-secure-apps.cjs`, and the rules of the program\nlist, whose source is in the actions catalog; never edit it by hand."
 					},
 					{
 						"heading": "Tests",
@@ -4007,7 +4007,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "`catalog/common/` contient les fichiers écrits à la main :\n\n- `app_cloner/families.json`, les familles d’applications ;\n- `encryptor/format.json`, la structure d’un fichier chiffré ;\n- `secure_apps.json`, les applications protégées ;\n- `linux_app_identities.json`, les autres noms d’une application Linux.\n\n`_generated/engine/` contient la forme Lua des deux derniers. La commande\n`node tools/codegen/app/codegen-secure-apps.cjs` l’écrit ; elle ne se modifie jamais à la main."
+							"markdown": "`catalog/common/` contient les fichiers écrits à la main :\n\n- `app_cloner/families.json`, les familles d’applications ;\n- `encryptor/format.json`, la structure d’un fichier chiffré ;\n- `secure_apps.json`, les applications protégées ;\n- `linux_app_identities.json`, les autres noms d’une application Linux.\n\n`_generated/engine/` contient la forme Lua des deux derniers. La commande\n`node tools/codegen/app/codegen-secure-apps.cjs` l’écrit ; elle ne se modifie jamais à la main.\nIl contient aussi les règles de la liste des programmes, dont la source est dans le catalogue des actions."
 						},
 						{
 							"heading": "Tests",
@@ -53861,7 +53861,7 @@
 		],
 		"tests": {
 			"js_checks": 1491,
-			"windows_ahk_files": 3979,
+			"windows_ahk_files": 3980,
 			"macos_lua_files": 5719,
 			"linux_lua_files": 3460,
 			"shared_lua_files": 4

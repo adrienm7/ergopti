@@ -28,17 +28,18 @@ path below this folder.
 
 In `common/`:
 
-| File                     | Description                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| `actions.toml`           | Every action with its platform, keystrokes, parameter kind and requirements      |
-| `modifier_chords.json`   | The modifier + key matrix each driver registers as chord actions                 |
-| `send_keys.json`         | Named keys, modifiers and text limit of the send_key/shortcut/text actions       |
-| `script_chords.json`     | The four script chords' slots, their key on each driver, the paused actions      |
-| `slot_roles.json`        | The neutral slot grammar: modifier roles and the modifier each driver calls them |
-| `tap_keys.json`          | The keys a tap alone may bind an action to                                       |
-| `terminal_chords.toml`   | The keys an editing action sends inside each terminal                            |
-| `brightness.json`        | The bounds and steps of the screen brightness actions                            |
-| `program_providers.json` | The limits of the installed-program lists of « run a program »                   |
+| File                          | Description                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| `actions.toml`                | Every action with its platform, keystrokes, parameter kind and requirements      |
+| `modifier_chords.json`        | The modifier + key matrix each driver registers as chord actions                 |
+| `send_keys.json`              | Named keys, modifiers and text limit of the send_key/shortcut/text actions       |
+| `script_chords.json`          | The four script chords' slots, their key on each driver, the paused actions      |
+| `slot_roles.json`             | The neutral slot grammar: modifier roles and the modifier each driver calls them |
+| `tap_keys.json`               | The keys a tap alone may bind an action to                                       |
+| `terminal_chords.toml`        | The keys an editing action sends inside each terminal                            |
+| `brightness.json`             | The bounds and steps of the screen brightness actions                            |
+| `program_providers.json`      | The programs that can run a script of « run a program »                          |
+| `program_provider_rules.json` | What the texts of that list may hold, and how much one discovery reads and shows |
 
 `platforms/windows/` holds the AutoHotkey twins of two shared Lua rules
 (`shortcuts/engine/brightness_actions.lua` and the program providers), read
