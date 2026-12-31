@@ -111,12 +111,12 @@ helpers.describe("the gallery of the widgets the setup wizard asked for", functi
 			[GALLERY] = { open_pending = function(storage, open, failed)
 				ports = { storage = storage, open = open, failed = failed }
 			end },
-			["metrics.ui.widgets.window"] = { open = function() return opens end },
+			["widgets.ui.window"] = { open = function() return opens end },
 		} })
 		world:run_timers()
 		helpers.assert_true(ports.storage == world.loaded["core.fs.adapters.storage"])
 		helpers.assert_eq(ports.open(), true)
-		helpers.assert_eq(world:calls("metrics.ui.widgets.window.open")[1][1], "gallery")
+		helpers.assert_eq(world:calls("widgets.ui.window.open")[1][1], "gallery")
 		opens = nil
 		helpers.assert_eq(ports.open(), false)
 		world.notifications = {}

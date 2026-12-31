@@ -4340,7 +4340,7 @@
 				"transfer.unreadable_folder": ["string"]
 			}
 		},
-		"metrics-widgets": {
+		"widgets": {
 			"version": 1,
 			"shape": {
 				"desk": ["table"],

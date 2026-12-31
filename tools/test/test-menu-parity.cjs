@@ -1759,9 +1759,9 @@ function actionable(menuKey, platform) {
 // system's widgets ask the renderer for it by name.
 const WIDGET_POPUP = 'desktop_widget_menu';
 const WIDGET_POPUP_OPENERS = {
-	ahk: 'windows/metrics/ui/menu/widgets.ahk',
-	hs: 'common/metrics/engine/view/widgets/widget_menu.lua',
-	linux: 'common/metrics/engine/view/widgets/widget_menu.lua'
+	ahk: 'windows/widgets/ui/menu/widgets.ahk',
+	hs: 'common/widgets/engine/widget_menu.lua',
+	linux: 'common/widgets/engine/widget_menu.lua'
 };
 const reachableOn = {
 	top_level: PLATFORMS.slice(),

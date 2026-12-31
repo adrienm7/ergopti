@@ -300,8 +300,6 @@ Typing and app-use metrics: the shared engine, the keystats store's SQL and quer
 - Change how the Windows app records metrics: [`packages/services/metrics/src/windows/engine`](../packages/services/metrics/src/windows/engine)
 - Change the keystats database schema or a named query: [`packages/services/metrics/catalog/common/db`](../packages/services/metrics/catalog/common/db)
 - Change the typing-speed widget's canon: [`packages/services/metrics/catalog/common/wpm_widget/constants.toml`](../packages/services/metrics/catalog/common/wpm_widget/constants.toml)
-- Change the widgets of the desktop: which there are, their sizes, goals and colors: [`packages/services/metrics/catalog/common/widgets.toml`](../packages/services/metrics/catalog/common/widgets.toml)
-- Change what a desktop widget shows: [`packages/services/metrics/src/common/view/widgets`](../packages/services/metrics/src/common/view/widgets)
 - Change a metrics dashboard helper script: [`packages/services/metrics/src/web`](../packages/services/metrics/src/web)
 
 ### optimizer
@@ -374,6 +372,15 @@ The promotional film and the README feature GIFs, rendered with Remotion from th
 - Change a scene of the promotional video: [`apps/video/src/common/scenes`](../apps/video/src/common/scenes)
 - Change the order or length of the video's scenes: [`apps/video/catalog/common/timeline.json`](../apps/video/catalog/common/timeline.json)
 - Change the video's real-capture scenarios: [`apps/video/catalog/platforms/windows/scenarios.json`](../apps/video/catalog/platforms/windows/scenarios.json)
+
+### widgets
+
+The widgets of the desktop: what each shows, how it is drawn and placed, their page and their menu, written once for the three computers. (package, `@ergopti/widgets`)
+
+- The module: [`packages/features/widgets`](../packages/features/widgets)
+- Change the widgets of the desktop: which there are, their sizes, goals and colors: [`packages/features/widgets/catalog/common/widgets.toml`](../packages/features/widgets/catalog/common/widgets.toml)
+- Change what a desktop widget shows: [`packages/features/widgets/src/common`](../packages/features/widgets/src/common)
+- Change how a widget stands on the desktop of a system: [`packages/features/widgets/src/linux/adapters/widget_surface.lua`](../packages/features/widgets/src/linux/adapters/widget_surface.lua)
 
 ### workflows
 

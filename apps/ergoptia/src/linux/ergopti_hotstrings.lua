@@ -3637,7 +3637,7 @@ local function main()
 	if not privacy_owners.startup_checkpoint() then return end
 	-- The widgets of the desktop: one read of a file for a user who has none.
 	RuntimeGuard.call("desktop widgets", function()
-		require("metrics.ui.widgets.desk").start({
+		require("widgets.ui.desk").start({
 			is_on = keystats.is_enabled,
 			enable = function()
 				if keystats.set_enabled(true) == true and rebuild_tray_menu then rebuild_tray_menu() end
@@ -3776,7 +3776,7 @@ local function main()
 			end)
 		-- The window manager says itself that a window could not open.
 		require("onboarding.engine.widgets_request").open_pending(storage,
-			function() return require("metrics.ui.widgets.window").open("gallery") == true end,
+			function() return require("widgets.ui.window").open("gallery") == true end,
 			function() end)
 	end
 
@@ -4088,7 +4088,7 @@ local function main()
 			require("metrics.engine.system.topology_metrics").daemon_tick(keystats.record_topology_event)
 		end)
 
-		RuntimeGuard.call("desktop widgets", function() require("metrics.ui.widgets.desk").daemon_tick() end)
+		RuntimeGuard.call("desktop widgets", function() require("widgets.ui.desk").daemon_tick() end)
 
 		-- The WPM readouts' clock: the floating widget and the tray readout each
 		-- redraw at their shared rate however often this runs, from the live

@@ -12,8 +12,7 @@ _OnboardingWidgetsRequest_About() => { Key: Identifiers.DesktopWidgets.REQUEST_K
 
 OnboardingWidgetsRequest_Record(Wanted, Ports*) => OnboardingPendingWindow_Record(_OnboardingWidgetsRequest_About(), Wanted, Ports*)
 
-OnboardingWidgetsRequest_AroundCommit(Wanted, CommitFn, RecordFn := OnboardingWidgetsRequest_Record) =>
-	OnboardingPendingWindow_AroundCommit(Wanted, CommitFn, RecordFn)
+OnboardingWidgetsRequest_AroundCommit(Wanted, CommitFn, RecordFn := OnboardingWidgetsRequest_Record) => OnboardingPendingWindow_AroundCommit(Wanted, CommitFn, RecordFn)
 
 OnboardingWidgetsRequest_Take(Ports*) => OnboardingPendingWindow_Take(_OnboardingWidgetsRequest_About(), Ports*)
 

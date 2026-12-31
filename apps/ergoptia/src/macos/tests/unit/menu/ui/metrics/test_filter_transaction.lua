@@ -21,7 +21,7 @@ local MODULES = {
 	"core.text.engine.utils",
 	"metrics.engine",
 	"metrics.ui.menu.metrics",
-	"metrics.ui.widgets.desk",
+	"widgets.ui.desk",
 }
 
 local FILTERS = {
@@ -113,7 +113,7 @@ local function with_filter(filter, options, callback)
 	}
 	package.loaded["core.text.engine.utils"] = {}
 	package.loaded["metrics.engine"] = keystats
-	package.loaded["metrics.ui.widgets.desk"] = { start = function() end }
+	package.loaded["widgets.ui.desk"] = { start = function() end }
 
 	local state = {
 		keystats_disabled_apps = {},

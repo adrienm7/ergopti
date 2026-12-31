@@ -577,27 +577,27 @@ const GENERATORS = [
 	},
 	// The widgets of the desktop: their catalogue, their colors and their engine for Windows.
 	{
-		script: 'codegen/metrics/codegen-widgets.cjs',
+		script: 'codegen/widgets/codegen-widgets.cjs',
 		outputs: [
-			'{metrics}/_generated/widgets/widget_catalogue.lua',
-			'{metrics}/_generated/widgets/widget_catalogue.ahk',
-			'{metrics}/_generated/widgets/widget_figures.ahk',
-			'{metrics}/_generated/widgets/widget_shapes.ahk',
-			'{metrics}/_generated/widgets/widget_words.ahk',
-			'{metrics}/_generated/widgets/widget_charts.ahk',
-			'{metrics}/_generated/widgets/widget_sums.ahk',
-			'{metrics}/_generated/widgets/widget_keyboard.ahk',
-			'{metrics}/_generated/widgets/widget_drawing.ahk',
-			'{metrics}/_generated/widgets/widget_places.ahk',
-			'{metrics}/_generated/widgets/widget_facts.ahk',
-			'{metrics}/_generated/widgets/widget_choices.ahk',
-			'{metrics}/_generated/widgets/widget_board.ahk',
-			'{metrics}/_generated/widgets/widget_page.ahk',
-			'{metrics}/_generated/widgets/widget_owner.ahk'
+			'{widgets.package}/_generated/widget_catalogue.lua',
+			'{widgets.package}/_generated/widget_catalogue.ahk',
+			'{widgets.package}/_generated/widget_figures.ahk',
+			'{widgets.package}/_generated/widget_shapes.ahk',
+			'{widgets.package}/_generated/widget_words.ahk',
+			'{widgets.package}/_generated/widget_charts.ahk',
+			'{widgets.package}/_generated/widget_sums.ahk',
+			'{widgets.package}/_generated/widget_keyboard.ahk',
+			'{widgets.package}/_generated/widget_drawing.ahk',
+			'{widgets.package}/_generated/widget_places.ahk',
+			'{widgets.package}/_generated/widget_facts.ahk',
+			'{widgets.package}/_generated/widget_choices.ahk',
+			'{widgets.package}/_generated/widget_board.ahk',
+			'{widgets.package}/_generated/widget_page.ahk',
+			'{widgets.package}/_generated/widget_owner.ahk'
 		]
 	},
 	{
-		script: 'codegen/metrics/codegen-widget-examples.cjs',
+		script: 'codegen/widgets/codegen-widget-examples.cjs',
 		outputs: ['{ergoptia.shared}/ui/_generated/widget_examples.js']
 	},
 	{

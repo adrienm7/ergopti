@@ -1,0 +1,26 @@
+{
+	"$schema": "../../../manifest/module.schema.json",
+	"schema": 1,
+	"name": "widgets",
+	"kind": "package",
+	"description": "The widgets of the desktop: what each shows, how it is drawn and placed, their page and their menu, written once for the three computers.",
+	"entry": "src/common/widget_desk.lua",
+	"test": "npm run test:ui-pages-behaviour",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "A page of a browser has no desktop to put a widget on."
+	},
+	"where": [
+		{
+			"task": "Change the widgets of the desktop: which there are, their sizes, goals and colors",
+			"path": "catalog/common/widgets.toml"
+		},
+		{ "task": "Change what a desktop widget shows", "path": "src/common" },
+		{
+			"task": "Change how a widget stands on the desktop of a system",
+			"path": "src/linux/adapters/widget_surface.lua"
+		}
+	]
+}

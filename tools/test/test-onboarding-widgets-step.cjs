@@ -121,14 +121,16 @@ const HOSTS = {
 		wizard: read('macos', 'onboarding', 'ui', 'init.lua'),
 		stores: /WidgetsRequest\.record\(require\("core\.fs\.adapters\.storage"\), widgets_now\)/,
 		boot: read('macos', 'init.lua'),
-		opens: /widgets_request"\)\.open_pending\([\s\S]{0,120}widgets\.window"\)\.open\("gallery"\)/,
+		opens:
+			/widgets_request"\)\.open_pending\([\s\S]{0,120}widgets\.ui\.window"\)\.open\("gallery"\)/,
 		after: 'local menubar = menu.start('
 	},
 	linux: {
 		wizard: read('linux', 'onboarding', 'ui', 'bridge.lua'),
 		stores: /WidgetsRequest\.record\(storage, widgets_now\)/,
 		boot: read('linux', 'ergopti_hotstrings.lua'),
-		opens: /widgets_request"\)\.open_pending\([\s\S]{0,120}widgets\.window"\)\.open\("gallery"\)/,
+		opens:
+			/widgets_request"\)\.open_pending\([\s\S]{0,120}widgets\.ui\.window"\)\.open\("gallery"\)/,
 		after: 'webview_manager.set_daemon_state({'
 	}
 };

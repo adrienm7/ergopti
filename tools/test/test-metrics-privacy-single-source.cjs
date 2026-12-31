@@ -264,7 +264,7 @@ const PRIVACY_PAGES = {
 };
 
 const widgets = toml.parse(
-	read(repoPaths.abs('metrics', 'catalog', 'common', 'widgets.toml'))
+	read(repoPaths.abs('widgets.package', 'catalog', 'common', 'widgets.toml'))
 ).widget;
 for (const { id, needs, private: isPrivate = false } of widgets)
 	if (isPrivate === WITHOUT_TYPED_TEXT.includes(needs))

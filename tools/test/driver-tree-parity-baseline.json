@@ -140,6 +140,7 @@
 	"tests:unit/suite": "windows",
 	"tests:unit/tray": "windows",
 	"tests:unit/updater": "linux+macos+windows",
+	"tests:unit/widgets": "linux+macos+windows",
 	"tree:_generated": "linux+macos+windows",
 	"tree:_generated/shell_messages": "linux",
 	"tree:ai": "linux+macos+windows",
@@ -235,5 +236,9 @@
 	"tree:vendor/hs_asm": "macos",
 	"tree:vendor/karabiner-elements": "macos",
 	"tree:vendor/keyboard_layout": "windows",
-	"tree:vendor/remap-runtime": "macos"
+	"tree:vendor/remap-runtime": "macos",
+	"tree:widgets": "linux+macos+windows",
+	"tree:widgets/adapters": "linux+macos+windows",
+	"tree:widgets/engine": "windows",
+	"tree:widgets/ui": "linux+macos+windows"
 }

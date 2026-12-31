@@ -27,6 +27,7 @@ local MENU_MODULES = {
 	keyboard_layout = "layouts.ui.menu.keyboard_layout",
 	hotstrings      = "hotstrings.ui.menu.hotstrings",
 	keystats       = "metrics.ui.menu.metrics",
+	widgets         = "widgets.ui.menu.widgets",
 	shortcuts       = "shortcuts.ui.menu.shortcuts",
 	tap_holds       = "tap_hold.ui.menu_tap_holds",
 	gestures        = "gestures.ui.menu.gestures",
@@ -37,7 +38,7 @@ local MENU_MODULES = {
 
 -- The Hotstrings parent uses its independent English caption; other legacy labels remain key oracles.
 local EXPECTED_SUBMENUS = {
-	"menu.layout.title", "⚡ Hotstrings", "menu.metrics.title",
+	"menu.layout.title", "⚡ Hotstrings", "menu.metrics.title", "menu.widgets.title",
 	"menu.shortcuts.title", "menu.tapholds.title", "menu.gestures.title",
 	"menu.apps.title", "menu.llm.title", "menu.configuration.title", "menu.global.language",
 	"menu.about.title", "menu.debug.title",

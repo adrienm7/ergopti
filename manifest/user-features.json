@@ -39,6 +39,11 @@
 			"fr": "Statistiques"
 		},
 		{
+			"id": "widgets",
+			"en": "Widgets",
+			"fr": "Widgets"
+		},
+		{
 			"id": "layout",
 			"en": "Layouts",
 			"fr": "Dispositions"

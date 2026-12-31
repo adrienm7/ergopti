@@ -22,7 +22,7 @@ function readUi(name) {
 	return fs.readFileSync(shared('ui', ...name.split('/')), 'utf8');
 }
 const STATE = JSON.parse(
-	JSON.parse(fs.readFileSync(shared('tests', 'corpus', 'metrics', 'widget_vectors.json'), 'utf8'))
+	JSON.parse(fs.readFileSync(shared('tests', 'corpus', 'widgets', 'widget_vectors.json'), 'utf8'))
 		.page.state
 );
 const STRINGS = {

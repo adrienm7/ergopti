@@ -8556,6 +8556,697 @@
 			}
 		},
 		{
+			"name": "widgets",
+			"package_name": "@ergopti/widgets",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/widgets",
+			"description": "The widgets of the desktop: what each shows, how it is drawn and placed, their page and their menu, written once for the three computers.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A page of a browser has no desktop to put a widget on."
+				}
+			},
+			"entry": "packages/features/widgets/src/common/widget_desk.lua",
+			"test": "npm run test:ui-pages-behaviour",
+			"where": [
+				{
+					"task": "Change the widgets of the desktop: which there are, their sizes, goals and colors",
+					"path": "catalog/common/widgets.toml"
+				},
+				{
+					"task": "Change what a desktop widget shows",
+					"path": "src/common"
+				},
+				{
+					"task": "Change how a widget stands on the desktop of a system",
+					"path": "src/linux/adapters/widget_surface.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/widgets",
+				"summary": "The widgets of the desktop: what each shows, how it is drawn and placed, their\npage and their menu, written once for the three computers.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "A widget is a small drawing that stays on the desktop. Some show figures of the\ntyping statistics, others need none, such as the letters of the active layout: the\nstatistics are one source among others. This package decides which widgets there\nare, what is read for them and when, how each is drawn, where it stands and what\nits settings and its menu do. A system only gives its windows, its screens and its\nsources.\n\nA user without a widget pays for one read of the file that keeps them: no window,\nno timer and no engine until a widget exists or their page opens. A widget that\nneeds no statistics never asks for them and never loads them.\n\nThe widgets are kept in a file of their own, with what belongs to the computer:\ntheir places say nothing on another one, so they are not in the settings.\n\nThe drivers load these files from the app tree, under their `widgets/` folder: each\nis a generated mount of this package (manifest/paths.json `mounts`). Edit the files\nhere, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "- `src/common/widget_desk.lua` (macOS and Linux) and\n  `src/windows/engine/widget_desk.ahk`: the desk that holds the widgets. A driver\n  gives it the ports `[desk]` of `widgets.toml` lists; one that is missing is\n  refused at the start.\n- `src/common/widget_service.lua`: starts the desk at the first widget, and\n  `widget_menu.lua` holds what the rows of the menu do.\n- `src/<system>/adapters/widget_surface`: a window without a frame, under the\n  others or above them, which never takes the keyboard.\n- `src/<system>/ui/`: the driver's side of the desk, of the page and of the menu."
+					},
+					{
+						"heading": "The engine and its AutoHotkey copy",
+						"markdown": "The other files of `src/common/` are written in a small part of Lua that\n`tools/codegen/widgets/codegen-widgets.cjs` turns into AutoHotkey, in\n`_generated/`. `widget_host` is the only one written twice. The three systems replay\nthe same cases, `tests/common/unit/widget_vectors.json` and\n`widget_desk_vectors.json`."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/widgets.toml` lists the widgets, their sizes, periods, goals and\ncolors, the programs known to share the screen, and the space between two widgets."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "`tests/<system>/unit/` replays the cases and drives the desk with fake windows, in\nthe suite of each driver. `npm run test:ui-pages-behaviour` runs the page."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A widget: a `[[widget]]` in `widgets.toml` with its theme, its drawing and what is\n  read for it, its name in the page's texts, then its cases in\n  `widget_vectors.json`. Every system has it once `npm run gen` ran.\n- A drawing: a function of `src/common/widget_charts.lua` or of a file beside it,\n  called by `widget_drawing.lua`.\n- A setting: a field of `widget_board.lua`, its choices in `widget_choices.lua`,\n  then its row in the page."
+					}
+				],
+				"examples": []
+			},
+			"translations": {
+				"fr": {
+					"description": "Les widgets du bureau : ce que chacun montre, son dessin, sa place, leur page et leur menu, écrits une seule fois pour les trois ordinateurs.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Un widget est un petit dessin qui reste sur le bureau. Certains montrent des\nchiffres des statistiques de frappe, d’autres n’en ont pas besoin, comme les lettres\nde la disposition active : les statistiques sont une source parmi d’autres. Ce\npaquet décide quels widgets existent, ce qui est lu pour eux et quand, leur dessin,\nleur place, et ce que font leurs réglages et leur menu. Un système ne donne que ses\nfenêtres, ses écrans et ses sources.\n\nSans widget, le coût est d’une lecture du fichier qui les garde : ni fenêtre, ni\nminuterie, ni moteur avant qu’un widget existe ou que leur page s’ouvre. Un widget\nsans statistiques ne les demande jamais et ne les charge jamais.\n\nLes widgets sont gardés dans leur propre fichier, avec ce qui appartient à l’ordinateur. Leur\nplace ne veut rien dire sur un autre : ils ne sont donc pas dans les réglages.\n\nLes applications chargent ces fichiers depuis leur dossier `widgets/` : chacun y est\nune copie générée de ce paquet (`mounts` de manifest/paths.json). Modifier les\nfichiers d’ici, jamais une copie ; `npm run gen` et le contrôle fait avant chaque\ncommit la réécrivent."
+						},
+						{
+							"heading": "Interface publique",
+							"markdown": "- `src/common/widget_desk.lua` (macOS et Linux) et\n  `src/windows/engine/widget_desk.ahk` : le bureau qui tient les widgets. Une\n  application lui donne les ports que liste `[desk]` de `widgets.toml` ; un port\n  oublié est refusé au démarrage.\n- `src/common/widget_service.lua` : démarre ce bureau au premier widget, et\n  `widget_menu.lua` contient ce que font les lignes du menu.\n- `src/<système>/adapters/widget_surface` : une fenêtre sans cadre, sous les autres ou\n  au-dessus, qui ne prend jamais le clavier.\n- `src/<système>/ui/` : la part de chaque application pour le bureau, la page et le menu."
+						},
+						{
+							"heading": "Le moteur et sa copie en AutoHotkey",
+							"markdown": "Les autres fichiers de `src/common/` sont écrits dans une petite partie de Lua que\n`tools/codegen/widgets/codegen-widgets.cjs` traduit en AutoHotkey, dans\n`_generated/`. `widget_host` est le seul écrit deux fois. Les trois systèmes rejouent\nles mêmes cas, `tests/common/unit/widget_vectors.json` et `widget_desk_vectors.json`."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/widgets.toml` liste les widgets, leurs tailles, leurs périodes, leurs\nobjectifs et leurs couleurs, les programmes connus pour partager l’écran, et l’espace\nentre deux widgets."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "`tests/<système>/unit/` rejoue les cas et fait vivre le bureau avec de fausses\nfenêtres, dans les tests de chaque application. `npm run test:ui-pages-behaviour`\nessaie la page."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Un widget : un `[[widget]]` dans `widgets.toml`, avec son thème, son dessin et ce qui\n  est lu pour lui. Puis son nom dans les textes de la page, et ses cas dans\n  `widget_vectors.json`. Chaque système l’a dès que `npm run gen` a tourné.\n- Un dessin : une fonction de `src/common/widget_charts.lua` ou d’un fichier voisin,\n  appelée par `widget_drawing.lua`.\n- Un réglage : un champ de `widget_board.lua`, ses choix dans `widget_choices.lua`,\n  puis sa ligne dans la page."
+						},
+						{
+							"heading": "Concurrents",
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Rainmeter](https://www.rainmeter.net/)**, comparé dans sa version Rainmeter 5.0.3, le 2026-12-31 (Windows ; libre, gratuit).\n  - Fait mieux : Sa communauté partage beaucoup d’habillages, et chacun peut en écrire un.\n  - Différence voulue : Il fonctionne sur Windows seulement ; nos widgets sont les mêmes sur les trois systèmes.\n  - Différence voulue : Nos widgets se choisissent et se règlent à la souris ou au clavier, sans fichier à écrire.\n- **[Übersicht](https://github.com/felixhageloh/uebersicht)**, comparé dans sa version Übersicht 1.6.82, le 2026-12-31 (macOS ; libre, gratuit).\n  - Fait mieux : Un widget peut montrer le résultat de n’importe quelle commande.\n  - Différence voulue : Il fonctionne sur macOS seulement, et un widget y est un programme ; les nôtres dessinent seulement ce que l’application sait déjà.\n- **[Conky](https://conky.cc/)**, comparé dans sa version Conky 1.27.3, le 2026-12-31 (Linux, macOS ; libre, gratuit).\n  - Fait mieux : Il surveille tout le système, et dessine tout ce que demandent ses scripts Lua.\n  - Différence voulue : Il se règle dans un fichier ; nos widgets se choisissent dans une galerie."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Shows widgets on the desktop of Windows, macOS and Linux: speed, goal, records, calendar, keyboard and more.",
+						"Moved out of the metrics, which are one source of what a widget shows among others."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "shortcut_label",
+						"kind": "function",
+						"signature": "shortcut_label(stored, platform, translate)",
+						"description": "A stored shortcut as the keyboard names it: « cmd+shift+c » is « Cmd + Maj + C ».",
+						"params": [
+							{
+								"name": "stored",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "platform",
+								"type": "string",
+								"optional": false,
+								"description": "\"macos\" or \"linux\"."
+							},
+							{
+								"name": "translate",
+								"type": "function",
+								"optional": false,
+								"description": "(key) -> text of the interface."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "statement",
+						"kind": "function",
+						"signature": "statement(need, today)",
+						"description": "The query of a read.",
+						"params": [
+							{
+								"name": "need",
+								"type": "table",
+								"optional": false,
+								"description": "{ what, days }"
+							},
+							{
+								"name": "today",
+								"type": "string",
+								"optional": false,
+								"description": "YYYY-MM-DD."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "rows",
+						"kind": "function",
+						"signature": "rows(answers)",
+						"description": "The rows of the answers, or nil when one of them is not readable.",
+						"params": [
+							{
+								"name": "answers",
+								"type": "table",
+								"optional": false,
+								"description": "One JSON text for each query."
+							}
+						],
+						"returns": {
+							"type": "table|nil",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "read",
+						"kind": "function",
+						"signature": "read(now)",
+						"description": "Reads what the widgets need, when it is time to.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "look",
+						"kind": "function",
+						"signature": "look(now)",
+						"description": "Asks what the keys type, for the widget that shows it alone, no more often than the\nstatistics are read: another layout may have been chosen since.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "close_others",
+						"kind": "function",
+						"signature": "close_others(kept)",
+						"description": "Closes the windows of the widgets that are not in a set.",
+						"params": [
+							{
+								"name": "kept",
+								"type": "table<integer,",
+								"optional": false,
+								"description": "boolean>"
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "is_mirrored",
+						"kind": "function",
+						"signature": "is_mirrored()",
+						"description": "Whether the language of the interface is written from right to left.",
+						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "show",
+						"kind": "function",
+						"signature": "show(widget, screens)",
+						"description": "Hands a widget to the painter, unless nothing of it changed.",
+						"params": [
+							{
+								"name": "widget",
+								"type": "table",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "screens",
+								"type": "table",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "source",
+						"kind": "function",
+						"signature": "source(screens)",
+						"description": "What the widgets are drawn from, the live speed aside: draw_live follows it.",
+						"params": [
+							{
+								"name": "screens",
+								"type": "table",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "draw",
+						"kind": "function",
+						"signature": "draw()",
+						"description": "Shows every widget as it is now, or none when they are hidden. A turn after which\nnothing changed computes no drawing.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "draw_live",
+						"kind": "function",
+						"signature": "draw_live()",
+						"description": "Shows the live speed again, alone.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "is_needed",
+						"kind": "function",
+						"signature": "is_needed()",
+						"description": "Whether anything has to run.",
+						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "tick",
+						"kind": "function",
+						"signature": "tick()",
+						"description": "One turn: cheap unless something is due.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "keep",
+						"kind": "function",
+						"signature": "keep()",
+						"description": "Writes the widgets and shows them as they are now.",
+						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": "written"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "act",
+						"kind": "function",
+						"signature": "act(action, id, field, value)",
+						"description": "Carries out what the page asked.",
+						"params": [
+							{
+								"name": "action",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "id",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "field",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "value",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "What happened, \"\" for nothing."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "toggle",
+						"kind": "function",
+						"signature": "toggle(field)",
+						"description": "Turns over a choice that holds for all the widgets.",
+						"params": [
+							{
+								"name": "field",
+								"type": "string",
+								"optional": false,
+								"description": "\"hidden\" or \"locked\"."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": "Whether it holds now."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "is_locked",
+						"kind": "function",
+						"signature": "is_locked()",
+						"description": "Whether the widgets are kept where they are.",
+						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "ticks",
+						"kind": "function",
+						"signature": "ticks()",
+						"description": "What the menu ticks.",
+						"params": [],
+						"returns": {
+							"type": "string",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "aim",
+						"kind": "function",
+						"signature": "aim(target)",
+						"description": "Says what the page brings under the eyes when it opens, or now when it is open.",
+						"params": [
+							{
+								"name": "target",
+								"type": "string",
+								"optional": false,
+								"description": "\"gallery\", \"settings\", or the number of a widget."
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "remove",
+						"kind": "function",
+						"signature": "remove(id)",
+						"description": "Takes a widget away.",
+						"params": [
+							{
+								"name": "id",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "is_visible",
+						"kind": "function",
+						"signature": "is_visible()",
+						"description": "Whether the user has widgets and lets them be seen.",
+						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "state",
+						"kind": "function",
+						"signature": "state(session, notice)",
+						"description": "What the page draws.",
+						"params": [
+							{
+								"name": "session",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "notice",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "JSON."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "follow",
+						"kind": "function",
+						"signature": "follow(tell)",
+						"description": "Follows the page: told of each change while it is open.",
+						"params": [
+							{
+								"name": "tell",
+								"type": "function|nil",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "tell",
+						"kind": "function",
+						"signature": "tell()",
+						"description": "Tells the page that something changed.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "moving",
+						"kind": "function",
+						"signature": "moving(id, x, y)",
+						"description": "Where a widget goes while the mouse moves it.",
+						"params": [
+							{
+								"name": "id",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "x",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "y",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "table|nil",
+							"description": "{ x, y, w, h }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "dropped",
+						"kind": "function",
+						"signature": "dropped(id, x, y)",
+						"description": "Keeps where the mouse left a widget.",
+						"params": [
+							{
+								"name": "id",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "x",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "y",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "stretched",
+						"kind": "function",
+						"signature": "stretched(id, w, h)",
+						"description": "Gives a widget the size its kind has that is the nearest to the one the mouse draws.",
+						"params": [
+							{
+								"name": "id",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "w",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "h",
+								"type": "integer",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "new",
+						"kind": "function",
+						"signature": "new(ports, timings, on_change)",
+						"description": "screens() -> list of { name, area, zoom }, show(id, spec), close(id), appearance() -> \"light\"|\"dark\"|\"contrast\",\n  is_on() -> boolean, query(statements, done(answers|nil)), typed() -> integer, live() -> integer,\n  enable() turns the statistics on,\n  letters() -> KeyboardEvent.code -> text or { dead },\n  is_shared() -> boolean, language() -> string, now_ms() -> number, today() -> string, weekday,\n  text(key) -> text of the interface, shortcut(stored) -> text, application(stored) -> text }",
+						"params": [
+							{
+								"name": "ports",
+								"type": "table",
+								"optional": false,
+								"description": "{ read() -> text|nil what the file holds, write(text) -> boolean,"
+							},
+							{
+								"name": "timings",
+								"type": "table",
+								"optional": false,
+								"description": "{ read_ms, watch_ms, live_ms }"
+							},
+							{
+								"name": "on_change",
+								"type": "function",
+								"optional": false,
+								"description": "Called when the menu has another tick to draw."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "desk"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "workflows",
 			"package_name": "@ergopti/workflows",
 			"kind": "package",
@@ -13292,14 +13983,6 @@
 				{
 					"task": "Change the typing-speed widget's canon",
 					"path": "catalog/common/wpm_widget/constants.toml"
-				},
-				{
-					"task": "Change the widgets of the desktop: which there are, their sizes, goals and colors",
-					"path": "catalog/common/widgets.toml"
-				},
-				{
-					"task": "Change what a desktop widget shows",
-					"path": "src/common/view/widgets"
 				},
 				{
 					"task": "Change a metrics dashboard helper script",
@@ -43425,6 +44108,51 @@
 			]
 		},
 		{
+			"id": "conky",
+			"name": "Conky",
+			"url": "https://conky.cc/",
+			"version": "Conky 1.27.3",
+			"version_source": "https://github.com/brndnmtthws/conky/releases",
+			"platforms": [
+				"linux",
+				"macos"
+			],
+			"licence": "open-source",
+			"price": "free",
+			"source": "https://github.com/brndnmtthws/conky",
+			"checked": "2026-12-31",
+			"released": "2026-12-23",
+			"modules": [
+				{
+					"module": "widgets",
+					"features": [
+						{
+							"key": "desktop-widgets",
+							"support": "yes",
+							"fact": "A light system monitor for X, Wayland (with caveats) and macOS.",
+							"source": "https://github.com/brndnmtthws/conky",
+							"version": "Conky 1.27.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "own-widgets",
+							"support": "yes",
+							"fact": "Is extended with Lua hooks that draw their own widgets.",
+							"source": "https://conky.cc/",
+							"version": "Conky 1.27.3",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"It watches the whole system, and draws whatever its Lua scripts ask."
+					],
+					"we_differ": [
+						"It is set up in a file; our widgets are chosen in a gallery."
+					]
+				}
+			]
+		},
+		{
 			"id": "cyanophage",
 			"name": "Cyanophage playground",
 			"url": "https://cyanophage.github.io/playground.html",
@@ -50274,6 +51002,59 @@
 			]
 		},
 		{
+			"id": "rainmeter",
+			"name": "Rainmeter",
+			"url": "https://www.rainmeter.net/",
+			"version": "Rainmeter 5.0.3",
+			"version_source": "https://www.rainmeter.net/",
+			"platforms": [
+				"windows"
+			],
+			"licence": "open-source",
+			"price": "free",
+			"source": "https://www.rainmeter.net/",
+			"checked": "2026-12-31",
+			"released": "2026-12-28",
+			"modules": [
+				{
+					"module": "widgets",
+					"features": [
+						{
+							"key": "desktop-widgets",
+							"support": "yes",
+							"fact": "Displays customizable skins on the desktop, from hardware usage meters to audio visualizers.",
+							"source": "https://www.rainmeter.net/",
+							"version": "Rainmeter 5.0.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "own-widgets",
+							"support": "yes",
+							"fact": "Creates and edits skins with a simple language.",
+							"source": "https://www.rainmeter.net/",
+							"version": "Rainmeter 5.0.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ready-made",
+							"support": "yes",
+							"fact": "Comes with a few starter skins; the community offers many more.",
+							"source": "https://www.rainmeter.net/",
+							"version": "Rainmeter 5.0.3",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Its community shares many skins, and anyone can write one."
+					],
+					"we_differ": [
+						"It runs on Windows only; our widgets are the same on the three systems.",
+						"Our widgets are chosen and set with the mouse or the keyboard, without a file to write."
+					]
+				}
+			]
+		},
+		{
 			"id": "ratatype",
 			"name": "Ratatype",
 			"url": "https://www.ratatype.com",
@@ -51826,6 +52607,49 @@
 			]
 		},
 		{
+			"id": "uebersicht",
+			"name": "Übersicht",
+			"url": "https://github.com/felixhageloh/uebersicht",
+			"version": "Übersicht 1.6.82",
+			"version_source": "https://tracesof.net/uebersicht/",
+			"platforms": [
+				"macos"
+			],
+			"licence": "open-source",
+			"price": "free",
+			"source": "https://github.com/felixhageloh/uebersicht",
+			"checked": "2026-12-31",
+			"modules": [
+				{
+					"module": "widgets",
+					"features": [
+						{
+							"key": "desktop-widgets",
+							"support": "yes",
+							"fact": "Runs system commands and displays their output on the desktop in small containers.",
+							"source": "https://github.com/felixhageloh/uebersicht",
+							"version": "Übersicht 1.6.82",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "own-widgets",
+							"support": "yes",
+							"fact": "A widget is a JavaScript module in one .jsx file.",
+							"source": "https://github.com/felixhageloh/uebersicht",
+							"version": "Übersicht 1.6.82",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"A widget can show the output of any command."
+					],
+					"we_differ": [
+						"It runs on macOS only, and a widget is a program; ours only draw what the app already knows."
+					]
+				}
+			]
+		},
+		{
 			"id": "ukelele",
 			"name": "Ukelele",
 			"url": "https://software.sil.org/ukelele/",
@@ -52970,6 +53794,7 @@
 			"A web analyzer with a heat map whose keys can be swapped.": "Un analyseur web avec une carte de chaleur dont les touches s’échangent.",
 			"A web page that draws keyboards key by key.": "Une page web qui dessine un clavier touche par touche.",
 			"A wide choice of texts, with their size shown.": "Un grand choix de textes, avec leur taille affichée.",
+			"A widget can show the output of any command.": "Un widget peut montrer le résultat de n’importe quelle commande.",
 			"A window is enough to swap simple keys.": "Une fenêtre suffit pour échanger quelques touches.",
 			"A workbench to browse hundreds of layouts and compare two of them.": "Un atelier pour parcourir des centaines de dispositions et en comparer deux.",
 			"AFNOR press kit": "Dossier de presse de l’AFNOR",
@@ -53070,6 +53895,7 @@
 			"Complete forms need the Pro plan.": "Les formulaires complets demandent la formule Pro.",
 			"Composable, tiny and independent of the display server.": "Modulaire, minuscule et indépendant du serveur d’affichage.",
 			"Configuration options": "Options de configuration",
+			"Conky 1.27.3": "Conky 1.27.3",
 			"Counts the no-break space U+00A0 as a word separator, so a word trigger fires after it.": "Compte l’espace insécable U+00A0 comme un séparateur de mots : une abréviation limitée aux mots entiers se déclenche après elle.",
 			"Counts what Shift and the other layers cost, on several shapes of keyboard.": "Compte ce que coûtent Maj et les autres couches, sur plusieurs formes de clavier.",
 			"Course and layout editors, and a Bépo course included.": "Des éditeurs de cours et de dispositions, et un cours de bépo inclus.",
@@ -53306,6 +54132,7 @@
 			"It is an OS service rather than a keyboard hook, so it depends on each app.": "C’est un service du système, pas une interception du clavier : tout dépend donc de chaque application.",
 			"It is an official French standard, so it carries institutional legitimacy and vendor recognition that Ergopti lacks.": "C’est une norme française officielle : elle a une légitimité et une reconnaissance des fabricants qu’Ergopti n’a pas.",
 			"It is open source and runs on Linux.": "Elle est libre et fonctionne sur Linux.",
+			"It is set up in a file; our widgets are chosen in a gallery.": "Il se règle dans un fichier ; nos widgets se choisissent dans une galerie.",
 			"It is standardized by AFNOR and has a long-established community and association behind it.": "Elle est normalisée par l’AFNOR, et une communauté et une association la font vivre depuis longtemps.",
 			"It is test-centric rather than lesson-centric.": "Il est centré sur le test, pas sur les leçons.",
 			"It is the third most popular English touch-typing layout, with a large community.": "C’est la troisième disposition la plus utilisée pour taper l’anglais sans regarder le clavier, avec une grande communauté.",
@@ -53329,6 +54156,8 @@
 			"It reduces pinky load from modifiers with home-row modifiers on a 34-key split board.": "Soulage les auriculaires des modificateurs, placés sur la rangée de repos d’un clavier en deux parties de 34 touches.",
 			"It regenerates layouts for another language from the same preference data.": "Peut recréer une disposition pour une autre langue à partir des mêmes préférences mesurées.",
 			"It runs on Linux, which TextExpander does not.": "Elle fonctionne sur Linux, contrairement à TextExpander.",
+			"It runs on Windows only; our widgets are the same on the three systems.": "Il fonctionne sur Windows seulement ; nos widgets sont les mêmes sur les trois systèmes.",
+			"It runs on macOS only, and a widget is a program; ours only draw what the app already knows.": "Il fonctionne sur macOS seulement, et un widget y est un programme ; les nôtres dessinent seulement ce que l’application sait déjà.",
 			"It runs on macOS only; App Cloner runs on the three systems.": "Il fonctionne sur macOS seulement ; App Cloner fonctionne sur les trois systèmes.",
 			"It says nothing before one’s own typing times are recorded.": "Il ne donne rien tant que les temps de frappe de la personne ne sont pas enregistrés.",
 			"It separates physical geometry (staggered, Angle-modded or matrix) from the letter assignment in its published variants.": "Ses variantes publiées séparent la forme du clavier (rangées décalées, Angle Mod ou grille) de la place des lettres.",
@@ -53341,11 +54170,13 @@
 			"It uses books as the hook and publishes a State of Typing report.": "Il attire par les livres et publie un rapport sur l’état de la frappe.",
 			"It uses firmware combos and Adaptive Keys to remove the SFBs left after the letter layout is fixed.": "Utilise des combinaisons de touches du micrologiciel et des touches adaptatives (Adaptive Keys) pour retirer les bigrammes de même doigt qui restent une fois les lettres placées.",
 			"It was designed together with its own contoured keyboard, so layout and hardware match.": "Conçue en même temps que son propre clavier creusé : la disposition et le matériel vont ensemble.",
+			"It watches the whole system, and draws whatever its Lua scripts ask.": "Il surveille tout le système, et dessine tout ce que demandent ses scripts Lua.",
 			"It works only inside Discord.": "Il ne fonctionne que dans Discord.",
 			"Its 1977 paper is a rare primary source with explicit requirements and full comparison tables.": "Son article de 1977 est une source d’époque rare, avec des exigences explicites et des tableaux de comparaison complets.",
 			"Its author no longer develops it and points to Oxeylyzer.": "Son auteur ne le développe plus et renvoie vers Oxeylyzer.",
 			"Its behavior is tested per OS in the repository's own suites.": "Son comportement est testé sur chaque système par les tests du dépôt.",
 			"Its code is visible but has no license.": "Son code est visible mais sans licence.",
+			"Its community shares many skins, and anyone can write one.": "Sa communauté partage beaucoup d’habillages, et chacun peut en écrire un.",
 			"Its effort model was written by its own author, who acknowledges the bias.": "Son modèle d’effort a été écrit par son propre auteur, qui reconnaît ce biais.",
 			"Its hand-centered effort model with strong penalties on lateral index stretches is simple and reusable.": "Son modèle d’effort, centré sur la main et sévère avec les extensions latérales de l’index, est simple et réutilisable.",
 			"Its installers for Windows need Microsoft’s editor.": "Ses installateurs pour Windows demandent l’éditeur de Microsoft.",
@@ -53546,6 +54377,7 @@
 			"Our layer looks every word up in a word list and corrects a letter or an accent.": "Notre correction vérifie chaque mot dans une liste de mots et corrige une lettre ou un accent.",
 			"Our own analyzer, on this site and inside Ergoptia.": "Notre propre analyseur, sur ce site et dans Ergoptia.",
 			"Our own optimizer, on this site and inside Ergoptia.": "Notre propre optimiseur, sur ce site et dans Ergoptia.",
+			"Our widgets are chosen and set with the mouse or the keyboard, without a file to write.": "Nos widgets se choisissent et se règlent à la souris ou au clavier, sans fichier à écrire.",
 			"Output methods and licensing (search extract)": "Méthodes d’écriture et licences (extrait de recherche)",
 			"Oxeylyzer v0.2.0 (git tag)": "Oxeylyzer v0.2.0 (tag git)",
 			"PCWorld review": "Test de PCWorld",
@@ -53600,6 +54432,7 @@
 			"QWERTY with accents through dead keys.": "Un QWERTY avec des accents par touches mortes.",
 			"QWERTY-Lafayette 0.9": "QWERTY-Lafayette 0.9",
 			"Quick word tests in many languages.": "Des tests rapides sur des mots, dans beaucoup de langues.",
+			"Rainmeter 5.0.3": "Rainmeter 5.0.3",
 			"Ranking a dozen layouts on long texts or code.": "Classer une douzaine de dispositions sur de longs textes ou du code.",
 			"Ranking many layouts from a terminal.": "Classer beaucoup de dispositions depuis un terminal.",
 			"Rates how hard it is to leave QWERTY, beside the comfort.": "Estime la difficulté de quitter QWERTY, en plus du confort.",
@@ -53863,7 +54696,8 @@
 			"v1.0 with community OS builds": "v1.0, avec les versions de la communauté pour chaque système",
 			"web, no version": "site web, sans version",
 			"web, no version (repo tag v26.50.0)": "site web, sans version (tag v26.50.0 du dépôt)",
-			"xremap v0.16.6 (git tag)": "xremap v0.16.6 (tag git)"
+			"xremap v0.16.6 (git tag)": "xremap v0.16.6 (tag git)",
+			"Übersicht 1.6.82": "Übersicht 1.6.82"
 		}
 	},
 	"counts": {

@@ -736,7 +736,7 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include metrics/engine/shortcuts.ahk
 #Include metrics/engine/filters.ahk
 #Include metrics/ui/wpm/init.ahk
-#Include metrics/ui/widgets/window.ahk
+#Include widgets/ui/window.ahk
 #Include core/fs/engine/sqlite3.ahk
 #Include vendor/ComVar.ahk
 #Include vendor/Promise.ahk

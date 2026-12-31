@@ -1084,7 +1084,6 @@ Settings: Mode · Fast model that spots a possible action in what you type · Th
 | --- | --- | --- | --- | --- | --- |
 | [Typing statistics](#typing-statistics) | Yes | Yes | Yes | Yes | Yes |
 | [Time in each application](#screen-time) | Yes | Yes | Yes | No | No |
-| [Widgets on the desktop](#desktop-widgets) | Yes | Yes | Yes | Not yet | Not yet |
 | [Private moments left out](#private-statistics) | Yes | Yes | Yes | Yes | Yes |
 | [The speed while typing](#speed-display) | Yes | Yes | Yes | Yes | Yes |
 
@@ -1104,12 +1103,6 @@ A second dashboard shows where the hours of the day go. By application, by categ
 
 - Android, iOS: The phone measures it already, in its own settings.
 
-<a id="desktop-widgets"></a>
-
-### Widgets on the desktop
-
-Speed, a goal of the day, days in a row, the best day or favorite shortcuts stay in view on the desktop. None is there at first: “Add a widget…”, in the “🧩 Widgets” menu, opens a gallery that shows each with its real figures, and one press adds it. The first screens show three of them and offer the same gallery. The mouse or the keyboard places them, and they line up with one another. A right click on a widget opens its settings, adds another or removes it. Each has its size, period, goal, color and opacity, under the windows or above them. The choice covers the present speed, a goal, records, a comparison with the period before, the hours and days with the most typing, a calendar of the year, the keys of the keyboard colored by use, the share of each hand and finger, the letters of the active layout, or a dashboard that brings several figures together. They can be locked, hidden all at once, or hidden by themselves while the screen is shared. Every figure comes from the statistics the computer already keeps; when they are off, the page of the widgets says what they record and turns them on in one press.
-
 <a id="private-statistics"></a>
 
 ### Private moments left out
@@ -1125,6 +1118,18 @@ Settings: Ignore private browsing · Ignore password fields · Ignore system aut
 A small floating window, the menu bar, or the bar of the phone keyboard shows the words per minute. On a computer, its place, its size and its colors can be chosen.
 
 Settings: Floating words-per-minute (WPM) widget · Color by input source · Include real-time graph · Words per minute (WPM) in menu bar · Color by input source · Speed in the bar
+
+## Widgets
+
+| Feature | Windows | macOS | Linux | Android | iOS |
+| --- | --- | --- | --- | --- | --- |
+| [Widgets on the desktop](#desktop-widgets) | Yes | Yes | Yes | Not yet | Not yet |
+
+<a id="desktop-widgets"></a>
+
+### Widgets on the desktop
+
+Speed, a goal of the day, days in a row, the best day or favorite shortcuts stay in view on the desktop. None is there at first: “Add a widget…”, in the “🧩 Widgets” menu, opens a gallery that shows each with its real figures, and one press adds it. The first screens show three of them and offer the same gallery. The mouse or the keyboard places them, and they line up with one another. A right click on a widget opens its settings, adds another or removes it. Each has its size, period, goal, color and opacity, under the windows or above them. The choice covers the present speed, a goal, records, a comparison with the period before, the hours and days with the most typing, a calendar of the year, the keys of the keyboard colored by use, the share of each hand and finger, the letters of the active layout, or a dashboard that brings several figures together. They can be locked, hidden all at once, or hidden by themselves while the screen is shared. The figures come from the statistics the computer already keeps; when they are off, the page of the widgets says what they record and turns them on in one press. A widget without figures, such as the letters of the layout, needs none of them.
 
 ## Layouts
 

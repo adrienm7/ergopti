@@ -12,8 +12,7 @@ _OnboardingImportRequest_About() => { Key: Identifiers.HotstringImport.REQUEST_K
 
 OnboardingImportRequest_Record(Wanted, Ports*) => OnboardingPendingWindow_Record(_OnboardingImportRequest_About(), Wanted, Ports*)
 
-OnboardingImportRequest_AroundCommit(Wanted, CommitFn, RecordFn := OnboardingImportRequest_Record) =>
-	OnboardingPendingWindow_AroundCommit(Wanted, CommitFn, RecordFn)
+OnboardingImportRequest_AroundCommit(Wanted, CommitFn, RecordFn := OnboardingImportRequest_Record) => OnboardingPendingWindow_AroundCommit(Wanted, CommitFn, RecordFn)
 
 OnboardingImportRequest_Take(Ports*) => OnboardingPendingWindow_Take(_OnboardingImportRequest_About(), Ports*)
 

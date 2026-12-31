@@ -20,7 +20,7 @@ module.exports = {
 	home_row: 'tap_hold/ui/home_row.lua',
 	keyboards_editor: 'tap_hold/ui/keyboards_editor.lua',
 	learned_words: 'dictionary/engine/learned_words_window.lua',
-	widgets: 'metrics/ui/widgets/window.lua',
+	widgets: 'widgets/ui/window.lua',
 	gif_search: 'keyboard/engine/gifs/window.lua',
 	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',

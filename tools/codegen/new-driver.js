@@ -81,7 +81,8 @@ const DRIVER_SUBDIRS = [
 	'metrics',
 	'shortcuts',
 	'tap_hold',
-	'updater'
+	'updater',
+	'widgets'
 ];
 
 /** Supported target languages. */

@@ -216,7 +216,7 @@ local _build_agent = require("ai.ui.menu.agent").build
 
 local _build_metrics = require("metrics.ui.menu.metrics").build
 
-local _build_widgets = require("metrics.ui.menu.widgets").build
+local _build_widgets = require("widgets.ui.menu.widgets").build
 
 local _build_shortcuts = require("shortcuts.ui.menu.shortcuts").build
 

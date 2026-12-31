@@ -1809,8 +1809,6 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/walker/test_walker_edges.ahk"] := true
 		Names["unit/metrics/engine/walker/test_walker_events.ahk"] := true
 		Names["unit/metrics/engine/walker/test_walker_sql.ahk"] := true
-		Names["unit/metrics/ui/test_desktop_widgets_desk.ahk"] := true
-		Names["unit/metrics/ui/test_desktop_widgets_engine.ahk"] := true
 		Names["unit/metrics/ui/test_menu_steps.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_commands.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_menu.ahk"] := true
@@ -2108,6 +2106,8 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_version_label_vectors.ahk"] := true
 		Names["unit/updater/engine/test_version_order.ahk"] := true
 		Names["unit/updater/test_global_config_admission.ahk"] := true
+		Names["unit/widgets/test_desktop_widgets_desk.ahk"] := true
+		Names["unit/widgets/test_desktop_widgets_engine.ahk"] := true
 	}
 	return Names.Has(Name)
 }
@@ -3908,8 +3908,6 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_events.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_sql.ahk
-#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_desktop_widgets_desk.ahk
-#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_desktop_widgets_engine.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_menu_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_commands.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_menu.ahk
@@ -4207,3 +4205,5 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_label_vectors.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_order.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/test_global_config_admission.ahk
+#Include ../../../../../../packages/features/widgets/tests/windows/unit/test_desktop_widgets_desk.ahk
+#Include ../../../../../../packages/features/widgets/tests/windows/unit/test_desktop_widgets_engine.ahk

@@ -42,6 +42,7 @@ local TITLE_KEYS = {
 	llm             = "menu.llm.title",
 	agent           = "menu.agent.title",
 	metrics         = "menu.metrics.title",
+	widgets         = "menu.widgets.title",
 	shortcuts       = "menu.shortcuts.title",
 	tap_holds       = "menu.tapholds.title",
 	gestures        = "menu.gestures.title",
@@ -217,6 +218,7 @@ local function render_root(manifest_text, paused, command_actions)
 				keyboard_layout = build("menu.layout.title"),
 				hotstrings      = {},
 				keystats       = build("menu.metrics.title"),
+				widgets        = build("menu.widgets.title"),
 				shortcuts       = build("menu.shortcuts.title"),
 				tap_holds       = build("menu.tapholds.title"),
 				gestures        = build("menu.gestures.title"),
@@ -582,7 +584,7 @@ local function with_native_separator_root(body)
 		local component = function(key) return {build = function() return stub_row(key) end} end
 		local mods = {
 			keyboard_layout = component("menu.layout.title"), hotstrings = {},
-			keystats = component("menu.metrics.title"), shortcuts = component("menu.shortcuts.title"),
+			keystats = component("menu.metrics.title"), widgets = component("menu.widgets.title"), shortcuts = component("menu.shortcuts.title"),
 			tap_holds = component("menu.tapholds.title"), gestures = component("menu.gestures.title"),
 			apps = component("menu.apps.title"), about = component("menu.about.title"),
 			-- The Shortcuts keep_awake group takes the module's rendered rows.

@@ -169,7 +169,7 @@ helpers.describe("the services started once", function()
 			package.loaded["onboarding.engine.widgets_request"] = { open_pending = function(storage, open)
 				world.gallery = { storage, open }
 			end }
-			package.loaded["metrics.ui.widgets.window"] = { open = function(target)
+			package.loaded["widgets.ui.window"] = { open = function(target)
 				world.target = target
 				return world.gallery_answers
 			end }

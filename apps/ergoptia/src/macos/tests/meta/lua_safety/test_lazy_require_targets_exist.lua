@@ -33,7 +33,7 @@ local SourceFile = require("tests.support.source_file")
 local CommandLines = require("tests.support.command_lines")
 
 -- Driver subtrees to scan, matching the sibling meta guards.
-local SOURCE_DIRS = { "platform", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater" }
+local SOURCE_DIRS = { "platform", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater", "widgets" }
 
 -- package.path roots the driver injects at boot (init.lua:14-28), in search
 -- order. "../common" is the module root shared with the Windows and Linux

@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/widgets",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The widgets of the desktop: what each shows, how it is drawn and placed, their page and their menu, written once for the three computers.",
+	"license": "MIT",
+	"main": "src/common/widget_desk.lua"
+}

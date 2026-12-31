@@ -1,0 +1,137 @@
+{
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "desktop-widgets",
+			"support": "yes",
+			"fact": "Shows widgets on the desktop of Windows, macOS and Linux, chosen in a gallery with their real figures.",
+			"source": "{widgets.package}/catalog/common/widgets.toml"
+		},
+		{
+			"key": "typing-figures",
+			"support": "yes",
+			"fact": "Shows the typing speed, a goal of the day, records, a calendar and the use of each key and finger.",
+			"source": "{widgets.package}/catalog/common/widgets.toml"
+		},
+		{
+			"key": "own-widgets",
+			"support": "no",
+			"fact": "A widget has settings; none can be written yet.",
+			"source": "{widgets.package}/README.md"
+		},
+		{
+			"key": "free",
+			"support": "yes",
+			"fact": "Free and open source under the MIT license.",
+			"source": "LICENSE"
+		}
+	],
+	"competitors": [
+		{
+			"id": "rainmeter",
+			"product": {
+				"name": "Rainmeter",
+				"url": "https://www.rainmeter.net/",
+				"version": "Rainmeter 5.0.3",
+				"version_source": "https://www.rainmeter.net/",
+				"platforms": ["windows"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://www.rainmeter.net/",
+				"checked": "2026-12-31",
+				"released": "2026-12-28"
+			},
+			"features": [
+				{
+					"key": "desktop-widgets",
+					"support": "yes",
+					"fact": "Displays customizable skins on the desktop, from hardware usage meters to audio visualizers.",
+					"source": "https://www.rainmeter.net/"
+				},
+				{
+					"key": "own-widgets",
+					"support": "yes",
+					"fact": "Creates and edits skins with a simple language.",
+					"source": "https://www.rainmeter.net/"
+				},
+				{
+					"key": "ready-made",
+					"support": "yes",
+					"fact": "Comes with a few starter skins; the community offers many more.",
+					"source": "https://www.rainmeter.net/"
+				}
+			],
+			"better": ["Its community shares many skins, and anyone can write one."],
+			"taken": [],
+			"differences": [
+				"It runs on Windows only; our widgets are the same on the three systems.",
+				"Our widgets are chosen and set with the mouse or the keyboard, without a file to write."
+			]
+		},
+		{
+			"id": "uebersicht",
+			"product": {
+				"name": "Übersicht",
+				"url": "https://github.com/felixhageloh/uebersicht",
+				"version": "Übersicht 1.6.82",
+				"version_source": "https://tracesof.net/uebersicht/",
+				"platforms": ["macos"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://github.com/felixhageloh/uebersicht",
+				"checked": "2026-12-31"
+			},
+			"features": [
+				{
+					"key": "desktop-widgets",
+					"support": "yes",
+					"fact": "Runs system commands and displays their output on the desktop in small containers.",
+					"source": "https://github.com/felixhageloh/uebersicht"
+				},
+				{
+					"key": "own-widgets",
+					"support": "yes",
+					"fact": "A widget is a JavaScript module in one .jsx file.",
+					"source": "https://github.com/felixhageloh/uebersicht"
+				}
+			],
+			"better": ["A widget can show the output of any command."],
+			"taken": [],
+			"differences": [
+				"It runs on macOS only, and a widget is a program; ours only draw what the app already knows."
+			]
+		},
+		{
+			"id": "conky",
+			"product": {
+				"name": "Conky",
+				"url": "https://conky.cc/",
+				"version": "Conky 1.27.3",
+				"version_source": "https://github.com/brndnmtthws/conky/releases",
+				"platforms": ["linux", "macos"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://github.com/brndnmtthws/conky",
+				"checked": "2026-12-31",
+				"released": "2026-12-23"
+			},
+			"features": [
+				{
+					"key": "desktop-widgets",
+					"support": "yes",
+					"fact": "A light system monitor for X, Wayland (with caveats) and macOS.",
+					"source": "https://github.com/brndnmtthws/conky"
+				},
+				{
+					"key": "own-widgets",
+					"support": "yes",
+					"fact": "Is extended with Lua hooks that draw their own widgets.",
+					"source": "https://conky.cc/"
+				}
+			],
+			"better": ["It watches the whole system, and draws whatever its Lua scripts ask."],
+			"taken": [],
+			"differences": ["It is set up in a file; our widgets are chosen in a gallery."]
+		}
+	]
+}

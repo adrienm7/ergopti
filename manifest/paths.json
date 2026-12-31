@@ -84,6 +84,7 @@
 		"dictionary.package": "{packages}/features/dictionary",
 		"apps.package": "{packages}/features/apps",
 		"clipboard.package": "{packages}/services/clipboard",
+		"widgets.package": "{packages}/features/widgets",
 		"workflows": "{packages}/features/workflows",
 		"actions": "{packages}/features/actions",
 		"gestures": "{packages}/features/gestures",
@@ -330,8 +331,8 @@
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.shared}/metrics/engine/view/widgets/widget_catalogue.lua",
-			"from": ["{metrics}/_generated/widgets/widget_catalogue.lua"],
+			"to": "{ergoptia.shared}/widgets/engine/widget_catalogue.lua",
+			"from": ["{widgets.package}/_generated/widget_catalogue.lua"],
 			"generated": true
 		},
 		{
@@ -576,6 +577,46 @@
 			"from": ["{updater.package}/tests/common/unit"]
 		},
 		{
+			"to": "{ergoptia.shared}/widgets/engine",
+			"from": ["{widgets.package}/src/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/widgets/data",
+			"from": ["{widgets.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/widgets",
+			"from": ["{widgets.package}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.windows}/widgets/engine",
+			"from": ["{widgets.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/widgets/adapters",
+			"from": ["{widgets.package}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/widgets/ui",
+			"from": ["{widgets.package}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/widgets/adapters",
+			"from": ["{widgets.package}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/widgets/ui",
+			"from": ["{widgets.package}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/widgets/adapters",
+			"from": ["{widgets.package}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/widgets/ui",
+			"from": ["{widgets.package}/src/linux/ui"]
+		},
+		{
 			"to": "{ergoptia.shared}/tests/corpus/metrics",
 			"from": ["{metrics}/tests/common/unit"]
 		},
@@ -672,73 +713,73 @@
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_catalogue.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_catalogue.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_catalogue.ahk",
+			"from": ["{widgets.package}/_generated/widget_catalogue.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_figures.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_figures.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_figures.ahk",
+			"from": ["{widgets.package}/_generated/widget_figures.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_shapes.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_shapes.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_shapes.ahk",
+			"from": ["{widgets.package}/_generated/widget_shapes.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_words.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_words.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_words.ahk",
+			"from": ["{widgets.package}/_generated/widget_words.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_charts.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_charts.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_charts.ahk",
+			"from": ["{widgets.package}/_generated/widget_charts.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_sums.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_sums.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_sums.ahk",
+			"from": ["{widgets.package}/_generated/widget_sums.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_keyboard.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_keyboard.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_keyboard.ahk",
+			"from": ["{widgets.package}/_generated/widget_keyboard.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_drawing.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_drawing.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_drawing.ahk",
+			"from": ["{widgets.package}/_generated/widget_drawing.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_places.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_places.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_places.ahk",
+			"from": ["{widgets.package}/_generated/widget_places.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_facts.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_facts.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_facts.ahk",
+			"from": ["{widgets.package}/_generated/widget_facts.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_choices.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_choices.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_choices.ahk",
+			"from": ["{widgets.package}/_generated/widget_choices.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_board.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_board.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_board.ahk",
+			"from": ["{widgets.package}/_generated/widget_board.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_page.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_page.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_page.ahk",
+			"from": ["{widgets.package}/_generated/widget_page.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_owner.ahk",
-			"from": ["{metrics}/_generated/widgets/widget_owner.ahk"],
+			"to": "{ergoptia.windows}/widgets/engine/widget_owner.ahk",
+			"from": ["{widgets.package}/_generated/widget_owner.ahk"],
 			"generated": true
 		},
 		{

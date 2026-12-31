@@ -586,8 +586,8 @@
 			"version": 1
 		},
 		{
-			"id": "metrics-widgets",
-			"files": ["{metrics}/catalog/common/widgets.toml"],
+			"id": "widgets",
+			"files": ["{widgets.package}/catalog/common/widgets.toml"],
 			"version": 1,
 			"data_keys": ["metric", "sharing"]
 		},

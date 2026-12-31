@@ -303,7 +303,7 @@ function M.build(ctx)
 	end
 	local switch_metrics
 	-- They say it themselves when the statistics are off.
-	require("metrics.ui.widgets.desk").start({
+	require("widgets.ui.desk").start({
 		is_on = function() return state.keystats_enabled == true end,
 		enable = function() return state.keystats_enabled == true or switch_metrics() end,
 		on_change = updateMenu,

@@ -1709,18 +1709,18 @@ wpm_widget_idle_hide_ms = 3000
 
 # How often the desktop widgets read the statistics again once something was typed.
 # Windows starts a worker that opens the whole history, so it asks less often.
-# HS and Linux: metrics/engine/view/widgets/widget_desk.lua. AHK: metrics/ui/widgets/desk.ahk.
+# HS and Linux: widgets/engine/widget_desk.lua. AHK: widgets/ui/desk.ahk.
 widgets_read_ms = 60000
 widgets_worker_read_ms = 300000
 
 # How often the desktop widgets look at the screens, the appearance, the day and
 # whether the screen is shared, and how often the one with the live speed moves.
-# HS and Linux: metrics/engine/view/widgets/widget_desk.lua. AHK: metrics/ui/widgets/desk.ahk.
+# HS and Linux: widgets/engine/widget_desk.lua. AHK: widgets/ui/desk.ahk.
 widgets_watch_ms = 2000
 widgets_live_ms = 500
 
 # The longest a read for the desktop widgets may take before it is given up.
-# HS and Linux: metrics/engine/view/widgets/widget_desk.lua.
+# HS and Linux: widgets/engine/widget_desk.lua.
 widgets_read_timeout_ms = 30000
 
 # How long the WPM widget keeps showing the hotstring source color after the
@@ -2546,11 +2546,11 @@ proc_cmdline_bytes = 65536
 kde_layout_monitor_line_bytes = 1024
 
 # Largest file of the desktop widgets the Linux driver reads: a line of about 80 bytes
-# for each widget, and at most 24 widgets. LX: metrics/ui/widgets/desk.lua.
+# for each widget, and at most 24 widgets. LX: widgets/ui/desk.lua.
 widgets_file_bytes = 65536
 
 # What sqlite3 may print for the desktop widgets: two years of days, about 50 KB, and
-# the first of each ranking. LX: metrics/ui/widgets/desk.lua.
+# the first of each ranking. LX: widgets/ui/desk.lua.
 widgets_answer_bytes = 393216
 
 # Largest managed-Ollama environment declaration file the Linux driver reads.

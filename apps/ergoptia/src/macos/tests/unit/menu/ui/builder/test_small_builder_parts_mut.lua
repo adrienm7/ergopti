@@ -86,7 +86,7 @@ helpers.describe("branch rows: rebuilding one branch alone", function()
 	helpers.it("admits the modules whose choices stay in their own rows", function()
 		with_branches(function(BranchRows)
 			helpers.assert_eq(BranchRows.BRANCH_LOCAL,
-				{ keystats = true, shortcuts = true, tap_holds = true, gestures = true, apps = true })
+				{ keystats = true, shortcuts = true, tap_holds = true, gestures = true, apps = true, widgets = true })
 			helpers.assert_eq(BranchRows.REUSED, { keystats = true, shortcuts = true, tap_holds = true, gestures = true,
 				apps = true, keyboard_layout = true, about = true })
 		end)

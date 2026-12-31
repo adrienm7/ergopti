@@ -44,7 +44,7 @@ const FRAMELESS_BY_DESIGN = {
 	linux: {
 		'core/ui/adapters/graphics_renderer.lua': 'preview tooltip',
 		'metrics/adapters/wpm_surface.lua': 'floating WPM widget and graph',
-		'metrics/adapters/widget_surface.lua': 'widgets of the desktop',
+		'widgets/adapters/widget_surface.lua': 'widgets of the desktop',
 		'core/ui/adapters/spotlight_overlay.lua': 'pointer spotlight ring and crosses'
 	}
 };

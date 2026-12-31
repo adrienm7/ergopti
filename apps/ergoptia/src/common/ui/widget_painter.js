@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Widget Painter
  * DESCRIPTION:
- * Paints the shapes of a desktop widget (metrics/engine/view/widgets/widget_drawing.lua)
+ * Paints the shapes of a desktop widget (widgets/engine/widget_drawing.lua)
  * as an SVG, so the gallery shows the very drawing the desktop gets.
  * ==============================================================================
  */

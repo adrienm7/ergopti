@@ -13,6 +13,7 @@ for _, area in ipairs({
 	require("tests.manifests.ai"),
 	require("tests.manifests.ai_common"),
 	require("tests.manifests.clipboard"),
+	require("tests.manifests.widgets"),
 	require("tests.manifests.core"),
 	require("tests.manifests.core_shared"),
 	require("tests.manifests.core_text"),

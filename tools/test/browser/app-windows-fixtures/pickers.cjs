@@ -30,7 +30,7 @@ const CLIPBOARD_RULES = JSON.parse(
 /** What the engine of the desktop widgets tells their page, replayed by every system's suite. */
 const WIDGETS_STATE = JSON.parse(
 	fs.readFileSync(
-		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'metrics', 'widget_vectors.json'),
+		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'widgets', 'widget_vectors.json'),
 		'utf8'
 	)
 ).page.state;

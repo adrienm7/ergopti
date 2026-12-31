@@ -383,7 +383,7 @@ const WINDOWS_APPS = {
 	clipboard_history: hosted('clipboard/ui/clipboard_history.ahk', '"clipboard_history"'),
 	home_row: hosted('tap_hold/ui/home_row_window.ahk', 'WindowApp.HOME_ROW'),
 	learned_words: hosted('dictionary/engine/learned_words_window.ahk', '"learned_words"'),
-	widgets: hosted('metrics/ui/widgets/window.ahk', '"widgets"'),
+	widgets: hosted('widgets/ui/window.ahk', '"widgets"'),
 	gif_search: hosted('keyboard/engine/gifs/window.ahk', 'WindowApp.GIF_SEARCH'),
 	shortcut_sequences_editor: hosted(
 		'shortcuts/ui/sequences_editor.ahk',

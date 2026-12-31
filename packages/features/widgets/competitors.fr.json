@@ -1,0 +1,10 @@
+{
+	"free": "gratuit",
+	"Its community shares many skins, and anyone can write one.": "Sa communauté partage beaucoup d’habillages, et chacun peut en écrire un.",
+	"It runs on Windows only; our widgets are the same on the three systems.": "Il fonctionne sur Windows seulement ; nos widgets sont les mêmes sur les trois systèmes.",
+	"Our widgets are chosen and set with the mouse or the keyboard, without a file to write.": "Nos widgets se choisissent et se règlent à la souris ou au clavier, sans fichier à écrire.",
+	"A widget can show the output of any command.": "Un widget peut montrer le résultat de n’importe quelle commande.",
+	"It runs on macOS only, and a widget is a program; ours only draw what the app already knows.": "Il fonctionne sur macOS seulement, et un widget y est un programme ; les nôtres dessinent seulement ce que l’application sait déjà.",
+	"It watches the whole system, and draws whatever its Lua scripts ask.": "Il surveille tout le système, et dessine tout ce que demandent ses scripts Lua.",
+	"It is set up in a file; our widgets are chosen in a gallery.": "Il se règle dans un fichier ; nos widgets se choisissent dans une galerie."
+}

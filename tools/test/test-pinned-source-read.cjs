@@ -46,7 +46,8 @@ const FOLDERS = [
 	'metrics',
 	'shortcuts',
 	'tap_hold',
-	'updater'
+	'updater',
+	'widgets'
 ];
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pinned-read-'));

@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * The widgets on the desktop with the settings of each, and the gallery of those that
  * can be added. The host owns them: the page sends one message per change and draws the
- * state the host answers with (metrics/engine/view/widgets/widget_session.lua, and
- * metrics/ui/widgets/window.ahk on Windows).
+ * state the host answers with (widgets/engine/widget_session.lua, and
+ * widgets/ui/window.ahk on Windows).
  *
  * FEATURES & RATIONALE:
  * 1. A preview is the drawing the desktop gets, made by the same engine from the same

@@ -18,19 +18,19 @@ module.exports = [
 		reason: 'WPM widget: a click-through HUD canvas, never focused'
 	},
 	{
-		file: 'macos/metrics/adapters/widget_surface.lua',
+		file: 'macos/widgets/adapters/widget_surface.lua',
 		kinds: { 'mac.level': 2 },
 		reason:
 			'desktop widgets: canvases just above the desktop icons, or above the windows when the user asks for it; never focused'
 	},
 	{
-		file: 'windows/metrics/adapters/widget_surface.ahk',
+		file: 'windows/widgets/adapters/widget_surface.ahk',
 		kinds: { 'win.topmost': 2 },
 		reason:
 			'desktop widgets: under the windows, or above them when the user asks for it; never activated'
 	},
 	{
-		file: 'linux/metrics/adapters/widget_surface.lua',
+		file: 'linux/widgets/adapters/widget_surface.lua',
 		kinds: { 'linux.keepAbove': 1, 'linux.typeHint': 1 },
 		reason:
 			'desktop widgets: under the windows, or above them when the user asks for it; never take focus'

@@ -937,8 +937,8 @@ global TEST_MODULE_GROUPS := [
 	["keymap-gestures", "^unit/(keyboard/engine|layouts/engine|shortcuts/engine/take_note|gestures)/"],
 	; Keystats capture, storage and metrics.
 	["keystats", "^unit/metrics/"],
-	; User interface: menus, windows, onboarding, tooltips, healthcheck.
-	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
+	; User interface: menus, windows, widgets, onboarding, tooltips, healthcheck.
+	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding|widgets)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
 	; Every feature under every class of OS keyboard layout (unit/layout_matrix).
 	["layout-matrix", "^unit/layout_matrix/"],
 	; Adapters, platform services, shared infrastructure and the test runner.

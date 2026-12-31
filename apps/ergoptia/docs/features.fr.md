@@ -1084,7 +1084,6 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 | --- | --- | --- | --- | --- | --- |
 | [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [Le temps dans chaque application](#screen-time) | Oui | Oui | Oui | Non | Non |
-| [Des widgets sur le bureau](#desktop-widgets) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
 
@@ -1104,12 +1103,6 @@ Un second tableau montre où passent les heures de la journée. Par application,
 
 - Android, iOS : Le téléphone le mesure déjà, dans ses propres réglages.
 
-<a id="desktop-widgets"></a>
-
-### Des widgets sur le bureau
-
-La vitesse, un objectif du jour, les jours de suite, le meilleur jour ou les raccourcis préférés restent visibles sur le bureau. Aucun n’est là au départ : « Ajouter un widget… », dans le menu « 🧩 Widgets », ouvre une galerie qui montre chacun avec ses vrais chiffres, et une pression l’ajoute. Les premiers écrans en montrent trois et proposent la même galerie. La souris ou le clavier les place, et ils s’alignent entre eux. Un clic droit sur un widget ouvre ses réglages, en ajoute un autre ou le retire. Chacun a sa taille, sa période, son objectif, sa couleur et son opacité, sous les fenêtres ou au-dessus. Le choix va de la vitesse du moment à un objectif, aux records, à une comparaison avec la période d’avant, aux heures et aux jours où l’on écrit le plus, au calendrier de l’année, aux touches du clavier colorées selon leur usage, à la part de chaque main et de chaque doigt, aux lettres de la disposition active, ou à un tableau de bord qui réunit plusieurs chiffres. Ils peuvent être verrouillés, masqués d’un coup, ou se masquer seuls pendant un partage d’écran. Tous les chiffres viennent des statistiques que l’ordinateur garde déjà ; si elles sont coupées, la page des widgets dit ce qu’elles enregistrent et les active en une pression.
-
 <a id="private-statistics"></a>
 
 ### Les moments privés laissés de côté
@@ -1125,6 +1118,18 @@ Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · 
 Une petite fenêtre flottante, la barre des menus ou la barre du clavier de téléphone montre les mots par minute. Sur l’ordinateur, sa place, sa taille et ses couleurs se choisissent.
 
 Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de saisie · Inclure le graphe temps réel · Mots par minute (MPM) dans la barre des menus · Couleur par source de saisie · Vitesse dans la barre
+
+## Widgets
+
+| Fonction | Windows | macOS | Linux | Android | iOS |
+| --- | --- | --- | --- | --- | --- |
+| [Des widgets sur le bureau](#desktop-widgets) | Oui | Oui | Oui | Pas encore | Pas encore |
+
+<a id="desktop-widgets"></a>
+
+### Des widgets sur le bureau
+
+La vitesse, un objectif du jour, les jours de suite, le meilleur jour ou les raccourcis préférés restent visibles sur le bureau. Aucun n’est là au départ : « Ajouter un widget… », dans le menu « 🧩 Widgets », ouvre une galerie qui montre chacun avec ses vrais chiffres, et une pression l’ajoute. Les premiers écrans en montrent trois et proposent la même galerie. La souris ou le clavier les place, et ils s’alignent entre eux. Un clic droit sur un widget ouvre ses réglages, en ajoute un autre ou le retire. Chacun a sa taille, sa période, son objectif, sa couleur et son opacité, sous les fenêtres ou au-dessus. Le choix va de la vitesse du moment à un objectif, aux records, à une comparaison avec la période d’avant, aux heures et aux jours où l’on écrit le plus, au calendrier de l’année, aux touches du clavier colorées selon leur usage, à la part de chaque main et de chaque doigt, aux lettres de la disposition active, ou à un tableau de bord qui réunit plusieurs chiffres. Ils peuvent être verrouillés, masqués d’un coup, ou se masquer seuls pendant un partage d’écran. Les chiffres viennent des statistiques que l’ordinateur garde déjà ; si elles sont coupées, la page des widgets dit ce qu’elles enregistrent et les active en une pression. Un widget sans chiffres, comme les lettres de la disposition, n’en a pas besoin.
 
 ## Dispositions
 

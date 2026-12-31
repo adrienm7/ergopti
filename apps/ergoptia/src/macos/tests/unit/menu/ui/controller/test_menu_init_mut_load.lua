@@ -33,6 +33,7 @@ helpers.describe("menu controller loading", function()
 				'Module "AI menu" loaded successfully (ai.ui.menu).',
 				'Module "metrics menu" loaded successfully (metrics.ui.menu.metrics).',
 				'Module "tap-holds menu" loaded successfully (tap_hold.ui.menu_tap_holds).',
+				'Module "widgets menu" loaded successfully (widgets.ui.menu.widgets).',
 				'Module "apps menu" loaded successfully (apps.ui.menu.apps).',
 				'Module "keep-awake menu" loaded successfully (menu.ui.builder.keep_awake).',
 				'Module "about/update menu" loaded successfully (updater.ui.menu_about).',
@@ -49,6 +50,7 @@ helpers.describe("menu controller loading", function()
 				keyboard_layout = "layouts.ui.menu.keyboard_layout", hotstrings = "hotstrings.ui.menu.hotstrings",
 				llm = "ai.ui.menu", keystats = "metrics.ui.menu.metrics", tap_holds = "tap_hold.ui.menu_tap_holds",
 				apps = "apps.ui.menu.apps", keep_awake = "menu.ui.builder.keep_awake", about = "updater.ui.menu_about",
+				widgets = "widgets.ui.menu.widgets",
 			}
 			for key, name in pairs(expected) do
 				helpers.assert_true(w.menu_mods[key] == w.mods[name], key .. " must hold its own module")

@@ -96,6 +96,7 @@ tools/data/check-scans.json
 **/common/clipboard/engine/
 **/common/ui/clipboard_history/
 **/common/tests/corpus/clipboard/history_vectors.json
+**/common/tests/corpus/widgets/
 **/common/hotstrings/engine/
 **/common/hotstrings/data/
 **/common/shortcuts/data/workflows/

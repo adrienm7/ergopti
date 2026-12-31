@@ -28,7 +28,7 @@ const DOMAIN = `${SRC}/common/core/text/data/domain`;
 const SCAFFOLD = (
 	'adapters infra modules platform ui data _generated tests core ' +
 	'settings menu tray ai apps clipboard diagnostics gestures hotstrings ' +
-	'onboarding keyboard layouts metrics shortcuts tap_hold updater '
+	'onboarding keyboard layouts metrics shortcuts tap_hold updater widgets '
 )
 	.trim()
 	.split(' ');
