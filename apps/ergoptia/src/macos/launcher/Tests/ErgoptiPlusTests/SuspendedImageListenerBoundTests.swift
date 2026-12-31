@@ -71,7 +71,7 @@ final class SuspendedImageListenerBoundTests: XCTestCase {
 		defer { guardian.end() }
 		XCTAssertEqual(guardian.next(), bound)
 		LeaseGuardianFixture.until("the guardian closed its half") { self.scene.exists("taken") }
-		Thread.sleep(until: began.addingTimeInterval(4))
+		LeaseGuardianFixture.until("its limit has passed") { Date().timeIntervalSince(began) > 4 }
 		guardian.say("CANCEL\n")
 		XCTAssertEqual(rest(guardian), ended)
 		XCTAssertEqual(guardian.exit(), 0)
@@ -198,7 +198,7 @@ final class SuspendedImageListenerBoundTests: XCTestCase {
 		let guardian = try scene.start()
 		defer { guardian.end() }
 		XCTAssertEqual(guardian.next()?.hasPrefix("V1 IMAGE_READY "), true)
-		Thread.sleep(forTimeInterval: 0.5)
+		Thread.sleep(forTimeInterval: LauncherTimings.testGuardianSettle.seconds)
 		try scene.release()
 		guardian.say("ACTIVATE\n")
 		XCTAssertEqual(guardian.next(), "V1 ACTIVE")
