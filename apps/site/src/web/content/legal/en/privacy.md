@@ -47,6 +47,8 @@ It uses the network in these cases:
 
 You can encrypt the typed text that the metrics keep. To erase everything, choose Uninstall in the menu, then “Erase everything”.
 
+On a computer, the settings, the hotstrings, the personal information, the layouts, the personal code, the learned words and the metrics can be saved in an encrypted file. The place is free to choose. A copy made by hand takes the metrics only when asked; the automatic copy of the day always takes them. This file opens only with the password or the recovery code, and the application sends it nowhere. In a folder that another program synchronizes, that program sends the file, still encrypted.
+
 ## The clipboard history on a computer
 
 The app keeps what is copied, to find it and paste it later. The history is on by default. It stays on the computer and is sent to nobody.
@@ -76,9 +78,9 @@ Some Linux desktops do not tell which app is in use. A password copied in a mana
 
 ## What the {app} keyboard for Android does
 
-The keyboard has no account, no ads and no telemetry. By default, nothing you type leaves your phone, and we receive nothing.
+The keyboard has no account, no ads and no telemetry. Nothing that is typed is sent to us.
 
-It keeps these on your phone only, in its private folder:
+The keyboard keeps these on the phone, in its private folder, and in the backups of Android:
 
 - **Words** you type often, and those that follow them.
 - **Email addresses** you typed last.
@@ -90,7 +92,9 @@ A copy that an app marks as private, such as a password, stays for one hour, enc
 
 You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone: it is never kept nor sent.
 
-You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.
+You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts.
+
+The backups of Android also take the settings, the personal hotstrings and the statistics, so that the keyboard comes back on a new phone. On the Google account, the learned words, the addresses, the copies and the pictures go there only if the phone encrypts the backup, which needs a screen lock. Private copies, passwords and the keys of the sites never go there. A setting takes the keyboard out of the backups. Uninstalling the app erases everything from the phone, but not from the last backup.
 
 It uses the Internet in two cases:
 

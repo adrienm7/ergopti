@@ -47,6 +47,8 @@ Elle utilise le réseau dans ces cas :
 
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
+Sur ordinateur, les réglages, les hotstrings, les informations personnelles, les dispositions, le code personnel, les mots appris et les statistiques peuvent être enregistrés dans un fichier chiffré. L’endroit est au choix. Une copie faite à la main ne prend les statistiques que sur demande ; la copie automatique du jour les prend toujours. Ce fichier s’ouvre seulement avec le mot de passe ou le code de récupération, et l’application ne l’envoie nulle part. Dans un dossier synchronisé par un autre programme, c’est ce programme qui envoie le fichier, toujours chiffré.
+
 ## L’historique du presse-papiers sur ordinateur
 
 L’application garde ce qui est copié, pour le retrouver et le coller plus tard. L’historique est activé par défaut. Il reste sur l’ordinateur et n’est envoyé à personne.
@@ -76,9 +78,9 @@ Certains bureaux Linux ne disent pas quelle application est utilisée. Un mot de
 
 ## Ce que fait le clavier {app} pour Android
 
-Le clavier n’a ni compte, ni publicité, ni télémétrie. Par défaut, rien de ce que vous tapez ne quitte votre téléphone, et nous ne recevons rien.
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Rien de ce qui est tapé ne nous est envoyé.
 
-Il garde ceci sur votre téléphone seulement, dans son dossier privé :
+Le clavier garde ceci sur le téléphone, dans son dossier privé, et dans les sauvegardes d’Android :
 
 - **Les mots** que vous tapez souvent, et ceux qui les suivent.
 - **Les adresses e-mail** tapées en dernier.
@@ -90,7 +92,9 @@ Une copie qu’une application signale comme privée, telle qu’un mot de passe
 
 Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est jamais gardé ni envoyé.
 
-Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés. Rien ne va dans les sauvegardes d’Android, et désinstaller l’application efface tout.
+Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés.
+
+Les sauvegardes d’Android prennent aussi les réglages, les hotstrings personnels et les statistiques, pour que le clavier revienne sur un nouveau téléphone. Sur le compte Google, les mots appris, les adresses, les copies et les images n’y vont que si le téléphone chiffre la sauvegarde. Cela demande un verrouillage de l’écran. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Un réglage retire le clavier des sauvegardes. Désinstaller l’application efface tout du téléphone, mais pas de la dernière sauvegarde.
 
 Il utilise Internet dans deux cas :
 
