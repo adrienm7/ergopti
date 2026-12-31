@@ -115,6 +115,10 @@ _ConfigWriteLeaseTryAcquire(Path, Kind := "targeted", InspectToken := unset, Ret
 	State := StateOwner.Call()
 	if !StateDataOwner.Call(State)
 		return false
+	; A change begins: whatever stops it, the setting an earlier write was refused for is
+	; not its cause. A failure that never reached the writer told the user to repair it.
+	; Assigned and not asked of the TOML writer: the launcher loads this file without it.
+	global _TomlCaseTwinRefusal := ""
 	Owners := State.owners
 	Key := _ConfigWriteLeaseKey(Path)
 	PreviousCritical := Critical("On")
