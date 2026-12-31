@@ -128,42 +128,6 @@
 			"lines": 2,
 			"functions": 0
 		},
-		"{packages}/features/dictionary/src/common/engine/words/context.lua": {
-			"lines": 1,
-			"functions": 1
-		},
-		"{packages}/features/dictionary/src/common/engine/words/data/vocabulary.lua": {
-			"lines": 1,
-			"functions": 1
-		},
-		"{packages}/features/dictionary/src/common/engine/words/distant.lua": {
-			"lines": 0,
-			"functions": 1
-		},
-		"{packages}/features/dictionary/src/common/engine/words/engine.lua": {
-			"lines": 1,
-			"functions": 0
-		},
-		"{packages}/features/dictionary/src/common/engine/words/grammar/conjugations.lua": {
-			"lines": 2,
-			"functions": 0
-		},
-		"{packages}/features/dictionary/src/common/engine/words/host.lua": {
-			"lines": 6,
-			"functions": 4
-		},
-		"{packages}/features/dictionary/src/common/engine/words/mend.lua": {
-			"lines": 1,
-			"functions": 0
-		},
-		"{packages}/features/dictionary/src/common/engine/words/suggest.lua": {
-			"lines": 11,
-			"functions": 1
-		},
-		"{packages}/features/dictionary/src/linux/engine/word_downloads.lua": {
-			"lines": 0,
-			"functions": 1
-		},
 		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": {
 			"lines": 1,
 			"functions": 0
@@ -290,10 +254,6 @@
 		},
 		"{packages}/services/ai/src/macos/engine/api/ollama.lua": {
 			"lines": 1,
-			"functions": 0
-		},
-		"{packages}/services/ai/src/macos/engine/api/remote.lua": {
-			"lines": 2,
 			"functions": 0
 		},
 		"{packages}/services/metrics/src/linux/engine/focus_guard.lua": {
