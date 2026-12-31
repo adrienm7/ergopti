@@ -82,6 +82,19 @@ function nameOf(file) {
 	return SOURCES.some((folder) => file.startsWith(folder + path.sep)) ? path.basename(file) : null;
 }
 
+/**
+ * The program that holds the tests: before 6.4 Swift built one for the package, since then a
+ * library for each target of tests, which a program beside it runs.
+ * @param {string[]} names What the folder of the build holds.
+ * @param {string} built That folder.
+ * @returns {string}
+ */
+function suiteIn(names, built) {
+	const suites = names.filter((name) => /(?:PackageTests\.xctest|Tests\.so)$/.test(name));
+	if (suites.length !== 1) throw new Error(`One test program expected in ${built}`);
+	return suites[0];
+}
+
 /** Runs the tests without a measure, as a Mac does. */
 function plain() {
 	run('swift', ['test', ...PLACES, ...FLAGS]);
@@ -96,8 +109,7 @@ async function measured(options) {
 	run('swift', ['test', ...where]);
 	run('swift', ['build', ...where, '--product', REPLAY]);
 	const built = run('swift', ['build', ...where, '--show-bin-path'], { quiet: true }).trim();
-	const suites = fs.readdirSync(built).filter((name) => name.endsWith('PackageTests.xctest'));
-	if (suites.length !== 1) throw new Error(`One test program expected in ${built}`);
+	const suite = path.join(built, suiteIn(fs.readdirSync(built), built));
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ios-coverage-'));
 	try {
 		const program = path.join(built, REPLAY);
@@ -110,7 +122,7 @@ async function measured(options) {
 		run(tool('llvm-profdata'), ['merge', '-sparse', tests, ...records, '-o', all]);
 		const report = run(
 			tool('llvm-cov'),
-			['export', `-instr-profile=${all}`, path.join(built, suites[0]), '-object', program],
+			['export', `-instr-profile=${all}`, suite, '-object', program],
 			{ quiet: true }
 		);
 		const found = read(JSON.parse(report), nameOf, (file) => fs.readFileSync(file, 'utf8'));
@@ -120,4 +132,4 @@ async function measured(options) {
 	}
 }
 
-module.exports = { measured, plain };
+module.exports = { measured, plain, suiteIn };

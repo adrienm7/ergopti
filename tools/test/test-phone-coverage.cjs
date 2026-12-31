@@ -24,6 +24,7 @@ const gate = require('../coverage/phones/gate.cjs');
 const jacoco = require('../coverage/phones/jacoco.cjs');
 const ledger = require('../coverage/phones/ledger.cjs');
 const llvm = require('../coverage/phones/llvm.cjs');
+const { suiteIn } = require('../coverage/phones/swift.cjs');
 const { inParts } = require('./lib/word-lines.cjs');
 const { abs } = require('../lib/repo-paths.cjs');
 
@@ -215,10 +216,25 @@ function checkParts() {
 	]);
 }
 
+/** The tests of iOS are found where each Swift builds them, and a folder with none or two is refused. */
+function checkSuites() {
+	const before = ['KeyboardCorePackageTests.xctest', 'word-replay', 'libTestingMacros.so'];
+	assert.equal(suiteIn(before, 'built'), 'KeyboardCorePackageTests.xctest');
+	const since = [
+		'KeyboardCoreTests.so',
+		'KeyboardCoreTests-test-runner',
+		'KeyboardCoreTests.swiftmodule'
+	];
+	assert.equal(suiteIn(since, 'built'), 'KeyboardCoreTests.so');
+	for (const wrong of [['word-replay'], [...before, ...since]])
+		assert.throws(() => suiteIn(wrong, 'built'), /One test program expected in built/);
+}
+
 checkJacoco();
 checkLlvm();
 checkReasons();
 checkGate();
 checkLists();
 checkParts();
+checkSuites();
 console.log('phone coverage: the gate refuses what no test runs.');
