@@ -161,6 +161,25 @@ for (const [text, expected] of [
 ])
 	assert.equal(planted(text), expected ?? text, text);
 
+// The name of a module follows its folder, which no rename moves (2026-12-31): the
+// first application that was a module took a name its own check refused.
+for (const [file, text, expected] of [
+	[
+		'apps/oldapp/module.json',
+		'"name": "oldapp", "test": "oldapp"',
+		'"name": "oldapp", "test": "newapp"'
+	],
+	[
+		'x/ISSUE_TEMPLATE/task.yml',
+		'  - oldapp\n  - Oldapp\nrun: oldapp',
+		'  - oldapp\n  - Newapp\nrun: newapp'
+	],
+	['x/page.md', '  - oldapp', '  - newapp'],
+	['x/data.json', '"name": "oldapp"', '"name": "newapp"'],
+	['package.json', '"@ergopti/oldapp"', '"@ergopti/oldapp"']
+])
+	assert.equal(planted(text, file), expected, file);
+
 // A root folder at the top holding no other id, and a rename of nothing.
 const top = rewriter([{ from: 'oldapp', to: 'newapp' }], { oldapp: 'oldapp' });
 assert.equal(top("rel('oldapp') {oldapp} oldapp/src"), "rel('oldapp') {oldapp} newapp/src");

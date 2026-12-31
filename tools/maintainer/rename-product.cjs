@@ -227,7 +227,8 @@ function planTree(manifest, pairs) {
 		const text = readText(rel);
 		if (text === null) continue;
 		originals.set(rel, text);
-		if (rewrite(text) !== text) texts.set(rel, rewrite(text));
+		const renamed = rewrite(text, rel);
+		if (renamed !== text) texts.set(rel, renamed);
 	}
 	restampTranslations(texts, originals);
 	followDigests(texts, originals);
@@ -275,7 +276,7 @@ function apply(next, { texts, moves, rewrite }) {
 		([rel, to]) => rel.toLowerCase() !== to.toLowerCase() && fs.existsSync(at(to))
 	);
 	if (taken) throw new Error(`${taken[1]} already exists.`);
-	next.literal_holders.include = next.literal_holders.include.map(rewrite);
+	next.literal_holders.include = next.literal_holders.include.map((holder) => rewrite(holder));
 	fs.writeFileSync(at(products.MANIFEST_REL), `${JSON.stringify(next, null, '\t')}\n`);
 	for (const [rel, text] of texts) fs.writeFileSync(at(rel), text);
 	for (const [rel, to] of moves) {
