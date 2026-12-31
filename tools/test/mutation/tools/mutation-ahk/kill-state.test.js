@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 
-import { killStates, splitStatements } from '../../../../mutation/ahk-kill-state.cjs';
+import { readKillStates, splitStatements } from '../../../../mutation/ahk-kill-state.cjs';
 
 /** What each statement of some lines defines, after a « ! » for one that runs at load. */
 const defined = (...lines) =>
@@ -33,12 +33,48 @@ test('a definition, a test and what runs at load are told apart', () => {
 });
 
 test('every variable a statement gives something to is one it defines', () => {
-	assert.deepEqual(defined('global A, B := 1'), ['!global,a,b']);
+	assert.deepEqual(defined('global A, B := 1'), ['!a,b']);
+	assert.deepEqual(
+		defined('global A := F(C, D), B'),
+		['!a,b'],
+		'what a call is given is only read'
+	);
 	assert.deepEqual(defined('X := 1, Y := 2'), ['!x,y']);
 	assert.deepEqual(defined('A.B := C'), ['!a']);
 	assert.deepEqual(defined('A["k"] := C + D'), ['!a']);
 	assert.deepEqual(defined('SetUp(Z := 2, W)'), ['!z']);
 	assert.deepEqual(defined('G("x".Length, 1)'), ['!']);
+});
+
+test('a name that is only read is given nothing', () => {
+	for (const line of [
+		'for Row in [["one", 1]]',
+		'SetUp(Row[1], Row.Name, Row[1].Name)',
+		'SetUp(A_ScriptDir . "/shop.txt")',
+		'SetUp(Label . Text, Label [1])',
+		'SetUp(Report.Bind(1))',
+		'SetUp(A == 1 or [A] is Array)'
+	])
+		assert.deepEqual(defined(line), ['!'], line);
+});
+
+test('a value, a step or a method called on it gives something to a name', () => {
+	for (const line of [
+		'Box := 1',
+		'Box .= "a"',
+		'Box["a"].Size := 1',
+		'Box.Sizes[1][2] += 1',
+		'Box.Push(1)',
+		'Box.Owner.Clear()',
+		'Box["a"](1)',
+		'SetUp(Box.Bind(1).Call())',
+		'SetUp(Box++)',
+		'SetUp(--Box.Size)'
+	])
+		assert.deepEqual(defined(line), ['!box'], line);
+	assert.deepEqual(defined('X := A', '++B'), ['!x,b'], 'a step is for the name of its line');
+	assert.deepEqual(defined('Box'), ['!']);
+	assert.deepEqual(defined('Box['), ['!'], 'one cut before its end');
 });
 
 test('a statement starts with a name at column 0 outside every bracket', () => {
@@ -73,8 +109,8 @@ test('what stands before the first statement has a state of its own', () => {
 const RUNNER = 'run_all.ahk';
 const TEST = 'unit/test_a.ahk';
 
-/** The state of the killing test over a suite, whose files and fixtures are changed. */
-function stateOf(files = {}, fixtures = {}, always = []) {
+/** What the kills of a suite depend on, whose files and fixtures are changed. */
+function statesOf(files = {}, fixtures = {}, always = []) {
 	const texts = {
 		[RUNNER]: 'RunTests()\n',
 		[TEST]: 'Test("a", () => Helper())\n',
@@ -82,8 +118,50 @@ function stateOf(files = {}, fixtures = {}, always = []) {
 		...files
 	};
 	const named = new Map(Object.entries(fixtures));
-	return killStates(new Map(Object.entries(texts)), RUNNER, always, named)(TEST);
+	return readKillStates(new Map(Object.entries(texts)), RUNNER, always, named);
 }
+
+/** The state of the killing test over it. */
+const stateOf = (...suite) => statesOf(...suite).state(TEST);
+
+// A table of cases of another test, and a killing test with the same everyday words.
+const TABLE = (rows) => `for Row in [${rows}]\n\tTest("case " . Row[1], Check.Bind(Row[2]))\n`;
+const LOOPS = 'Test("a", Loop)\nLoop() {\n\tfor Row in [1]\n\t\tHelper(Row)\n}\n';
+const withTable = (rows) => ({ [TEST]: LOOPS, 'unit/test_table.ahk': TABLE(rows) });
+
+test('one more row in a table of cases ends no other kill', () => {
+	assert.equal(stateOf(withTable('["one", 1]')), stateOf(withTable('["one", 1], ["two", 2]')));
+});
+
+test('the state an earlier tool gave is told as it was', () => {
+	const former = (files) => statesOf(files).former(TEST);
+	assert.notEqual(former(withTable('["one", 1]')), former(withTable('["one", 1], ["two", 2]')));
+	// The digest that tool wrote for this suite.
+	assert.equal(
+		former(withTable('["one", 1]')),
+		'27c18295260a53191e29f79db7ef9f2a3e96189cdd482371bad238ad721711ad'
+	);
+	assert.equal(former({}), statesOf().state(TEST), 'the same where it read nothing wrong');
+});
+
+test('the statements behind a kill are named by file and first line', () => {
+	const states = statesOf({ 'unit/test_kept.ahk': 'SetUp(1)\n' }, {}, ['unit/test_kept.ahk']);
+	const labels = (list) =>
+		list.map(([label, state]) => (assert.match(state, /^[0-9a-f]{64}$/), label));
+	assert.deepEqual(labels(states.shared()), [
+		'run_all.ahk « its first lines »',
+		'run_all.ahk « RunTests() »',
+		'unit/test_kept.ahk « its first lines »',
+		'unit/test_kept.ahk « SetUp(1) »'
+	]);
+	assert.deepEqual(labels(states.own(TEST)), [
+		'unit/test_a.ahk « its first lines »',
+		'unit/test_a.ahk « Test("a", () => Helper()) »',
+		'unit/test_b.ahk « Helper() { »'
+	]);
+	const long = statesOf({ [TEST]: `Test("${'a'.repeat(200)}", 1)\n` }).own(TEST)[1][0];
+	assert.equal(long, `unit/test_a.ahk « Test("${'a'.repeat(84)} »`);
+});
 
 test('a helper that sets a variable of the driver does not own it', () => {
 	const over = (value) =>

@@ -250,3 +250,60 @@ test('reading a cache leaves no file open', { skip: noDescriptors }, () => {
 		assert.equal(open(), before);
 	});
 });
+
+const FORMER = 'f'.repeat(64);
+const NOW = 'e'.repeat(64);
+
+test('what was kept under the former name of a state is read under its new one', () => {
+	inFolder((folder) => {
+		const before = openCache(folder, 'x');
+		before.judged('m1', 'killed', [['a', FORMER]], { file: 'a', test: 't' }, true);
+		before.judged('m2', 'killed', [
+			['a', FORMER],
+			['b', 'other']
+		]);
+		before.judged('m3', 'killed', [['b', 'other']]);
+		before.set(`coverage:a:${FORMER}:one`, { of: 1 });
+		before.set('list', ['t']);
+		const rows = rowsOf(folder).length;
+		const moved = openCache(folder, 'x');
+		moved.carry(new Map([[FORMER, NOW], [NOW, NOW]])); // prettier-ignore
+		assert.equal(rowsOf(folder).length, rows + 1, 'one row says it, whatever was kept');
+		for (const cache of [moved, openCache(folder, 'x')]) {
+			const { tests, ...rest } = cache.get('m1');
+			assert.deepEqual(tests, [['a', NOW]]);
+			assert.deepEqual(rest, {
+				state: 'killed',
+				killer: { file: 'a', test: 't' },
+				confirmed: true
+			});
+			assert.deepEqual(cache.get('m2').tests, [['a', NOW], ['b', 'other']]); // prettier-ignore
+			assert.deepEqual(cache.get('m3').tests, [['b', 'other']]);
+			assert.deepEqual(cache.get(`coverage:a:${NOW}:one`), { of: 1 });
+			assert.deepEqual(cache.get('list'), ['t']);
+		}
+		openCache(folder, 'x').carry(new Map([[FORMER, NOW]]));
+		assert.equal(rowsOf(folder).length, rows + 1, 'said once');
+	});
+});
+
+test('a verdict given after a state was carried over names it in full', () => {
+	inFolder((folder) => {
+		openCache(folder, 'x').judged('m1', 'killed', [['a', FORMER]]);
+		const cache = openCache(folder, 'x');
+		cache.carry(new Map([[FORMER, NOW]]));
+		cache.judged('m2', 'killed', [['a', NOW]]);
+		assert.deepEqual(openCache(folder, 'x').get('m2').tests, [['a', NOW]]);
+	});
+});
+
+test('what a run kept under the new name is not replaced by what the former one held', () => {
+	inFolder((folder) => {
+		const cache = openCache(folder, 'x');
+		cache.set(`coverage:${FORMER}`, 'old');
+		cache.set(`coverage:${NOW}`, 'new');
+		cache.carry(new Map([[FORMER, NOW]]));
+		for (const one of [cache, openCache(folder, 'x')])
+			assert.equal(one.get(`coverage:${NOW}`), 'new');
+	});
+});
