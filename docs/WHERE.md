@@ -154,6 +154,17 @@ The engines the systems share, written once, in Rust. (package, `@ergopti/ergopt
 
 - The module: [`packages/core/ergopti-core`](../packages/core/ergopti-core)
 
+### ergoptia
+
+The application: the keyboard drivers of Windows, macOS and Linux, the phone keyboards of Android and iOS, and the code, data and windows they share. (app, `@ergopti/ergoptia`)
+
+- The module: [`apps/ergoptia`](../apps/ergoptia)
+- Add or move a row of the menu: [`apps/ergoptia/src/common/menu/data/menu.toml`](../apps/ergoptia/src/common/menu/data/menu.toml)
+- Add a setting and its default: [`apps/ergoptia/src/common/settings/data`](../apps/ergoptia/src/common/settings/data)
+- Change a window every system shows: [`apps/ergoptia/src/common/ui`](../apps/ergoptia/src/common/ui)
+- Change how a driver reads files or the clock: [`apps/ergoptia/src/common/core`](../apps/ergoptia/src/common/core)
+- Describe a feature to users: [`apps/ergoptia/user-features.json`](../apps/ergoptia/user-features.json)
+
 ### ergotype
 
 The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window. (app, `@ergopti/ergotype`)

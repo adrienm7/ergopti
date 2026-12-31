@@ -1,0 +1,30 @@
+{
+	"schema": 1,
+	"name": "ergoptia",
+	"kind": "app",
+	"description": "The application: the keyboard drivers of Windows, macOS and Linux, the phone keyboards of Android and iOS, and the code, data and windows they share.",
+	"entry": "src/common/core/lifecycle/engine/module_roots.lua",
+	"starts": {
+		"windows": "src/windows/Ergoptia.ahk",
+		"macos": "src/macos/init.lua",
+		"linux": "src/linux/ergopti_hotstrings.lua",
+		"android": "src/android/AndroidManifest.xml",
+		"ios": "src/ios/src/app/KeyboardApp.swift"
+	},
+	"test": "npm run test:linux",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "The site presents the application and shows its windows, but runs no driver.",
+		"android": true,
+		"ios": true
+	},
+	"where": [
+		{ "task": "Add or move a row of the menu", "path": "src/common/menu/data/menu.toml" },
+		{ "task": "Add a setting and its default", "path": "src/common/settings/data" },
+		{ "task": "Change a window every system shows", "path": "src/common/ui" },
+		{ "task": "Change how a driver reads files or the clock", "path": "src/common/core" },
+		{ "task": "Describe a feature to users", "path": "user-features.json" }
+	]
+}

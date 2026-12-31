@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const Labels = require('../ci/runner/repository-labels.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules/modules.cjs');
 
 const SCRIPT = path.join(__dirname, '..', 'ci', 'runner/repository-labels.cjs');
@@ -189,9 +190,9 @@ function refusals() {
 
 function plansReadTheirEdges() {
 	const modules = [{ name: 'one', dir: 'tree/one' }];
-	assert.throws(
-		() => Labels.areas(modules, [{ name: 'one', dir: 'elsewhere' }]),
-		/elsewhere is a module now/
+	assert.ok(
+		known.some(({ dir }) => dir === path.posix.dirname(repoPaths.rel('ergoptia.docs'))),
+		'the application has its label'
 	);
 	const long = 'd'.repeat(Labels.DESCRIPTION_MAX);
 	const [label] = Labels.wantedLabels(

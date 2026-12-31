@@ -16,6 +16,7 @@
  *    A script module.json lists under `programs` is a process of its own, which
  *    has no caller to hand it anything: rules 1 and 3 leave it out.
  *    The application's core calls the system for the others, and only as CORE_CALLS lists.
+ *    The menu of an extension pack is run by a driver, so it may call Hammerspoon.
  * 2. parity: a platform that module.json excuses with a reason has no folder
  *    of code, and a supported one has code or data to run.
  * 3. entry: each code folder has an index file, the one
@@ -79,6 +80,15 @@ const CORE_CALLS = Object.freeze([
 	{ reaches: 'nothing: urllib.parse splits an address', call: /^from urllib$/ }
 ]);
 
+/**
+ * The menu an extension pack adds. A driver runs it with the names it gives a pack, so a pack
+ * may call Hammerspoon there, as its author would; files and processes stay refused.
+ */
+const PACK_MENU = new RegExp(
+	`^${repoPaths.rel('ergoptia.extensions')}/[^/]+/shortcuts/menu\\.lua$`
+);
+const HAMMERSPOON_CALL = 'Hammerspoon call';
+
 /** What declares the Swift targets of a module. */
 const SWIFT_PACKAGE = 'Package.swift';
 /** The manifest of a module's Rust crate, which names its library's root file. */
@@ -93,7 +103,7 @@ const IMPURE = Object.freeze([
 		calls: [
 			{ kind: 'file or process I/O', pattern: /\bio\.\w+/ },
 			{ kind: 'operating system call', pattern: /\bos\.\w+/ },
-			{ kind: 'Hammerspoon call', pattern: /(?<![\w.])hs\.\w+/ },
+			{ kind: HAMMERSPOON_CALL, pattern: /(?<![\w.])hs\.\w+/ },
 			{
 				kind: 'native library',
 				pattern: /require\(?\s*["'](ffi|jit|lfs|lgi|luv|posix|socket)\b/
@@ -177,7 +187,9 @@ function systemCalls(file, text) {
 function impureCalls(file, text) {
 	const refused = systemCalls(file, text).filter(
 		({ kind, call }) =>
-			!(kind === PAGE_CALL && isPage(file)) && !(file.startsWith(CORE) && coreCall(call))
+			!(kind === PAGE_CALL && isPage(file)) &&
+			!(kind === HAMMERSPOON_CALL && PACK_MENU.test(file)) &&
+			!(file.startsWith(CORE) && coreCall(call))
 	);
 	return [...new Set(refused.map(({ kind }) => kind))];
 }
@@ -295,8 +307,9 @@ function entry(module, files, mounted) {
 		.map((folder) => ({ key: folder, detail: 'no index file' }));
 }
 
-/** A block a generator writes inside a file, between its two marks. */
-const SPAN = /^.*\bBEGIN GENERATED\b[\s\S]*?\bEND GENERATED\b.*$/gm;
+/** A block a generator writes inside a file, between its two marks: those of code, or of a page. */
+const SPAN =
+	/^.*\bBEGIN GENERATED\b[\s\S]*?\bEND GENERATED\b.*$|^<!-- (\w+):begin\b.*-->$[\s\S]*?^<!-- \1:end -->$/gm;
 
 /**
  * Whether a file is written by hand around a generated block, so it stays where a person looks

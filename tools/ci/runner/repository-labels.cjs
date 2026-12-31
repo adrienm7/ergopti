@@ -33,26 +33,17 @@ const { loadModules } = require('../../lib/modules/modules.cjs');
 const LABELS_FILE = repoPaths.abs('github', 'labels.json');
 /** The heading GitHub writes above the answer of a form's Module dropdown. */
 const MODULE_HEADING = 'Module';
-/** The area no module.json covers yet: the desktop app's sources, the manifest's one legacy folder. */
-const OUTSIDE_MODULES = Object.freeze(
-	repoPaths.manifest.legacy.map((id) => Object.freeze({ name: 'app', dir: repoPaths.rel(id) }))
-);
 const PAGE_SIZE = 100;
 /** GitHub's limit for a label's description. */
 const DESCRIPTION_MAX = 100;
 
 /**
- * The areas a label names: every module, then what no module covers yet.
+ * The areas a label names: every module.
  * @param {{name: string, dir: string}[]} modules The module registry.
- * @param {{name: string, dir: string}[]} [outside] The areas outside the modules.
  * @returns {{name: string, dir: string}[]} The areas.
- * @throws {Error} When an area outside the modules has become one.
  */
-function areas(modules, outside = OUTSIDE_MODULES) {
-	for (const { name, dir } of outside)
-		if (modules.some((module) => module.name === name || module.dir === dir))
-			throw new Error(`${dir} is a module now; drop it from the manifest's legacy list`);
-	return [...modules.map(({ name, dir }) => ({ name, dir })), ...outside];
+function areas(modules) {
+	return modules.map(({ name, dir }) => ({ name, dir }));
 }
 
 /**

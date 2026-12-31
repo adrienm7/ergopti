@@ -58,7 +58,9 @@ const readRepoJson = (rel) =>
  * @returns {{dir: string, file: string, data: object}[]} One per module that has features.
  */
 function readFeatureFiles(modules) {
-	return [...modules.map(({ dir }) => dir), APP_DIR]
+	const dirs = modules.map(({ dir }) => dir);
+	// What the application gives of its own comes after its features, on every page.
+	return [...dirs.filter((dir) => dir !== APP_DIR), ...dirs.filter((dir) => dir === APP_DIR)]
 		.map((dir) => ({ dir, file: path.posix.join(dir, FEATURES_FILE) }))
 		.filter(({ file }) => fs.existsSync(path.join(repoPaths.REPO_ROOT, file)))
 		.map((entry) => ({ ...entry, data: readRepoJson(entry.file) }));
