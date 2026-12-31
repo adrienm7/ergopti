@@ -724,7 +724,7 @@
 			"id": "keep.native_protocol",
 			"class": "app",
 			"defer": "Spoken between the driver and a native helper that is compiled apart (the network helper, the managed Ollama build, the relay): both sides must change in one rebuild, and a daemon of the previous version can still be running after an update.",
-			"segment": "^(?:ERGOPTI_OLLAMA_(?:NATIVE|NETWORK|LISTENER)|ERGOPTI_NATIVE_(?!HS|HTTP_PYTHON|PYTHONS|ARCH)|ERGOPTI_(?:PROXY_RELAY|RELAY|GSS|MANAGED_(?:DAEMON|LISTENER)|LISTENER|RETAINED_IMAGE|KNOWN_PEER|PEER)|[Ee]rgopti-(?:Native|native-http|native-body|native-challenge|native-operation|native-proof|native-session|Relay)|ergoptinativehttp)",
+			"segment": "^(?:ERGOPTI_OLLAMA_(?:NATIVE|NETWORK|LISTENER)|ERGOPTI_NATIVE_(?!HS|HTTP_PYTHON|PYTHONS|ARCH)|ERGOPTI_(?:PROXY_RELAY|RELAY|GSS|MANAGED_(?:DAEMON|LISTENER)|LISTENER|RETAINED_IMAGE|KNOWN_PEER|PEER)|[Ee]rgopti-(?:Native|NATIVE-|native-http|native-body|native-challenge|native-operation|native-proof|native-session|Relay)|ergoptinativehttp)",
 			"why": "The variables, headers and receipts of the native helpers."
 		},
 		{

@@ -87,4 +87,7 @@ assert.equal(about(`The home row of ${LAYOUT} is its vowels.`), 'layout');
 assert.equal(about(`a game that has the installed ${LAYOUT} layout`), 'layout');
 assert.equal(about(`The GitHub owner and repository of ${LAYOUT} live in one file.`), 'repo');
 assert.equal(about(`"^${LAYOUT.toLowerCase()}_[a-z0-9_]+_$"`), 'kept');
+// The name of an HTTP header has no letter case, and one test writes it in mixed case.
+for (const header of [`X-${LAYOUT}-Native-Proof`, `x-${LAYOUT.toLowerCase()}-NATIVE-proof`])
+	assert.equal(about(`headers = [("${header}", proof)]`), 'kept', header);
 console.log(`product-name inventory: OK (${total} occurrences classified)`);
