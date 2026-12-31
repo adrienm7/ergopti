@@ -24,9 +24,10 @@ function Get-Content([Parameter(Position = 0)][Alias('LiteralPath')][string]$Pat
 function ConvertTo-Json([Parameter(ValueFromPipeline)]$InputObject, [int]$Depth = 2, [switch]$Compress) { process { return ($InputObject | Microsoft.PowerShell.Utility\ConvertTo-Json -Depth $Depth -Compress:$Compress).Replace("`n", "`r`n") } }
 
 Test-Case 'a name the repository does not declare is said' {
-	$Folder = (Microsoft.PowerShell.Management\Get-Content -LiteralPath (Get-RepoPath 'ergoptia.shared' 'core', 'fs', 'data', 'paths', 'app_dirs.toml') -Raw | Select-String '(?m)^folder_name_field = "([^"]+)"').Matches[0].Groups[1].Value
+	$Shared = 'ergoptia.shared'
+	$Folder = (Microsoft.PowerShell.Management\Get-Content -LiteralPath (Get-RepoPath $Shared 'core', 'fs', 'data', 'paths', 'app_dirs.toml') -Raw | Select-String '(?m)^folder_name_field = "([^"]+)"').Matches[0].Groups[1].Value
 	foreach ($Row in @('app_dirs.toml', { param($Text) $Text.Replace('folder_name_field', 'other') }, 'app_dirs.toml names no app.folder_name_field'),
-		@('paths.json', { param($Text) $Text.Replace('"ergoptia.shared"', '"other"') }, 'manifest/paths.json has no id ergoptia.shared'),
+		@('paths.json', { param($Text) $Text.Replace("`"$Shared`"", '"other"') }, "manifest/paths.json has no id $Shared"),
 		@('products.json', { param($Text) $Text.Replace("`"$Folder`"", '"other"') }, "manifest/products.json names no $Folder of the app")) {
 		Set-Stage @($Two); $World.Edits = @{ $Row[0] = $Row[1] }
 		Assert-Equal @((Start-Recorder).said, [Stage]::Told.Contains('notepad')) @($Row[2], $false)
