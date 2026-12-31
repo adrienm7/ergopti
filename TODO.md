@@ -78,6 +78,11 @@ from the shared catalog.
 - [ ] **Every setting apart by situation on phones** (`phone_settings`, with `phone_modes`): narrow screen, wide screen
       (unfolded or tablet), upright or on its side, physical keyboard; changed by itself; the width where « wide » begins
       is a setting; good defaults for each. SwiftKey's page « Clavier physique » is the least of it.
+- [ ] **Search of GIFs on iOS, as on Android**: off until the user turns it on, with the user's own free key for Klipy
+      or GIPHY. The privacy page then says that the keyboard never uses the Internet, except to search GIFs, that this
+      is off by default and what it needs; its text and the code land together.
+- [ ] **Phone applications complete by default**: every language, layout and emoji name inside, no Internet needed from the
+      first start, the same on Android and iOS; the light application, which downloads them, is built by a parameter.
 - [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
       the maintainer never saw it; its delay becomes a setting.
 - [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
