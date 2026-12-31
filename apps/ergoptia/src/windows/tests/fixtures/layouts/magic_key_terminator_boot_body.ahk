@@ -196,7 +196,7 @@ _MKTB_CheckProjection(Data) {
 }
 
 ; The first step of the watcher's guard, as slow as a busy machine makes it.
-_PrefixHookStillCurrent(Hook) {
+_MKTB_SlowCheck(This, Hook) {
 	Started := DllCall("GetTickCount64", "UInt64")
 	while DllCall("GetTickCount64", "UInt64") - Started < 60
 		GetKeyState("Shift")
@@ -204,7 +204,7 @@ _PrefixHookStillCurrent(Hook) {
 }
 
 ; What the watcher's guard calls for one character.
-_OnPrefixCharProfiled(Hook, Text) {
+_MKTB_OnChar(This, Hook, Text) {
 	global _MKTB, HSE_LastEndChar, HSE_Buffer
 	try {
 		_UNC_Admit()
@@ -233,6 +233,8 @@ _MKTB_Native(Data) {
 	; callback framing -> genuine HSE matcher. Focus/UI rendering and application
 	; senders are outside this tier; the older guard consumes every packet.
 	_MKTB.Hook := InputHook("V L0 I1")
+	_PrefixHookStillCurrent.DefineProp("Call", { Call: _MKTB_SlowCheck })
+	_OnPrefixCharProfiled.DefineProp("Call", { Call: _MKTB_OnChar })
 	_MKTB.Hook.OnChar := _OnPrefixCharGuarded
 	_MKTB.Hook.Start()
 	_UNC_Require(_MKTB.Hook.MinSendLevel == 1 && _MKTB.Hook.InProgress, "The native I1 matcher hook must be active.")

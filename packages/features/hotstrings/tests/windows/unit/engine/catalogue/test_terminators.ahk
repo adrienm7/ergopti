@@ -519,7 +519,7 @@ _MKTB_ChildSource() {
 		}
 		AssertEqual(1, Found, "the actual suite must name one complete data owner: " . Wanted.Name)
 	}
-	for Symbol in ["HotPath_Now", "UnescapeTomlString", "_FeatureBuildSinglePlan", "MasterGateState", "_TextCodepointLength", "HSE_Register", "ModifyMagicKey", "SIHO_StartOwned"] {
+	for Symbol in ["HotPath_Now", "UnescapeTomlString", "_FeatureBuildSinglePlan", "MasterGateState", "_TextCodepointLength", "HSE_Register", "ModifyMagicKey", "SIHO_StartOwned", "_OnPrefixCharGuarded"] {
 		Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(Owner != "", "the real round-trip dependency requires its unique owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
@@ -541,8 +541,6 @@ _MKTB_ChildSource() {
 		AssertTrue(IsObject(Definition), "the native fixture dependency must exist: " . Symbol)
 		Code .= _DriverExtractDefinedBody(&NativeFixture, Definition) . "`n"
 	}
-	; The watcher's own guard receives the native characters.
-	Code .= _DriverFuncBody("_OnPrefixCharGuarded") . "`n"
 	return Code . FileRead(_DriverDir . "\tests\fixtures\layouts\magic_key_terminator_boot_body.ahk", "UTF-8")
 }
 
