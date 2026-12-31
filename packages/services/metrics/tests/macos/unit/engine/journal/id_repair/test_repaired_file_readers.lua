@@ -15,7 +15,7 @@ local LINUX = helpers.driver_root():gsub("/$", "") .. "/../linux/metrics/engine/
 
 --- The modules of the Linux driver the importer asks for by name; admission uses one.
 local LINUX_PORTS = {
-	["metrics.engine.ledger"] = {}, ["metrics.engine.journal.ledger_end"] = {},
+	["metrics.engine.ledger"] = {},
 	["metrics.engine.journal.ledger_proof"] = {}, ["metrics.engine.journal.own_ledger"] = {},
 	["metrics.engine.journal.sqlite_command"] = { escape_literal = require("core.fs.engine.sqlite.literal").escape },
 }

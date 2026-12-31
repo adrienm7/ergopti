@@ -1,10 +1,10 @@
---- metrics/engine/journal/ledger_end.lua
+--- common/metrics/engine/journal/ledger_ends.lua
 
 --- ==============================================================================
---- MODULE: The End Of A Ledger File (Linux)
+--- MODULE: The Two Ends Of A Ledger File (Shared)
 --- DESCRIPTION:
---- Reads what the end of a data.sql says without reading the file: whether it was
---- copied whole, and the number of its last row.
+--- Reads what the start and the end of a data.sql say without reading the file: its
+--- first row, the number of its last one, and whether it was copied whole.
 --- ==============================================================================
 
 local M = {}
@@ -36,6 +36,15 @@ function M.is_whole(size, read, step)
 		if rest or statement then return not statement end
 		return nil
 	end) == true
+end
+
+--- The first row of a ledger, as a computer that records in batches writes it.
+--- @param head string The start of the file.
+--- @return string|nil table_name Nil when the file holds no row.
+--- @return string|nil id
+--- @return string|nil ts
+function M.first_row(head)
+	return head:match("\nINSERT OR IGNORE INTO ([%w_]+) %b() VALUES %('[^']*', (%d+), '([^']*)'")
 end
 
 --- The highest row number of a Linux ledger, which the header of its last batch states.

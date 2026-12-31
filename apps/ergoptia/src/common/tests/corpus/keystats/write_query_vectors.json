@@ -1427,6 +1427,26 @@
 			"sql": "UPDATE events_session SET id=41-id WHERE device_id='Mac d''été';"
 		},
 		{
+			"name": "ledger.count_row",
+			"dialect": "native",
+			"values": {
+				"table": "events_session",
+				"id": 7,
+				"ts": "2026-12-31 08:15:00.000"
+			},
+			"sql": "SELECT count(*) FROM events_session WHERE id=7 AND ts='2026-12-31 08:15:00.000';"
+		},
+		{
+			"name": "ledger.count_row",
+			"dialect": "cli_json",
+			"values": {
+				"table": "events_session",
+				"id": 7,
+				"ts": "2026-12-31 08:15:00.000"
+			},
+			"sql": "SELECT count(*) FROM events_session WHERE id=7 AND ts='2026-12-31 08:15:00.000';"
+		},
+		{
 			"name": "ledger.row",
 			"dialect": "native",
 			"values": {

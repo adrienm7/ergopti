@@ -281,7 +281,7 @@ helpers.describe("A read or a write that fails, continued", function()
 		helpers.assert_eq(world.step(), "idle")
 		helpers.assert_eq(world.step(), "idle")
 		helpers.assert_eq(table.concat(world.warnings, "|"),
-			"Foreign ledger " .. OTHER .. " not imported: the store refused its rows.")
+			"Ledger of device " .. OTHER .. " not imported: the store refused its rows.")
 		world.fail.exec = nil
 		world.drain()
 		helpers.assert_eq(world.ids(), "1,2,3")

@@ -312,6 +312,10 @@ UPDATE {{table}} SET id=-id WHERE device_id={{s device_id}};
 -- doc: Numbers the rows set aside above a number, in the same order.
 UPDATE {{table}} SET id={{i above}}-id WHERE device_id={{s device_id}};
 
+-- name: ledger.count_row
+-- doc: Whether a store holds a row of a ledger: 1 or 0.
+SELECT count(*) FROM {{table}} WHERE id={{i id}} AND ts={{s ts}};
+
 -- name: ledger.row
 -- doc: A row of a ledger, whose columns and literals the reader has admitted.
 INSERT OR IGNORE INTO {{table}} ({{columns}}) VALUES ({{literals}});

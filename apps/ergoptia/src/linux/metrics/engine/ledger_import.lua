@@ -48,8 +48,9 @@ local M = {}
 local Json = require("core.text.engine.json")
 local Queries = require("metrics.engine.queries")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
-local LedgerEnd = require("metrics.engine.journal.ledger_end")
+local LedgerEnds = require("metrics.engine.journal.ledger_ends")
 local LedgerProof = require("metrics.engine.journal.ledger_proof")
+local LedgerReasons = require("metrics.engine.journal.ledger_reasons")
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local MetricsLedger = require("metrics.engine.ledger")
 local OwnLedger = require("metrics.engine.journal.own_ledger")
@@ -350,8 +351,7 @@ function M.new(opts)
 	local function warn_once(device_id, reason)
 		if refused[device_id] ~= reason then
 			refused[device_id] = reason
-			logger.warn(LOG, device_id == opts.local_device_id and "This device's ledger %s is not read back: %s."
-				or "Foreign ledger %s not imported: %s.", device_id, reason)
+			logger.warn(LOG, "Ledger of device %s not imported: %s.", device_id, reason)
 		end
 	end
 
@@ -406,8 +406,8 @@ function M.new(opts)
 			local function read(at, count)
 				return at + count <= #chunk and chunk:sub(at + 1, at + count) or fs.read_range(path, at, count)
 			end
-			if not LedgerEnd.is_whole(stat.size, read, step_bytes()) then
-				warn_once(device_id, "its file is cut short; its rows are kept until the whole file is back")
+			if not LedgerEnds.is_whole(stat.size, read, step_bytes()) then
+				warn_once(device_id, LedgerReasons.cut_short)
 				return "failed"
 			end
 			logger.info(LOG, "Foreign ledger %s: the imported prefix is not proved; replaying from byte 0.", device_id)
@@ -463,7 +463,7 @@ function M.new(opts)
 		-- On its own, for one media row nobody can read refuses them all; and first, for
 		-- the mark the second transaction removes asks for both.
 		if store.exec_sql("BEGIN IMMEDIATE;\n" .. opts.media_rebuild(device_id) .. "\nCOMMIT;") ~= true then
-			warn_once(device_id, "its media keys cannot be counted")
+			warn_once(device_id, LedgerReasons.media_uncounted)
 		end
 		local unread_key = SqliteCommand.escape_literal(UNREAD_PREFIX .. device_id)
 		local unread_mark = string.format("DELETE FROM meta WHERE key='%s';\n", unread_key)
@@ -481,8 +481,7 @@ function M.new(opts)
 			return "failed"
 		end
 		refused[device_id] = nil
-		logger.info(LOG, own and "Read the metrics of this device (%s) back from its data.sql."
-			or "Imported the metrics of device %s.", device_id)
+		logger.info(LOG, "Imported the metrics of device %s.", device_id)
 		return "rebuilt"
 	end
 

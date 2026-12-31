@@ -30,6 +30,7 @@ local sqlite3 = require("hs.sqlite3")
 
 local Logger = require("core.logger.engine.logger")
 local Queries = require("metrics.engine.queries")
+local LedgerReasons = require("metrics.engine.journal.ledger_reasons")
 -- One owner of SQL text values: db:exec ends a statement at a NUL, so doubling
 -- apostrophes alone let one cut a literal (sql-literal-nul-2026-10-21).
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
@@ -690,9 +691,8 @@ function M.sync_foreign_data_sql(on_applied)
 						Logger.debug(LOG, "Foreign sync: no complete batch yet — deferring.")
 					end
 					local replayed = chunk and #chunk > 0 and watermark > 0 and receipt.offset == 0
-					-- A file cut short by the tool that copies it stands for nothing yet
 					if replayed and receipt.cut then
-						_report_waiting_ledger(data_sql, "its ledger is cut short; its rows are kept until the whole file is back")
+						_report_waiting_ledger(data_sql, LedgerReasons.cut_short)
 					elseif chunk and #chunk > 0 then
 						if replayed then
 							Logger.info(LOG, "Foreign sync: prior source prefix is unproved; replaying committed batches.")

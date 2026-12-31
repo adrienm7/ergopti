@@ -16,10 +16,10 @@
 
 local M = {}
 
-local LedgerEnd = require("metrics.engine.journal.ledger_end")
+local LedgerEnds = require("metrics.engine.journal.ledger_ends")
+local LedgerReasons = require("metrics.engine.journal.ledger_reasons")
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local Queries = require("metrics.engine.queries")
-local SqliteCommand = require("metrics.engine.journal.sqlite_command")
 
 -- Where the store keeps the next number it gives to a row
 local NEXT_ID_KEY = require("core.fs.engine.sqlite.event_id_policy").LINUX_CURSOR_KEY
@@ -39,10 +39,9 @@ function M.holds_first_row(store, fs, path)
 	-- The first statement follows the header and a batch marker
 	local head = fs.read_range(path, 0, math.min(fs.size(path), FIRST_ROW_BYTES))
 	if type(head) ~= "string" then return false end
-	local name, id, ts = head:match("\nINSERT OR IGNORE INTO ([%w_]+) %b() VALUES %('[^']*', (%d+), '([^']*)'")
+	local name, id, ts = LedgerEnds.first_row(head)
 	if not name then return true end
-	local rows = store.query_rows(string.format("SELECT count(*) FROM %s WHERE id=%s AND ts='%s';", name, id,
-		SqliteCommand.escape_literal(ts)))
+	local rows = store.query_rows(Queries.render("ledger.count_row", "cli_json", { table = name, id = tonumber(id), ts = ts }))
 	return rows ~= nil and rows[1] == "1", rows and rows[1] == "0"
 end
 
@@ -74,9 +73,9 @@ function M.restore(steps, device_id, path, stat, identity)
 	if not stat or mark == nil or not offset then return "failed" end
 	local own = { up_to = mark, opening = "" }
 	if not mark then
-		local last = LedgerEnd.last_row_id(stat.size, steps.read(path), steps.step_bytes())
+		local last = LedgerEnds.last_row_id(stat.size, steps.read(path), steps.step_bytes())
 		if not last then
-			steps.warn_once(device_id, "no batch states its last row")
+			steps.warn_once(device_id, LedgerReasons.unnumbered)
 			return "failed"
 		end
 		own.up_to, own.opening = string.format("%.0f", last), renumber_rows(device_id, steps.columns, last)

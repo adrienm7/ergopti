@@ -246,6 +246,15 @@ KeystatsQuery(Name, Params := Map()) {
 			["slot", "device_id", "s"],
 			["literal", "`;"]
 		],
+		"ledger.count_row", [
+			["literal", "SELECT count(*) FROM "],
+			["param", "table"],
+			["literal", " WHERE id="],
+			["slot", "id", "i"],
+			["literal", " AND ts="],
+			["slot", "ts", "s"],
+			["literal", "`;"]
+		],
 		"ledger.row", [
 			["literal", "INSERT OR IGNORE INTO "],
 			["param", "table"],

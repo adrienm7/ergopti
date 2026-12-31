@@ -21,6 +21,7 @@ local InputActivity = require("core.events.input_activity")
 local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local Ledger = require("metrics.engine.ledger")
+local LedgerReasons = require("metrics.engine.journal.ledger_reasons")
 local Queries = require("metrics.engine.queries")
 local TextCipher = require("metrics.engine.privacy.text_cipher")
 local TextMigration = require("metrics.engine.privacy.text_migration")
@@ -179,7 +180,7 @@ function M.start(identity, metrics_dir, read_back)
 	if not prepared then
 		if not lost or read_back or not start_import(identity, metrics_dir) then return M.refuse(reason) end
 		_state.restoring = { identity = identity, metrics_dir = metrics_dir }
-		_state.refusal = "the history in data.sql is being read back"
+		_state.refusal = LedgerReasons.read_back
 		Logger.info(LOG, "The metrics store lost the rows of data.sql; reading them back.")
 		return
 	end

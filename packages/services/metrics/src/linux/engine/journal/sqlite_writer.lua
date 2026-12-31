@@ -1889,11 +1889,11 @@ function M.start_flush(device_id, payload)
 			.. "\nCOMMIT;\n.output stdout\nSELECT 1;\n"
 	end
 
-	--- Names why the flush is held back, once: its retries say nothing.
-	local function tell(cause, format, ...)
-		if state.told == cause then return end
+	--- Whether a cause that holds the flush back is still to be said: its retries say nothing.
+	local function untold(cause)
+		if state.told == cause then return false end
 		state.told = cause
-		Logger.error(LOG, format, ...)
+		return true
 	end
 
 	--- Composes the data transaction. A row that cannot be rendered holds back every row
@@ -1901,8 +1901,10 @@ function M.start_flush(device_id, payload)
 	local function composed_sql()
 		local composed, body = pcall(compose)
 		if composed then return body end
-		tell("compose", "A statistics flush cannot be rendered as its statements (%s); it is kept and tried again.",
-			ErrorDescription.describe(body))
+		if untold("compose") then
+			Logger.error(LOG, "A statistics flush cannot be rendered as its statements (%s); it is kept and tried again.",
+				ErrorDescription.describe(body))
+		end
 		return nil
 	end
 
@@ -1959,7 +1961,7 @@ function M.start_flush(device_id, payload)
 			local value = digits and tonumber(digits)
 			if not value or value % 1 ~= 0 or value > EventIdPolicy.MAX_EXACT_LUA_CURSOR - count then
 				state.phase = "reservation_retry"
-				tell("reservation", "Event ID reservation was not acknowledged.")
+				if untold("reservation") then Logger.error(LOG, "Event ID reservation was not acknowledged.") end
 				if state.stopped then finish(false, "SQLite ID reservation was not acknowledged") end
 				return state.done
 			end

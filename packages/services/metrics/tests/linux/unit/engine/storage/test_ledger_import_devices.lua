@@ -99,7 +99,7 @@ helpers.describe("The folders of the metrics folder, continued", function()
 		world.step()
 		world.step()
 		helpers.assert_eq(#world.warnings, 1)
-		helpers.assert_eq(last(), "Foreign ledger " .. OTHER .. " not imported: its device.json is unreadable.")
+		helpers.assert_eq(last(), "Ledger of device " .. OTHER .. " not imported: its device.json is unreadable.")
 		world.disk.fail.read = false
 		for _, text in ipairs({ "{", "7", '"x"', '{"device_id":"else","os":"darwin"}', "{}" }) do
 			world.disk.put(path, text)
@@ -107,10 +107,10 @@ helpers.describe("The folders of the metrics folder, continued", function()
 		end
 		helpers.assert_eq(#world.warnings, 2)
 		helpers.assert_eq(last(),
-			"Foreign ledger " .. OTHER .. " not imported: its device.json does not identify the folder.")
+			"Ledger of device " .. OTHER .. " not imported: its device.json does not identify the folder.")
 		world.disk.put(path, World.descriptor(OTHER, { os = '"beos"' }))
 		world.step()
-		helpers.assert_eq(last(), "Foreign ledger " .. OTHER .. " not imported: its device.json names no known OS.")
+		helpers.assert_eq(last(), "Ledger of device " .. OTHER .. " not imported: its device.json names no known OS.")
 		helpers.assert_eq(world.value("SELECT count(*) FROM events_system;"), "0")
 	end)
 
@@ -157,14 +157,14 @@ helpers.describe("Rebuilding a caught-up device", function()
 			helpers.assert_eq(#rebuilt, 0)
 			helpers.assert_eq(world.value(PENDING), "1")
 			helpers.assert_eq(table.concat(world.warnings, "|"),
-				"Foreign ledger " .. OTHER .. " not imported: its aggregates cannot be rebuilt " .. case[2] .. ".")
+				"Ledger of device " .. OTHER .. " not imported: its aggregates cannot be rebuilt " .. case[2] .. ".")
 		end
 	end)
 
 	it("tries again after the store refused the rebuilt statistics, and can say so anew later", function()
 		local world = World.new()
 		device(world, OTHER)
-		local refusal = "Foreign ledger " .. OTHER .. " not imported: the store refused its rebuilt aggregates."
+		local refusal = "Ledger of device " .. OTHER .. " not imported: the store refused its rebuilt aggregates."
 		world.fail.exec = "SELECT 1;"
 		local _, rebuilt = world.step()
 		helpers.assert_eq(#rebuilt, 0)

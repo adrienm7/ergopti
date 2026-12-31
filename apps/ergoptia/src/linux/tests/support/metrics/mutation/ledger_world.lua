@@ -151,10 +151,12 @@ end
 --- Loads the exporter over a new world.
 --- @param body function (world, exporter, log_lines)
 function M.with(body)
+	local render = require("metrics.engine.queries").render
 	Isolated.with("metrics.engine.ledger", {
 		["metrics.engine.queries"] = {
 			params = function() return { "device_id", "id" } end,
 			render = function(name, format, row)
+				if name == "ledger.count_row" then return render(name, format, row) end
 				assert(name == "meta.set" and format == "cli_json", "only meta keys are written")
 				return "SET " .. row.key .. "=" .. row.value .. ";"
 			end,

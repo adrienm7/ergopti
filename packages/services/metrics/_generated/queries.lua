@@ -738,6 +738,31 @@ local QUERIES = {
 			},
 		},
 	},
+	["ledger.count_row"] = {
+		params = { "table", "id", "ts" },
+		slots = { { "id", "i", false }, { "ts", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"SELECT count(*) FROM ",
+				{ param = "table" },
+				" WHERE id=",
+				{ slot = "id", kind = "i", nullable = false },
+				" AND ts=",
+				{ slot = "ts", kind = "s", nullable = false },
+				";",
+			},
+			cli_json = {
+				"SELECT count(*) FROM ",
+				{ param = "table" },
+				" WHERE id=",
+				{ slot = "id", kind = "i", nullable = false },
+				" AND ts=",
+				{ slot = "ts", kind = "s", nullable = false },
+				";",
+			},
+		},
+	},
 	["ledger.row"] = {
 		params = { "table", "columns", "literals" },
 		slots = {  },
