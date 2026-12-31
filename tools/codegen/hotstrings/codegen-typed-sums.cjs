@@ -24,6 +24,7 @@
 
 const fs = require('fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { drawer } = require('../../lib/hotstrings/seeded-draws.cjs');
 
 const OUT_PATH = repoPaths.abs(
 	'packages',
@@ -44,17 +45,6 @@ const LONGEST = 2 * DIGITS;
 const LARGEST = 10n ** 30n;
 // What is typed around a sign: nothing, a space, a no-break or a thin one.
 const SPACES = ['', '', ' ', ' ', '\u00a0', '\u202f'];
-
-/** A generator of 32-bit draws (mulberry32): the same sums on every machine. */
-function drawer(seed) {
-	let state = seed >>> 0;
-	return (below) => {
-		state = (state + 0x6d2b79f5) >>> 0;
-		let mixed = Math.imul(state ^ (state >>> 15), state | 1);
-		mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-		return ((mixed ^ (mixed >>> 14)) >>> 0) % below;
-	};
-}
 
 const size = (value) => (value < 0n ? -value : value);
 const divisor = (a, b) => (b === 0n ? a : divisor(b, a % b));
@@ -86,125 +76,151 @@ function nearest(a) {
 	return { top: a.top < 0n ? -whole : whole, bottom: 1n };
 }
 
-/**
- * Draws one sum.
- * @param {function(number): number} draw - A draw below its argument.
- * @param {string} mark - The decimal mark of the numbers.
- * @returns {{ sum: function(number): object, marks: function(): boolean }} The
- *   writer of a sum (its text and value) and whether a mark was written.
- */
-function writer(draw, mark) {
-	let isMarked = false;
-	const gap = () => SPACES[draw(SPACES.length)];
-	const spaced = (sign) => `${gap()}${sign}${gap()}`;
-	const pick = (list) => list[draw(list.length)];
+/** Draws the text and the value of sums; every part is { text, value }, or null past what is drawn. */
+class SumWriter {
+	/**
+	 * @param {function(number): number} draw - A draw below its argument.
+	 * @param {string} mark - The decimal mark of the numbers.
+	 */
+	constructor(draw, mark) {
+		this.draw = draw;
+		this.mark = mark;
+		this.isMarked = false;
+	}
 
-	function number() {
-		const whole = BigInt(draw(pick([10, 100, 100000])));
-		if (draw(3) > 0) return { text: String(whole), value: { top: whole, bottom: 1n } };
-		isMarked = true;
-		const places = 1 + draw(3);
+	gap() {
+		return SPACES[this.draw(SPACES.length)];
+	}
+
+	spaced(sign) {
+		return `${this.gap()}${sign}${this.gap()}`;
+	}
+
+	pick(list) {
+		return list[this.draw(list.length)];
+	}
+
+	number() {
+		const whole = BigInt(this.draw(this.pick([10, 100, 100000])));
+		if (this.draw(3) > 0) return { text: String(whole), value: { top: whole, bottom: 1n } };
+		this.isMarked = true;
+		const places = 1 + this.draw(3);
 		const scale = 10n ** BigInt(places);
-		const part = BigInt(draw(Number(scale)));
-		const text = `${whole}${mark}${String(part).padStart(places, '0')}`;
+		const part = BigInt(this.draw(Number(scale)));
+		const text = `${whole}${this.mark}${String(part).padStart(places, '0')}`;
 		return { text, value: fraction(whole * scale + part, scale) };
 	}
 
-	/** A value that a sign may touch: a number, parentheses, a call, a factorial. */
-	function one(depth) {
-		const kind = depth >= DEEPEST ? 0 : draw(12);
-		if (kind < 6) return number();
-		if (kind < 8) {
-			const inner = terms(depth + 1);
-			return inner && { text: `(${gap()}${inner.text}${gap()})`, value: inner.value };
-		}
-		if (kind === 8) {
-			const n = draw(10);
-			let value = 1n;
-			for (let i = 2n; i <= BigInt(n); i++) value *= i;
-			return { text: `${n}!`, value: { top: value, bottom: 1n } };
-		}
-		if (kind === 9) {
-			const root = draw(1000);
-			const text = pick([`sqrt(${root * root})`, `√${root * root}`, `RACINE(${root * root})`]);
-			return { text, value: { top: BigInt(root), bottom: 1n } };
-		}
-		const a = terms(depth + 1);
-		if (!a) return null;
-		if (kind === 10) {
-			if (draw(2))
-				return {
-					text: `abs(${a.text})`,
-					value: { top: size(a.value.top), bottom: a.value.bottom }
-				};
-			return { text: `${pick(['round', 'Arrondi'])}(${a.text})`, value: nearest(a.value) };
-		}
-		const b = terms(depth + 1);
-		if (!b) return null;
-		const isLeast = draw(2) === 1;
-		const value = isLess(a.value, b.value) === isLeast ? a.value : b.value;
-		return { text: `${isLeast ? 'min' : 'MAX'}(${a.text}${gap()};${gap()}${b.text})`, value };
+	factorial() {
+		const n = this.draw(10);
+		let value = 1n;
+		for (let i = 2n; i <= BigInt(n); i++) value *= i;
+		return { text: `${n}!`, value: { top: value, bottom: 1n } };
 	}
 
-	function raised(depth) {
-		const base = one(depth);
-		if (!base || draw(5)) return base;
+	root() {
+		const root = this.draw(1000);
+		const text = this.pick([`sqrt(${root * root})`, `√${root * root}`, `RACINE(${root * root})`]);
+		return { text, value: { top: BigInt(root), bottom: 1n } };
+	}
+
+	/** abs or round of a drawn sum. */
+	callOfOne(depth) {
+		const a = this.terms(depth + 1);
+		if (!a) return null;
+		if (this.draw(2)) {
+			const value = { top: size(a.value.top), bottom: a.value.bottom };
+			return { text: `abs(${a.text})`, value };
+		}
+		return { text: `${this.pick(['round', 'Arrondi'])}(${a.text})`, value: nearest(a.value) };
+	}
+
+	/** min or max of two drawn sums. */
+	callOfTwo(depth) {
+		const a = this.terms(depth + 1);
+		const b = a && this.terms(depth + 1);
+		if (!b) return null;
+		const isLeast = this.draw(2) === 1;
+		const value = isLess(a.value, b.value) === isLeast ? a.value : b.value;
+		const text = `${isLeast ? 'min' : 'MAX'}(${a.text}${this.gap()};${this.gap()}${b.text})`;
+		return { text, value };
+	}
+
+	/** A value that a sign may touch: a number, parentheses, a call, a factorial. */
+	one(depth) {
+		const kind = depth >= DEEPEST ? 0 : this.draw(12);
+		if (kind < 6) return this.number();
+		if (kind < 8) {
+			const inner = this.terms(depth + 1);
+			return inner && { text: `(${this.gap()}${inner.text}${this.gap()})`, value: inner.value };
+		}
+		if (kind === 8) return this.factorial();
+		if (kind === 9) return this.root();
+		return kind === 10 ? this.callOfOne(depth) : this.callOfTwo(depth);
+	}
+
+	raised(depth) {
+		const base = this.one(depth);
+		if (!base || this.draw(5)) return base;
 		// A factorial and a root are followed by no superscript: « √9² » reads in two ways.
 		if (/[!√]/.test(base.text[0] + base.text[base.text.length - 1])) return base;
-		const exponent = 1 + draw(5);
+		const exponent = 1 + this.draw(5);
 		if (base.value.top === 0n) return base;
 		const value = raise(base.value, exponent);
-		const text = pick([
-			`${spaced('^')}${exponent}`,
-			`${spaced('**')}${exponent}`,
+		const text = this.pick([
+			`${this.spaced('^')}${exponent}`,
+			`${this.spaced('**')}${exponent}`,
 			'¹²³⁴⁵'[exponent - 1]
 		]);
 		return value && { text: base.text + text, value };
 	}
 
-	function factors(depth) {
-		let left = raised(depth);
+	factors(depth) {
+		let left = this.raised(depth);
 		let isDivided = false;
-		for (let more = draw(3); left && more > 0; more--) {
-			const right = raised(depth);
+		for (let more = this.draw(3); left && more > 0; more--) {
+			const right = this.raised(depth);
 			if (!right) return null;
-			const kind = draw(5);
+			const kind = this.draw(5);
 			let value, sign;
 			if (kind === 0 && !isDivided && right.text.startsWith('(') && /[\d)]$/.test(left.text)) {
 				[value, sign] = [times(left.value, right.value), ''];
 			} else if (kind < 3) {
 				// « xsqrt » would be one word.
 				const signs = /^[a-z]/i.test(right.text) ? ['*', '×'] : ['*', '×', 'x'];
-				[value, sign] = [times(left.value, right.value), spaced(pick(signs))];
+				[value, sign] = [times(left.value, right.value), this.spaced(this.pick(signs))];
 			} else {
 				isDivided = true;
 				// « 12/5/20 » is a date: a drawn quotient keeps its spaces.
-				[value, sign] = [over(left.value, right.value), ` ${pick(['/', '÷', ':'])} `];
+				[value, sign] = [over(left.value, right.value), ` ${this.pick(['/', '÷', ':'])} `];
 			}
 			left = value && { text: left.text + sign + right.text, value };
 		}
 		return left;
 	}
 
-	function terms(depth) {
-		let left = factors(depth);
-		for (let more = draw(3); left && more > 0; more--) {
-			const isPlus = draw(2) === 1;
-			const sign = isPlus ? spaced('+') : ` ${pick(['-', '−', '–'])} `;
-			if (draw(6) === 0) {
-				const part = 1 + draw(99);
-				const change = times(left.value, { top: BigInt(isPlus ? part : -part), bottom: 100n });
-				const value = change && add(left.value, change);
-				left = value && { text: `${left.text}${sign}${part}${gap()}%`, value };
-				continue;
-			}
-			const right = factors(depth);
-			const value = right && add(left.value, isPlus ? right.value : minus(right.value));
+	/** What a percent alone adds to the left: « 80 + 10 % ». */
+	change(left, isPlus) {
+		const part = 1 + this.draw(99);
+		const change = times(left.value, { top: BigInt(isPlus ? part : -part), bottom: 100n });
+		const value = change && add(left.value, change);
+		return value && { text: `${part}${this.gap()}%`, value };
+	}
+
+	terms(depth) {
+		let left = this.factors(depth);
+		for (let more = this.draw(3); left && more > 0; more--) {
+			const isPlus = this.draw(2) === 1;
+			const sign = isPlus ? this.spaced('+') : ` ${this.pick(['-', '−', '–'])} `;
+			const isChange = this.draw(6) === 0;
+			const right = isChange ? this.change(left, isPlus) : this.factors(depth);
+			const value =
+				right &&
+				(isChange ? right.value : add(left.value, isPlus ? right.value : minus(right.value)));
 			left = value && { text: left.text + sign + right.text, value };
 		}
 		return left;
 	}
-	return { sum: terms, marks: () => isMarked };
 }
 
 /**
@@ -239,12 +255,12 @@ function buildCorpus() {
 	const vectors = [];
 	while (vectors.length < COUNT) {
 		const mark = draw(3) === 0 ? '.' : ',';
-		const { sum, marks } = writer(draw, mark);
-		const drawn = sum(0);
+		const writer = new SumWriter(draw, mark);
+		const drawn = writer.terms(0);
 		// A lone number is no sum: every other sign asks for work.
 		if (!drawn || !/[^\d., \u00a0\u202f()]|\d\(|\)\(/.test(drawn.text)) continue;
 		// The language's own mark, when the sum holds none.
-		const isComma = marks() ? mark === ',' : draw(2) === 1;
+		const isComma = writer.isMarked ? mark === ',' : draw(2) === 1;
 		const expected = written(drawn.value, isComma ? ',' : '.');
 		// « 5! = », never « 5!= », which compares.
 		const last = draw(2) || drawn.text.endsWith('!') ? ' ' : '';
@@ -272,6 +288,4 @@ function main() {
 	console.log(`codegen:typed-sums — ${corpus.vectors.length} sums in ${OUT_PATH}`);
 }
 
-if (require.main === module) main();
-
-module.exports = { buildCorpus, OUT_PATH };
+main();

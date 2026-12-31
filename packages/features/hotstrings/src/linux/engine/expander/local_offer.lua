@@ -30,6 +30,26 @@ local function is_bare_tab(detail)
 	return true
 end
 
+--- Types an offer. The line is unknown once the injector refused.
+--- @param ports table As M.new.
+--- @param log string As M.new.
+--- @param what string As M.new.
+--- @param offer table What place.show was given.
+--- @param destination table The text owner captured for it.
+local function type_offer(ports, log, what, offer, destination)
+	local before = offer.before and offer.before()
+	local called, delivery = pcall(ports.inject, offer.erase, offer.text, destination)
+	if called and type(delivery) == "table" and delivery.ok == true then
+		-- The field holds the text: the buffer follows it as after an expansion.
+		ports.engine:apply_expansion({ backspace_count = offer.erase, replacement = offer.text })
+		offer.landed(destination, before)
+		return
+	end
+	ports.engine:reset(false, nil, nil, "gone")
+	Logger.error(log, "%s not typed; the word buffer is reset: %s.", what,
+		tostring(called and type(delivery) == "table" and delivery.error or delivery))
+end
+
 --- One owner's place in the overlay.
 --- @param ports table { overlay = core/ui/ui/tooltip/llm or nil, prediction = the AI
 ---   prediction engine or nil, blocks_text = function() -> boolean, dry_run = boolean,
@@ -79,22 +99,6 @@ function M.new(ports, log, what)
 		return true
 	end
 
-	--- Types an offer. The line is unknown once the injector refused.
-	local function type_offer(offer, destination)
-		local engine = ports.engine
-		local before = offer.before and offer.before()
-		local called, delivery = pcall(ports.inject, offer.erase, offer.text, destination)
-		if called and type(delivery) == "table" and delivery.ok == true then
-			-- The field holds the text: the buffer follows it as after an expansion.
-			engine:apply_expansion({ backspace_count = offer.erase, replacement = offer.text })
-			offer.landed(destination, before)
-			return
-		end
-		engine:reset(false, nil, nil, "gone")
-		Logger.error(log, "%s not typed; the word buffer is reset: %s.", what,
-			tostring(called and type(delivery) == "table" and delivery.error or delivery))
-	end
-
 	--- Types the offer on screen with a bare Tab.
 	--- @param detail table The key press { code, mods }.
 	--- @return boolean consumed True when Tab must not reach the application.
@@ -119,7 +123,7 @@ function M.new(ports, log, what)
 			Logger.info(log, "%s withdrawn: the typing target is unavailable.", what)
 			return false
 		end
-		type_offer(offer, destination)
+		type_offer(ports, log, what, offer, destination)
 		return true
 	end
 

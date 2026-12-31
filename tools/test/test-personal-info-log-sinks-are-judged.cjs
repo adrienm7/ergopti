@@ -238,6 +238,12 @@ const JUDGED = [
 		why: 'prints lengths only: the trigger, the end character and the burst each reach the log through StrLen(), for public and private mappings alike.'
 	},
 	{
+		file: 'hotstrings/engine/expander/typed_sum.ahk',
+		match: 'The result of a sum was taken',
+		verdict: 'not-personal',
+		why: 'prints how many characters the result has, through StrLen(), and never the result.'
+	},
+	{
 		file: 'hotstrings/engine/matcher/inputhook.ahk',
 		match: 'Fire-log drain failed',
 		verdict: 'withheld-by-caller',
