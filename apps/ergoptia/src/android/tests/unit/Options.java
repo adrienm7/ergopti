@@ -74,6 +74,9 @@ public abstract class Options extends Bench {
 	/** Whatever was chosen, the keyboard shows its keys and still writes. */
 	void works(String where) throws Exception {
 		settle(a);
+		// A theme makes Android build the page again. The messages it posts for later (a scroll bar that fades) hold every
+		// page built, as long as the clock stands still: 248 of them filled the memory of a worker.
+		if (a.isDestroyed()) ShadowLooper.idleMainLooper(LATER, java.util.concurrent.TimeUnit.SECONDS);
 		// What a page stores is what a backup brings back.
 		for (Map.Entry<String, ?> x : p.getAll().entrySet())
 			Assert.assertTrue(where + " stores " + x + ", that Known refuses", Known.takes(x.getKey(), x.getValue()));
@@ -201,6 +204,8 @@ public abstract class Options extends Bench {
 		}
 	}
 
+	/** The seconds after which Android has nothing left to do for a page nobody touches. */
+	private static final int LATER = 2;
 	/** A list longer than this is not one row's own. */
 	private static final int SHARED = 20;
 	private final Set<String> actions = new HashSet<>();
