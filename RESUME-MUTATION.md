@@ -1,5 +1,76 @@
 # Resuming the mutation campaign
 
+## State on 31 December, 23:00 (Paris): read this first
+
+Everything finished is on GitHub. A successor reads this section, the end of `conversation.md`, `mutation-brief.md`, then `TODO.md` of `round_mutation` (or `dev` once it has landed). The older text below is history.
+
+**Quota:** the week renews on 5 January 2027, 04:00. Until then the maintainer wants the loop « long measure, then the tests its survivors need, then measure again », with frequent pushes, and no large new work.
+
+**Landing order, by the main orchestrator (contact: `conversation.md`; it alone pushes `dev`):** `batch-5`, then `round_mutation` (`ed5a4ef799`: integration-21 to 24 and `mutation/todo_today` `c02e7af546`).
+
+**Next join, `mutation/integration-25`:** start it from `dev` once `round_mutation` is there, merge each branch below one by one, solve conflicts once, run the whole Windows suite under Wine, push through the hook, announce it in `conversation.md`. What to watch for each one is in the notes below (lines that begin with « 25 », and older ones with « 24 » that did not enter 24).
+
+- Finished: `maintainer_decisions`, `coverage_windows_end`, `repairs_shell`, `repairs_entry_points`, `repairs_todo_leftovers`, `menu_windows_frame_b`, `proof_windows_metrics_ingest`.
+- Usable now, still being measured: `settings-windows-fin`, `settings_windows_replay_a`, `settings_windows_replay_b`, `ai-windows-engine-fin`, `repairs_ai_menu`, `repairs_diagnostics`, `repairs_lua_web_b`, `repairs_windows_network`, `metrics-linux-fin`, `tools-maintainer-mutation-fin`.
+- Windows lots measured again with the repaired tool, pushing for the first time tonight: `proof_windows_hotstrings`, `_hotstrings_b`, `_gestures`, `_keyboard`, `_core`, `_menu`, `_menu_ui`, `_metrics_reader`. Each lot page gives what is open and its resume command; a last commit may hold the verdict store: leave that commit out of the join.
+
+**Child sessions:** tag `ergopti-mutation`, environment `ergopti`. Archive one only when its branch is pushed and reported.
+
+**Waiting for the maintainer (not urgent):** put back the simplification of `remap_runtime_build.py`, which needs the digests of reviewed sources renewed? Without a yes, never renew them.
+
+**After integration-25:** measure again the clipboard sources of `core-macos`, `linux-process`, `menu-windows`, `menu-windows-tray-clipboard`; switch on the gate of moved equivalents (`waiting_patches/`); measure what changed since each lot; Swift waits for a real Mac, 148 Go mutants need one.
+
+### Notes of the orchestrator, as they are
+
+web_tools_end joined. Still to write in the OS pages:
+- Linux: run-linux-updater-{temp,archive}-native, run-linux-managed-http-native, run-linux-nix-native, run-linux-portable-network-native (.cjs), simplified, never run whole here.
+- macOS: macos-layout-bundle-native.cjs.
+- README of lots: outside_lots_web_tools 100 % over 13,762.
+TO START when a container ends: session_01PC2jcpJbRdX6CRGD5BsCGp (manifest_menu 8/8), send it one message.
+Shards 3-7: JqsKfJpXicAJ7H3B, p26VBw3BjaUkNd4Rw, onHXsEEiz1p1GeoUj, pKRnk1gtSmapKLyra, qww21mpbjyW9fPngm (prefix session_01PC2jc...).
+QUEUED: wider pass of ssRi8fPay2qweeUTF (archived): the Linux Lua survivors against the whole linux suite, ~7 h, split in two containers (core-shared + core-text / the others) + `<` -> `<=` sorts with four elements (file_system.lua:1557, scope.lua:125, keyboard_shortcuts.lua:214, bindings.lua:1094, migrate.lua:108) + reason of shortcuts keyboard_shortcuts.lua:83.
+For the final report: Lua/Go equivalents judged again so far: linux+go 2,679 -> 15 fell.
+From repairs_powershell, to repair next (one container, with others): proxy exceptions of Windows' own settings ([::1], a:80, 10.0.0.0/8) refuse the route (Get-ErgoptiStaticRoutes, _SystemProxy_NativeBypassIsUsable) like NO_PROXY did; former name still sent: ErgoptiPlus-Changelog/1.0, -Layouts/1.0, -Diagnostics; unused CURRENT of the staging worker.
+- 24: 8d6dce72d6 (revert) put back dev's remap_runtime_build.py, core_sdk/*, number_row_native_causal.py and their tests/configs of 70c95f7def. To land them again the pins of reviewed sources must be renewed (repin_reviewed_sources.py --write): only with the maintainer's yes. The duplicate guard of number_row_native_causal.py stays.
+- test_ollama_acquisition_corners.ps1: fixed 60 ms wait, red under load.
+- settings-windows 7d1a554525 to join in 24.
+- 24: mutation/maintainer_decisions 19070d94d9 (3 decisions; check test-mutation-layout-editor-systems expectation 'n'; real-machine: layout editor preview under Every OS; stale pins of number_row companion + 7 digests of source-input-review: with the same maintainer yes). field point requalify_cohorts removed.
+- 24: ai-windows-engine-fin a4df130ad2 (finished 100 %, README; real machine list: SSPI/PAC, Outlook, Backspace out of plane, managed Ollama install/uninstall linked folder, curl accents, pause during local search). blind-sources.cjs lacks in check-scans (record).
+- Proof sessions (Windows lots without --prove-kept): rPNyJ2UqaLssgUF7U hotstrings, qtDnHX5Xj6aQiWESi gestures+shortcuts, tAVsuhbtovJmNuCh3 keyboard+process (CREATED, NOT STARTED: limit; send one message after next archive). Left to launch: core-windows-{fs-text,lifecycle,net-logger,ui}, diagnostics-windows-{diag,platform}, menu-windows-{tray-clipboard,ui,engine}, metrics-windows-{display,reader,ingest}.
+- Tell them when integration-23 is on origin.
+- tAV started (msg sent). Core proof launched too. repairs_updater final 610b6281f4 for 24 (page repairs-updater.md in README; TODO: _Updater_ReportSwapAttempts refused deletion, test_clipboard_native_open_owner unstable; TODO_v3 --rejudge-doubtful windows lane; real machine Windows 4 points; five configs widen).
+- 24: lua_equivalents_macos_c 814e1948cd (final). proof_windows_menu launched. Diagnostics proof left (repairs_diagnostics holds them).
+- 24: lua_equivalents_linux_menu 32c9b297ae (final, archived; 1 slot free)
+- manifest_menu parts 3-8 done (4 survivors with owner qbkau); parts 1-2 owner's. proof_windows_hotstrings_b launched (template + expander). macos_d (poWy) pushes its last branch without 23.
+- 24: lua_equivalents_macos_d a057fccd00 (final, archived; repairs the 60 ms ps1 wait). metrics ingest+display launched on proof_windows_metrics_ingest.
+- 31 Dec 16:50 maintainer: ~10 % weekly quota left until 5 Jan 04:00: containers COMPUTE, only small tests/repairs. Sessions told (brief's last section). TODO of dev must always stay up to date: branch mutation/todo_today 56f9f22d90 (block « State on 31 December »); put the same block in 24's TODO and update at each step.
+- As reports of STOP sessions arrive: verify SHA, archive, no new code containers. diagnostics-windows proof still to launch (compute).
+- 24: repairs_diagnostics 01878d46f1 (then its proof run of all diagnostics-windows). TODO: macOS/Linux refuse rebuild of a partition for one damaged typing row (tests pin); Windows text delay stops the read. Real Windows: "skip" while an input probe opens; forced crash report.
+- integration-23 aa45bee06d + todo_today 56f9f22d90 on GitHub, announced.
+- 24: coverage_windows_end e94e620d57 (99.92 %, 128 left; floor 128; field: Windows metrics prefetch with linked data folder, new metrics identity at first start). Not fixed: key-combination-cohorts-run « a run past its time is killed » flaky under load (check removed by maintainer_decisions?); emoji_catalogue.js never judged. Archived.
+- 24: repairs_ai_menu 54fc5be9ec (goes on measuring its 5 files; left.md in coordination replay/repairs_ai_menu with real-machine trials)
+- 24: tools-maintainer-mutation-fin 1ed97fccd9 (goes on: tools-codegen/tools-lib 34 sources, nine new files)
+- 24: repairs_shell 3c549be12c (final, archived; left.md on coordination with 3 machine lists; TODO: RemapLeaseGuardian.swift 0700 on ~/Library/LaunchAgents macOS 11/12)
+- 24: lua_equivalents_whole_suite 743614df2a (final, archived; 2,670 Linux entries, 5 fell in all; migrate.lua:108 already in macos_d)
+- 24: repairs_entry_points b75eacaf5e (final, archived; TODO: 10 mutants of Ergoptia.ahk not judged + 7 dead entries of hotstrings-linux-daemon.mutation.json; conflict expected on lot page with doubtful_kills_macos; removes TODO item « Linux without its tap-hold engine »; real-machine lists on page)
+- 24: repairs_lua_web_b d9057bbd93 (goes on measuring; at the join take ITS runner.ahk + measure again, 2 tests of test_workflow_failed_start.ahk pin the old fault; left.md on coordination)
+- 24: equivalents_moved_places 7c7b533a16 (final, archived; TODO: 19 moved Windows numbers, 7 to read, 19 naming nothing/twice, then switch the gate on: waiting_patches/equivalents_moved_places_gate.patch; left.md)
+- 24: ai-windows-engine-fin 4757d4cf4a (goes on measuring lines since a4df130ad2; TODO: « .Get(Name,0) is Integer » then [Name] in layout_rows_policy, program_providers, quit_admission, http_client, source_emulation, source_store; Stop with custom Ollama port left on purpose)
+- 24: lua_equivalents_linux_platform 8f40f9a4ab (final, archived; 1,338 judged, 24 fell)
+- 24: repairs_todo_leftovers ca405c183b (final, archived; ticks on its page docs/plans/mutation-lots/repairs_todo_leftovers.md; DUPLICATE with repairs_entry_points fd69aa5a58: « Linux without its tap-hold engine » done twice, choose one at the join; TODO: KLWV_Close/Hide without Critical, json_extract without json_valid in reader/db.ahk; test_encryptor_gaps + clipboard_clear_receipt never red again)
+- 24 (/home/runner/i24, on 23, WITHOUT dev): joined repairs_updater, lua_equivalents_{macos_c,macos_d,linux_menu,linux_platform,whole_suite}, equivalents_moved_places. Being recorded + pushed (push24.sh/.log), 31 Dec 19:35.
+- For 25, conflicts heavy, do ONCE after dev holds 21+22(+23): maintainer_decisions, coverage_windows_end, settings-windows-fin, repairs_diagnostics, repairs_ai_menu (6 in ai-macos-menu config), repairs_shell, repairs_entry_points, repairs_todo_leftovers, repairs_lua_web_b, ai-windows-engine-fin, tools-maintainer-mutation-fin, repairs_windows_network, proof_windows_*, menu_windows_frame_b. Helpers m24.sh, theirs.py.
+- startup_smoke_boot: after push24 of da8f4e9ff3, measure its mutants (entry-points.mutation.json --file); 25 = heavy joins after dev holds 23. todo_today c02e7af546.
+- 25: proof_windows_metrics_ingest 3846d35ad8 (100 % of 781; then measures display.ahk + tray_menu_style on leftovers)
+- 25: menu_windows_frame_b 14d2c06aed (final, archived, 100 %: manifest_menu 6067 + 10 engine files 3138 + tray adapter 423; known survivors 0 now -> TODO; Real Windows: start then AI/Shortcuts/Layout menus, click each of two rows with one caption; TODO_v3: MenuCapability_Register + 5 test-only functions)
+- main (21:01): 23+24+todo_today c02e7af546 joined in round_mutation; lands after batch-5 (~21:50). startup_smoke_boot on 24: 155/164, 8 survivors are the ports, killed by repairs_entry_points tests (in 25); my changed lines all killed.
+- TODO next version: manifest_menu survivors done; measure again core-macos, linux-process, menu-windows, menu-windows-tray-clipboard for the clipboard (tests not selected since they moved; repaired by round_mutation). lua-lane read-last-output fault repaired by unstable-tests-causes: figure of effect on Lua scores to come.
+- 25: repairs_windows_network 78692f42d5 (goes on measuring points 4-5). Real Windows: proxy with exceptions [::1];a:80;10.0.0.0/8;<x>. TODO: prepare-linux-managed-http-snapshot.py unnamed bound; maintainer (minor): run_native.py former name kept on purpose, « -Layouts/1.0 » « -Changelog/1.0 » version that never existed.
+
+
+## Older text, 27 December
+
+
 Written 27 December, 13:10 (Paris) from what is on GitHub; dev is `5c80b01759`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
