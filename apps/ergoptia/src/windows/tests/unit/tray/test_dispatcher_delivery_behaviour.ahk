@@ -44,7 +44,10 @@ _DPD_Boom(*) {
 	throw Error("command failed")
 }
 
-; One registered id on private dispatcher tables; no timer and no native row.
+; One registered id on private dispatcher tables; no timer and no native row. A tray
+; rebuild another test asked for comes due at any line: it emptied these tables, or
+; dropped the row of no live menu, and the click then ran nothing. It leaves them alone
+; here, and no other test's write keeps a command waiting.
 _DPD_Isolated(Scenario) {
 	global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatchTokens, _MenuDispatchCheckedFns
 	global _MenuDispatchClickSequences, _MenuDispatchBypassedClicks, _DPD_Runs, _DPD_Checked
@@ -54,8 +57,13 @@ _DPD_Isolated(Scenario) {
 	_MenuDispatchTokens := Map(40200, 11), _MenuDispatchCheckedFns := Map()
 	_MenuDispatchClickSequences := Map(), _MenuDispatchBypassedClicks := Map()
 	_DPD_Runs := [], _DPD_Checked := false
+	Others := [MenuDispatcher_Reset, MenuDispatcher_BeginReplacement, MenuDispatcher_PruneMenu, MenuCommandConfigBusy]
+	for Fn in Others
+		Fn.DefineProp("Call", { Call: (*) => false })
 	try Scenario.Call()
 	finally {
+		for Fn in Others
+			Fn.DeleteProp("Call")
 		_MenuDispatchCallbacks := Saved[1], _MenuDispatchLastFire := Saved[2]
 		_MenuDispatchTokens := Saved[3], _MenuDispatchCheckedFns := Saved[4]
 		_MenuDispatchClickSequences := Saved[5], _MenuDispatchBypassedClicks := Saved[6]
