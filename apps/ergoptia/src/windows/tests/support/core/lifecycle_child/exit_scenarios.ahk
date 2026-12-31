@@ -69,7 +69,7 @@ LCW_FailedTeardown() {
 	for Name in ["GameKeys_ReleaseAll", "ExitKeyRelease", "UninstallCommit", "StopActivitySimulation", "ClipboardHistory_Stop", "KL_Stop", "MF_StopFocusRefresh", "SFD_Stop",
 			"AltGrFamilyStopFollowing", "LayoutRegistryWatch_Stop", "KeyboardHookGuard_Stop", "MenuPopulation_Shutdown", "GestureSystemUnwatchMenu",
 			"TrayMenuFont_Uninstall", "TrayMenuStyle_Shutdown", "Updater_ShutdownTrayNotifyHandler", "UiStyle_StopWatchingSystemAccessibility",
-			"WebView_StopWatchingAppearance", "UIASW_ShutdownHandlers", "WPMWidget_ShutdownHandlers", "MenuStartupCommands_Shutdown", "DriverControl_Stop",
+			"WebView_StopWatchingAppearance", "UIASW_ShutdownHandlers", "WPMWidget_ShutdownHandlers", "WidgetDesk_Shutdown", "MenuStartupCommands_Shutdown", "DriverControl_Stop",
 			"FieldRun_Stop", "HealthCheck_StopWindowControl", "WebView_StopBrowserWarmup", "WPMTrayReadout_Shutdown", "RawTouchpadStop",
 			"MenuDispatcher_Shutdown", "Gui_DestroyAll", "KL_BeginShutdown", "ExitKeysLetThrough", "ScreenBrightnessCancel", "GestureScreenshotCancelAll",
 			"HotstringPrefixWatcherStop", "HotstringPrefixWatcherOnShutdown", "UIASW_Stop",

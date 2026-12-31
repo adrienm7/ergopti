@@ -28,7 +28,7 @@ _LCXT_Teardown(Captures, WithArguments) {
 		. "AltGrFamilyStopFollowing | LayoutRegistryWatch_Stop | KeyboardHookGuard_Stop | TooltipReleaseRenderResources | MenuPopulation_Shutdown | "
 		. "GestureSystemUnwatchMenu | TrayMenuFont_Uninstall | TrayMenuStyle_Shutdown | Updater_ShutdownTrayNotifyHandler | "
 		. "UiStyle_StopWatchingSystemAccessibility | WebView_StopWatchingAppearance | UIASW_ShutdownHandlers | WPMWidget_ShutdownHandlers | "
-		. "MenuStartupCommands_Shutdown | HookDispatcher.Stop | KLWV_CloseAll | DriverControl_Stop | HealthCheck_StopWindowControl | _HC_Close | "
+		. "WidgetDesk_Shutdown | MenuStartupCommands_Shutdown | HookDispatcher.Stop | KLWV_CloseAll | DriverControl_Stop | HealthCheck_StopWindowControl | _HC_Close | "
 		. "WebView_StopBrowserWarmup | OllamaWV_Close | WPMTrayReadout_Shutdown | RawTouchpadStop | _Updater_AbortStagingOnExit | _GestureUnhook"
 }
 
@@ -97,6 +97,7 @@ _LCXT_FailedTeardown() {
 			["WebView_StopWatchingAppearance", "ppearance", 0],
 			["UIASW_ShutdownHandlers", "UIA", 0],
 			["WPMWidget_ShutdownHandlers", "WPM widget", 0],
+			["WidgetDesk_Shutdown", "esktop widgets", 0],
 			["MenuStartupCommands_Shutdown", "tartup menu", 0],
 			["DriverControl_Stop", "reload control", 0],
 			["FieldRun_Stop", "field run", 0],

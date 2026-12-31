@@ -273,6 +273,9 @@ UIASW_ShutdownHandlers(*) {
 WPMWidget_ShutdownHandlers(*) {
 	return true
 }
+WidgetDesk_Shutdown(*) {
+	return true
+}
 _LifecycleApplyQuitLayout(*) {
 	return _EOF_Count("quit-layout")
 }

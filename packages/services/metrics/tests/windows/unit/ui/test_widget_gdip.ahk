@@ -340,27 +340,27 @@ Test("Widget GDI+: a frame owns each handle it is given (widget-gdip-frame)", _K
 _KLGD_FrameRelease() {
 	Full() {
 		Receipt := _WPMGdipNewFrameReceipt()
-		for Kind in ["graphics", "path", "brush", "pen"]
+		for Kind in ["graphics", "path", "brush", "pen", "font", "format"]
 			_WPMGdipFrameOwn(Receipt, Kind, A_Index)
 		return Receipt
 	}
 	Native := NativeRecorder(), Receipt := Full()
 	AssertEqual(true, _WPMGdipFrameRelease(Receipt, Native))
-	AssertEqual("DeletePen 4`nDeleteBrush 3`nDeletePath 2`nDeleteGraphics 1", Native.Take())
+	AssertEqual("DeleteFormat 6`nDeleteFont 5`nDeletePen 4`nDeleteBrush 3`nDeletePath 2`nDeleteGraphics 1", Native.Take())
 	AssertEqual(0, Receipt["resources"].Length)
-	for Refused in ["DeletePen", "DeleteBrush", "DeletePath", "DeleteGraphics"] {
+	for Refused in ["DeleteFormat", "DeleteFont", "DeletePen", "DeleteBrush", "DeletePath", "DeleteGraphics"] {
 		Receipt := Full()
 		AssertEqual(false, _WPMGdipFrameRelease(Receipt, NativeRecorder(Refused)))
-		AssertEqual(5 - A_Index, Receipt["resources"].Length, Refused)
+		AssertEqual(7 - A_Index, Receipt["resources"].Length, Refused)
 	}
 	for None in [0, Map(), Map("resources", 1)]
 		AssertEqual(true, _WPMGdipFrameRelease(None, Native))
 	Receipt := _WPMGdipNewFrameReceipt()
-	_WPMGdipFrameOwn(Receipt, "font", 9)
+	_WPMGdipFrameOwn(Receipt, "region", 9)
 	AssertEqual(false, _WPMGdipFrameRelease(Receipt, Native), "a kind nobody releases is not taken for released")
 	Receipt := Full()
 	AssertEqual(false, _WPMGdipFrameRelease(Receipt, {DeletePen: _KLGD_Throw}))
-	AssertEqual(4, Receipt["resources"].Length)
+	AssertEqual(6, Receipt["resources"].Length)
 }
 Test("Widget GDI+: a frame gives its handles back in reverse, or keeps them (widget-gdip-frame)", _KLGD_FrameRelease)
 

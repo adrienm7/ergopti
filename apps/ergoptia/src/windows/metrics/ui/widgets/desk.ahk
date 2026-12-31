@@ -24,7 +24,7 @@ class WidgetDesk {
 	static Desk := 0
 	; Whether a widget shows the speed as it is typed: the speed is then counted.
 	static IsLive := false
-	static Period := 0
+	static PaceMs := 0
 	static IsRaised := false
 }
 
@@ -118,10 +118,10 @@ WidgetDesk_Pace() {
 	Desk := WidgetDesk.Desk
 	WidgetDesk.IsLive := Desk && Desk.IsLive()
 	Period := !Desk || !Desk.IsNeeded() ? 0 : TimingsGet("ui", WidgetDesk.IsLive ? "widgets_live_ms" : "widgets_watch_ms")
-	if Period == WidgetDesk.Period
+	if Period == WidgetDesk.PaceMs
 		return
-	WidgetDesk.Period := Period
-	SetTimer(_WidgetDesk_Turn, Period)
+	WidgetDesk.PaceMs := Period
+	TimerSetCallback(_WidgetDesk_Turn, Period)
 }
 
 ; One turn. A failure here is said and costs the turn, nothing else.
@@ -130,7 +130,7 @@ _WidgetDesk_Turn() {
 		return
 	try {
 		WidgetDesk.Desk.Tick()
-		IsRaised := GESTURE_SYS_DESKTOP_CLASSES.Has(_WidgetDesk_FrontClass())
+		IsRaised := _WidgetDesk_IsDesktopInFront()
 		if IsRaised != WidgetDesk.IsRaised {
 			WidgetDesk.IsRaised := IsRaised
 			WidgetSurface_Raise(IsRaised)
@@ -140,11 +140,10 @@ _WidgetDesk_Turn() {
 	WidgetDesk_Pace()
 }
 
-; The class of the window that has the focus, "" while none has.
-_WidgetDesk_FrontClass() {
-	try return WinGetClass("A")
-	catch TargetError
-		return ""
+; Whether the desktop itself has the focus: « Show the desktop » put the windows away.
+_WidgetDesk_IsDesktopInFront() {
+	Active := SystemControl.ActiveWindow()
+	return IsObject(Active) && GESTURE_SYS_DESKTOP_CLASSES.Has(Active.Class)
 }
 
 ; Puts the widgets back where they were; starts nothing when there is none.
@@ -176,6 +175,6 @@ WidgetDesk_Toggle() {
 
 ; Closes every widget: the driver stops.
 WidgetDesk_Shutdown() {
-	SetTimer(_WidgetDesk_Turn, 0)
+	TimerSetCallback(_WidgetDesk_Turn, 0)
 	WidgetSurface_CloseAll()
 }

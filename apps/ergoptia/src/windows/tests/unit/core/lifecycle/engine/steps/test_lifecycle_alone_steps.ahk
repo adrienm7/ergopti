@@ -21,7 +21,7 @@ class LifecycleAlonePiece {
 	static Allowed := " _Updater_SignalFinalExitForIntent _Updater_TransferExitIntentAfterShutdownGates _Updater_CompleteRecoveryHandoffOnExit"
 	static Hooks := " KL_Stop UIASW_Stop(canceled) MF_StopFocusRefresh SFD_Stop AltGrFamilyStopFollowing LayoutRegistryWatch_Stop KeyboardHookGuard_Stop KeyboardHookGuard_AnswerUntilQuiet LLM_NavEventOwner_Stop(0,1)"
 	static Watches := " TooltipReleaseRenderResources MenuPopulation_Shutdown GestureSystemUnwatchMenu TrayMenuFont_Uninstall TrayMenuStyle_Shutdown Updater_ShutdownTrayNotifyHandler UiStyle_StopWatchingSystemAccessibility"
-	static Handlers := " WebView_StopWatchingAppearance UIASW_ShutdownHandlers WPMWidget_ShutdownHandlers MenuStartupCommands_Shutdown CrashReportWorker_StopAll HookDispatcher.Stop KLWV_CloseAll DriverControl_Stop"
+	static Handlers := " WebView_StopWatchingAppearance UIASW_ShutdownHandlers WPMWidget_ShutdownHandlers WidgetDesk_Shutdown MenuStartupCommands_Shutdown CrashReportWorker_StopAll HookDispatcher.Stop KLWV_CloseAll DriverControl_Stop"
 	static Pages := " HealthCheck_StopWindowControl _HC_Close WebView_StopBrowserWarmup OllamaWV_Close WPMTrayReadout_Shutdown RawTouchpadStop _Updater_AbortStagingOnExit"
 	static Asked := "an ExitApp that named no requester; last hotkey ''  ms ago, active app 'app.exe'.>"
 	static Reload := " ReloadHandover_Offer(lease) ReloadHandover_OfferEnv ReloadHandover_LaunchWith(env,,fn) ReloadTimingLaunchStamped(fn)"

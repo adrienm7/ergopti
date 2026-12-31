@@ -97,6 +97,7 @@ _FTI_Inventory() {
 		"_LoggerFlush",                 "500",   ; batched log write
 		"_UIA_SelectionPollTimer",      "500",   ; cross-process COM round-trip
 		"WPMWidget_Tick",               "200",   ; only armed while the WPM widget is visible; timings [ui] wpm_widget_update_ms, the macOS rate
+		"_WidgetDesk_Turn",             "?",     ; only armed while a desktop widget exists; timings [ui] widgets_live_ms for the live speed, widgets_watch_ms otherwise
 		"BoundFn",                      "?",     ; generic scheduler adapter, period is the caller's
 		"LoggerTimerFn",                "?",     ; the logger's one native arming line, period is the caller's: every _LoggerArmTimer call is a site of its own
 		"_SuspendStateWatchdog",        "500",   ; lifecycle transitions and one-shot boot restore
