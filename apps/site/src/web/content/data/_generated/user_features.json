@@ -2452,7 +2452,8 @@
 						"fr": "Intensité"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2462,7 +2463,8 @@
 						"fr": "Durée"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2472,7 +2474,8 @@
 						"fr": "Différente selon la touche"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2482,7 +2485,8 @@
 						"fr": "Sons"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2492,7 +2496,8 @@
 						"fr": "Volume"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2512,7 +2517,8 @@
 						"fr": "Hauteur"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2522,7 +2528,8 @@
 						"fr": "Variation d’une frappe à l’autre"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2543,6 +2550,46 @@
 					},
 					"systems": [
 						"android"
+					]
+				},
+				{
+					"id": "vibrate_events",
+					"name": {
+						"en": "Vibrations chosen by event",
+						"fr": "Vibrations choisies par événement"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "sound_events",
+					"name": {
+						"en": "Sounds chosen by event",
+						"fr": "Sons choisis par événement"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "sound_favorites",
+					"name": {
+						"en": "Favorite sounds",
+						"fr": "Sons favoris"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "vibration_patterns",
+					"name": {
+						"en": "My vibrations",
+						"fr": "Mes vibrations"
+					},
+					"systems": [
+						"ios"
 					]
 				}
 			],

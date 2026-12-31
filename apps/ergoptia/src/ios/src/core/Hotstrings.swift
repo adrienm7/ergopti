@@ -26,6 +26,8 @@ public final class Hotstrings {
 		let priority: Int
 		let lower: String
 		let rank: Int
+
+		var isOwn: Bool { priority == Hotstrings.ownPriority }
 	}
 
 	/// What replaces the text before the cursor.
@@ -35,6 +37,12 @@ public final class Hotstrings {
 		public let insert: String
 		/// What Backspace gives back just after.
 		public let restore: String
+		/// Whether the user made the hotstring.
+		public let isOwn: Bool
+
+		init(remove: Int, insert: String, restore: String, isOwn: Bool = false) {
+			(self.remove, self.insert, self.restore, self.isOwn) = (remove, insert, restore, isOwn)
+		}
 	}
 
 	private struct Hit {
@@ -229,13 +237,13 @@ public final class Hotstrings {
 			let echo = key == Hotstrings.magic ? "" : space + key
 			let edit = Edit(
 				remove: ended.typed.utf16.count + space.utf16.count, insert: ended.output + echo,
-				restore: Hotstrings.bare(ended.typed) + echo
+				restore: Hotstrings.bare(ended.typed) + echo, isOwn: ended.entry.isOwn
 			)
 			return chained(before, edit, ended, echo: echo, end: space + key)
 		}
 		guard let now, !now.output.isSame(as: now.typed) else { return nil }
 		let edit = Edit(
-			remove: now.typed.utf16.count - key.utf16.count, insert: now.output, restore: Hotstrings.bare(now.typed)
+			remove: now.typed.utf16.count - key.utf16.count, insert: now.output, restore: Hotstrings.bare(now.typed), isOwn: now.entry.isOwn
 		)
 		return chained(before, edit, now, echo: "", end: "")
 	}
@@ -262,7 +270,7 @@ public final class Hotstrings {
 		if used.count == 1 { return edit }
 		return Edit(
 			remove: before.utf16.count - start, insert: String(decoding: text.utf16.dropFirst(start), as: UTF16.self) + echo,
-			restore: String(decoding: before.utf16.prefix(kept).dropFirst(start), as: UTF16.self) + edit.restore
+			restore: String(decoding: before.utf16.prefix(kept).dropFirst(start), as: UTF16.self) + edit.restore, isOwn: first.entry.isOwn
 		)
 	}
 

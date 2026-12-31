@@ -262,7 +262,7 @@ Each key, correction or hotstring can have its own vibration and its own sound. 
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Vibration · Sound of the keys · Strength · Intensity · Length · Different for each kind of key · Sounds · Volume · Follow the touch setting of the phone · Pitch · Variation from one stroke to the next · Follow the setting of the touch sounds · Silent during a call
+Settings: Vibration · Sound of the keys · Strength · Intensity · Length · Different for each kind of key · Sounds · Volume · Follow the touch setting of the phone · Pitch · Variation from one stroke to the next · Follow the setting of the touch sounds · Silent during a call · Vibrations chosen by event · Sounds chosen by event · Favorite sounds · My vibrations
 
 ## Write faster
 

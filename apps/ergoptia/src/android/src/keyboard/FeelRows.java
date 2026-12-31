@@ -32,15 +32,15 @@ final class FeelRows {
 	static final int SAVE = 50, // system-api: what Android hands back with the answer of a screen
 		OPEN = 51,
 		SOUND = 52;
-	private static final int GAP = 10,
+	static final int SIDE = 20,
+		GAP = 10,
 		BETWEEN = 6,
 		ROUND = 12,
 		PAD = 96,
-		SIDE = 20,
 		LONG_SIDE = 88,
 		HIGH = 28,
 		LEAST = 2;
-	private static final float SIZE = 14.5f;
+	static final float SIZE = 14.5f;
 	/** How long after the last touch a rhythm is over, in milliseconds. */
 	private static final long OVER = 2 * Shared.Feedback.LIMITS_MOST_PAUSE;
 

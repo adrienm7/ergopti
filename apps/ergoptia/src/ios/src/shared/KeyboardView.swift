@@ -20,7 +20,8 @@ protocol KeyboardViewDelegate: AnyObject {
 	/// Shift was held. Answers whether that did something, for which Shift then does nothing more.
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool
 	/// A key went down or opened something: the finger may hear and feel it.
-	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch)
+	/// Something happened that may be felt and heard, on this key if any.
+	func keyboardViewFeels(_ view: KeyboardView, _ happening: Happening, on key: Key?)
 	/// A gesture asks for an action.
 	func keyboardView(_ view: KeyboardView, acts action: String)
 	/// Fingers did something on a big key; a long press opened a layer for it.
@@ -37,7 +38,7 @@ extension KeyboardViewDelegate {
 	func keyboardView(_ view: KeyboardView, erasesWords count: Int?) {}
 	func keyboardView(_ view: KeyboardView, picked sign: String) {}
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool { false }
-	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {}
+	func keyboardViewFeels(_ view: KeyboardView, _ happening: Happening, on key: Key?) {}
 	func keyboardView(_ view: KeyboardView, acts action: String) {}
 	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {}
 	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key]) {}
@@ -707,7 +708,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			let point = touch.location(in: self)
 			guard let key = key(at: point) else { continue }
 			if model.big != nil, fingers.land(touch, key, point) {
-				delegate?.keyboardViewFeels(self, .key)
+				delegate?.keyboardViewFeels(self, model.happening(key), on: key)
 				continue
 			}
 			if join(touch, key, point) { continue }
@@ -717,7 +718,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			if key.kind == .character, model.canDraw { presses[touch]?.trace = [point] }
 			order.append(touch)
 			redraw(presses[touch])
-			delegate?.keyboardViewFeels(self, .key)
+			delegate?.keyboardViewFeels(self, model.happening(key), on: key)
 			if KeyboardView.repeating.contains(key.kind) {
 				if key.kind == .back { model.landOnBack() }
 				write(touch)
@@ -773,7 +774,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		presses[touch] = Press(key: key, start: point)
 		order.append(touch)
 		redraw(presses[touch])
-		delegate?.keyboardViewFeels(self, .key)
+		delegate?.keyboardViewFeels(self, model.happening(key), on: key)
 		return true
 	}
 
@@ -793,7 +794,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	@discardableResult
 	private func act(_ move: Move, _ fingers: Int) -> Bool {
 		guard let action = model.action(move, fingers: fingers) else { return false }
-		delegate?.keyboardViewFeels(self, .opened)
+		delegate?.keyboardViewFeels(self, .gestureDone, on: nil)
 		delegate?.keyboardView(self, acts: action)
 		return true
 	}
@@ -809,8 +810,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard let press = presses[touch] else { return }
 		let kind = model.shown(press.key)
 		if model.eraser.takesWord(kind, after: press.repeats) {
+			delegate?.keyboardViewFeels(self, .wordStep, on: nil)
 			delegate?.keyboardView(self, pressed: Key(kind: .word), on: nil, touch: nil)
 		} else {
+			if kind == .back { delegate?.keyboardViewFeels(self, .backHeld, on: press.key) }
 			write(touch)
 		}
 		presses[touch]?.repeats += 1
@@ -826,13 +829,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		presses[touch]?.signs = signs
 		presses[touch]?.chosen = 1
 		presses[touch]?.trace = nil
-		delegate?.keyboardViewFeels(self, .opened)
+		delegate?.keyboardViewFeels(self, .holdOpened, on: nil)
 		redraw(presses[touch])
 	}
 
 	private func holdShift(_ touch: UITouch) {
 		guard presses[touch] != nil, delegate?.keyboardViewHeldShift(self) == true else { return }
-		delegate?.keyboardViewFeels(self, .opened)
+		delegate?.keyboardViewFeels(self, .holdOpened, on: nil)
 		presses[touch]?.isSpent = true
 	}
 
@@ -889,6 +892,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard steps != press.movedCursor else { return }
 		delegate?.keyboardView(self, movesCursorBy: steps - press.movedCursor)
 		presses[touch]?.movedCursor = steps
+		delegate?.keyboardViewFeels(self, .cursorMoved, on: nil)
 		presses[touch]?.isSpent = true
 	}
 
@@ -899,7 +903,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		timers.removeValue(forKey: touch)?.invalidate()
 		presses[touch]?.erasedWords = words
 		delegate?.keyboardView(self, erasesWords: words)
-		delegate?.keyboardViewFeels(self, .opened)
+		delegate?.keyboardViewFeels(self, .wordStep, on: nil)
 	}
 
 	private func slideLayer(_ touch: UITouch, _ press: Press, _ point: CGPoint) {
@@ -911,6 +915,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard let level, level != press.level else { return }
 		timers.removeValue(forKey: touch)?.invalidate()
 		presses[touch]?.level = level
+		delegate?.keyboardViewFeels(self, .keySlid, on: press.key)
 		redraw(presses[touch])
 	}
 

@@ -73,6 +73,8 @@ public struct Tip: Equatable, Sendable {
 	public let removed: String
 	/// The key the user chose to end a word, when it writes this one.
 	fileprivate(set) var taker: Typist.Options.Taker?
+	/// Whether the user made the hotstring it writes.
+	fileprivate(set) var isOwn = false
 
 	init(label: String, kind: Kind, removed: String) { (self.label, self.kind, self.removed) = (label, kind, removed) }
 
@@ -82,6 +84,18 @@ public struct Tip: Equatable, Sendable {
 		case .hotstring(left: Hotstrings.magic): return .star
 		case .correction: return .space
 		default: return taker
+		}
+	}
+
+	/// What tapping it is, for the hand and the ear; nil for what only leads elsewhere.
+	var happening: Happening? {
+		switch kind {
+		case .keep, .instead: return .correctionUndone
+		case .correction: return .correctionAccepted
+		case .hotstring: return isOwn ? .hotstringPersonal : .hotstringBuiltin
+		case .copied, .saved: return .pasted
+		case .lesson, .changed, .pad, .signals: return nil
+		default: return .completionChosen
 		}
 	}
 
@@ -312,6 +326,8 @@ public final class Typist {
 	public var counter: TypingCounter?
 	/// How many characters were written and removed since a key or an offer began its work.
 	private var changed = (written: 0, removed: 0)
+	/// What happened since the screen last asked, for the hand and the ear.
+	var happened: [Happening] = []
 
 	public init(
 		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, rules: TypingRules, words: WordService?, wraps: Wraps = Wraps(),
@@ -495,6 +511,7 @@ public final class Typist {
 			if edit == nil || spelled != nil, correct(line, key) { return }
 			if let edit {
 				put(edit.remove, edit.insert)
+				happened.append(edit.isOwn ? .hotstringPersonal : .hotstringBuiltin)
 				last = Change(insert: edit.insert, restore: edit.restore, mend: nil)
 				if key == Hotstrings.magic, options.hasSpaceAfterStar { putOwnSpace() }
 				return
@@ -512,6 +529,7 @@ public final class Typist {
 			// The star repeats the letter before it when it ends no abbreviation.
 			put(0, String(letter))
 		} else {
+			if key == Hotstrings.magic { happened.append(.magicNothing) }
 			put(0, key)
 		}
 	}
@@ -628,6 +646,7 @@ public final class Typist {
 		guard let (typed, word) = taken(line, by: key), let taker = Options.Taker(key: key) else { return false }
 		let end = taker == .space ? key : ""
 		put(typed.utf16.count, word + end)
+		happened.append(.completionChosen)
 		last = Change(insert: word + end, restore: typed + end, mend: nil)
 		return true
 	}
@@ -708,6 +727,7 @@ public final class Typist {
 			if let mend = change.mend { refuse(mend) }
 			last = nil
 			undone = change
+			happened.append(.correctionUndone)
 			return
 		} else {
 			let line = line
@@ -998,6 +1018,7 @@ public final class Typist {
 		}
 		learn(String(text.unicodeScalars.dropLast(from.unicodeScalars.count)) + to)
 		last = Change(insert: to + gap + key, restore: from + gap + key, mend: mend.parts)
+		happened.append(.correctionMade)
 		corrected = mend.parts.last.flatMap { $0.isChanged ? ($0.typed, $0.good) : nil }
 		words?.lift()
 		return true
@@ -1065,7 +1086,9 @@ public final class Typist {
 		let hotstrings = hotstrings.suggest(token, max: options.tips).compactMap { entry in
 			Hotstrings.output(entry, begun: token).map { text in
 				let left = String(entry.trigger.unicodeScalars.dropFirst(token.unicodeScalars.count))
-				return Tip(label: text, kind: .hotstring(left: left), removed: token)
+				var tip = Tip(label: text, kind: .hotstring(left: left), removed: token)
+				tip.isOwn = entry.isOwn
+				return tip
 			}
 		}
 		let isStarred = { (tip: Tip) in tip.kind == .hotstring(left: Hotstrings.magic) }

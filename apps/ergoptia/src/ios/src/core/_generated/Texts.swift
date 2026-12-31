@@ -278,6 +278,8 @@ public enum Texts {
 		public static let exportHint: String = "Vibrations, sons et choix par événement, rien d’autre"
 		public static let openStyle: String = "Ouvrir un style reçu"
 		public static let file: String = "style-clavier.json"
+		public static let unread: String = "Fichier non lu : {why}"
+		public static let unwritten: String = "Fichier non écrit : {why}"
 		public static let wrongFile: String = "ce n’est pas un style du clavier"
 		public static let choose: String = "Choisir mon son"
 		public static let chooseHint: String = "Un son du téléphone, au plus {milliseconds} ms et {kilobytes} Ko"

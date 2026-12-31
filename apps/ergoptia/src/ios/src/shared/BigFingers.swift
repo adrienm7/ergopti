@@ -101,7 +101,7 @@ final class BigFingers {
 			finger.chosen = choice(finger, at: finger.start.x)
 		}
 		fingers[touch] = finger
-		view.delegate?.keyboardViewFeels(view, .opened)
+		view.delegate?.keyboardViewFeels(view, .holdOpened, on: nil)
 		view.setNeedsDisplay()
 	}
 

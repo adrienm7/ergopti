@@ -71,6 +71,8 @@ struct SettingsPageView: View {
 		switch row.type {
 		case .switch:
 			Toggle(row.label, isOn: .init(get: { model.settings.flag(id(row)) }, set: { model.settings[id(row)] = .flag($0) }))
+		// Too many for a menu, and each is to be heard first.
+		case .choice where row.id == "soundSet": MainSoundRow(row: row)
 		case .choice:
 			// A menu cuts long names: those get a page, and the row shows the one chosen under its title, whole.
 			if (row.names ?? []).contains(where: { $0.count > SettingsPageView.longestInMenu }) {
@@ -136,6 +138,13 @@ struct SettingsPageView: View {
 		case "slot:shareTheme": ShareTheme()
 		case "slot:held":
 			NavigationLink { HeldView() } label: { Text(row.label) }.accessibilityIdentifier(row.id)
+		case "slot:feel_styles": FeedbackStylesRow(title: row.label)
+		case "slot:sound_own": OwnSoundRow()
+		case "slot:feel": FeedbackTries()
+		case "slot:feel_events":
+			NavigationLink { FeedbackEventsPage(title: row.label) } label: { Text(row.label) }.accessibilityIdentifier(row.id)
+		case "slot:feel_patterns": OwnVibrations()
+		case "slot:feel_share": FeedbackShare()
 		case "slot:learned": WordsRow(title: row.label)
 		case "slot:addresses": AddressesRow(title: row.label)
 		case "slot:stats": StatisticsRow(title: row.label)

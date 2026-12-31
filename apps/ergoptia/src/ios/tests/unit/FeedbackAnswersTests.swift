@@ -20,8 +20,8 @@ final class FeedbackAnswersTests: XCTestCase {
 		var answers = FeedbackAnswers(try catalog())
 		let settings = try usual()
 		XCTAssertEqual(
-			answers.give("letter", now: 0, settings), .init(taps: [.init(at: 0, weight: .light)], sound: .phone))
-		XCTAssertEqual(answers.give("hold_opened", now: 400, settings), .init(taps: [.init(at: 0, weight: .medium)], sound: nil))
+			answers.give("letter", now: 0, settings), .init(taps: [.init(at: 0, weight: .light, force: 0.4)], sound: .phone))
+		XCTAssertEqual(answers.give("hold_opened", now: 400, settings), .init(taps: [.init(at: 0, weight: .medium, force: 0.56)], sound: nil))
 		XCTAssertEqual(answers.give("correction_made", now: 900, settings), .init())
 	}
 
@@ -58,7 +58,7 @@ final class FeedbackAnswersTests: XCTestCase {
 		settings.voice = "own"
 		XCTAssertEqual(
 			answers.give("letter", now: 0, settings),
-			.init(taps: [.init(at: 0, weight: .heavy), .init(at: 50, weight: .heavy)], sound: .phone))
+			.init(taps: [.init(at: 0, weight: .heavy, force: 0.9), .init(at: 50, weight: .heavy, force: 0.9)], sound: .phone))
 		settings.hasOwnSound = true
 		XCTAssertEqual(answers.give("letter", now: 200, settings).sound, .own)
 		XCTAssertNil(answers.rhythm(named: "own_2", settings))

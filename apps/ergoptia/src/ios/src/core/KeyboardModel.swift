@@ -319,7 +319,7 @@ public final class KeyboardModel {
 
 	/// Another field: its page, and what may be written there.
 	public func start(_ field: FieldKind, _ manners: FieldManners = FieldManners()) {
-		(self.field, self.manners) = (field, manners)
+		(self.field, self.manners, left) = (field, manners, nil)
 		// What the field before held is settled by what that one was.
 		typist.leave()
 		// A space of ours would be wrong in a code.
@@ -468,10 +468,30 @@ public final class KeyboardModel {
 	public func pick(_ sign: String) {
 		if settings.flag("heldByUse"), settings.flag("learn") { heldUses.use(sign) }
 		typist.type(sign)
+		typist.happened.append(.holdChosen)
 		used()
 	}
 
 	// ======= Touches =======
+
+	/// Where the keys were when the screen last asked what happened; nil until then, and for a new field.
+	private var left: (page: Page, layout: String, mode: Mode)?
+
+	/// What happened since the last call, for the hand and the ear.
+	public func happenings() -> [Happening] {
+		let now = (page: page, layout: typist.layout.name, mode: mode)
+		defer { (typist.happened, left) = ([], now) }
+		guard let left else { return typist.happened }
+		let isMoved = left.layout != now.layout || left.mode != now.mode
+		return typist.happened + (isMoved ? [.layoutChanged] : left.page != now.page ? [.layerChanged] : [])
+	}
+
+	/// What a key is when it goes down.
+	public func happening(_ key: Key) -> Happening {
+		let text = value(key)
+		// A signal, or a key of several letters, tells later what it writes.
+		return shown(key).happening(writing: text.map { Signal.isOne($0) || Group.isOne($0) } == true ? nil : text)
+	}
 
 	/// The height of a row for the width of a key, as drawn: distances are measured in widths.
 	public var ratio: Float = 1
@@ -748,6 +768,7 @@ public final class KeyboardModel {
 		if tip.kind == .signals { return }
 		if tip.kind == .pad { return show(.numbers) }
 		typist.take(tip)
+		if let happening = tip.happening { typist.happened.append(happening) }
 		used()
 	}
 
@@ -773,7 +794,10 @@ public final class KeyboardModel {
 		let isWritten = try typist.draw(trace.map { SIMD2($0.x, $0.y * ratio) }, keys: keys) { word in
 			shift == .locked ? Casing.upper(word) : shift == .once ? Casing.title(word) : word
 		}
-		if isWritten { used() }
+		if isWritten {
+			typist.happened.append(.wordDrawn)
+			used()
+		}
 		return isWritten
 	}
 
@@ -812,6 +836,7 @@ public final class KeyboardModel {
 	/// Writes a letter that signals made, as a capital under Shift.
 	private func write(made text: String) {
 		typist.type(shift.isOn ? Casing.upper(text) : text)
+		typist.happened.append(.signWritten)
 		used()
 	}
 

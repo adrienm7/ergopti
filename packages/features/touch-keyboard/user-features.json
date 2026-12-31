@@ -2553,6 +2553,7 @@
 				"android": "0.16.0"
 			},
 			"covers": {
+				"ios": ["vibrate_events", "sound_events", "sound_favorites", "vibration_patterns"],
 				"phone": [
 					"vibrate",
 					"sound",

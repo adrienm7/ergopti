@@ -14,7 +14,12 @@ public struct FeedbackChoices: Equatable, Sendable {
 	public static let all = "all"
 	public static let ofGroup = "group_"
 
+	/// What it is until the user chooses.
+	static let atFirst = FeedbackChoices(chosen: [:])
+
 	private var chosen: [String: String]
+
+	private init(chosen: [String: String]) { self.chosen = chosen }
 
 	/// - Parameter text: What is stored: an object of texts.
 	public init(_ text: String) throws { chosen = try JSONDecoder().decode([String: String].self, from: Data(text.utf8)) }
@@ -28,13 +33,7 @@ public struct FeedbackChoices: Equatable, Sendable {
 
 	private static func silent(_ id: String) -> String { id == all ? main : id.hasPrefix(ofGroup) ? usual : group }
 
-	public var written: String {
-		get throws {
-			let encoder = JSONEncoder()
-			encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-			return String(decoding: try encoder.encode(chosen), as: UTF8.self)
-		}
-	}
+	public var text: String { FeedbackStyle.text(chosen) }
 
 	/// What an event gives: nothing, what the keys have, or the name of a vibration or of a sound.
 	/// - Parameter usually: Whether it gives something until the user chooses.

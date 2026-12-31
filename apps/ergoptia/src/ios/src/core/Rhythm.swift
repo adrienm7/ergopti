@@ -20,6 +20,8 @@ public struct Rhythm: Equatable, Sendable {
 	public struct Tap: Equatable, Sendable {
 		public let at: Int
 		public let weight: Weight
+		/// How strong its stroke is, from 0 to 1.
+		public let force: Double
 	}
 
 	public var name: String
@@ -91,7 +93,9 @@ public struct Rhythm: Equatable, Sendable {
 			let force = stroke.force * overall
 			let weight: Weight =
 				force < devices.light * whole ? .light : force < devices.medium * whole ? .medium : .heavy
-			made += stride(from: 0, to: stroke.length, by: devices.tapEach).map { Tap(at: at + $0, weight: weight) }
+			made += stride(from: 0, to: stroke.length, by: devices.tapEach).map {
+				Tap(at: at + $0, weight: weight, force: Double(force) / Double(whole * whole))
+			}
 			at += stroke.length + stroke.pause
 		}
 		return made

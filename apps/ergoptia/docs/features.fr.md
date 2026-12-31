@@ -262,7 +262,7 @@ Chaque touche, correction ou hotstring peut avoir sa vibration et son bruit. Des
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Vibration · Son des touches · Force · Intensité · Durée · Différente selon la touche · Sons · Volume · Suivre le réglage tactile du téléphone · Hauteur · Variation d’une frappe à l’autre · Suivre le réglage des sons du toucher · Muet pendant un appel
+Réglages : Vibration · Son des touches · Force · Intensité · Durée · Différente selon la touche · Sons · Volume · Suivre le réglage tactile du téléphone · Hauteur · Variation d’une frappe à l’autre · Suivre le réglage des sons du toucher · Muet pendant un appel · Vibrations choisies par événement · Sons choisis par événement · Sons favoris · Mes vibrations
 
 ## Écrire plus vite
 

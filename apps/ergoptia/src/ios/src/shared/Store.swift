@@ -56,6 +56,8 @@ enum Store {
 	private static var previousFile: URL { shared.appendingPathComponent("settings-before.json") }
 	/// The picture behind the keys, which the app writes.
 	static var pictureFile: URL { shared.appendingPathComponent("picture.jpg") }
+	/// The user's own sound of the keys, which the app writes.
+	private static var soundFile: URL { shared.appendingPathComponent("sound-own") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
 	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
@@ -161,6 +163,14 @@ enum Store {
 		if let picture { return try picture.write(to: pictureFile, options: .atomic) }
 		if FileManager.default.fileExists(atPath: pictureFile.path) { try FileManager.default.removeItem(at: pictureFile) }
 	}
+
+	/// The user's own sound of the keys, or nil.
+	static var ownSound: URL? { FileManager.default.fileExists(atPath: soundFile.path) ? soundFile : nil }
+
+	static func save(sound: Data) throws { try sound.write(to: soundFile, options: .atomic) }
+
+	/// The vibrations and the sounds, and what each event gives.
+	static func feedback() throws -> FeedbackCatalog { try FeedbackCatalog(json: data("feedback.json")) }
 
 	/// What the user chose over the keys.
 	static func choices() -> Settings.Choices { json(choicesFile, Settings.Choices.self) ?? Settings.Choices() }

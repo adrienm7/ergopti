@@ -7050,6 +7050,8 @@
 				"feedback.tryIt": ["string"],
 				"feedback.tryNow": ["string"],
 				"feedback.unnamed": ["string"],
+				"feedback.unread": ["string"],
+				"feedback.unwritten": ["string"],
 				"feedback.usual": ["string"],
 				"feedback.vibration": ["string"],
 				"feedback.wholeGroup": ["string"],

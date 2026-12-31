@@ -46,7 +46,8 @@ public struct FeedbackCatalog: Decodable, Sendable {
 	}
 
 	public struct Limits: Decodable, Sendable {
-		let strokes, leastLength, mostLength, mostPause, leastForce, mostForce, mostTotal, name: Int
+		let name: Int
+		public let strokes, leastLength, mostLength, mostPause, leastForce, mostForce, mostTotal: Int
 		public let patterns, soundMs, soundBytes, firstPause, step, leap, drawn, styleBytes: Int
 		let first: [Int]
 	}
@@ -59,6 +60,11 @@ public struct FeedbackCatalog: Decodable, Sendable {
 
 	struct Devices: Decodable, Sendable {
 		let tapEach, light, medium: Int
+	}
+
+	/// A key that lets an event be tried.
+	public struct Try: Decodable, Sendable {
+		public let event, name: String
 	}
 
 	/// A style as a file.
@@ -92,6 +98,7 @@ public struct FeedbackCatalog: Decodable, Sendable {
 	public let families: [Group]
 	let voices: [SoundRecipe]
 	public let styles: [Style]
+	public let tries: [Try]
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(FeedbackCatalog.self, from: json) }
 

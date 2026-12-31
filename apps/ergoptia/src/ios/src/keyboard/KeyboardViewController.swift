@@ -41,7 +41,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 		func bigKeysChanged() { MainActor.assumeIsolated { owner?.changed() } }
 		func bigKeysLit() { MainActor.assumeIsolated { owner?.showLight() } }
-		func bigKeysRefused() { MainActor.assumeIsolated { owner?.feel(.refused) } }
+		func bigKeysRefused() { MainActor.assumeIsolated { owner?.feel(.signRefused) } }
 		func bigKeysSound(_ milliseconds: Int) { MainActor.assumeIsolated { owner?.beeps.play(milliseconds) } }
 	}
 
@@ -266,6 +266,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	private func take(_ tip: Tip) {
+		feel(.bar)
 		if case .copied = tip.kind { read?.use() }
 		model.take(tip)
 		changed()
@@ -274,6 +275,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
 		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
+		readyFeedback()
 		start()
 		followSteps()
 		keepClip()
@@ -490,6 +492,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		fit()
 		fitHeight()
 		keys.ready(model.page == .letters && model.typist.isStarReady)
+		for happening in model.happenings() { feel(happening) }
 		if let text = saying { bar.say(text) }
 		saying = nil
 		if model.big?.scan != nil { model.offered = bar.inSight }
@@ -597,7 +600,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	func keyboardViewPressedAnywhere(_ view: KeyboardView) {
-		feel(.key)
+		feel(.letter)
 		guard let chosen = model.pressScan(time: ProcessInfo.processInfo.systemUptime) else { return }
 		switch chosen {
 		case .tip(let tip): take(tip)
@@ -629,6 +632,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// A button of the bar does what its key would.
 	private func press(_ kind: KeyKind) {
+		feel(.bar)
 		let key = Key(kind: kind)
 		if let action = model.press(key, time: ProcessInfo.processInfo.systemUptime) { run(action) }
 		if kind == .quiet, model.isQuiet { saying = Texts.Keyboard.leftAlone }
@@ -644,10 +648,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .settings: saying = "Les réglages sont dans l’application du clavier"
 		case .speak: readAloud()
 		case .stand: put(stand.side == .full ? .right : .full)
-		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
+		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: refuse(Self.askAccess)
 		case .copy: if copySelection(), model.settings.flag("copyDrops") { dropSelection() }
 		case .cut: if copySelection() { proxy.deleteBackward() }
-		case .paste: if let text = UIPasteboard.general.string { model.write(given(text)) }
+		case .paste:
+			guard let text = UIPasteboard.general.string else { return }
+			model.write(given(text))
+			feel(.pasted)
 		case .move(let by): move(by)
 		case .moveLine(let by): move(lineLength(by))
 		case .deleteForward: deleteForward(1)
@@ -656,10 +663,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 	}
 
+	/// Says why a key does nothing.
+	private func refuse(_ reason: String) {
+		saying = reason
+		feel(.impossible)
+	}
+
 	/// Reads the selection aloud, or what iOS shows of the text, and stops at the second press.
 	private func readAloud() {
 		guard let text = Voice.text(selected: target.selected, before: target.before, after: target.after) else {
-			saying = "Rien à lire ici"
+			refuse("Rien à lire ici")
 			return
 		}
 		speech.toggle(text, rate: Double(model.settings.number("voiceRate")) / 100)
@@ -695,6 +708,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func copySelection() -> Bool {
 		guard hasFullAccess, let text = textDocumentProxy.selectedText, !text.isEmpty else { return false }
 		UIPasteboard.general.string = text
+		feel(.copied)
 		keepClip()
 		return true
 	}
@@ -865,6 +879,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		closePage()
 		startField()
 		model.write(text)
+		feel(.pasted)
 		changed()
 	}
 
@@ -906,10 +921,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// A copied text as the user wants it written: its links may lose their trackers.
 	private func given(_ text: String) -> String { model.settings.flag("clipClean") ? clips.rules.clean(text) : text }
 
-	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) { feel(touch) }
+	func keyboardViewFeels(_ view: KeyboardView, _ happening: Happening, on key: Key?) { feel(happening, on: key) }
 
-	private func feel(_ touch: Feedback.Touch) {
-		feedback.give(touch, sounds: model.settings.flag("sound"), vibrates: hasFullAccess && model.settings.flag("vibrate"))
+	private func feel(_ happening: Happening, on key: Key? = nil) {
+		let place = key.map { Double(($0.x + $0.width / 2) / max(1, model.board.width)) } ?? 0
+		feedback.give(happening, at: place, isSecret: textDocumentProxy.isSecureTextEntry == true)
+	}
+
+	/// Takes what the user chose of the vibrations and of the sounds, and whether iOS lets the keyboard vibrate now.
+	private func readyFeedback() {
+		feedback.ready(FeedbackSettings(model.settings, canVibrate: hasFullAccess, hasOwnSound: Store.ownSound != nil))
 	}
 }
 

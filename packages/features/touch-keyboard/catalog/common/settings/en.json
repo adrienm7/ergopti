@@ -1,6 +1,18 @@
 {
 	"_comment": "The English of the settings of the phones: the label and the help of each row of pages.json, and of each row the iOS keyboard alone has, by its id. The pages of the site read it; the keyboards still speak French only. A row without its English fails npm run test:user-features. « texts »: the other French texts, each whole, with its English.",
 	"rows": {
+		"vibrate_events": {
+			"label": "Vibrations chosen by event"
+		},
+		"sound_events": {
+			"label": "Sounds chosen by event"
+		},
+		"sound_favorites": {
+			"label": "Favorite sounds"
+		},
+		"vibration_patterns": {
+			"label": "My vibrations"
+		},
 		"momentary": {
 			"label": "Layer only while the key is held",
 			"help": "Lifting Shift or AltGr leaves it"
@@ -965,6 +977,8 @@
 		}
 	},
 	"texts": {
+		"Fichier non écrit : {why}": "File not written: {why}",
+		"Fichier non lu : {why}": "File not read: {why}",
 		"Style": "Style",
 		"Vibration": "Vibration",
 		"Son des touches": "Key sounds",

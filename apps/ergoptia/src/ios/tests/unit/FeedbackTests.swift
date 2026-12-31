@@ -123,8 +123,8 @@ final class FeedbackTests: XCTestCase {
 		XCTAssertGreaterThan(all.taps.count, 3)
 		for item in all.taps {
 			XCTAssertEqual(
-				Rhythm(name: "", strokes: strokes(item.strokes)).taps(overall: item.overall, catalog),
-				item.taps.map { Rhythm.Tap(at: $0.at, weight: $0.weight) }, "\(item)")
+				Rhythm(name: "", strokes: strokes(item.strokes)).taps(overall: item.overall, catalog).map { "\($0.at) \($0.weight)" },
+				item.taps.map { "\($0.at) \($0.weight)" }, "\(item)")
 		}
 	}
 
@@ -162,6 +162,6 @@ final class FeedbackTests: XCTestCase {
 		choices["letter"] = "tick"
 		choices["enter"] = FeedbackChoices.none
 		choices["letter"] = FeedbackChoices.group
-		XCTAssertEqual(try choices.written, "{\"enter\":\"none\"}")
+		XCTAssertEqual(choices.text, "{\"enter\":\"none\"}")
 	}
 }

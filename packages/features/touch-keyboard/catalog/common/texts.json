@@ -291,6 +291,8 @@
 		"exportHint": "Vibrations, sons et choix par événement, rien d’autre",
 		"openStyle": "Ouvrir un style reçu",
 		"file": "style-clavier.json",
+		"unread": "Fichier non lu : {why}",
+		"unwritten": "Fichier non écrit : {why}",
 		"wrongFile": "ce n’est pas un style du clavier",
 		"choose": "Choisir mon son",
 		"chooseHint": "Un son du téléphone, au plus {milliseconds} ms et {kilobytes} Ko",

@@ -25,6 +25,10 @@ final class AppModel: ObservableObject {
 	/// What the keyboard counted, and when it said so.
 	@Published var counted: (statistics: Statistics, date: Date)?
 	let statisticsRules: StatisticsRules
+	/// What the vibrations and the sounds are tried with, read when a page first asks for it.
+	private(set) lazy var desk: FeedbackDesk = {
+		do { return try FeedbackDesk() } catch { fatalError("the vibrations and the sounds cannot be read: \(error)") }
+	}()
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }

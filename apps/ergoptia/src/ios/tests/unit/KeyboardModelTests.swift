@@ -30,6 +30,47 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.shift, .once)
 	}
 
+	/// What the hand and the ear are told of what the keys did, once.
+	func testWhatHappened() throws {
+		let model = try model()
+		model.start(.text)
+		XCTAssertEqual(model.happenings(), [], "a new field opened its page by itself")
+		XCTAssertEqual(model.happening(try key(model, .space)), .space)
+		XCTAssertEqual(model.happening(try key(model, "o")), .letter)
+		XCTAssertEqual(model.happening(try key(model, .back)), .back)
+		XCTAssertEqual(model.happening(try key(model, .shift)), .shift)
+		model.typist.options.correction = .auto
+		model.typist.hotstrings.add("zz★", "zèbre", [.wordStart, .immediate], priority: Hotstrings.ownPriority)
+		func type(_ text: String) { for letter in text { model.typist.type(String(letter)) } }
+		type("Ma regle")
+		XCTAssertEqual(model.happenings(), [])
+		type(" ")
+		XCTAssertEqual(model.happenings(), [.correctionMade])
+		XCTAssertEqual(model.happenings(), [])
+		_ = model.press(try key(model, .back), time: 0)
+		XCTAssertEqual(model.happenings(), [.correctionUndone])
+		type(" bjr")
+		_ = model.happenings()
+		_ = model.press(Key(kind: .star), time: 0)
+		XCTAssertEqual(model.happenings(), [.hotstringBuiltin])
+		type(" zz")
+		_ = model.press(Key(kind: .star), time: 0)
+		XCTAssertEqual(model.happenings(), [.hotstringPersonal])
+		type("(")
+		_ = model.press(Key(kind: .star), time: 0)
+		XCTAssertEqual(model.happenings(), [.magicNothing])
+		_ = model.press(Key(kind: .page), time: 0)
+		XCTAssertEqual(model.happenings(), [.layerChanged])
+		model.pick("é")
+		XCTAssertTrue(model.happenings().contains(.holdChosen))
+	}
+
+	/// Each name is one of the shared file, which says what it gives.
+	func testEveryHappeningIsShared() throws {
+		let catalog = try FeedbackCatalog(json: Data(Fixtures.text("feedback.json").utf8))
+		for happening in Happening.allCases { XCTAssertTrue(catalog.events.contains { $0.id == happening.rawValue }, happening.rawValue) }
+	}
+
 	func testTwoQuickPressesKeepShift() throws {
 		let model = try model { $0["caps"] = .flag(false) }
 		model.start(.text)

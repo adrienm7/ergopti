@@ -213,8 +213,21 @@ rows = [
 	{ id = "walk" },
 	{ id = "aims", help = "Après 200 appuis, la zone de chaque touche va où les doigts tombent ; le dessin ne bouge pas" },
 	{ id = "slot:aims", type = "action", forgets = "touches", label = "Oublier ces appuis", help = "Le clavier les efface à sa prochaine ouverture" },
-	{ id = "sound" },
+	{ id = "slot:feel_styles", type = "slot", label = "Styles tout prêts", help = "Tout d’un coup, du plus discret à la machine à écrire" },
 	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
+	{ id = "vibrateForce" },
+	{ id = "vibrateLength", help = "iOS ne laisse à un clavier que des coups brefs : une vibration longue devient une suite de coups" },
+	{ id = "vibrateApart" },
+	{ id = "sound" },
+	{ id = "soundSet" },
+	{ id = "slot:sound_own", type = "slot", label = "Mon son" },
+	{ id = "soundVolume" },
+	{ id = "sound_pitch" },
+	{ id = "sound_variation" },
+	{ id = "slot:feel", type = "slot", label = "Essayer les touches" },
+	{ id = "slot:feel_events", type = "slot", label = "Vibration et son par événement", help = "Correction, hotstring, ★, geste, copie : chacun peut avoir les siens" },
+	{ id = "slot:feel_patterns", type = "slot", label = "Mes vibrations" },
+	{ id = "slot:feel_share", type = "slot", label = "Partager ces vibrations et ces sons" },
 	{ id = "wrap", help = "« ( » ou « ) » sur un mot sélectionné écrit (mot). iOS ne laisse aucun clavier garder le texte sélectionné" },
 	{ id = "wrap_delimiters" },
 	{ id = "wrap_quotes" },
@@ -331,6 +344,10 @@ rows = [
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 	{ id = "allSettings" },
+	{ id = "vibrate_events", type = "text", default = "{}", label = "Vibrations choisies par événement" },
+	{ id = "sound_events", type = "text", default = "{}", label = "Sons choisis par événement" },
+	{ id = "sound_favorites", type = "text", default = "", label = "Sons favoris" },
+	{ id = "vibration_patterns", type = "text", default = "{}", label = "Mes vibrations" },
 	{ id = "systemBackup", type = "switch", default = true, label = "Inclure dans les sauvegardes d’iOS", help = "Réglages, mots appris, adresses, statistiques, appuis et copies reviennent alors sur un nouvel appareil, jamais les copies privées. Dans iCloud, Apple garde aussi les clés de la sauvegarde, sauf avec la protection avancée des données" },
 ]
 
@@ -352,6 +369,10 @@ sequencesNext = "see physical"
 shortcuts = "see physical"
 "slot:shortcuts" = "see physical"
 roles = "see physical"
+sound_calls = "iOS tells a keyboard nothing of a call"
+sound_follow = "iOS plays its own click under its switch « Touches du clavier », and tells no keyboard its state"
+vibrate_follow = "iOS applies its own switch for vibrations, whatever a keyboard asks"
+vibrateKind = "iOS lends a keyboard no vibration of its keys: ours are the only ones"
 rolesTime = "see physical"
 rolesOnce = "see physical"
 "slot:roles" = "see physical"
@@ -367,17 +388,10 @@ speller = "iOS has its own spell checker, and lets no application add one"
 "slot:speller" = "see speller"
 appColor = "iOS tells a keyboard nothing of the application it writes in"
 nameApps = "iOS tells no application which others are installed"
-vibrateKind = "see vibrate"
-vibrateForce = "see vibrate"
-vibrateLength = "see vibrate"
-vibrateApart = "see vibrate"
-soundSet = "iOS gives a keyboard its own click only"
-soundVolume = "see soundSet"
 spokenLift = "VoiceOver has its own setting for it"
 spokenState = "VoiceOver reads the keys itself"
 spokenSecret = "iOS keeps its own keyboard for passwords"
 palm = "iOS tells a palm itself"
-"slot:feel" = "see vibrate and soundSet"
 signsBelow = "iOS puts its own globe under the keys"
 "slot:autofill" = "iOS fills passwords itself"
 "slot:captures" = "a keyboard may not read the photos"
@@ -417,16 +431,6 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
-"slot:feel_styles" = "the vibrations and the sounds by event: the core has them, its page is still to write"
-vibrate_follow = "see feel_styles"
-"slot:sound_own" = "see feel_styles"
-sound_pitch = "see feel_styles"
-sound_variation = "see feel_styles"
-sound_follow = "see feel_styles"
-sound_calls = "see feel_styles"
-"slot:feel_events" = "see feel_styles"
-"slot:feel_patterns" = "see feel_styles"
-"slot:feel_share" = "see feel_styles"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

@@ -24,9 +24,6 @@ final class VoiceList {
 	/** The sounds the user marked. */
 	static final String LIKED = "sound_favorites";
 	private static final String BETWEEN = ",";
-	private static final int ICON = 22,
-		ABOVE = 18,
-		TITLE = 15;
 
 	/** One family: its title, then its lines. */
 	private static final class Family {
@@ -86,9 +83,9 @@ final class VoiceList {
 	}
 
 	void family(String name) {
-		TextView t = ui.text(name, TITLE, ui.ink, true);
+		TextView t = ui.text(name, FeelRows.SIZE, ui.ink, true);
 		if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
-		t.setPadding(0, ui.px(ABOVE), 0, 0);
+		t.setPadding(0, ui.px(FeelRows.SIDE), 0, 0);
 		ui.put(t);
 		families.add(new Family(t));
 	}
@@ -159,7 +156,7 @@ final class VoiceList {
 	private void draw(FrameLayout around, boolean on) {
 		around.removeAllViews();
 		around.addView(
-			new Ui.Picture(ui.a, Icons.HEART, on ? ui.hot : ui.dim, ui.px(ICON)),
+			new Ui.Picture(ui.a, Icons.HEART, on ? ui.hot : ui.dim, ui.px(FeelRows.SIDE)),
 			new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
 		);
 		ui.press(around, on ? ui.soft : 0, ui.px(Ui.TARGET / 2));
