@@ -98,10 +98,11 @@ stable tag):
 
 ## Two levels: a fast run and a complete one
 
-| Run                                                      | Level    | What it runs                                                   |
-| -------------------------------------------------------- | -------- | -------------------------------------------------------------- |
-| push to `dev`, pull request                              | fast     | the parts its changed files reach, on machines served at once  |
-| push to `main`, requested prerelease, manual run of `CI` | complete | everything, and `ci-complete.yml`: Publish waits for all of it |
+| Run                                                                | Level    | What it runs                                                   |
+| ------------------------------------------------------------------ | -------- | -------------------------------------------------------------- |
+| push to `dev`, pull request                                        | fast     | the parts its changed files reach, on machines served at once  |
+| manual run of `CI` on a branch, scope `changed`                    | fast     | the parts reached by its files since it left its base          |
+| push to `main`, requested prerelease, any other manual run of `CI` | complete | everything, and `ci-complete.yml`: Publish waits for all of it |
 
 A fast run names in its summary what it leaves to the complete one
 (`tools/ci/scope/complete-only.cjs`). No timer starts a complete run: it runs when its
@@ -112,6 +113,21 @@ The live checks of the real Windows driver (`windows-live-checks.cjs`) hold a
 release: they are the only ones that click its menus. The unstable tests run
 beside a release and do not hold it: their red names a test to repair, not a
 fault of the commit.
+
+### Prove a branch
+
+```bash
+gh workflow run ci.yml --ref <branch>                     # only what its changes reach
+gh workflow run ci.yml --ref <branch> -f scope=complete   # everything
+```
+
+Each manual run has its own place in the queue, so several branches are proven
+at once. `os_lanes` can only leave more systems out. The summary says what was
+left out and why, and names the jobs that are red on `dev` too: they stay red.
+A branch that starts from another branch (an integration batch) is compared
+with it by `-f base=<that branch>`; what the base itself changes beside `dev`
+is then proven by the run of the base, not by this one. Such a run never counts
+as a proof for `dev`, which reads the runs of `dev` alone.
 
 One timer is left, `dependency-advisories.yml` on Mondays: a flaw of a pinned
 dependency is published while nothing changes here.

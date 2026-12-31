@@ -126,7 +126,7 @@ local function flush_pending()
 	_pending = {}
 	local summary = M.summary()
 	for cause, count in pairs(pending) do
-		Logger.warn(LOG, "%d typed key(s) swallowed: Ergopti consumed them and %s"
+		Logger.warn(LOG, "%d typed key(s) swallowed: the app consumed them and %s"
 			.. " (key decisions of the last %d s: %s).",
 			count, cause, M.SUMMARY_WINDOW_MS // 1000, summary)
 	end
@@ -184,7 +184,7 @@ end
 
 --- Reports one typed key the driver consumed and never delivered. Safe inside
 --- an event-tap callback: the WARNING is written on a later run-loop turn.
---- @param cause string Lower-case clause completing "Ergopti consumed them and …".
+--- @param cause string Lower-case clause completing "the app consumed them and …".
 function M.report_drop(cause)
 	assert(type(cause) == "string" and cause ~= "",
 		"infra.keystroke_integrity.report_drop: cause must be non-empty")

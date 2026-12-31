@@ -753,6 +753,7 @@ function validateRaw(files) {
 		run_id: '1',
 		event_name: 'workflow_dispatch',
 		release: false,
+		complete: true,
 		scenarios: ['clean']
 	};
 	// The Integration cell records exactly the one cell its stage plans.

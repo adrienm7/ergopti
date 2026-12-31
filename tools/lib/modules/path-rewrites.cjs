@@ -22,7 +22,7 @@
 'use strict';
 
 const posix = require('node:path').posix;
-const { outsideHistory } = require('../../maintainer/move-folder.cjs');
+const { outsideHistory } = require('./moved-text.cjs');
 
 /** How far back a folder's name is looked for before a pattern. */
 const LONGEST_FOLDER = 80;

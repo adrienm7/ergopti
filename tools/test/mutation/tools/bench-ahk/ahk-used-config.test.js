@@ -14,7 +14,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { parse } from 'smol-toml';
 import usedConfig from '../../../../dev/lib/ahk-used-config.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { realisticPersonalHotstrings } from '../../../lib/ahk-startup-fixture.cjs';
 
 const { usedConfiguration, writeUsedConfiguration } = usedConfig;
@@ -50,6 +52,37 @@ test('other sections, look-alike names and other values are left alone', () => {
 	assert.equal(
 		usedConfiguration('[metrics]\nx = "[llm]"\nenabled = false'),
 		'[metrics]\nx = "[llm]"\nenabled = true'
+	);
+});
+
+test('the packs of the language are gated on, each once, and no other', () => {
+	const sections =
+		'[hotstrings.french_magickey.a]\n[hotstrings.french_magickey.b]\n[hotstrings.french_autocorrection.c]\n' +
+		'[hotstrings.english_magickey.a]\n[hotstrings.xfrench_a.b]\n[hotstrings.french_x]\n# [hotstrings.french_y.z]';
+	assert.equal(
+		usedConfiguration(`[category_enabled]\nrolls = false\n${sections}`),
+		`[category_enabled]\nfrench_magickey = true\nfrench_autocorrection = true\nrolls = true\n${sections}`
+	);
+	// Without the section of the gates there is nowhere to write them.
+	assert.equal(usedConfiguration(sections), sections);
+});
+
+test('the shipped template gives the gates of every French pack of the catalogue', () => {
+	const read = (...file) => parse(fs.readFileSync(repoPaths.abs(...file), 'utf8'));
+	const { languages } = read('hotstrings.catalog', 'common', 'catalogue', '_index.toml');
+	const used = parse(
+		usedConfiguration(
+			fs.readFileSync(
+				repoPaths.abs('ergoptia.windows', '_generated', 'config_template.toml'),
+				'utf8'
+			)
+		)
+	);
+	for (const stem of languages.french.categories_order)
+		assert.equal(used.category_enabled[`french_${stem}`], true, stem);
+	assert.deepEqual(
+		Object.keys(used.category_enabled).filter((key) => key.startsWith('english_')),
+		[]
 	);
 });
 

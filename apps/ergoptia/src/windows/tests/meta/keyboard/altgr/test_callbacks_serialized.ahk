@@ -28,8 +28,8 @@
 ; handlers that were found, so a third directly-registered AltGr hotkey cannot
 ; inherit the bare contract by default.
 ;
-; SCOPE: source-level. These handlers are hotkey callbacks that emit through the
-; OS input queue and cannot be exercised headlessly.
+; SCOPE: the registration scan only. What the dispatcher, both roll handlers and
+; their emit do is run by the layout tests.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -37,30 +37,10 @@
 
 
 
-; ==================================================================
-; ==================================================================
-; ======= 1/ The dispatcher still serializes ==============
-; ==================================================================
-; ==================================================================
-
-; Everything below compares against this contract, so it has to be real. If the
-; dispatcher ever stopped taking Critical, the handlers would match a contract
-; that no longer protects anything.
-_ACS_DispatcherSerializes() {
-	Body := _DriverFuncBody("AltGrShiftDispatch")
-	Assert(Body != "", "AltGrShiftDispatch() must exist in the driver source")
-	Assert(InStr(Body, 'Critical("On")') > 0,
-		"AltGrShiftDispatch must serialize its callback — SendMode Event makes every emit interruptible, and two overlapping remap threads interleave in the single OS input queue and reorder the output")
-	Assert(InStr(Body, "finally") > 0,
-		"the dispatcher must restore the caller's Critical state in a finally, or a throwing callback leaves the whole message pump uninterruptible")
-}
-
-
-
 
 ; ==================================================================
 ; ==================================================================
-; ======= 2/ Every directly-registered AltGr hotkey too ============
+; ======= 1/ Every directly-registered AltGr hotkey ================
 ; ==================================================================
 ; ==================================================================
 
@@ -97,22 +77,5 @@ _ACS_DirectRegistrationsSerializeToo() {
 	}
 }
 
-; The emit helper the roll handlers share must keep its own Critical: the outer
-; wrap above serializes the handler, but AddRollEqual and HashtagOrQuote are
-; also reachable on their own.
-_ACS_RollEmitKeepsItsOwnCritical() {
-	Body := _DriverFuncBody("_RollEmitCritical")
-	Assert(Body != "", "_RollEmitCritical() must exist in the driver source")
-	Assert(InStr(Body, 'Critical("On")') > 0,
-		"the roll emit primitive must serialize on its own account — the handler-level wrap protects the handler path, not every future caller")
-	Assert(InStr(Body, "finally") > 0,
-		"_RollEmitCritical must restore the caller's Critical state in a finally")
-}
-
-
-Test("meta altgr-callbacks-serialized: the dispatcher still serializes",
-	_ACS_DispatcherSerializes)
 Test("meta altgr-callbacks-serialized: directly-registered AltGr hotkeys serialize too",
 	_ACS_DirectRegistrationsSerializeToo)
-Test("meta altgr-callbacks-serialized: the roll emit keeps its own Critical",
-	_ACS_RollEmitKeepsItsOwnCritical)

@@ -30,6 +30,12 @@ const REMOVED_AHK_DEFINITION = /^-([A-Za-z_]\w*)\(/gm;
 const AHK_COMMENT_LINE = /^[ \t]*;.*$/gm;
 const QUOTED_IDENTIFIER = /(["'])([A-Za-z_]\w*)\1/g;
 
+/** The answer kept under a key, found the first time it is asked. */
+function once(answers, key, find) {
+	if (!answers.has(key)) answers.set(key, Object.freeze(find()));
+	return answers.get(key);
+}
+
 class DriverTestReaders {
 	/**
 	 * @param {{trackedFiles: () => string[], readTracked: (file: string) => string,
@@ -41,6 +47,9 @@ class DriverTestReaders {
 		// The test files a driver's runner does not select: the helpers other tests load.
 		this.helpers = new Map();
 		this.scanning = new Map();
+		// What was already answered, by file: a CI plan asks again for each of its parts.
+		this.reading = new Map();
+		this.tooling = new Map();
 		// The AutoHotkey tests by each identifier they hold as a string.
 		this.quoting = null;
 	}
@@ -73,6 +82,10 @@ class DriverTestReaders {
 	 * @returns {string[]} Test files.
 	 */
 	testsReading(driver, file) {
+		return once(this.reading, `${driver}\0${file}`, () => this.findReading(driver, file));
+	}
+
+	findReading(driver, file) {
 		if (!this.helpers.has(driver)) {
 			const files = Features.driverTestHelpers(this.checkout.trackedFiles(), driver);
 			this.helpers.set(driver, {
@@ -148,6 +161,10 @@ class DriverTestReaders {
 	 * @returns {[string, string[]][]} Test files by driver, none for a document.
 	 */
 	testsOfTooling(file) {
+		return once(this.tooling, file, () => this.findTooling(file));
+	}
+
+	findTooling(file) {
 		if (file.endsWith('.md') || file.startsWith(`${Features.APP_ROOT}/`)) return [];
 		const spells = (line) => line.includes(path.basename(file)) && !/^\s*(?:;|--|\*)/.test(line);
 		const reads = (test) => this.checkout.readTracked(test).split('\n').some(spells);

@@ -168,12 +168,14 @@ final class OwnedRuntimeCoreServiceOwner {
 			return true
 		} catch { refused = true; return false }
 	}
+	/// RunAtLoad is true from the runtime .12 on; the Core of an earlier one, still installed, was only started by
+	/// its installer (issue 122). Both are the owned job.
 	private static func validatePlist(_ bytes: Data) throws {
 		guard let fields = try PropertyListSerialization.propertyList(from: bytes, format: nil) as? [String: Any],
 			Set(fields.keys) == Set(["Label", "ProgramArguments", "RunAtLoad", "KeepAlive", "UserName"]),
 			fields["Label"] as? String == label, fields["ProgramArguments"] as? [String] == [executable],
 			fields["UserName"] as? String == "root", let run = fields["RunAtLoad"] as? NSNumber,
-			CFGetTypeID(run) == CFBooleanGetTypeID(), !run.boolValue, let keep = fields["KeepAlive"] as? NSNumber,
+			CFGetTypeID(run) == CFBooleanGetTypeID(), let keep = fields["KeepAlive"] as? NSNumber,
 			CFGetTypeID(keep) == CFBooleanGetTypeID(), !keep.boolValue else { throw OwnedRuntimeInstallFailure.traced(.source) }
 	}
 	private static func parseJobPID(_ text: String) -> pid_t? {

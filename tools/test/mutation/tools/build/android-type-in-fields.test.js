@@ -146,7 +146,7 @@ function bundled(t, { apks = ['base.apk', 'fr.apk'], fault = () => undefined, ma
 	world.run('type-from-bundle.cjs', {
 		main,
 		fakes: {
-			'./build-bundle.cjs': { TEST_APKS: 'test.apks', bundletool },
+			'./bundletool.cjs': { TEST_APKS: 'test.apks', bundletool },
 			'./libraries.cjs': { runTool: (tool) => (ran = tool) },
 			'./type-on-systems.cjs': world.run('type-on-systems.cjs', { main: false }).exports
 		}

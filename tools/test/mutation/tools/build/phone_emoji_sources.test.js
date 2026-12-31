@@ -28,6 +28,18 @@ import { askedOf, watchedSharp } from './lib/watched_sharp.js';
 const DATA = path.join('packages', 'features/touch-keyboard/catalog/common/emoji');
 const CURL = ['--fail', '--silent', '--show-error', '--location', '--output'];
 const LANGUAGES = ['fr', 'en', 'de', 'es', 'it', 'pt', 'nl'];
+/** What the packages beside the annotations say: they compose the names of flags and keycaps alone. */
+const COMPOSED = {
+	misc: ['main/fr/characterLabels.json', { main: { fr: { characterLabels: {} } } }],
+	localenames: [
+		'main/fr/territories.json',
+		{ main: { fr: { localeDisplayNames: { territories: {} } } } }
+	],
+	subdivisions: [
+		'subdivisions/fr/fr.json',
+		{ subdivisions: { localeDisplayNames: { subdivisions: {} } } }
+	]
+};
 const line = (points, sign, name) => `${points} ; fully-qualified     # ${sign} E1.0 ${name}`;
 
 /** The data of the emojis, made from this list; `annotations` are those of every language. */
@@ -41,6 +53,11 @@ async function emojis(t, list, annotations) {
 		assert.ok(fs.statSync(folder).isDirectory(), 'tar writes in a folder that exists');
 		said.folders.push(path.basename(path.dirname(folder)));
 		const kind = path.basename(folder);
+		if (COMPOSED[kind]) {
+			const [file, value] = COMPOSED[kind];
+			box.plant(path.relative(box.at(), path.join(folder, 'package', file)), value);
+			return undefined;
+		}
 		for (const language of LANGUAGES) {
 			const to = path.join(folder, 'package', kind, language);
 			fs.mkdirSync(to, { recursive: true });
@@ -50,6 +67,7 @@ async function emojis(t, list, annotations) {
 		return undefined;
 	};
 	fs.mkdirSync(box.at(DATA), { recursive: true });
+	box.plant('i18n.package/locales/fr.json', {});
 	const pins = fs.readFileSync(
 		repoPaths.abs('ergoptia.android', 'tools', 'make-emoji.mjs'),
 		'utf8'
@@ -105,7 +123,7 @@ test('the sources are followed where they moved, and an error page is none', asy
 		PEOPLE
 	);
 	const curls = asked.filter(([program]) => program === 'curl');
-	assert.equal(curls.length, 3);
+	assert.equal(curls.length, 1 + 2 + Object.keys(COMPOSED).length, 'the list and each package');
 	for (const [, ...args] of curls) {
 		assert.deepEqual(args.slice(0, 5), CURL);
 		assert.equal(path.basename(args[5]), path.basename(args[6]), 'under its own name');
@@ -286,9 +304,10 @@ async function pictures(t, names, { fresh = false } = {}) {
 					}
 				}
 			},
-			'./build-apk.cjs': { OUT: box.at('out'), run },
+			'./run-tool.cjs': { OUT: box.at('out'), run },
 			'./run-tests.cjs': {
-				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => `jar of ${file}` },
+				...{ CLASSES: 'classes', WORDS: '-Dwords', PICTURES: ['tests/pictures/Scenes.java'] },
+				asJar: (file) => `jar of ${file}`,
 				...{ classpath: (...entries) => entries.flat().join(':'), sdkFolder: () => 'sdk' },
 				describeApp: () => {
 					assert.ok(!fs.existsSync(box.at('out', 'picture-classes')), 'no class of before');
@@ -316,12 +335,12 @@ test('the pictures of the site are drawn by their own class over this build', as
 			[
 				...['javac', '-nowarn', '-encoding', 'UTF-8', '-d', here],
 				...['-classpath', 'jar of test.jar:api.jar:classes'],
-				...['tests/unit/Bench.java', 'tests/pictures/Pictures.java']
+				...['tests/unit/Bench.java', 'tests/unit/BigBench.java', 'tests/pictures/Scenes.java']
 			],
 			[
 				...['java', '-Drobolectric.offline=true', '-Drobolectric.dependency.dir=sdk', '-Dwords'],
 				...['-cp', `${here}:classes:jar of test.jar:api.jar`],
-				...['org.junit.runner.JUnitCore', 'keyboard.Pictures']
+				...['org.junit.runner.JUnitCore', 'keyboard.Scenes']
 			]
 		]);
 		assert.deepEqual(

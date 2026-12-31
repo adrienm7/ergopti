@@ -43,7 +43,7 @@ _HomeRowWindowSwitches() {
  * @returns {Map|String} "" for a table of another shape.
  */
 HomeRowWindowSections(Table) {
-	Sections := Map("home_row", Map())
+	Sections := Map("home_row", Map()), Switches := _HomeRowSetOf(_HomeRowWindowSwitches())
 	for Name, Value in Table {
 		if (Name == "keys" || Name == "hands") {
 			if !(Value is Map)
@@ -52,7 +52,9 @@ HomeRowWindowSections(Table) {
 		} else if IsObject(Value)
 			return ""
 		else
-			Sections["home_row"][Name] := Value
+			; The page's JSON reads true and false as 1 and 0.
+			Sections["home_row"][Name] := Switches.Has(Name) && (Value is Integer) && (Value == 0 || Value == 1)
+				? TOML_Bool(Value) : Value
 	}
 	return Sections
 }
@@ -70,14 +72,13 @@ HomeRowWindowChanges(Content, Sections) {
 	Root := Root is Map ? Root : Map()
 	if (Sections.Count == 1 && Sections["home_row"].Count == 0)
 		return Map("rows", [], "drops", ["home_row"])
-	Switches := _HomeRowSetOf(_HomeRowWindowSwitches()), Rows := []
+	Rows := []
 	for Section in ["home_row", "home_row.keys", "home_row.hands"] {
 		Name := StrReplace(Section, "home_row.")
 		Old := Section == "home_row" ? Root : Root.Get(Name, Map())
 		New := Sections.Get(Section, Map())
 		for Key, Value in New
-			Rows.Push({ Section: Section, Key: Key,
-				Value: Section == "home_row" && Switches.Has(Key) ? TOML_Bool(Value) : Value })
+			Rows.Push({ Section: Section, Key: Key, Value: Value })
 		; The two inner tables are leaves of the first pass: gone, they leave whole.
 		if !(Old is Map) || (Section != "home_row" && !Sections.Has(Section))
 			continue

@@ -71,7 +71,7 @@ helpers.describe("Script chord rules, whole", function()
 		return rules
 	end
 
-	helpers.it("reads right Command then the key while Ergopti runs", function()
+	helpers.it("reads right Command then the key while the app runs", function()
 		with_rules(function(rules)
 			helpers.assert_eq(rules.running({ normal = EVERY_SLOT, paused = {} }, HOLDER),
 				expected("Script control: physical rcmd + ", nil,

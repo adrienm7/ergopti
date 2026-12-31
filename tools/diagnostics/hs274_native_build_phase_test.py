@@ -369,7 +369,9 @@ class Admission(Owned):
         link.symlink_to(outside.name)
         plain = self.owner / "file"
         plain.write_bytes(b"")
-        for cwd in (Path(outside.name).resolve(), link, plain, Path("relative"), self.owner.parent):
+        missing = self.owner / "missing"
+        others = (Path(outside.name).resolve(), Path("relative"), self.owner.parent)
+        for cwd in (link, plain, missing, *others):
             self.refused("unsafe_path", "Phase working directory escapes ownership", cwd=cwd)
 
     def test_arguments_are_ordinary_strings(self):

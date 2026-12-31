@@ -1,0 +1,55 @@
+{
+	"phone": {
+		"hotstrings": ["phone-hotstrings", "write-qu", "space-after-star", "phone-sums", "change-case"],
+		"hands": ["split-keyboard", "one-hand"],
+		"words": [
+			"phone-correction",
+			"glued-words",
+			"earlier-words",
+			"sentence-end",
+			"sound-alike-words",
+			"known-names",
+			"android-spell-checker"
+		],
+		"adjust": [
+			"keyboard-shapes",
+			"bottom-row",
+			"letters-near-thumbs",
+			"top-bar",
+			"computer-keys",
+			"touch-aim",
+			"learned-touches",
+			"swipe-typing",
+			"phone-gestures",
+			"emoji-style",
+			"keyboard-themes",
+			"screen-on-its-side",
+			"low-battery",
+			"real-keyboard"
+		]
+	},
+	"android": [
+		"phone-layouts",
+		"phone-hotstrings",
+		"split-keyboard",
+		"keyboard-shapes",
+		"keyboard-themes",
+		"clipboard-history",
+		"dictation"
+	],
+	"app": [
+		"french-corrections",
+		"ai-suggestions",
+		"keyboard-shortcuts",
+		"touchpad-gestures",
+		"typing-statistics",
+		"wrap-selection",
+		"app-cloner",
+		"file-encryption"
+	],
+	"home": {
+		"app": ["text-expansion", "tap-hold-keys", "ai-suggestions"],
+		"lab": ["layout-lab"],
+		"trainer": ["typing-trainer"]
+	}
+}

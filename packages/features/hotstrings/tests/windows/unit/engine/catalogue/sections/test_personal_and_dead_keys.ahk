@@ -89,19 +89,20 @@ Test("personal only: a window change retires the previews of the other one (pers
 ; ================================
 
 _PDK_DeadKey() {
-	global ScriptInformation
-	Saved := ScriptInformation
+	global ScriptInformation, HSE_Buffer, HSE_StartIsWordBoundary
+	Saved := ScriptInformation, SavedBuffer := HSE_Buffer, SavedBoundary := HSE_StartIsWordBoundary
 	; Before « ê », the key, too late, sent; then what is asked of the engine.
 	Try_(Before, Key, Late := 0, Sent := 1, Prepare*) {
-		Calls := [], Typed := Map(-1, Key, -2, "ê", -3, Before)
-		Fakes := [[GetLastSentCharacterAt, (At) => Typed[At]], [IsTimeActivationExpired, (Last, Delay) => (Calls.Push(Last . Delay), Late)], [SendNewResult, _HUI_Note(Calls, "send", Sent)]]
+		Calls := [], HSE_Buffer := Before . "ê" . Key
+		Fakes := [[IsTimeActivationExpired, (Last, Delay) => (Calls.Push(Last . Delay), Late)], [SendNewResult, _HUI_Note(Calls, "send", Sent)]]
 		Found := _HUI_With(Fakes, () => ShouldActivateDeadkey("ê" . Key, "★", 3, Prepare*))
 		return (Found.HasOwnProp("Prepared") ? "p" . Found.Prepared . " " : "") . Found.Ok . Found.Bs . Found.Ins . " " . _HUI_Join(Calls, " ")
 	}
 	Send := " ê3 send:{BackSpace 2}{Text}★|0|1|1"
 	try {
+		HSE_StartIsWordBoundary := false
 		ScriptInformation := Map("MagicKey", "j")
-		for Row in [[" ", "x", 1], ["1", "x", 1], ["★", "x", 1], ["m", "x", 0], ["M", "c", 0], ["", "x", 0], ["j", "x", 0], ["n", "c", 1], ["N", "c", 1], ["n", "C", 0], ["n", "x", 0], ["nn", "c", 1]] {
+		for Row in [[" ", "x", 1], ["1", "x", 1], ["★", "x", 1], ["m", "x", 0], ["M", "c", 0], ["", "x", 0], ["j", "x", 0], ["n", "c", 1], ["N", "c", 1], ["n", "C", 0], ["n", "x", 0], ["nn", "c", 1], ["le m", "m", 0], ["😀", "m", 1]] {
 			Told := "« " . Row[1] . "ê" . Row[2] . " »"
 			AssertExact(Row[3] ? "12★" . Send : "p0 00 ê3", Try_(Row[1], Row[2]), Told)
 			AssertExact(Row[3] ? "p1 12★ ê3" : "p1 00 ê3", Try_(Row[1], Row[2], 0, 1, true), Told . " prepared")
@@ -115,7 +116,14 @@ _PDK_DeadKey() {
 		ScriptInformation := Map()
 		AssertExact("p0 00 ê3", Try_("★", "x"), "the usual magic key")
 		AssertExact("12★" . Send, Try_("]", "x"))
-	} finally ScriptInformation := Saved
+		HSE_StartIsWordBoundary := true
+		AssertExact("12★" . Send, Try_("", "x"), "the first word of a line")
+		HSE_Buffer := "été"
+		Found := _HUI_With([], () => ShouldActivateDeadkey("êx", "★", 3))
+		AssertExact("00", Found.Ok . Found.Bs . Found.Ins, "keys the screen does not end with")
+	} finally {
+		ScriptInformation := Saved, HSE_Buffer := SavedBuffer, HSE_StartIsWordBoundary := SavedBoundary
+	}
 	Calls := []
 	Make(Flags, Trigger, Action, Options) => (Calls.Push(Flags . " " . Trigger . " " . _RGC_Options(Options)), Calls.Push(Action))
 	_HUI_With([[CreateRawCallbackHotstring, Make]], () => CreateDeadkeyHotstring("x", "★", 3))
@@ -125,6 +133,25 @@ _PDK_DeadKey() {
 	AssertExact("ask:êx|★|3|0 ask:êx|★|3|1", _HUI_Join(Asked, " "))
 }
 Test("the « ê » key: it writes a symbol at the start of a word only (personal-and-dead-keys)", _PDK_DeadKey)
+
+; Without the layout emulation the letters typed never reach the ring of sent
+; characters: it still holds what the last expansion wrote.
+_PDK_DeadKeyWithoutEmulation() {
+	global HSE_Buffer, _LSC_RING, _LSC_CURSOR, _LSC_LEN
+	Saved := [HSE_Buffer, _LSC_RING.Clone(), _LSC_CURSOR, _LSC_LEN]
+	try {
+		_LSCResetFrom(["é", " "])
+		_LSCPush(" ")
+		HSE_Buffer := "Thé mêm"
+		Sent := []
+		Found := _HUI_With([[IsTimeActivationExpired, (*) => 0], [SendNewResult, _HUI_Note(Sent, "send", 1)]],
+			() => ShouldActivateDeadkey("êm", "✅", 3))
+		AssertExact("0 ", Found.Ok . " " . _HUI_Join(Sent), "« même » stays as typed after an expansion")
+	} finally {
+		HSE_Buffer := Saved[1], _LSC_RING := Saved[2], _LSC_CURSOR := Saved[3], _LSC_LEN := Saved[4]
+	}
+}
+Test("the « ê » key: « même » keeps its letters while no layout is emulated (personal-and-dead-keys)", _PDK_DeadKeyWithoutEmulation)
 
 
 

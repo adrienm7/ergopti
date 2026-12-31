@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Uninstall Closes The Version / Updates Submenu (Linux tray)
 --- DESCRIPTION:
---- « Désinstaller Ergopti » sat at the bottom of Configuration, between the
+--- « Désinstaller… » sat at the bottom of Configuration, between the
 --- rows that tune the configuration, where removing the application read as
 --- one more setting. It now closes the Version / Updates submenu, set apart by
 --- a separator, next to the build it removes; it keeps its label key and runs

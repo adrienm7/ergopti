@@ -53,7 +53,7 @@ local _enabled = false
 local _inventory = nil
 local _initializing = false
 
--- Base URL of Ergopti's own Ollama (HttpBridge.OLLAMA_OWNED_PORT).
+-- Base URL of the app's own Ollama (HttpBridge.OLLAMA_OWNED_PORT).
 local _base_url = nil
 
 --- Persists one profile value before its in-memory counterpart is published.
@@ -105,7 +105,7 @@ function M.init(opts)
 		local port = type(options.port) == "number" and options.port or default_port
 		origin = HttpBridge and HttpBridge.resolve_base_url(port, default_host) or nil
 		if origin == "" then
-			Logger.error(LOG, "LLM profiles refused Ollama port %s: Ergopti runs only its own Ollama on port %d.",
+			Logger.error(LOG, "LLM profiles refused Ollama port %s: the app runs only its own Ollama on port %d.",
 				tostring(port), HttpBridge.OLLAMA_OWNED_PORT)
 			return false
 		end
@@ -250,7 +250,7 @@ function M.toggle()
 	return M.enable()
 end
 
---- Returns the base URL of Ergopti's own Ollama (e.g. "http://127.0.0.1:11435").
+--- Returns the base URL of the app's own Ollama (e.g. "http://127.0.0.1:11435").
 --- @return string|nil
 function M.get_base_url()
 	return _base_url

@@ -103,7 +103,7 @@ refuse([
 	],
 	[
 		'a refusal of iOS its settings call a delay',
-		(_, feature) => (feature('learned-touches').systems.ios = { reason: impossible }),
+		(_, feature) => (feature('ai-suggestions').systems.ios = { reason: impossible }),
 		'says « impossible » of ios, whose settings.toml says « planned »'
 	],
 	[

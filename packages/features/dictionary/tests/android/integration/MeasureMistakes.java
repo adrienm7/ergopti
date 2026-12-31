@@ -27,7 +27,7 @@ import java.util.Set;
  */
 public final class MeasureMistakes {
 	/** The kinds, in the order they are printed; the names are those of context_quality.json. */
-	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND, SPACED, STRAY, UNSPACED }
+	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND, SPACED, STRAY, UNSPACED, PERSON, AGREEMENT }
 
 	/** Words measured for each kind at most: more would not move a figure by one percent. */
 	private int wanted = 3000;
@@ -56,6 +56,33 @@ public final class MeasureMistakes {
 		boolean isName;
 	}
 
+	/** Endings written one for the other. */
+	private static final class Endings {
+		final List<List<String>> sets = new ArrayList<>();
+		/** The least letters before them. */
+		int stem;
+
+		/** « 3 - s x|- e es ». */
+		void read(String text) {
+			int cut = text.indexOf(' ');
+			stem = Integer.parseInt(text.substring(0, cut));
+			for (String set : text.substring(cut + 1).split("\\|")) sets.add(Arrays.asList(set.split(" ")));
+		}
+
+		/** The spellings of a word with another ending of its set. */
+		Set<String> others(String word) {
+			Set<String> found = new LinkedHashSet<>();
+			for (List<String> set : sets) {
+				for (String ending : set) {
+					String end = ending.equals("-") ? "" : ending;
+					if (!word.endsWith(end) || word.length() - end.length() < stem) continue;
+					for (String other : set) found.add(word.substring(0, word.length() - end.length()) + (other.equals("-") ? "" : other));
+				}
+			}
+			return found;
+		}
+	}
+
 	/** What a kind of mistake became. */
 	private static final class Tally {
 		int all;
@@ -76,12 +103,18 @@ public final class MeasureMistakes {
 	private final String language;
 	private final String[] elisions;
 	private final List<List<String>> confused = new ArrayList<>();
-	private final List<List<String>> endings = new ArrayList<>();
+	private final Endings endings = new Endings();
+	/** The forms of a verb for each person, whole verbs then endings, and the words before that tell it is a verb. */
+	private final List<List<String>> persons = new ArrayList<>();
+	private final Endings personEndings = new Endings();
+	private final Set<String> personAfter = new HashSet<>();
+	/** The endings that agree in gender and number, and the words they stand after. */
+	private final Endings agreements = new Endings();
+	private final Set<String> agreementAfter = new HashSet<>();
 	/** The mistakes of the sentences themselves: « written right », then the next word when it matters. */
 	private final Set<String> writtenWrong = new HashSet<>();
 	/** Letters, then what they are heard as. */
 	private final List<List<String>> sounds = new ArrayList<>();
-	private int stem;
 	private Kind shown;
 	/** Whether the right words that change are printed. */
 	private boolean isRightShown;
@@ -105,12 +138,31 @@ public final class MeasureMistakes {
 		for (String line : Measure.read(lists).split("\n")) {
 			String[] parts = line.split(" ", 3);
 			if (!parts[0].equals(language)) continue;
-			String sets = parts[2];
-			if (parts[1].equals("endings")) {
-				stem = Integer.parseInt(sets.substring(0, sets.indexOf(' ')));
-				sets = sets.substring(sets.indexOf(' ') + 1);
-			}
-			for (String set : sets.split("\\|")) (parts[1].equals("words") ? confused : parts[1].equals("sounds") ? sounds : endings).add(Arrays.asList(set.split(" ")));
+			read(parts[1], parts[2]);
+		}
+	}
+
+	private void read(String name, String text) {
+		switch (name) {
+			case "endings":
+				endings.read(text);
+				break;
+			case "person_endings":
+				personEndings.read(text);
+				break;
+			case "agreement_endings":
+				agreements.read(text);
+				break;
+			case "person_after":
+				personAfter.addAll(Arrays.asList(text.split(" ")));
+				break;
+			case "agreement_after":
+				agreementAfter.addAll(Arrays.asList(text.split(" ")));
+				break;
+			default:
+				List<List<String>> into = name.equals("words") ? confused : name.equals("sounds") ? sounds : name.equals("persons") ? persons : null;
+				if (into == null) throw new IllegalArgumentException("confused_words.txt: " + name);
+				for (String set : text.split("\\|")) into.add(Arrays.asList(set.split(" ")));
 		}
 	}
 
@@ -210,17 +262,14 @@ public final class MeasureMistakes {
 
 	/** The words this one is written for: whole words, else endings that sound alike. */
 	private List<String> confusedWith(String word) {
+		return known(word, confused, endings);
+	}
+
+	/** The words of a language in the sets that hold this one, else those its endings make. */
+	private List<String> known(String word, List<List<String>> sets, Endings endings) {
 		Set<String> found = new LinkedHashSet<>();
-		for (List<String> set : confused) if (set.contains(word)) found.addAll(set);
-		if (found.isEmpty()) {
-			for (List<String> set : endings) {
-				for (String ending : set) {
-					String end = ending.equals("-") ? "" : ending;
-					if (!word.endsWith(end) || word.length() - end.length() < stem) continue;
-					for (String other : set) found.add(word.substring(0, word.length() - end.length()) + (other.equals("-") ? "" : other));
-				}
-			}
-		}
+		for (List<String> set : sets) if (set.contains(word)) found.addAll(set);
+		if (found.isEmpty()) found.addAll(endings.others(word));
 		found.remove(word);
 		List<String> out = new ArrayList<>();
 		for (String other : found) if (vocabulary.placeOf(other) >= 0) out.add(other);
@@ -254,6 +303,11 @@ public final class MeasureMistakes {
 	/** Whether one finger alone makes this mistake. */
 	private static boolean isSlip(Kind kind) {
 		return kind.ordinal() <= Kind.EXTRA.ordinal() || kind == Kind.SHORT || kind == Kind.STRAY;
+	}
+
+	/** The word before one, in lower case, or the mark that stands there. */
+	private String before(Word word) {
+		return Context.of(word.before, elisions, letters).second;
 	}
 
 	/** Types a word with a mistake; null when it takes no such one. */
@@ -306,7 +360,12 @@ public final class MeasureMistakes {
 				asTyped = word.lower.substring(missed + 1);
 				break;
 			case HOMOPHONE:
-				List<String> others = confusedWith(word.lower);
+			case PERSON:
+			case AGREEMENT:
+				if (kind != Kind.HOMOPHONE && !(kind == Kind.PERSON ? personAfter : agreementAfter).contains(before(word))) return null;
+				List<String> others = kind == Kind.HOMOPHONE ? confusedWith(word.lower)
+					: kind == Kind.PERSON ? known(word.lower, persons, personEndings)
+					: known(word.lower, Collections.<List<String>>emptyList(), agreements);
 				if (others.isEmpty()) return null;
 				asTyped = others.get(random.nextInt(others.size()));
 				break;

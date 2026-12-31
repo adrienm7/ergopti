@@ -7,7 +7,7 @@
 --- « 42 » (hotstrings.typed_sums_enabled). The macOS expander and the Linux daemon
 --- call it; the AutoHotkey port (windows/hotstrings/engine/expander/typed_sum.ahk)
 --- and the phone keyboards (Sum.java, Sum.swift) replay the same vectors,
---- common/tests/corpus/hotstrings/typed_sum_vectors.json.
+--- common/tests/corpus/hotstrings/typed_sum.cases.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Numbers, + − × ÷ and their look-alikes, parentheses and percents, in their

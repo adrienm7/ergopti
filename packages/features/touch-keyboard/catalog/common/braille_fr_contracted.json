@@ -1,0 +1,4192 @@
+{
+	"_comment": "French contracted braille, « abrégé orthographique étendu » of 1955 as adapted to the uniform code of 2008: which cells stand for which letters, read in « Manuel d’abrégé braille français », Association Valentin Haüy, January 2013 (https://www.avh.asso.fr/nos-solutions/tout-savoir-sur-le-braille/manuel-dabrege-braille-francais), tables I to IV and rules 1 to 33; each word checked in its three lists. Only the code is here, no sentence of the manual. groups: letters within a word, with what must stand on their left (any, start, after another cell, prefix: at the start or after one of prefixes) and on their right (any, a letter, a vowel, a consonant, the end, or one of these letters). words: what the cells mean alone, 456 holding the words of a locution. endings: what may follow the sign of a word, text in place of after. spelledNames: a capital opens a name, which nothing abbreviates. apostrophe.elided: the sign of a word loses its last letter before an apostrophe; short: what a cell means there.",
+	"groups": [
+		{
+			"text": "able",
+			"dots": "45",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "ablement",
+			"dots": "45 134",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "ai",
+			"dots": "34",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ait",
+			"dots": "146",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "an",
+			"dots": "2",
+			"left": "any",
+			"right": "letter"
+		},
+		{
+			"text": "ant",
+			"dots": "1456",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "ar",
+			"dots": "4",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ation",
+			"dots": "16",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "au",
+			"dots": "13",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "bl",
+			"dots": "45",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "bilité",
+			"dots": "12 123 2345",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "br",
+			"dots": "23",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "ch",
+			"dots": "12356",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "cl",
+			"dots": "146",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "com",
+			"dots": "36",
+			"left": "prefix",
+			"right": "letter"
+		},
+		{
+			"text": "con",
+			"dots": "25",
+			"left": "any",
+			"right": "consonant"
+		},
+		{
+			"text": "cr",
+			"dots": "25",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "dis",
+			"dots": "256",
+			"left": "prefix",
+			"right": "consonant"
+		},
+		{
+			"text": "dr",
+			"dots": "1456",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "elle",
+			"dots": "456",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "ellement",
+			"dots": "456 134",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "em",
+			"dots": "345",
+			"left": "any",
+			"right": "consonant"
+		},
+		{
+			"text": "en",
+			"dots": "26",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ent",
+			"dots": "126",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "er",
+			"dots": "236",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "es",
+			"dots": "156",
+			"left": "prefix",
+			"right": "letter"
+		},
+		{
+			"text": "es",
+			"dots": "156",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "eu",
+			"dots": "5",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "eur",
+			"dots": "46",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ex",
+			"dots": "1346",
+			"left": "any",
+			"right": "consonant"
+		},
+		{
+			"text": "ez",
+			"dots": "1356",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "fl",
+			"dots": "126",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "fr",
+			"dots": "16",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "gl",
+			"dots": "345",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "gn",
+			"dots": "2356",
+			"left": "after",
+			"right": "letter"
+		},
+		{
+			"text": "gr",
+			"dots": "12456",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "ien",
+			"dots": "256",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ieu",
+			"dots": "6",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "im",
+			"dots": "246",
+			"left": "start",
+			"right": "mbp"
+		},
+		{
+			"text": "in",
+			"dots": "35",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ion",
+			"dots": "3456",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ition",
+			"dots": "246",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "ll",
+			"dots": "456",
+			"left": "after",
+			"right": "vowel"
+		},
+		{
+			"text": "logie",
+			"dots": "123 1245",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "logique",
+			"dots": "123 1245 12345",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "logiquement",
+			"dots": "123 1245 12345 134",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "oi",
+			"dots": "23456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "om",
+			"dots": "2456",
+			"left": "any",
+			"right": "consonant end"
+		},
+		{
+			"text": "on",
+			"dots": "346",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "or",
+			"dots": "56",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ou",
+			"dots": "1256",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "our",
+			"dots": "12346",
+			"left": "any",
+			"right": "consonant end"
+		},
+		{
+			"text": "pl",
+			"dots": "1246",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "pr",
+			"dots": "235",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "pro",
+			"dots": "235",
+			"left": "any",
+			"right": "consonant"
+		},
+		{
+			"text": "qu",
+			"dots": "12345",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "que",
+			"dots": "12345",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "quement",
+			"dots": "12345 134",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "re",
+			"dots": "3",
+			"left": "start",
+			"right": "consonant"
+		},
+		{
+			"text": "ss",
+			"dots": "2346",
+			"left": "after",
+			"right": "vowel"
+		},
+		{
+			"text": "tement",
+			"dots": "2345 134",
+			"left": "after",
+			"right": "end"
+		},
+		{
+			"text": "tr",
+			"dots": "356",
+			"left": "any",
+			"right": "vowel"
+		},
+		{
+			"text": "trans",
+			"dots": "356",
+			"left": "prefix",
+			"right": "consonant"
+		},
+		{
+			"text": "tt",
+			"dots": "2456",
+			"left": "after",
+			"right": "vowel"
+		},
+		{
+			"text": "ui",
+			"dots": "23",
+			"left": "any",
+			"right": "consonant"
+		},
+		{
+			"text": "vement",
+			"dots": "1236 134",
+			"left": "after",
+			"right": "end"
+		}
+	],
+	"prefixes": ["3", "35"],
+	"plural": "s",
+	"spelledNames": true,
+	"emphasis": "456",
+	"apostrophe": {
+		"elided": true,
+		"after": [],
+		"short": [
+			{
+				"text": "c",
+				"dots": "14"
+			},
+			{
+				"text": "d",
+				"dots": "145"
+			},
+			{
+				"text": "j",
+				"dots": "245"
+			},
+			{
+				"text": "l",
+				"dots": "123"
+			},
+			{
+				"text": "m",
+				"dots": "134"
+			},
+			{
+				"text": "n",
+				"dots": "1345"
+			},
+			{
+				"text": "qu",
+				"dots": "12345"
+			},
+			{
+				"text": "s",
+				"dots": "234"
+			},
+			{
+				"text": "t",
+				"dots": "2345"
+			}
+		]
+	},
+	"opens": [
+		{
+			"text": "\"",
+			"dots": "2356"
+		},
+		{
+			"text": "(",
+			"dots": "236"
+		}
+	],
+	"closes": [
+		{
+			"text": ",",
+			"dots": "2"
+		},
+		{
+			"text": ";",
+			"dots": "23"
+		},
+		{
+			"text": ":",
+			"dots": "25"
+		},
+		{
+			"text": ".",
+			"dots": "256"
+		},
+		{
+			"text": "?",
+			"dots": "26"
+		},
+		{
+			"text": "!",
+			"dots": "235"
+		},
+		{
+			"text": "\"",
+			"dots": "2356"
+		},
+		{
+			"text": ")",
+			"dots": "356"
+		}
+	],
+	"endings": [
+		{
+			"dots": "123 234",
+			"after": "el",
+			"text": "elles"
+		},
+		{
+			"dots": "123",
+			"after": "el",
+			"text": "elle"
+		},
+		{
+			"dots": "234 15",
+			"after": "eur",
+			"text": "euse"
+		},
+		{
+			"dots": "234 15",
+			"after": "eux",
+			"text": "euse"
+		},
+		{
+			"dots": "234 156",
+			"after": "eur",
+			"text": "euses"
+		},
+		{
+			"dots": "234 156",
+			"after": "eux",
+			"text": "euses"
+		},
+		{
+			"dots": "15",
+			"after": "",
+			"text": "e"
+		},
+		{
+			"dots": "156",
+			"after": "e",
+			"text": "es"
+		},
+		{
+			"dots": "156",
+			"after": "",
+			"text": "es"
+		},
+		{
+			"dots": "126",
+			"after": "e",
+			"text": "ent"
+		},
+		{
+			"dots": "126",
+			"after": "",
+			"text": "ent"
+		},
+		{
+			"dots": "1346",
+			"after": "",
+			"text": "x"
+		},
+		{
+			"dots": "234",
+			"after": "",
+			"text": "s"
+		}
+	],
+	"words": [
+		{
+			"text": "absolu",
+			"dots": "1 12"
+		},
+		{
+			"text": "absolument",
+			"dots": "1 12 134"
+		},
+		{
+			"text": "alors",
+			"dots": "1 123"
+		},
+		{
+			"text": "apparent",
+			"dots": "1 1234"
+		},
+		{
+			"text": "apparemment",
+			"dots": "1 1234 134"
+		},
+		{
+			"text": "apparence",
+			"dots": "1 1234 14"
+		},
+		{
+			"text": "avoir",
+			"dots": "1 1235"
+		},
+		{
+			"text": "avant",
+			"dots": "1 1236"
+		},
+		{
+			"text": "avantage",
+			"dots": "1 1236 1245"
+		},
+		{
+			"text": "avantageux",
+			"dots": "1 1236 1245 1346"
+		},
+		{
+			"text": "avantageusement",
+			"dots": "1 1236 1245 234 134"
+		},
+		{
+			"text": "avantageuse",
+			"dots": "1 1236 1245 234 15"
+		},
+		{
+			"text": "avance",
+			"dots": "1 1236 14"
+		},
+		{
+			"text": "avancement",
+			"dots": "1 1236 14 134"
+		},
+		{
+			"text": "afin",
+			"dots": "1 124"
+		},
+		{
+			"text": "affaire",
+			"dots": "1 124 124"
+		},
+		{
+			"text": "amour",
+			"dots": "1 134"
+		},
+		{
+			"text": "amoureux",
+			"dots": "1 134 1346"
+		},
+		{
+			"text": "amoureusement",
+			"dots": "1 134 234 134"
+		},
+		{
+			"text": "amoureuse",
+			"dots": "1 134 234 15"
+		},
+		{
+			"text": "ayant",
+			"dots": "1 13456"
+		},
+		{
+			"text": "assez",
+			"dots": "1 1356"
+		},
+		{
+			"text": "avec",
+			"dots": "1 14"
+		},
+		{
+			"text": "attention",
+			"dots": "1 2345"
+		},
+		{
+			"text": "attentive",
+			"dots": "1 2345 1236"
+		},
+		{
+			"text": "attentivement",
+			"dots": "1 2345 1236 134"
+		},
+		{
+			"text": "attentif",
+			"dots": "1 2345 124"
+		},
+		{
+			"text": "après",
+			"dots": "1 235"
+		},
+		{
+			"text": "ainsi",
+			"dots": "1 24"
+		},
+		{
+			"text": "action",
+			"dots": "1 3456"
+		},
+		{
+			"text": "actionnaire",
+			"dots": "1 3456 1235"
+		},
+		{
+			"text": "bien",
+			"dots": "12"
+		},
+		{
+			"text": "bienveillant",
+			"dots": "12 1236"
+		},
+		{
+			"text": "bienveillance",
+			"dots": "12 1236 14"
+		},
+		{
+			"text": "bienfait",
+			"dots": "12 124"
+		},
+		{
+			"text": "bienfaisance",
+			"dots": "12 124 14"
+		},
+		{
+			"text": "bienfaiteur",
+			"dots": "12 124 46"
+		},
+		{
+			"text": "budget",
+			"dots": "12 1245"
+		},
+		{
+			"text": "budgétaire",
+			"dots": "12 1245 1235"
+		},
+		{
+			"text": "bonheur",
+			"dots": "12 125"
+		},
+		{
+			"text": "bête",
+			"dots": "12 126"
+		},
+		{
+			"text": "bêtement",
+			"dots": "12 126 134"
+		},
+		{
+			"text": "bonne",
+			"dots": "12 1345"
+		},
+		{
+			"text": "bonnement",
+			"dots": "12 1345 134"
+		},
+		{
+			"text": "bonté",
+			"dots": "12 135"
+		},
+		{
+			"text": "bizarre",
+			"dots": "12 1356"
+		},
+		{
+			"text": "bizarrement",
+			"dots": "12 1356 134"
+		},
+		{
+			"text": "beaucoup",
+			"dots": "12 14"
+		},
+		{
+			"text": "boulevard",
+			"dots": "12 145"
+		},
+		{
+			"text": "biens",
+			"dots": "12 234"
+		},
+		{
+			"text": "bientôt",
+			"dots": "12 2345"
+		},
+		{
+			"text": "besogne",
+			"dots": "12 2356"
+		},
+		{
+			"text": "besogneux",
+			"dots": "12 2356 1346"
+		},
+		{
+			"text": "besogneuse",
+			"dots": "12 2356 234 15"
+		},
+		{
+			"text": "bonjour",
+			"dots": "12 245"
+		},
+		{
+			"text": "besoin",
+			"dots": "12 35"
+		},
+		{
+			"text": "le",
+			"dots": "123"
+		},
+		{
+			"text": "libre",
+			"dots": "123 12"
+		},
+		{
+			"text": "libéral",
+			"dots": "123 12 123"
+		},
+		{
+			"text": "libéralité",
+			"dots": "123 12 123 2345"
+		},
+		{
+			"text": "librement",
+			"dots": "123 12 134"
+		},
+		{
+			"text": "libéraux",
+			"dots": "123 12 1346"
+		},
+		{
+			"text": "libération",
+			"dots": "123 12 16"
+		},
+		{
+			"text": "liberté",
+			"dots": "123 12 2345"
+		},
+		{
+			"text": "lequel",
+			"dots": "123 123"
+		},
+		{
+			"text": "laquelle",
+			"dots": "123 123 123"
+		},
+		{
+			"text": "lesquelles",
+			"dots": "123 123 123 234"
+		},
+		{
+			"text": "lesquels",
+			"dots": "123 123 234"
+		},
+		{
+			"text": "lorsque",
+			"dots": "123 12345"
+		},
+		{
+			"text": "lecture",
+			"dots": "123 1235"
+		},
+		{
+			"text": "livre",
+			"dots": "123 1236"
+		},
+		{
+			"text": "logique",
+			"dots": "123 1245 12345"
+		},
+		{
+			"text": "logiquement",
+			"dots": "123 1245 12345 134"
+		},
+		{
+			"text": "lumière",
+			"dots": "123 134"
+		},
+		{
+			"text": "lumineux",
+			"dots": "123 134 1346"
+		},
+		{
+			"text": "lumineusement",
+			"dots": "123 134 234 134"
+		},
+		{
+			"text": "lumineuse",
+			"dots": "123 134 234 15"
+		},
+		{
+			"text": "luminosité",
+			"dots": "123 134 234 2345"
+		},
+		{
+			"text": "loin",
+			"dots": "123 1345"
+		},
+		{
+			"text": "lointaine",
+			"dots": "123 1345 1345"
+		},
+		{
+			"text": "lointain",
+			"dots": "123 1345 35"
+		},
+		{
+			"text": "lourd",
+			"dots": "123 145"
+		},
+		{
+			"text": "lourdement",
+			"dots": "123 145 134"
+		},
+		{
+			"text": "lourdeur",
+			"dots": "123 145 46"
+		},
+		{
+			"text": "longtemps",
+			"dots": "123 2345"
+		},
+		{
+			"text": "ligne",
+			"dots": "123 2356"
+		},
+		{
+			"text": "lettre",
+			"dots": "123 356"
+		},
+		{
+			"text": "la plupart",
+			"dots": "123 456 1246"
+		},
+		{
+			"text": "par",
+			"dots": "1234"
+		},
+		{
+			"text": "partout",
+			"dots": "1234 1"
+		},
+		{
+			"text": "possible",
+			"dots": "1234 12"
+		},
+		{
+			"text": "possibilité",
+			"dots": "1234 12 2345"
+		},
+		{
+			"text": "particulier",
+			"dots": "1234 123"
+		},
+		{
+			"text": "particulière",
+			"dots": "1234 123 1235"
+		},
+		{
+			"text": "particulièrement",
+			"dots": "1234 123 1235 134"
+		},
+		{
+			"text": "particularité",
+			"dots": "1234 123 1235 2345"
+		},
+		{
+			"text": "population",
+			"dots": "1234 1234"
+		},
+		{
+			"text": "populaire",
+			"dots": "1234 1234 1235"
+		},
+		{
+			"text": "populairement",
+			"dots": "1234 1234 1235 134"
+		},
+		{
+			"text": "popularité",
+			"dots": "1234 1234 1235 2345"
+		},
+		{
+			"text": "populeux",
+			"dots": "1234 1234 1346"
+		},
+		{
+			"text": "populeuse",
+			"dots": "1234 1234 234 15"
+		},
+		{
+			"text": "puisque",
+			"dots": "1234 12345"
+		},
+		{
+			"text": "parole",
+			"dots": "1234 1235"
+		},
+		{
+			"text": "pauvre",
+			"dots": "1234 1236"
+		},
+		{
+			"text": "pauvrement",
+			"dots": "1234 1236 134"
+		},
+		{
+			"text": "pauvreté",
+			"dots": "1234 1236 2345"
+		},
+		{
+			"text": "parfois",
+			"dots": "1234 124"
+		},
+		{
+			"text": "peuple",
+			"dots": "1234 1246"
+		},
+		{
+			"text": "peuplement",
+			"dots": "1234 1246 134"
+		},
+		{
+			"text": "parmi",
+			"dots": "1234 134"
+		},
+		{
+			"text": "personne",
+			"dots": "1234 1345"
+		},
+		{
+			"text": "personnel",
+			"dots": "1234 1345 123"
+		},
+		{
+			"text": "personnellement",
+			"dots": "1234 1345 123 134"
+		},
+		{
+			"text": "personnalité",
+			"dots": "1234 1345 123 2345"
+		},
+		{
+			"text": "personnage",
+			"dots": "1234 1345 1245"
+		},
+		{
+			"text": "pourtant",
+			"dots": "1234 135"
+		},
+		{
+			"text": "puissance",
+			"dots": "1234 14"
+		},
+		{
+			"text": "pendant",
+			"dots": "1234 145"
+		},
+		{
+			"text": "petit",
+			"dots": "1234 15"
+		},
+		{
+			"text": "pas",
+			"dots": "1234 234"
+		},
+		{
+			"text": "point",
+			"dots": "1234 2345"
+		},
+		{
+			"text": "pointe",
+			"dots": "1234 2345 15"
+		},
+		{
+			"text": "pourquoi",
+			"dots": "1234 23456"
+		},
+		{
+			"text": "père",
+			"dots": "1234 2346"
+		},
+		{
+			"text": "pensée",
+			"dots": "1234 26"
+		},
+		{
+			"text": "pensive",
+			"dots": "1234 26 1236"
+		},
+		{
+			"text": "pensivement",
+			"dots": "1234 26 1236 134"
+		},
+		{
+			"text": "pensif",
+			"dots": "1234 26 124"
+		},
+		{
+			"text": "par-dessous",
+			"dots": "1234 36 1256"
+		},
+		{
+			"text": "peut-être",
+			"dots": "1234 36 126"
+		},
+		{
+			"text": "par-dessus",
+			"dots": "1234 36 145"
+		},
+		{
+			"text": "pour ainsi dire",
+			"dots": "1234 456 1 456 145"
+		},
+		{
+			"text": "parce que",
+			"dots": "1234 456 12345"
+		},
+		{
+			"text": "peu à peu",
+			"dots": "1234 456 12356 456 1234"
+		},
+		{
+			"text": "par conséquent",
+			"dots": "1234 456 14"
+		},
+		{
+			"text": "par exemple",
+			"dots": "1234 456 15"
+		},
+		{
+			"text": "par suite",
+			"dots": "1234 456 234"
+		},
+		{
+			"text": "que",
+			"dots": "12345"
+		},
+		{
+			"text": "quel",
+			"dots": "12345 123"
+		},
+		{
+			"text": "qualité",
+			"dots": "12345 123 2345"
+		},
+		{
+			"text": "quelque",
+			"dots": "12345 12345"
+		},
+		{
+			"text": "quelquefois",
+			"dots": "12345 124"
+		},
+		{
+			"text": "quelconque",
+			"dots": "12345 14"
+		},
+		{
+			"text": "quand",
+			"dots": "12345 145"
+		},
+		{
+			"text": "quoique",
+			"dots": "12345 15"
+		},
+		{
+			"text": "quant",
+			"dots": "12345 2345"
+		},
+		{
+			"text": "quantité",
+			"dots": "12345 2345 2345"
+		},
+		{
+			"text": "question",
+			"dots": "12345 3456"
+		},
+		{
+			"text": "questionnaire",
+			"dots": "12345 3456 1235"
+		},
+		{
+			"text": "quiconque",
+			"dots": "12345 346"
+		},
+		{
+			"text": "quelque part",
+			"dots": "12345 456 1234"
+		},
+		{
+			"text": "quelque chose",
+			"dots": "12345 456 12356"
+		},
+		{
+			"text": "quelque temps",
+			"dots": "12345 456 2345"
+		},
+		{
+			"text": "quoi",
+			"dots": "123456"
+		},
+		{
+			"text": "élément",
+			"dots": "123456 123"
+		},
+		{
+			"text": "élémentaire",
+			"dots": "123456 123 1235"
+		},
+		{
+			"text": "événement",
+			"dots": "123456 1236"
+		},
+		{
+			"text": "éventuel",
+			"dots": "123456 1236 123"
+		},
+		{
+			"text": "éventuellement",
+			"dots": "123456 1236 123 134"
+		},
+		{
+			"text": "éventualité",
+			"dots": "123456 1236 123 2345"
+		},
+		{
+			"text": "égal",
+			"dots": "123456 1245"
+		},
+		{
+			"text": "également",
+			"dots": "123456 1245 134"
+		},
+		{
+			"text": "égaux",
+			"dots": "123456 1245 1346"
+		},
+		{
+			"text": "égalité",
+			"dots": "123456 1245 2345"
+		},
+		{
+			"text": "égalitaire",
+			"dots": "123456 1245 2345 1235"
+		},
+		{
+			"text": "énergie",
+			"dots": "123456 1345"
+		},
+		{
+			"text": "énergique",
+			"dots": "123456 1345 12345"
+		},
+		{
+			"text": "énergiquement",
+			"dots": "123456 1345 12345 134"
+		},
+		{
+			"text": "étant",
+			"dots": "123456 2345"
+		},
+		{
+			"text": "pour",
+			"dots": "12346"
+		},
+		{
+			"text": "rien",
+			"dots": "1235"
+		},
+		{
+			"text": "réel",
+			"dots": "1235 123"
+		},
+		{
+			"text": "réellement",
+			"dots": "1235 123 134"
+		},
+		{
+			"text": "réalisation",
+			"dots": "1235 123 16"
+		},
+		{
+			"text": "réalité",
+			"dots": "1235 123 2345"
+		},
+		{
+			"text": "réalisable",
+			"dots": "1235 123 45"
+		},
+		{
+			"text": "réalisateur",
+			"dots": "1235 123 46"
+		},
+		{
+			"text": "rapport",
+			"dots": "1235 1234"
+		},
+		{
+			"text": "rapporteur",
+			"dots": "1235 1234 46"
+		},
+		{
+			"text": "remarque",
+			"dots": "1235 12345"
+		},
+		{
+			"text": "remarquable",
+			"dots": "1235 12345 45"
+		},
+		{
+			"text": "remarquablement",
+			"dots": "1235 12345 45 134"
+		},
+		{
+			"text": "rare",
+			"dots": "1235 1235"
+		},
+		{
+			"text": "rarement",
+			"dots": "1235 1235 134"
+		},
+		{
+			"text": "rareté",
+			"dots": "1235 1235 2345"
+		},
+		{
+			"text": "réflexion",
+			"dots": "1235 124"
+		},
+		{
+			"text": "regard",
+			"dots": "1235 1245"
+		},
+		{
+			"text": "regret",
+			"dots": "1235 12456"
+		},
+		{
+			"text": "regrettable",
+			"dots": "1235 12456 45"
+		},
+		{
+			"text": "route",
+			"dots": "1235 1256"
+		},
+		{
+			"text": "rêve",
+			"dots": "1235 126"
+		},
+		{
+			"text": "rêveuse",
+			"dots": "1235 126 234 15"
+		},
+		{
+			"text": "rêveur",
+			"dots": "1235 126 46"
+		},
+		{
+			"text": "remerciement",
+			"dots": "1235 134"
+		},
+		{
+			"text": "rythme",
+			"dots": "1235 13456"
+		},
+		{
+			"text": "rythmique",
+			"dots": "1235 13456 12345"
+		},
+		{
+			"text": "rôle",
+			"dots": "1235 1456"
+		},
+		{
+			"text": "riens",
+			"dots": "1235 234"
+		},
+		{
+			"text": "relation",
+			"dots": "1235 2345"
+		},
+		{
+			"text": "relative",
+			"dots": "1235 2345 1236"
+		},
+		{
+			"text": "relativement",
+			"dots": "1235 2345 1236 134"
+		},
+		{
+			"text": "relativité",
+			"dots": "1235 2345 1236 2345"
+		},
+		{
+			"text": "relatif",
+			"dots": "1235 2345 124"
+		},
+		{
+			"text": "renseignement",
+			"dots": "1235 26"
+		},
+		{
+			"text": "raison",
+			"dots": "1235 346"
+		},
+		{
+			"text": "raisonnement",
+			"dots": "1235 346 134"
+		},
+		{
+			"text": "raisonnable",
+			"dots": "1235 346 45"
+		},
+		{
+			"text": "raisonnablement",
+			"dots": "1235 346 45 134"
+		},
+		{
+			"text": "chaleur",
+			"dots": "12356 123"
+		},
+		{
+			"text": "chaleureux",
+			"dots": "12356 123 1346"
+		},
+		{
+			"text": "chaleureusement",
+			"dots": "12356 123 234 134"
+		},
+		{
+			"text": "chaleureuse",
+			"dots": "12356 123 234 15"
+		},
+		{
+			"text": "champ",
+			"dots": "12356 1234"
+		},
+		{
+			"text": "chaque",
+			"dots": "12356 12345"
+		},
+		{
+			"text": "chœur",
+			"dots": "12356 1235"
+		},
+		{
+			"text": "chiffre",
+			"dots": "12356 124"
+		},
+		{
+			"text": "chiffrage",
+			"dots": "12356 124 1245"
+		},
+		{
+			"text": "change",
+			"dots": "12356 1245"
+		},
+		{
+			"text": "changement",
+			"dots": "12356 1245 134"
+		},
+		{
+			"text": "chagrin",
+			"dots": "12356 12456"
+		},
+		{
+			"text": "chemin",
+			"dots": "12356 134"
+		},
+		{
+			"text": "chacune",
+			"dots": "12356 1345"
+		},
+		{
+			"text": "choix",
+			"dots": "12356 1346"
+		},
+		{
+			"text": "chez",
+			"dots": "12356 1356"
+		},
+		{
+			"text": "chacun",
+			"dots": "12356 14"
+		},
+		{
+			"text": "chaud",
+			"dots": "12356 145"
+		},
+		{
+			"text": "chaudement",
+			"dots": "12356 145 134"
+		},
+		{
+			"text": "chose",
+			"dots": "12356 234"
+		},
+		{
+			"text": "charité",
+			"dots": "12356 2345"
+		},
+		{
+			"text": "charitable",
+			"dots": "12356 2345 45"
+		},
+		{
+			"text": "charitablement",
+			"dots": "12356 2345 45 134"
+		},
+		{
+			"text": "chère",
+			"dots": "12356 2346"
+		},
+		{
+			"text": "chèrement",
+			"dots": "12356 2346 134"
+		},
+		{
+			"text": "à peine",
+			"dots": "12356 456 1234"
+		},
+		{
+			"text": "à peu près",
+			"dots": "12356 456 1234 456 235"
+		},
+		{
+			"text": "à mesure",
+			"dots": "12356 456 134"
+		},
+		{
+			"text": "à cause",
+			"dots": "12356 456 14"
+		},
+		{
+			"text": "à présent",
+			"dots": "12356 456 235"
+		},
+		{
+			"text": "à travers",
+			"dots": "12356 456 356"
+		},
+		{
+			"text": "vous",
+			"dots": "1236"
+		},
+		{
+			"text": "voilà",
+			"dots": "1236 123"
+		},
+		{
+			"text": "vérité",
+			"dots": "1236 123456"
+		},
+		{
+			"text": "véritable",
+			"dots": "1236 1235"
+		},
+		{
+			"text": "véritablement",
+			"dots": "1236 1235 134"
+		},
+		{
+			"text": "vive",
+			"dots": "1236 1236"
+		},
+		{
+			"text": "vivement",
+			"dots": "1236 1236 134"
+		},
+		{
+			"text": "vif",
+			"dots": "1236 124"
+		},
+		{
+			"text": "voyage",
+			"dots": "1236 1245"
+		},
+		{
+			"text": "voyageuse",
+			"dots": "1236 1245 234 15"
+		},
+		{
+			"text": "voyageur",
+			"dots": "1236 1245 46"
+		},
+		{
+			"text": "vraiment",
+			"dots": "1236 134"
+		},
+		{
+			"text": "venir",
+			"dots": "1236 1345"
+		},
+		{
+			"text": "vieux",
+			"dots": "1236 1346"
+		},
+		{
+			"text": "volonté",
+			"dots": "1236 135"
+		},
+		{
+			"text": "volontaire",
+			"dots": "1236 135 1235"
+		},
+		{
+			"text": "volontairement",
+			"dots": "1236 135 1235 134"
+		},
+		{
+			"text": "voici",
+			"dots": "1236 14"
+		},
+		{
+			"text": "vôtre",
+			"dots": "1236 1456"
+		},
+		{
+			"text": "vos",
+			"dots": "1236 234"
+		},
+		{
+			"text": "volontiers",
+			"dots": "1236 346"
+		},
+		{
+			"text": "votre",
+			"dots": "1236 356"
+		},
+		{
+			"text": "vis-à-vis",
+			"dots": "1236 36 12356 36 1236"
+		},
+		{
+			"text": "valeur",
+			"dots": "1236 46"
+		},
+		{
+			"text": "faire",
+			"dots": "124"
+		},
+		{
+			"text": "fille",
+			"dots": "124 123"
+		},
+		{
+			"text": "fréquent",
+			"dots": "124 12345"
+		},
+		{
+			"text": "fréquemment",
+			"dots": "124 12345 134"
+		},
+		{
+			"text": "fréquence",
+			"dots": "124 12345 14"
+		},
+		{
+			"text": "fréquentation",
+			"dots": "124 12345 16"
+		},
+		{
+			"text": "frère",
+			"dots": "124 1235"
+		},
+		{
+			"text": "fraternel",
+			"dots": "124 1235 123"
+		},
+		{
+			"text": "fraternellement",
+			"dots": "124 1235 123 134"
+		},
+		{
+			"text": "fraternité",
+			"dots": "124 1235 2345"
+		},
+		{
+			"text": "faveur",
+			"dots": "124 1236"
+		},
+		{
+			"text": "favorable",
+			"dots": "124 1236 45"
+		},
+		{
+			"text": "favorablement",
+			"dots": "124 1236 45 134"
+		},
+		{
+			"text": "figure",
+			"dots": "124 1245"
+		},
+		{
+			"text": "figuration",
+			"dots": "124 1245 16"
+		},
+		{
+			"text": "fête",
+			"dots": "124 126"
+		},
+		{
+			"text": "femme",
+			"dots": "124 134"
+		},
+		{
+			"text": "féminine",
+			"dots": "124 134 1345"
+		},
+		{
+			"text": "féminin",
+			"dots": "124 134 35"
+		},
+		{
+			"text": "fortune",
+			"dots": "124 1345"
+		},
+		{
+			"text": "force",
+			"dots": "124 135"
+		},
+		{
+			"text": "forcément",
+			"dots": "124 135 134"
+		},
+		{
+			"text": "facile",
+			"dots": "124 14"
+		},
+		{
+			"text": "facilement",
+			"dots": "124 14 134"
+		},
+		{
+			"text": "facilité",
+			"dots": "124 14 2345"
+		},
+		{
+			"text": "fidèle",
+			"dots": "124 145"
+		},
+		{
+			"text": "fidèlement",
+			"dots": "124 145 134"
+		},
+		{
+			"text": "fidélité",
+			"dots": "124 145 2345"
+		},
+		{
+			"text": "fils",
+			"dots": "124 234"
+		},
+		{
+			"text": "faut",
+			"dots": "124 2345"
+		},
+		{
+			"text": "faute",
+			"dots": "124 2345 15"
+		},
+		{
+			"text": "fonction",
+			"dots": "124 346"
+		},
+		{
+			"text": "fonctionnel",
+			"dots": "124 346 123"
+		},
+		{
+			"text": "fonctionnaire",
+			"dots": "124 346 1235"
+		},
+		{
+			"text": "fonctionnement",
+			"dots": "124 346 134"
+		},
+		{
+			"text": "qui",
+			"dots": "1245"
+		},
+		{
+			"text": "gloire",
+			"dots": "1245 1235"
+		},
+		{
+			"text": "glorieux",
+			"dots": "1245 1235 1346"
+		},
+		{
+			"text": "glorieusement",
+			"dots": "1245 1235 234 134"
+		},
+		{
+			"text": "glorieuse",
+			"dots": "1245 1235 234 15"
+		},
+		{
+			"text": "gouvernement",
+			"dots": "1245 1236"
+		},
+		{
+			"text": "gouvernemental",
+			"dots": "1245 1236 123"
+		},
+		{
+			"text": "gouvernementaux",
+			"dots": "1245 1236 1346"
+		},
+		{
+			"text": "gouverneur",
+			"dots": "1245 1236 46"
+		},
+		{
+			"text": "général",
+			"dots": "1245 1345"
+		},
+		{
+			"text": "généralement",
+			"dots": "1245 1345 134"
+		},
+		{
+			"text": "généraux",
+			"dots": "1245 1345 1346"
+		},
+		{
+			"text": "généralisation",
+			"dots": "1245 1345 16"
+		},
+		{
+			"text": "généralité",
+			"dots": "1245 1345 2345"
+		},
+		{
+			"text": "généreux",
+			"dots": "1245 1346"
+		},
+		{
+			"text": "garde",
+			"dots": "1245 145"
+		},
+		{
+			"text": "généreusement",
+			"dots": "1245 234 134"
+		},
+		{
+			"text": "généreuse",
+			"dots": "1245 234 15"
+		},
+		{
+			"text": "générosité",
+			"dots": "1245 234 2345"
+		},
+		{
+			"text": "guère",
+			"dots": "1245 2346"
+		},
+		{
+			"text": "guerre",
+			"dots": "1245 236"
+		},
+		{
+			"text": "grand",
+			"dots": "12456"
+		},
+		{
+			"text": "groupe",
+			"dots": "12456 1234"
+		},
+		{
+			"text": "groupement",
+			"dots": "12456 1234 134"
+		},
+		{
+			"text": "grave",
+			"dots": "12456 1236"
+		},
+		{
+			"text": "gravement",
+			"dots": "12456 1236 134"
+		},
+		{
+			"text": "gravité",
+			"dots": "12456 1236 2345"
+		},
+		{
+			"text": "grâce",
+			"dots": "12456 14"
+		},
+		{
+			"text": "gracieux",
+			"dots": "12456 14 1346"
+		},
+		{
+			"text": "gracieusement",
+			"dots": "12456 14 234 134"
+		},
+		{
+			"text": "gracieuse",
+			"dots": "12456 14 234 15"
+		},
+		{
+			"text": "grande",
+			"dots": "12456 145"
+		},
+		{
+			"text": "grandement",
+			"dots": "12456 145 134"
+		},
+		{
+			"text": "grandeur",
+			"dots": "12456 46"
+		},
+		{
+			"text": "plus",
+			"dots": "1246"
+		},
+		{
+			"text": "plaisir",
+			"dots": "1246 1235"
+		},
+		{
+			"text": "place",
+			"dots": "1246 14"
+		},
+		{
+			"text": "placement",
+			"dots": "1246 14 134"
+		},
+		{
+			"text": "plusieurs",
+			"dots": "1246 234"
+		},
+		{
+			"text": "plutôt",
+			"dots": "1246 2345"
+		},
+		{
+			"text": "plus tôt",
+			"dots": "1246 456 1456"
+		},
+		{
+			"text": "plus tard",
+			"dots": "1246 456 2345"
+		},
+		{
+			"text": "sur",
+			"dots": "125"
+		},
+		{
+			"text": "habitude",
+			"dots": "125 12"
+		},
+		{
+			"text": "habituel",
+			"dots": "125 12 123"
+		},
+		{
+			"text": "habituellement",
+			"dots": "125 12 123 134"
+		},
+		{
+			"text": "hélas",
+			"dots": "125 123"
+		},
+		{
+			"text": "hypothèse",
+			"dots": "125 1234"
+		},
+		{
+			"text": "hypothétique",
+			"dots": "125 1234 12345"
+		},
+		{
+			"text": "hypothétiquement",
+			"dots": "125 1234 12345 134"
+		},
+		{
+			"text": "heure",
+			"dots": "125 1235"
+		},
+		{
+			"text": "horaire",
+			"dots": "125 1235 1235"
+		},
+		{
+			"text": "hiver",
+			"dots": "125 1236"
+		},
+		{
+			"text": "hommage",
+			"dots": "125 1245"
+		},
+		{
+			"text": "honnête",
+			"dots": "125 126"
+		},
+		{
+			"text": "honnêtement",
+			"dots": "125 126 134"
+		},
+		{
+			"text": "honnêteté",
+			"dots": "125 126 2345"
+		},
+		{
+			"text": "homme",
+			"dots": "125 134"
+		},
+		{
+			"text": "humaine",
+			"dots": "125 134 1345"
+		},
+		{
+			"text": "humainement",
+			"dots": "125 134 1345 134"
+		},
+		{
+			"text": "humanité",
+			"dots": "125 134 1345 2345"
+		},
+		{
+			"text": "humanitaire",
+			"dots": "125 134 1345 2345 1235"
+		},
+		{
+			"text": "humain",
+			"dots": "125 134 35"
+		},
+		{
+			"text": "honneur",
+			"dots": "125 1345"
+		},
+		{
+			"text": "honoraire",
+			"dots": "125 1345 1235"
+		},
+		{
+			"text": "honorable",
+			"dots": "125 1345 45"
+		},
+		{
+			"text": "honorablement",
+			"dots": "125 1345 45 134"
+		},
+		{
+			"text": "heureux",
+			"dots": "125 1346"
+		},
+		{
+			"text": "horizon",
+			"dots": "125 1356"
+		},
+		{
+			"text": "horizontal",
+			"dots": "125 1356 123"
+		},
+		{
+			"text": "horizontalement",
+			"dots": "125 1356 123 134"
+		},
+		{
+			"text": "horizontalité",
+			"dots": "125 1356 123 2345"
+		},
+		{
+			"text": "horizontaux",
+			"dots": "125 1356 1346"
+		},
+		{
+			"text": "hasard",
+			"dots": "125 145"
+		},
+		{
+			"text": "hasardeux",
+			"dots": "125 145 1346"
+		},
+		{
+			"text": "hasardeuse",
+			"dots": "125 145 234 15"
+		},
+		{
+			"text": "heureusement",
+			"dots": "125 234 134"
+		},
+		{
+			"text": "heureuse",
+			"dots": "125 234 15"
+		},
+		{
+			"text": "histoire",
+			"dots": "125 2345"
+		},
+		{
+			"text": "historique",
+			"dots": "125 2345 12345"
+		},
+		{
+			"text": "historiquement",
+			"dots": "125 2345 12345 134"
+		},
+		{
+			"text": "hier",
+			"dots": "125 236"
+		},
+		{
+			"text": "ou",
+			"dots": "1256"
+		},
+		{
+			"text": "ouvrier",
+			"dots": "1256 1236"
+		},
+		{
+			"text": "ouvrage",
+			"dots": "1256 1245"
+		},
+		{
+			"text": "ouvrière",
+			"dots": "1256 2346"
+		},
+		{
+			"text": "outre",
+			"dots": "1256 356"
+		},
+		{
+			"text": "outrage",
+			"dots": "1256 356 1245"
+		},
+		{
+			"text": "outrageux",
+			"dots": "1256 356 1245 1346"
+		},
+		{
+			"text": "outrageusement",
+			"dots": "1256 356 1245 234 134"
+		},
+		{
+			"text": "outrageuse",
+			"dots": "1256 356 1245 234 15"
+		},
+		{
+			"text": "même",
+			"dots": "126"
+		},
+		{
+			"text": "être",
+			"dots": "126 356"
+		},
+		{
+			"text": "au",
+			"dots": "13"
+		},
+		{
+			"text": "auparavant",
+			"dots": "13 1234"
+		},
+		{
+			"text": "auquel",
+			"dots": "13 12345 123"
+		},
+		{
+			"text": "autour",
+			"dots": "13 1235"
+		},
+		{
+			"text": "autrefois",
+			"dots": "13 124"
+		},
+		{
+			"text": "aucune",
+			"dots": "13 1345"
+		},
+		{
+			"text": "aucunement",
+			"dots": "13 1345 134"
+		},
+		{
+			"text": "auxquelles",
+			"dots": "13 1346 12345 123 123 234"
+		},
+		{
+			"text": "auxquels",
+			"dots": "13 1346 12345 123 234"
+		},
+		{
+			"text": "aucun",
+			"dots": "13 14"
+		},
+		{
+			"text": "aussi",
+			"dots": "13 234"
+		},
+		{
+			"text": "aussitôt",
+			"dots": "13 2345"
+		},
+		{
+			"text": "auprès",
+			"dots": "13 235"
+		},
+		{
+			"text": "aujourd'hui",
+			"dots": "13 3 125"
+		},
+		{
+			"text": "autre",
+			"dots": "13 356"
+		},
+		{
+			"text": "autrement",
+			"dots": "13 356 134"
+		},
+		{
+			"text": "au-dessous",
+			"dots": "13 36 1256"
+		},
+		{
+			"text": "au-dessus",
+			"dots": "13 36 145"
+		},
+		{
+			"text": "autre part",
+			"dots": "13 456 1234"
+		},
+		{
+			"text": "autant que",
+			"dots": "13 456 12345"
+		},
+		{
+			"text": "autre chose",
+			"dots": "13 456 12356"
+		},
+		{
+			"text": "au contraire",
+			"dots": "13 456 14"
+		},
+		{
+			"text": "me",
+			"dots": "134"
+		},
+		{
+			"text": "mobile",
+			"dots": "134 12"
+		},
+		{
+			"text": "mobilisation",
+			"dots": "134 12 16"
+		},
+		{
+			"text": "mobilité",
+			"dots": "134 12 2345"
+		},
+		{
+			"text": "meilleur",
+			"dots": "134 123"
+		},
+		{
+			"text": "musique",
+			"dots": "134 12345"
+		},
+		{
+			"text": "monsieur",
+			"dots": "134 1235"
+		},
+		{
+			"text": "messieurs",
+			"dots": "134 1235 234"
+		},
+		{
+			"text": "mauvais",
+			"dots": "134 1236"
+		},
+		{
+			"text": "malgré",
+			"dots": "134 12456"
+		},
+		{
+			"text": "multiple",
+			"dots": "134 1246"
+		},
+		{
+			"text": "multiplication",
+			"dots": "134 1246 16"
+		},
+		{
+			"text": "multiplicité",
+			"dots": "134 1246 2345"
+		},
+		{
+			"text": "multiplicateur",
+			"dots": "134 1246 46"
+		},
+		{
+			"text": "malheur",
+			"dots": "134 125"
+		},
+		{
+			"text": "malheureux",
+			"dots": "134 125 1346"
+		},
+		{
+			"text": "malheureusement",
+			"dots": "134 125 234 134"
+		},
+		{
+			"text": "malheureuse",
+			"dots": "134 125 234 15"
+		},
+		{
+			"text": "mademoiselle",
+			"dots": "134 134"
+		},
+		{
+			"text": "mesdemoiselles",
+			"dots": "134 134 234"
+		},
+		{
+			"text": "manière",
+			"dots": "134 1345"
+		},
+		{
+			"text": "mystère",
+			"dots": "134 13456"
+		},
+		{
+			"text": "mystérieux",
+			"dots": "134 13456 1346"
+		},
+		{
+			"text": "mystérieusement",
+			"dots": "134 13456 234 134"
+		},
+		{
+			"text": "mystérieuse",
+			"dots": "134 13456 234 15"
+		},
+		{
+			"text": "mieux",
+			"dots": "134 1346"
+		},
+		{
+			"text": "merci",
+			"dots": "134 14"
+		},
+		{
+			"text": "madame",
+			"dots": "134 145"
+		},
+		{
+			"text": "mesdames",
+			"dots": "134 145 234"
+		},
+		{
+			"text": "mes",
+			"dots": "134 234"
+		},
+		{
+			"text": "maintenant",
+			"dots": "134 2345"
+		},
+		{
+			"text": "mère",
+			"dots": "134 2346"
+		},
+		{
+			"text": "magnifique",
+			"dots": "134 2356"
+		},
+		{
+			"text": "magnifiquement",
+			"dots": "134 2356 134"
+		},
+		{
+			"text": "magnificence",
+			"dots": "134 2356 14"
+		},
+		{
+			"text": "moment",
+			"dots": "134 26"
+		},
+		{
+			"text": "momentanément",
+			"dots": "134 26 134"
+		},
+		{
+			"text": "mission",
+			"dots": "134 3456"
+		},
+		{
+			"text": "missionnaire",
+			"dots": "134 3456 1235"
+		},
+		{
+			"text": "moins",
+			"dots": "134 35"
+		},
+		{
+			"text": "mettre",
+			"dots": "134 356"
+		},
+		{
+			"text": "ne",
+			"dots": "1345"
+		},
+		{
+			"text": "nombre",
+			"dots": "1345 12"
+		},
+		{
+			"text": "nombreux",
+			"dots": "1345 12 1346"
+		},
+		{
+			"text": "nombreuse",
+			"dots": "1345 12 234 15"
+		},
+		{
+			"text": "nouvel",
+			"dots": "1345 123"
+		},
+		{
+			"text": "nouvellement",
+			"dots": "1345 123 134"
+		},
+		{
+			"text": "nouveau",
+			"dots": "1345 1236"
+		},
+		{
+			"text": "nouveauté",
+			"dots": "1345 1236 2345"
+		},
+		{
+			"text": "naguère",
+			"dots": "1345 1245"
+		},
+		{
+			"text": "néanmoins",
+			"dots": "1345 134"
+		},
+		{
+			"text": "nécessaire",
+			"dots": "1345 14"
+		},
+		{
+			"text": "nécessairement",
+			"dots": "1345 14 134"
+		},
+		{
+			"text": "nécessité",
+			"dots": "1345 14 2345"
+		},
+		{
+			"text": "nécessiteux",
+			"dots": "1345 14 2345 1346"
+		},
+		{
+			"text": "nécessiteuse",
+			"dots": "1345 14 2345 234 15"
+		},
+		{
+			"text": "nôtre",
+			"dots": "1345 1456"
+		},
+		{
+			"text": "nation",
+			"dots": "1345 16"
+		},
+		{
+			"text": "national",
+			"dots": "1345 16 123"
+		},
+		{
+			"text": "nationalité",
+			"dots": "1345 16 123 2345"
+		},
+		{
+			"text": "nationaux",
+			"dots": "1345 16 1346"
+		},
+		{
+			"text": "nos",
+			"dots": "1345 234"
+		},
+		{
+			"text": "nature",
+			"dots": "1345 2345"
+		},
+		{
+			"text": "naturel",
+			"dots": "1345 2345 123"
+		},
+		{
+			"text": "naturellement",
+			"dots": "1345 2345 123 134"
+		},
+		{
+			"text": "notre",
+			"dots": "1345 356"
+		},
+		{
+			"text": "non seulement",
+			"dots": "1345 456 234"
+		},
+		{
+			"text": "mais",
+			"dots": "1346"
+		},
+		{
+			"text": "excellent",
+			"dots": "1346 123"
+		},
+		{
+			"text": "excellence",
+			"dots": "1346 123 14"
+		},
+		{
+			"text": "expérience",
+			"dots": "1346 1234"
+		},
+		{
+			"text": "expérimental",
+			"dots": "1346 1234 123"
+		},
+		{
+			"text": "expérimentalement",
+			"dots": "1346 1234 123 134"
+		},
+		{
+			"text": "expérimentaux",
+			"dots": "1346 1234 1346"
+		},
+		{
+			"text": "expérimentation",
+			"dots": "1346 1234 16"
+		},
+		{
+			"text": "expérimentateur",
+			"dots": "1346 1234 46"
+		},
+		{
+			"text": "explication",
+			"dots": "1346 1246"
+		},
+		{
+			"text": "explicative",
+			"dots": "1346 1246 1236"
+		},
+		{
+			"text": "explicatif",
+			"dots": "1346 1246 124"
+		},
+		{
+			"text": "excès",
+			"dots": "1346 14"
+		},
+		{
+			"text": "excessive",
+			"dots": "1346 14 1236"
+		},
+		{
+			"text": "excessivement",
+			"dots": "1346 14 1236 134"
+		},
+		{
+			"text": "excessif",
+			"dots": "1346 14 124"
+		},
+		{
+			"text": "extérieur",
+			"dots": "1346 2345"
+		},
+		{
+			"text": "extérieurement",
+			"dots": "1346 2345 134"
+		},
+		{
+			"text": "expression",
+			"dots": "1346 235"
+		},
+		{
+			"text": "expressive",
+			"dots": "1346 235 1236"
+		},
+		{
+			"text": "expressivement",
+			"dots": "1346 235 1236 134"
+		},
+		{
+			"text": "expressif",
+			"dots": "1346 235 124"
+		},
+		{
+			"text": "exercice",
+			"dots": "1346 236"
+		},
+		{
+			"text": "extrême",
+			"dots": "1346 356"
+		},
+		{
+			"text": "extrêmement",
+			"dots": "1346 356 134"
+		},
+		{
+			"text": "extrémité",
+			"dots": "1346 356 2345"
+		},
+		{
+			"text": "nous",
+			"dots": "135"
+		},
+		{
+			"text": "observation",
+			"dots": "135 12"
+		},
+		{
+			"text": "observateur",
+			"dots": "135 12 46"
+		},
+		{
+			"text": "opinion",
+			"dots": "135 1234"
+		},
+		{
+			"text": "office",
+			"dots": "135 124"
+		},
+		{
+			"text": "officiel",
+			"dots": "135 124 123"
+		},
+		{
+			"text": "officiellement",
+			"dots": "135 124 123 134"
+		},
+		{
+			"text": "officieux",
+			"dots": "135 124 1346"
+		},
+		{
+			"text": "officieusement",
+			"dots": "135 124 234 134"
+		},
+		{
+			"text": "officieuse",
+			"dots": "135 124 234 15"
+		},
+		{
+			"text": "origine",
+			"dots": "135 1245"
+		},
+		{
+			"text": "original",
+			"dots": "135 1245 123"
+		},
+		{
+			"text": "originalement",
+			"dots": "135 1245 123 134"
+		},
+		{
+			"text": "originalité",
+			"dots": "135 1245 123 2345"
+		},
+		{
+			"text": "originaire",
+			"dots": "135 1245 1235"
+		},
+		{
+			"text": "originairement",
+			"dots": "135 1245 1235 134"
+		},
+		{
+			"text": "originaux",
+			"dots": "135 1245 1346"
+		},
+		{
+			"text": "occasion",
+			"dots": "135 14"
+		},
+		{
+			"text": "occasionnel",
+			"dots": "135 14 123"
+		},
+		{
+			"text": "occasionnellement",
+			"dots": "135 14 123 134"
+		},
+		{
+			"text": "objet",
+			"dots": "135 245"
+		},
+		{
+			"text": "objective",
+			"dots": "135 245 1236"
+		},
+		{
+			"text": "objectivement",
+			"dots": "135 245 1236 134"
+		},
+		{
+			"text": "objectivité",
+			"dots": "135 245 1236 2345"
+		},
+		{
+			"text": "objectif",
+			"dots": "135 245 124"
+		},
+		{
+			"text": "objection",
+			"dots": "135 245 3456"
+		},
+		{
+			"text": "elle",
+			"dots": "1356"
+		},
+		{
+			"text": "un",
+			"dots": "136"
+		},
+		{
+			"text": "utile",
+			"dots": "136 123"
+		},
+		{
+			"text": "utilement",
+			"dots": "136 123 134"
+		},
+		{
+			"text": "utilisation",
+			"dots": "136 123 16"
+		},
+		{
+			"text": "utilité",
+			"dots": "136 123 2345"
+		},
+		{
+			"text": "utilitaire",
+			"dots": "136 123 2345 1235"
+		},
+		{
+			"text": "utilisable",
+			"dots": "136 123 45"
+		},
+		{
+			"text": "utilisateur",
+			"dots": "136 123 46"
+		},
+		{
+			"text": "unique",
+			"dots": "136 12345"
+		},
+		{
+			"text": "uniquement",
+			"dots": "136 12345 134"
+		},
+		{
+			"text": "univers",
+			"dots": "136 1236"
+		},
+		{
+			"text": "universel",
+			"dots": "136 1236 123"
+		},
+		{
+			"text": "universellement",
+			"dots": "136 1236 123 134"
+		},
+		{
+			"text": "universalité",
+			"dots": "136 1236 123 2345"
+		},
+		{
+			"text": "université",
+			"dots": "136 1236 2345"
+		},
+		{
+			"text": "universitaire",
+			"dots": "136 1236 2345 1235"
+		},
+		{
+			"text": "usage",
+			"dots": "136 1245"
+		},
+		{
+			"text": "une",
+			"dots": "136 1345"
+		},
+		{
+			"text": "unité",
+			"dots": "136 1345 2345"
+		},
+		{
+			"text": "ce",
+			"dots": "14"
+		},
+		{
+			"text": "cela",
+			"dots": "14 1"
+		},
+		{
+			"text": "combien",
+			"dots": "14 12"
+		},
+		{
+			"text": "celle",
+			"dots": "14 123"
+		},
+		{
+			"text": "cependant",
+			"dots": "14 1234"
+		},
+		{
+			"text": "conséquent",
+			"dots": "14 12345"
+		},
+		{
+			"text": "conséquemment",
+			"dots": "14 12345 134"
+		},
+		{
+			"text": "conséquence",
+			"dots": "14 12345 14"
+		},
+		{
+			"text": "caractéristique",
+			"dots": "14 123456 12345"
+		},
+		{
+			"text": "cœur",
+			"dots": "14 1235"
+		},
+		{
+			"text": "civil",
+			"dots": "14 1236"
+		},
+		{
+			"text": "civilement",
+			"dots": "14 1236 134"
+		},
+		{
+			"text": "civilisation",
+			"dots": "14 1236 16"
+		},
+		{
+			"text": "civilité",
+			"dots": "14 1236 2345"
+		},
+		{
+			"text": "courage",
+			"dots": "14 1245"
+		},
+		{
+			"text": "courageux",
+			"dots": "14 1245 1346"
+		},
+		{
+			"text": "courageusement",
+			"dots": "14 1245 234 134"
+		},
+		{
+			"text": "courageuse",
+			"dots": "14 1245 234 15"
+		},
+		{
+			"text": "couple",
+			"dots": "14 1246"
+		},
+		{
+			"text": "comme",
+			"dots": "14 134"
+		},
+		{
+			"text": "certaine",
+			"dots": "14 1345"
+		},
+		{
+			"text": "certainement",
+			"dots": "14 1345 134"
+		},
+		{
+			"text": "ceux",
+			"dots": "14 1346"
+		},
+		{
+			"text": "ceci",
+			"dots": "14 14"
+		},
+		{
+			"text": "considérable",
+			"dots": "14 145"
+		},
+		{
+			"text": "considérablement",
+			"dots": "14 145 134"
+		},
+		{
+			"text": "considération",
+			"dots": "14 145 16"
+		},
+		{
+			"text": "côté",
+			"dots": "14 1456"
+		},
+		{
+			"text": "ces",
+			"dots": "14 234"
+		},
+		{
+			"text": "cette",
+			"dots": "14 2345"
+		},
+		{
+			"text": "caractère",
+			"dots": "14 2346"
+		},
+		{
+			"text": "certes",
+			"dots": "14 236"
+		},
+		{
+			"text": "certitude",
+			"dots": "14 236 145"
+		},
+		{
+			"text": "circonstance",
+			"dots": "14 25 14"
+		},
+		{
+			"text": "circonstanciel",
+			"dots": "14 25 14 123"
+		},
+		{
+			"text": "comment",
+			"dots": "14 26"
+		},
+		{
+			"text": "commentaire",
+			"dots": "14 26 1235"
+		},
+		{
+			"text": "c'est-à-dire",
+			"dots": "14 3 15 36 12356 36 145"
+		},
+		{
+			"text": "certain",
+			"dots": "14 35"
+		},
+		{
+			"text": "contre",
+			"dots": "14 356"
+		},
+		{
+			"text": "contraire",
+			"dots": "14 356 1235"
+		},
+		{
+			"text": "contrairement",
+			"dots": "14 356 1235 134"
+		},
+		{
+			"text": "de",
+			"dots": "145"
+		},
+		{
+			"text": "davantage",
+			"dots": "145 1"
+		},
+		{
+			"text": "debout",
+			"dots": "145 12"
+		},
+		{
+			"text": "douleur",
+			"dots": "145 123"
+		},
+		{
+			"text": "douloureux",
+			"dots": "145 123 1346"
+		},
+		{
+			"text": "douloureusement",
+			"dots": "145 123 234 134"
+		},
+		{
+			"text": "douloureuse",
+			"dots": "145 123 234 15"
+		},
+		{
+			"text": "depuis",
+			"dots": "145 1234"
+		},
+		{
+			"text": "dernière",
+			"dots": "145 1235"
+		},
+		{
+			"text": "dernièrement",
+			"dots": "145 1235 134"
+		},
+		{
+			"text": "devant",
+			"dots": "145 1236"
+		},
+		{
+			"text": "difficile",
+			"dots": "145 124"
+		},
+		{
+			"text": "difficilement",
+			"dots": "145 124 134"
+		},
+		{
+			"text": "difficulté",
+			"dots": "145 124 2345"
+		},
+		{
+			"text": "danger",
+			"dots": "145 1245"
+		},
+		{
+			"text": "dangereux",
+			"dots": "145 1245 1346"
+		},
+		{
+			"text": "dangereusement",
+			"dots": "145 1245 234 134"
+		},
+		{
+			"text": "dangereuse",
+			"dots": "145 1245 234 15"
+		},
+		{
+			"text": "degré",
+			"dots": "145 12456"
+		},
+		{
+			"text": "dehors",
+			"dots": "145 125"
+		},
+		{
+			"text": "doute",
+			"dots": "145 1256"
+		},
+		{
+			"text": "demain",
+			"dots": "145 134"
+		},
+		{
+			"text": "dernier",
+			"dots": "145 1345"
+		},
+		{
+			"text": "duquel",
+			"dots": "145 136 12345 123"
+		},
+		{
+			"text": "donc",
+			"dots": "145 14"
+		},
+		{
+			"text": "dedans",
+			"dots": "145 145"
+		},
+		{
+			"text": "des",
+			"dots": "145 234"
+		},
+		{
+			"text": "desquelles",
+			"dots": "145 234 12345 123 123 234"
+		},
+		{
+			"text": "desquels",
+			"dots": "145 234 12345 123 234"
+		},
+		{
+			"text": "dont",
+			"dots": "145 2345"
+		},
+		{
+			"text": "digne",
+			"dots": "145 2356"
+		},
+		{
+			"text": "dignement",
+			"dots": "145 2356 134"
+		},
+		{
+			"text": "dignité",
+			"dots": "145 2356 2345"
+		},
+		{
+			"text": "dignitaire",
+			"dots": "145 2356 2345 1235"
+		},
+		{
+			"text": "derrière",
+			"dots": "145 236"
+		},
+		{
+			"text": "déjà",
+			"dots": "145 245"
+		},
+		{
+			"text": "différent",
+			"dots": "145 26"
+		},
+		{
+			"text": "différence",
+			"dots": "145 26 14"
+		},
+		{
+			"text": "d'abord",
+			"dots": "145 3 1"
+		},
+		{
+			"text": "désormais",
+			"dots": "145 34"
+		},
+		{
+			"text": "différemment",
+			"dots": "145 345 134"
+		},
+		{
+			"text": "destin",
+			"dots": "145 35"
+		},
+		{
+			"text": "destinataire",
+			"dots": "145 35 1235"
+		},
+		{
+			"text": "destination",
+			"dots": "145 35 16"
+		},
+		{
+			"text": "de suite",
+			"dots": "145 456 234"
+		},
+		{
+			"text": "dans",
+			"dots": "1456"
+		},
+		{
+			"text": "cet",
+			"dots": "146"
+		},
+		{
+			"text": "effet",
+			"dots": "15 124"
+		},
+		{
+			"text": "effective",
+			"dots": "15 124 1236"
+		},
+		{
+			"text": "effectivement",
+			"dots": "15 124 1236 134"
+		},
+		{
+			"text": "effectif",
+			"dots": "15 124 124"
+		},
+		{
+			"text": "esprit",
+			"dots": "15 235"
+		},
+		{
+			"text": "et caetera",
+			"dots": "15 456 14"
+		},
+		{
+			"text": "est",
+			"dots": "156"
+		},
+		{
+			"text": "essentiel",
+			"dots": "156 123"
+		},
+		{
+			"text": "essentiellement",
+			"dots": "156 123 134"
+		},
+		{
+			"text": "espèce",
+			"dots": "156 1234"
+		},
+		{
+			"text": "espoir",
+			"dots": "156 1235"
+		},
+		{
+			"text": "espérance",
+			"dots": "156 1235 14"
+		},
+		{
+			"text": "tout",
+			"dots": "16"
+		},
+		{
+			"text": "tout à fait",
+			"dots": "16 456 12356 456 124"
+		},
+		{
+			"text": "tout à coup",
+			"dots": "16 456 12356 456 14"
+		},
+		{
+			"text": "braille",
+			"dots": "23 123"
+		},
+		{
+			"text": "brusque",
+			"dots": "23 12345"
+		},
+		{
+			"text": "brusquement",
+			"dots": "23 12345 134"
+		},
+		{
+			"text": "branche",
+			"dots": "23 12356"
+		},
+		{
+			"text": "branchement",
+			"dots": "23 12356 134"
+		},
+		{
+			"text": "brave",
+			"dots": "23 1236"
+		},
+		{
+			"text": "bravement",
+			"dots": "23 1236 134"
+		},
+		{
+			"text": "bruit",
+			"dots": "23 2345"
+		},
+		{
+			"text": "se",
+			"dots": "234"
+		},
+		{
+			"text": "semblable",
+			"dots": "234 12"
+		},
+		{
+			"text": "semblablement",
+			"dots": "234 12 134"
+		},
+		{
+			"text": "seul",
+			"dots": "234 123"
+		},
+		{
+			"text": "solitaire",
+			"dots": "234 123 1235"
+		},
+		{
+			"text": "solitairement",
+			"dots": "234 123 1235 134"
+		},
+		{
+			"text": "seulement",
+			"dots": "234 123 134"
+		},
+		{
+			"text": "solitude",
+			"dots": "234 123 145"
+		},
+		{
+			"text": "supérieur",
+			"dots": "234 1234"
+		},
+		{
+			"text": "supérieurement",
+			"dots": "234 1234 134"
+		},
+		{
+			"text": "supériorité",
+			"dots": "234 1234 2345"
+		},
+		{
+			"text": "sœur",
+			"dots": "234 1235"
+		},
+		{
+			"text": "souvent",
+			"dots": "234 1236"
+		},
+		{
+			"text": "souffrant",
+			"dots": "234 124"
+		},
+		{
+			"text": "souffrance",
+			"dots": "234 124 14"
+		},
+		{
+			"text": "simple",
+			"dots": "234 1246"
+		},
+		{
+			"text": "simplement",
+			"dots": "234 1246 134"
+		},
+		{
+			"text": "simplification",
+			"dots": "234 1246 16"
+		},
+		{
+			"text": "simplicité",
+			"dots": "234 1246 2345"
+		},
+		{
+			"text": "soudaine",
+			"dots": "234 1345"
+		},
+		{
+			"text": "soudainement",
+			"dots": "234 1345 134"
+		},
+		{
+			"text": "soudaineté",
+			"dots": "234 1345 2345"
+		},
+		{
+			"text": "système",
+			"dots": "234 13456"
+		},
+		{
+			"text": "systématique",
+			"dots": "234 13456 12345"
+		},
+		{
+			"text": "systématiquement",
+			"dots": "234 13456 12345 134"
+		},
+		{
+			"text": "sorte",
+			"dots": "234 135"
+		},
+		{
+			"text": "siècle",
+			"dots": "234 14"
+		},
+		{
+			"text": "séculaire",
+			"dots": "234 14 1235"
+		},
+		{
+			"text": "séculairement",
+			"dots": "234 14 1235 134"
+		},
+		{
+			"text": "soudain",
+			"dots": "234 145"
+		},
+		{
+			"text": "ses",
+			"dots": "234 234"
+		},
+		{
+			"text": "surtout",
+			"dots": "234 2345"
+		},
+		{
+			"text": "sentiment",
+			"dots": "234 2345 134"
+		},
+		{
+			"text": "sentimental",
+			"dots": "234 2345 134 123"
+		},
+		{
+			"text": "sentimentalité",
+			"dots": "234 2345 134 123 2345"
+		},
+		{
+			"text": "sentimentaux",
+			"dots": "234 2345 134 1346"
+		},
+		{
+			"text": "seigneur",
+			"dots": "234 2356"
+		},
+		{
+			"text": "sujet",
+			"dots": "234 245"
+		},
+		{
+			"text": "subjective",
+			"dots": "234 245 1236"
+		},
+		{
+			"text": "subjectivement",
+			"dots": "234 245 1236 134"
+		},
+		{
+			"text": "subjectivité",
+			"dots": "234 245 1236 2345"
+		},
+		{
+			"text": "subjectif",
+			"dots": "234 245 124"
+		},
+		{
+			"text": "sujétion",
+			"dots": "234 245 3456"
+		},
+		{
+			"text": "somme",
+			"dots": "234 2456"
+		},
+		{
+			"text": "sommaire",
+			"dots": "234 2456 1235"
+		},
+		{
+			"text": "sommairement",
+			"dots": "234 2456 1235 134"
+		},
+		{
+			"text": "soin",
+			"dots": "234 35"
+		},
+		{
+			"text": "sans cesse",
+			"dots": "234 456 14"
+		},
+		{
+			"text": "sans doute",
+			"dots": "234 456 145"
+		},
+		{
+			"text": "te",
+			"dots": "2345"
+		},
+		{
+			"text": "tel",
+			"dots": "2345 123"
+		},
+		{
+			"text": "tellement",
+			"dots": "2345 123 134"
+		},
+		{
+			"text": "temps",
+			"dots": "2345 1234"
+		},
+		{
+			"text": "temporel",
+			"dots": "2345 1234 123"
+		},
+		{
+			"text": "temporaire",
+			"dots": "2345 1234 1235"
+		},
+		{
+			"text": "temporairement",
+			"dots": "2345 1234 1235 134"
+		},
+		{
+			"text": "terre",
+			"dots": "2345 1235"
+		},
+		{
+			"text": "toutefois",
+			"dots": "2345 124"
+		},
+		{
+			"text": "théorie",
+			"dots": "2345 125"
+		},
+		{
+			"text": "théorique",
+			"dots": "2345 125 12345"
+		},
+		{
+			"text": "théoriquement",
+			"dots": "2345 125 12345 134"
+		},
+		{
+			"text": "tête",
+			"dots": "2345 126"
+		},
+		{
+			"text": "tenir",
+			"dots": "2345 1345"
+		},
+		{
+			"text": "type",
+			"dots": "2345 13456"
+		},
+		{
+			"text": "typique",
+			"dots": "2345 13456 12345"
+		},
+		{
+			"text": "typiquement",
+			"dots": "2345 13456 12345 134"
+		},
+		{
+			"text": "tes",
+			"dots": "2345 234"
+		},
+		{
+			"text": "toute",
+			"dots": "2345 2345"
+		},
+		{
+			"text": "toujours",
+			"dots": "2345 245"
+		},
+		{
+			"text": "titre",
+			"dots": "2345 356"
+		},
+		{
+			"text": "tandis que",
+			"dots": "2345 456 12345"
+		},
+		{
+			"text": "tour à tour",
+			"dots": "2345 456 12356 456 2345"
+		},
+		{
+			"text": "et",
+			"dots": "23456"
+		},
+		{
+			"text": "sans",
+			"dots": "2346"
+		},
+		{
+			"text": "puis",
+			"dots": "235"
+		},
+		{
+			"text": "probable",
+			"dots": "235 12"
+		},
+		{
+			"text": "probablement",
+			"dots": "235 12 134"
+		},
+		{
+			"text": "probabilité",
+			"dots": "235 12 2345"
+		},
+		{
+			"text": "proportion",
+			"dots": "235 1234"
+		},
+		{
+			"text": "proportionnel",
+			"dots": "235 1234 123"
+		},
+		{
+			"text": "proportionnellement",
+			"dots": "235 1234 123 134"
+		},
+		{
+			"text": "proportionnalité",
+			"dots": "235 1234 123 2345"
+		},
+		{
+			"text": "presque",
+			"dots": "235 12345"
+		},
+		{
+			"text": "première",
+			"dots": "235 1235"
+		},
+		{
+			"text": "premièrement",
+			"dots": "235 1235 134"
+		},
+		{
+			"text": "prochain",
+			"dots": "235 12356"
+		},
+		{
+			"text": "preuve",
+			"dots": "235 1236"
+		},
+		{
+			"text": "profit",
+			"dots": "235 124"
+		},
+		{
+			"text": "profiteuse",
+			"dots": "235 124 234 15"
+		},
+		{
+			"text": "profitable",
+			"dots": "235 124 45"
+		},
+		{
+			"text": "profiteur",
+			"dots": "235 124 46"
+		},
+		{
+			"text": "progrès",
+			"dots": "235 12456"
+		},
+		{
+			"text": "progressive",
+			"dots": "235 12456 1236"
+		},
+		{
+			"text": "progressivement",
+			"dots": "235 12456 1236 134"
+		},
+		{
+			"text": "progressif",
+			"dots": "235 12456 124"
+		},
+		{
+			"text": "progression",
+			"dots": "235 12456 3456"
+		},
+		{
+			"text": "premier",
+			"dots": "235 134"
+		},
+		{
+			"text": "primitive",
+			"dots": "235 134 1236"
+		},
+		{
+			"text": "primitivement",
+			"dots": "235 134 1236 134"
+		},
+		{
+			"text": "primitif",
+			"dots": "235 134 124"
+		},
+		{
+			"text": "prochaine",
+			"dots": "235 1345"
+		},
+		{
+			"text": "prochainement",
+			"dots": "235 1345 134"
+		},
+		{
+			"text": "prix",
+			"dots": "235 1346"
+		},
+		{
+			"text": "principe",
+			"dots": "235 14"
+		},
+		{
+			"text": "principal",
+			"dots": "235 14 123"
+		},
+		{
+			"text": "principalement",
+			"dots": "235 14 123 134"
+		},
+		{
+			"text": "principaux",
+			"dots": "235 14 1346"
+		},
+		{
+			"text": "produit",
+			"dots": "235 145"
+		},
+		{
+			"text": "productive",
+			"dots": "235 145 1236"
+		},
+		{
+			"text": "productivement",
+			"dots": "235 145 1236 134"
+		},
+		{
+			"text": "productivité",
+			"dots": "235 145 1236 2345"
+		},
+		{
+			"text": "productif",
+			"dots": "235 145 124"
+		},
+		{
+			"text": "production",
+			"dots": "235 145 3456"
+		},
+		{
+			"text": "producteur",
+			"dots": "235 145 46"
+		},
+		{
+			"text": "près",
+			"dots": "235 234"
+		},
+		{
+			"text": "pratique",
+			"dots": "235 2345"
+		},
+		{
+			"text": "pratiquement",
+			"dots": "235 2345 134"
+		},
+		{
+			"text": "praticable",
+			"dots": "235 2345 45"
+		},
+		{
+			"text": "projet",
+			"dots": "235 245"
+		},
+		{
+			"text": "projection",
+			"dots": "235 245 3456"
+		},
+		{
+			"text": "projecteur",
+			"dots": "235 245 46"
+		},
+		{
+			"text": "proposition",
+			"dots": "235 246"
+		},
+		{
+			"text": "été",
+			"dots": "2356"
+		},
+		{
+			"text": "du",
+			"dots": "236"
+		},
+		{
+			"text": "il",
+			"dots": "24"
+		},
+		{
+			"text": "image",
+			"dots": "24 1245"
+		},
+		{
+			"text": "imaginaire",
+			"dots": "24 1245 1235"
+		},
+		{
+			"text": "imagination",
+			"dots": "24 1245 16"
+		},
+		{
+			"text": "imaginable",
+			"dots": "24 1245 45"
+		},
+		{
+			"text": "immédiat",
+			"dots": "24 134"
+		},
+		{
+			"text": "immédiatement",
+			"dots": "24 134 134"
+		},
+		{
+			"text": "idée",
+			"dots": "24 145"
+		},
+		{
+			"text": "idéal",
+			"dots": "24 145 123"
+		},
+		{
+			"text": "idéalement",
+			"dots": "24 145 123 134"
+		},
+		{
+			"text": "idéaux",
+			"dots": "24 145 1346"
+		},
+		{
+			"text": "ils",
+			"dots": "24 234"
+		},
+		{
+			"text": "je",
+			"dots": "245"
+		},
+		{
+			"text": "jusque",
+			"dots": "245 12345"
+		},
+		{
+			"text": "jour",
+			"dots": "245 1235"
+		},
+		{
+			"text": "juge",
+			"dots": "245 1245"
+		},
+		{
+			"text": "jugement",
+			"dots": "245 1245 134"
+		},
+		{
+			"text": "jamais",
+			"dots": "245 134"
+		},
+		{
+			"text": "jeune",
+			"dots": "245 1345"
+		},
+		{
+			"text": "joyeux",
+			"dots": "245 1346"
+		},
+		{
+			"text": "justice",
+			"dots": "245 14"
+		},
+		{
+			"text": "jadis",
+			"dots": "245 145"
+		},
+		{
+			"text": "joyeusement",
+			"dots": "245 234 134"
+		},
+		{
+			"text": "joyeuse",
+			"dots": "245 234 15"
+		},
+		{
+			"text": "juste",
+			"dots": "245 2345"
+		},
+		{
+			"text": "justement",
+			"dots": "245 2345 134"
+		},
+		{
+			"text": "tous",
+			"dots": "2456"
+		},
+		{
+			"text": "son",
+			"dots": "246"
+		},
+		{
+			"text": "œuvre",
+			"dots": "246 1236"
+		},
+		{
+			"text": "sons",
+			"dots": "246 234"
+		},
+		{
+			"text": "sont",
+			"dots": "246 2345"
+		},
+		{
+			"text": "impression",
+			"dots": "246 235"
+		},
+		{
+			"text": "impressionnable",
+			"dots": "246 235 45"
+		},
+		{
+			"text": "conversation",
+			"dots": "25 1236"
+		},
+		{
+			"text": "confiant",
+			"dots": "25 124"
+		},
+		{
+			"text": "confiance",
+			"dots": "25 124 14"
+		},
+		{
+			"text": "congrès",
+			"dots": "25 12456"
+		},
+		{
+			"text": "connaître",
+			"dots": "25 1345"
+		},
+		{
+			"text": "connaissance",
+			"dots": "25 1345 14"
+		},
+		{
+			"text": "conclusion",
+			"dots": "25 14"
+		},
+		{
+			"text": "condition",
+			"dots": "25 145"
+		},
+		{
+			"text": "conditionnel",
+			"dots": "25 145 123"
+		},
+		{
+			"text": "conditionnellement",
+			"dots": "25 145 123 134"
+		},
+		{
+			"text": "conscient",
+			"dots": "25 234"
+		},
+		{
+			"text": "consciemment",
+			"dots": "25 234 134"
+		},
+		{
+			"text": "conscience",
+			"dots": "25 234 14"
+		},
+		{
+			"text": "consciencieux",
+			"dots": "25 234 14 1346"
+		},
+		{
+			"text": "consciencieusement",
+			"dots": "25 234 14 234 134"
+		},
+		{
+			"text": "consciencieuse",
+			"dots": "25 234 14 234 15"
+		},
+		{
+			"text": "dès",
+			"dots": "256"
+		},
+		{
+			"text": "disposition",
+			"dots": "256 1234"
+		},
+		{
+			"text": "dispositif",
+			"dots": "256 1234 124"
+		},
+		{
+			"text": "discours",
+			"dots": "256 14"
+		},
+		{
+			"text": "distant",
+			"dots": "256 2345"
+		},
+		{
+			"text": "distance",
+			"dots": "256 2345 14"
+		},
+		{
+			"text": "en",
+			"dots": "26"
+		},
+		{
+			"text": "enquête",
+			"dots": "26 12345"
+		},
+		{
+			"text": "enquêteuse",
+			"dots": "26 12345 234 15"
+		},
+		{
+			"text": "enquêteur",
+			"dots": "26 12345 46"
+		},
+		{
+			"text": "entière",
+			"dots": "26 1235"
+		},
+		{
+			"text": "entièrement",
+			"dots": "26 1235 134"
+		},
+		{
+			"text": "environ",
+			"dots": "26 1236"
+		},
+		{
+			"text": "enfin",
+			"dots": "26 124"
+		},
+		{
+			"text": "ennui",
+			"dots": "26 1345"
+		},
+		{
+			"text": "ennuyeux",
+			"dots": "26 1345 1346"
+		},
+		{
+			"text": "ennuyeuse",
+			"dots": "26 1345 234 15"
+		},
+		{
+			"text": "encore",
+			"dots": "26 14"
+		},
+		{
+			"text": "endroit",
+			"dots": "26 145"
+		},
+		{
+			"text": "ensuite",
+			"dots": "26 234"
+		},
+		{
+			"text": "entier",
+			"dots": "26 2345"
+		},
+		{
+			"text": "ensemble",
+			"dots": "26 345"
+		},
+		{
+			"text": "en réalité",
+			"dots": "26 456 1235"
+		},
+		{
+			"text": "en mesure",
+			"dots": "26 456 134"
+		},
+		{
+			"text": "la",
+			"dots": "3"
+		},
+		{
+			"text": "ai",
+			"dots": "34"
+		},
+		{
+			"text": "ailleurs",
+			"dots": "34 136"
+		},
+		{
+			"text": "les",
+			"dots": "345"
+		},
+		{
+			"text": "lui",
+			"dots": "3456"
+		},
+		{
+			"text": "si",
+			"dots": "35"
+		},
+		{
+			"text": "inquiet",
+			"dots": "35 12345"
+		},
+		{
+			"text": "inquiétude",
+			"dots": "35 12345 145"
+		},
+		{
+			"text": "inférieur",
+			"dots": "35 124"
+		},
+		{
+			"text": "inférieurement",
+			"dots": "35 124 134"
+		},
+		{
+			"text": "infériorité",
+			"dots": "35 124 2345"
+		},
+		{
+			"text": "intelligent",
+			"dots": "35 1245"
+		},
+		{
+			"text": "intelligemment",
+			"dots": "35 1245 134"
+		},
+		{
+			"text": "intelligence",
+			"dots": "35 1245 14"
+		},
+		{
+			"text": "intérieur",
+			"dots": "35 2345"
+		},
+		{
+			"text": "intérieurement",
+			"dots": "35 2345 134"
+		},
+		{
+			"text": "inquiète",
+			"dots": "35 2346"
+		},
+		{
+			"text": "sous",
+			"dots": "356"
+		},
+		{
+			"text": "travail",
+			"dots": "356 123"
+		},
+		{
+			"text": "travailleuse",
+			"dots": "356 123 234 15"
+		},
+		{
+			"text": "travailleur",
+			"dots": "356 123 46"
+		},
+		{
+			"text": "trop",
+			"dots": "356 1234"
+		},
+		{
+			"text": "tranquille",
+			"dots": "356 12345"
+		},
+		{
+			"text": "tranquillement",
+			"dots": "356 12345 134"
+		},
+		{
+			"text": "tranquillité",
+			"dots": "356 12345 2345"
+		},
+		{
+			"text": "travers",
+			"dots": "356 1236"
+		},
+		{
+			"text": "tragique",
+			"dots": "356 1245"
+		},
+		{
+			"text": "tragiquement",
+			"dots": "356 1245 134"
+		},
+		{
+			"text": "travaux",
+			"dots": "356 1346"
+		},
+		{
+			"text": "très",
+			"dots": "356 234"
+		},
+		{
+			"text": "trajet",
+			"dots": "356 245"
+		},
+		{
+			"text": "très bien",
+			"dots": "356 456 12"
+		},
+		{
+			"text": "celui",
+			"dots": "36"
+		},
+		{
+			"text": "complet",
+			"dots": "36 1246"
+		},
+		{
+			"text": "complément",
+			"dots": "36 1246 134"
+		},
+		{
+			"text": "complémentaire",
+			"dots": "36 1246 134 1235"
+		},
+		{
+			"text": "commencement",
+			"dots": "36 134"
+		},
+		{
+			"text": "commun",
+			"dots": "36 1345"
+		},
+		{
+			"text": "communal",
+			"dots": "36 1345 123"
+		},
+		{
+			"text": "communément",
+			"dots": "36 1345 134"
+		},
+		{
+			"text": "communaux",
+			"dots": "36 1345 1346"
+		},
+		{
+			"text": "communauté",
+			"dots": "36 1345 2345"
+		},
+		{
+			"text": "communautaire",
+			"dots": "36 1345 2345 1235"
+		},
+		{
+			"text": "communion",
+			"dots": "36 1345 3456"
+		},
+		{
+			"text": "complète",
+			"dots": "36 2345"
+		},
+		{
+			"text": "complètement",
+			"dots": "36 2345 134"
+		}
+	]
+}

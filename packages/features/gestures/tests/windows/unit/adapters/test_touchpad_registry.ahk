@@ -134,7 +134,7 @@ _TPR_Count(Prefix) {
 	return Count
 }
 
-; The user's own settings before Ergopti: the first written value is set to a
+; The user's own settings before the app: the first written value is set to a
 ; personal number, every other one is absent.
 _TPR_UserSettings() {
 	Values := TouchpadRegistryData()["values"]
@@ -177,7 +177,7 @@ _TPR_SecondConfigurationKeepsTheOriginalBackup() {
 	_TPR_Log := []
 	AssertTrue(_TPR_Apply(), "a second configuration still writes")
 	AssertEqual(0, _TPR_Count("backup"), "Ergopti's own values must never replace the user's backup")
-	AssertEqual(First, _TPR_Files[_TPR_Path()], "the backup still holds the values from before Ergopti")
+	AssertEqual(First, _TPR_Files[_TPR_Path()], "the backup still holds the values from before the app")
 }
 Test("touchpad registry: a later configuration keeps the original backup (touchpad-backup-once)",
 	_TPR_SecondConfigurationKeepsTheOriginalBackup)
@@ -224,14 +224,14 @@ Test("touchpad registry: restore puts the user's own values back (touchpad-resto
 	_TPR_RestorePutsTheUserSettingsBack)
 
 ; Without a backup the restore once changed nothing, so a clear left the
-; touchpad sending Ergopti's shortcuts. It now writes the Windows factory
+; touchpad sending the app's shortcuts. It now writes the Windows factory
 ; defaults: each family enable gets its shipped value, every other name goes.
 _TPR_RestoreWithoutBackupWritesTheFactoryDefaults() {
 	global _TPR_Registry, _TPR_Log
 	Data := TouchpadRegistryData()
 	Factory := Data["factory_defaults"]
 	AssertEqual(4, Factory.Count, "each gesture family has a shipped value")
-	; A profile Ergopti configured without leaving a backup (it was deleted).
+	; A profile the app configured without leaving a backup (it was deleted).
 	Configured := Map()
 	for _, Entry in Data["values"]
 		Configured[Entry["name"]] := Entry["value"]

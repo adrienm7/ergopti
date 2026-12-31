@@ -1,5 +1,6 @@
 ﻿; core/network/adapters/http_client.ahk
 
+#Include %A_LineFile%\..\..\..\lifecycle\engine\boot_hotkey_window.ahk
 #Include %A_LineFile%\..\proxy_override.ahk
 
 ; ==============================================================================
@@ -450,9 +451,10 @@ class CurlAsyncRequest {
 		this.AllowWhileSuspended := !!Allowed
 	}
 
-	; Whether a pause stops this request now.
+	; Whether a pause stops this request now. The start's own suspension is no pause: whoever asks
+	; for the network while the hotkeys register is served, with nothing to wait for.
 	_IsPaused() {
-		return A_IsSuspended && !this.AllowWhileSuspended
+		return DriverIsPaused() && !this.AllowWhileSuspended
 	}
 
 	_RetainManagedPauseRevocation(Paused) {
@@ -1702,7 +1704,7 @@ HTTPPost(Url, Headers, Body, Callback) {
 		; The refusal names the rule, never the refused URL or header bytes.
 		LoggerWarn("HttpClient", "HTTPPost: request refused before dispatch: {1}", Err.Message)
 		Result["error"] := Err.Message
-		if Callback != 0 && !A_IsSuspended {
+		if Callback != 0 && !DriverIsPaused() {
 			try
 				Callback(Result)
 			catch as CallbackErr {
@@ -1744,7 +1746,7 @@ HTTPPost(Url, Headers, Body, Callback) {
 	; the generation comment above.
 	if (_HTTP_REQUEST_GENERATION == MyGeneration)
 		_HTTP_ACTIVE_REQUEST := 0
-	if Callback != 0 && _HTTP_REQUEST_GENERATION == MyGeneration && !A_IsSuspended {
+	if Callback != 0 && _HTTP_REQUEST_GENERATION == MyGeneration && !DriverIsPaused() {
 		try
 			Callback(Result)
 		catch as Err {
@@ -1792,5 +1794,5 @@ _HTTP_ManagedWait(Request) {
 		}
 		Sleep(TimingsGet("adapters", "http_managed_wait_poll_ms"))
 	}
-	return !Request.Aborted && (!A_IsSuspended || Request.AllowWhileSuspended) && Request._Remaining() > 0
+	return !Request.Aborted && (!DriverIsPaused() || Request.AllowWhileSuspended) && Request._Remaining() > 0
 }

@@ -240,7 +240,8 @@ class ReleasedVersionTests(unittest.TestCase):
             return version, found.name
 
     def test_the_newest_version_is_by_number_and_other_folders_are_passed_over(self):
-        self.assertEqual(self.newest("v2_9_0", "tools", "v2_10_0"), ("2.10.0", "v2_10_0"))
+        names = ("v2_9_0", "tools", "v2_10_0", "v1_99_99", "v3_beta")
+        self.assertEqual(self.newest(*names), ("2.10.0", "v2_10_0"))
 
     def test_without_a_version_it_says_so(self):
         reason = "^no released version was found$"

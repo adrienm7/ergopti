@@ -361,8 +361,6 @@ local function parameter_ctx()
 		{ value = "cerebras", label = "Cerebras", defaultModel = "" },
 	}
 	ctx.gestures.llm_vision_choices = function() return vision_choices end
-	local language_choices = { { value = "ui", label = "Menu language (English)" }, { value = "ja", label = "日本語" } }
-	ctx.gestures.llm_language_choices = function() return language_choices end
 	ctx.gestures.validate_action_parameter = function(_, value) return value == "(" or value == "enter" end
 	local vocabulary = { keys = {}, modifiers = {}, text_max_code_points = 500 }
 	ctx.gestures.send_vocabulary = function() return vocabulary end
@@ -527,15 +525,14 @@ helpers.describe("menu_keyboard_slots: parameterized actions", function()
 			}) do
 				helpers.assert_eq(opts.parameter_strings[field], i18n.get(key), field)
 			end
-			-- The llm_language editor: the target languages, and its texts
+			-- The native prompt asks for a language: the page gets no text for it
 			helpers.assert_eq(by_id.llm_translate_selection and by_id.llm_translate_selection.parameter,
 				"llm_language")
 			helpers.assert_eq(by_id.llm_translate_selection and by_id.llm_translate_selection.parameterValue, "ja")
-			helpers.assert_eq(opts.language_choices, ctx.gestures.llm_language_choices(),
-				"the llm_language editor offers the target languages")
-			helpers.assert_eq(opts.parameter_strings.prompts.llm_language, "prompt")
-			helpers.assert_eq(opts.parameter_strings.errors.llm_language, "refused")
-			helpers.assert_eq(opts.parameter_strings.languageLabel, i18n.get("dialog.action_picker.language_label"))
+			helpers.assert_nil(opts.language_choices, "no target language is listed")
+			helpers.assert_nil(opts.parameter_strings.prompts.llm_language)
+			helpers.assert_nil(opts.parameter_strings.errors.llm_language)
+			helpers.assert_nil(opts.parameter_strings.languageLabel)
 			picker.opened[2].confirm("send_key", "enter")
 			helpers.assert_eq(#stored, 1, "the collected value is stored")
 			helpers.assert_eq(stored[1].binding, shortcuts.keyboard_binding_id(slot))

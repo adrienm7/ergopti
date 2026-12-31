@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: Karabiner Switch Rule Removal
 --- DESCRIPTION:
---- « Ergopti uses Karabiner » off leaves no ErgoptiPlus rule in karabiner.json:
+--- « The app uses Karabiner » off leaves no ErgoptiPlus rule in karabiner.json:
 --- at boot the removal runs without any lease being prepared, and a disable
 --- removes the rules only after the exact lease reported STOPPED and the
---- switch was persisted. « Remove Ergopti from Karabiner » reuses both paths.
+--- switch was persisted. « Remove the app from Karabiner » reuses both paths.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -155,7 +155,7 @@ helpers.describe("Tap-Hold settings edited while the switch is off", function()
 				helpers.assert_eq(calls.saved_enabled[#calls.saved_enabled], false,
 					"a settings edit must not decide the switch")
 				helpers.assert_eq(calls.build, 0,
-					"nothing may be deployed while Ergopti does not use Karabiner")
+					"nothing may be deployed while the app does not use Karabiner")
 				helpers.assert_eq(calls.start + calls.start_paused, 0)
 
 				helpers.assert_true(remap.set_enabled(true),

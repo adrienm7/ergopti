@@ -294,11 +294,14 @@ const observeNode = (check) =>
 	});
 
 /**
- * Observes one check. One that cannot pass on this host has no source in its entry:
- * its source judges it beside what it read, and the next record tries it again.
+ * Observes one check. One that does not pass here has no source in its entry: its
+ * source judges it beside the entry, and the next record tries it again. A red run
+ * stops early or reads what a green one never does, so the last entry stays as it
+ * was: joined to it, such reads outlived the failure, and on 2026-12-31 a check was
+ * said to read every script of the drivers.
  * @param {object} check Inventory check.
  * @param {string} source Hash of its sources.
- * @param {string[]} before What its last entry holds.
+ * @param {string[]|undefined} before What its last entry holds, if it had one.
  * @param {(files: string[]) => string[]} entriesOf What says the tracked ones briefly.
  * @returns {Promise<{source: string|null, scans: string[]}>}
  */
@@ -306,9 +309,12 @@ async function entryOf(check, source, before, entriesOf) {
 	const seen = process.platform === 'linux' ? await observe(check) : null;
 	if (seen !== null) return { source, scans: entriesOf(seen) };
 	const { passed, files } = await observeNode(check);
-	if (!passed) console.log(`  it did not pass here: ${check.id}`);
-	const scans = [...new Set([...entriesOf(files), ...before])].sort();
-	return { source: passed ? source : null, scans };
+	const seenByNode = entriesOf(files);
+	// Node says nothing of what the other programs of a check read.
+	if (passed) return { source, scans: [...new Set([...seenByNode, ...(before ?? [])])].sort() };
+	const kept = before ? 'its last record is kept' : 'only what it read is recorded';
+	console.log(`  it did not pass here, ${kept}: ${check.id}`);
+	return { source: null, scans: before ?? seenByNode };
 }
 
 /** The record with one line for each check, so that two branches meet on a check alone. */
@@ -363,7 +369,7 @@ async function main() {
 	const worker = async () => {
 		for (let next = waiting.shift(); next; next = waiting.shift()) {
 			const { id } = next.check;
-			const heldBefore = old[id]?.scans ?? [];
+			const heldBefore = old[id]?.scans;
 			entries.set(id, await entryOf(next.check, next.source, heldBefore, entriesOf));
 		}
 	};

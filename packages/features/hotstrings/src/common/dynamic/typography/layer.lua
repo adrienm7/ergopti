@@ -152,11 +152,13 @@ end
 --- Records that Backspace erased one character (engine:erased).
 --- @param char string|nil The character removed from the driver's text, nil when
 ---   that text was already empty.
-function M.erased(char)
-	if _engine ~= nil then _engine:erased(char) end
+--- @param left_empty boolean|nil Whether that emptied the driver's text.
+function M.erased(char, left_empty)
+	if _engine ~= nil then _engine:erased(char, left_empty) end
 end
 
---- Forgets the text: the field does not admit typography, or an edit failed.
+--- Forgets the text: the caret moved elsewhere, the field does not admit
+--- typography, or an edit failed.
 function M.forget()
 	if _engine ~= nil then _engine:forget() end
 end

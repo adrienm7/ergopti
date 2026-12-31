@@ -32,7 +32,8 @@ final class Wrap {
 		return l;
 	}
 
-	private Wrap(String left, String right) {
+	/** The pair itself, with its spaces as they are written. */
+	Wrap(String left, String right) {
 		this.left = left;
 		this.right = right;
 	}

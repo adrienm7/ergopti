@@ -40,7 +40,7 @@ local function rows_of(path, sql)
 	return rows
 end
 
---- @param body function Receives the reader and the world { path, write, errors }.
+--- @param body function Receives the reader and the world { path, write, rows, errors }.
 return function(body)
 	if not AVAILABLE then return end
 	helpers.with_fresh_modules({ "metrics.engine.reader.sqlite_reader", "core.logger.engine.logger" }, function()
@@ -54,6 +54,7 @@ return function(body)
 			file:close()
 		end
 		world.write = function(sql) run(world.path, sql) end
+		world.rows = function(sql) return rows_of(world.path, (sql:gsub(";%s*$", ""))) end
 		local reader = helpers.load_with_stubs("metrics.engine.reader.sqlite_reader", { sqlite3 = {
 			OPEN_READONLY = 1,
 			open = function()

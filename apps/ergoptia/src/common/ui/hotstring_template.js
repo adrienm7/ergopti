@@ -9,7 +9,7 @@
  * `template = true` personal hotstring so the editor can validate it, show the
  * refusal reason and preview the result with sample values. It is pinned to the
  * Lua engine by the shared corpus common/tests/corpus/hotstrings/
- * template_vectors.json, which both replay, so the two cannot drift. No DOM,
+ * template.cases.json, which both replay, so the two cannot drift. No DOM,
  * no fetch: the registry is passed in (the generated
  * common/ui/_generated/hotstring_template_registry.js in a page, the JSON file
  * in the Node tests).

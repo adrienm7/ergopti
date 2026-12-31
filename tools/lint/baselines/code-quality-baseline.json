@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4058,
-		"total": 17364,
+		"files": 4057,
+		"total": 17335,
 		"complex_function": 2975,
-		"dead_export": 346,
-		"long_function": 4860,
-		"duplicate_block": 3277,
-		"long_file": 5599,
+		"dead_export": 345,
+		"long_function": 4854,
+		"duplicate_block": 3272,
+		"long_file": 5582,
 		"import_cycle": 307
 	},
 	"files": {
@@ -7638,8 +7638,8 @@
 			"long_function": 3
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_cache_lifecycle.lua": {
-			"long_file": 4,
-			"long_function": 5
+			"long_file": 2,
+			"long_function": 4
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_deferred_buffer_snapshot.lua": {
 			"duplicate_block": 6,
@@ -12872,9 +12872,7 @@
 			"complex_function": 1
 		},
 		"tools/ci/drills/rename-drill.cjs": {
-			"complex_function": 1,
-			"dead_export": 1,
-			"duplicate_block": 2
+			"complex_function": 1
 		},
 		"tools/ci/release/managed-ollama-handoff.cjs": {
 			"long_file": 1,
@@ -15046,11 +15044,6 @@
 		},
 		"tools/test/test-windows-script-chords-follow-their-slot.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
-			"duplicate_block": 3,
-			"long_file": 15,
-			"long_function": 5
 		},
 		"tools/test/test-xkb-row-options.cjs": {
 			"duplicate_block": 2

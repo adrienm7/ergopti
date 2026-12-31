@@ -182,13 +182,13 @@ _KCPR_PressRunsItsPair() {
 	Taken := " | _KeyCombinationTakeFirstKey('caps_lock', 'tab') LoggerDebug('KeyCombinations', 'Pair `'{1}`' fired (tap=`'{2}`', hold=`'{3}`').', 'caps_lock_then_tab', "
 	Ran := " _KeyCombinationRunTap('caps_lock', 'tab', 'copy')"
 	Under := " TapHoldDuration({keys: {}, layers: {}}, 'tab')"
-	Held := Under . " ResolveHoldModifierKey('ctrl', 'tab') TapHoldOwnImmediateModifier('tab', 'SC00F', 'LCtrl', 0.25)"
+	Held := Under . " ResolveHoldModifierKey('ctrl', 'tab') TapHoldOwnImmediateModifier('tab', 'SC00F', 'LCtrl', 0.25, <function>, 0, 0, 0, 0, <function>, 0)"
 	AssertEqual("'tap'" . Taken . "'copy', 'none')" . Ran, _KCPR_Fire("copy", ""), "a pair with a tap alone")
 	AssertEqual("'hold'" . Taken . "'copy', 'ctrl')" . Held, _KCPR_Fire("copy", "ctrl"), "a hold kept down")
 	AssertEqual("'hold'" . Taken . "'copy', 'ctrl+shift')" . StrReplace(StrReplace(Held, "'ctrl'", "'ctrl+shift'"), "'LCtrl'", "['LCtrl', 'LShift']"),
 		_KCPR_Fire("copy", "ctrl+shift"), "a hold of two modifiers")
 	AssertEqual("'hold'" . Taken . "'copy', 'nav')" . Under
-		. " TapHoldOwnImmediateLayer('tab', 'SC00F', 0.25, 0, 0, 0, 0, 0, 0, 0, <TapHoldShouldCancelTap>)",
+		. " TapHoldOwnImmediateLayer('tab', 'SC00F', 0.25, <function>, 0, 0, 0, 0, 0, 0, <function>)",
 		_KCPR_Fire("copy", "nav"), "a layer held down")
 	AssertEqual("''" . Taken . "'copy', 'alt')" . Under . " ResolveHoldModifierKey('alt', 'tab')"
 		. " LoggerError('KeyCombinations', 'Pair `'{1}`' names a hold that resolves to no key: `'{2}`'.', 'caps_lock_then_tab', 'alt')",
@@ -206,6 +206,45 @@ _KCPR_TapThreshold() {
 		"a pair with no tap has nothing to run")
 }
 Test("combination press: a release within the threshold is the pair's tap", _KCPR_TapThreshold)
+
+; The first key let go under the hold, looked for as long as a tap is possible.
+; Steps is what each look at the second key's release answers, HeldFirst whether
+; the first key reads held after a look.
+_KCPR_Watch(Steps, HeldFirst, LookMs := 10) {
+	Now := 1000, Told := ""
+	KCX_Watch(Map("_TapHoldModifierTickNow", (*) => Now, "_KeyCombinationKeyIsHeld", (*) => HeldFirst.RemoveAt(1),
+		"KS_WaitReleased", (Name, Seconds) => (Now += LookMs, Told .= Name . " " . Round(Seconds, 2) . ", ", Steps.RemoveAt(1)),
+		"TapHoldShouldCancelHeldTap", "the usual guards"), _KCPR_WatchPlay)
+	return Told
+	_KCPR_WatchPlay(*) {
+		Watch := _KeyCombinationHoldWatch("caps_lock", 0.02, "LCtrl")
+		Told .= Watch.WaitRelease("SC00F", 5) . ": " . Watch.CancelTap("tab", 250)
+	}
+}
+_KCPR_FirstKeyLetGo() {
+	global KEY_COMBINATION_CANCEL_BY_FIRST_KEY
+	AssertEqual("SC00F 0.01, SC00F 0.01, 1: the usual guards", _KCPR_Watch([false, true], [true]), "let go together, the second key first seen: a tap")
+	AssertEqual("SC00F 0.01, SC00F 5.0, 1: " . KEY_COMBINATION_CANCEL_BY_FIRST_KEY, StrReplace(_KCPR_Watch([false, true], [false]), "5.00", "5.0"),
+		"the first key seen up while the second is down: a hold, and nothing more to look for")
+	AssertEqual("SC00F 0.01, SC00F 0.01, SC00F 0.01, SC00F 5.0, 0: the usual guards",
+		StrReplace(_KCPR_Watch([false, false, false, false], [true, true, true]), "5.00", "5.0"), "past the longest tap, one plain wait")
+	Asked := KCX_Watch(Map("TapHoldShouldCancelHeldTap", ""), (*) => _KeyCombinationHoldWatch("caps_lock", 0.2, "LCtrl").CancelTap("tab", 250))
+	AssertEqual("TapHoldShouldCancelHeldTap('tab', 250, 'LCtrl')", Asked[1], "the guards know what the pair holds")
+}
+Test("combination press: a first key let go under the hold makes the press a hold", _KCPR_FirstKeyLetGo)
+
+_KCPR_TapMinimum() {
+	global TAP_MIN_DURATION_MS
+	Saved := TAP_MIN_DURATION_MS
+	try {
+		TAP_MIN_DURATION_MS := 30
+		for Row in [[29, "hold"], [30, "tap"]]
+			for Hold, Owner in Map("ctrl", "TapHoldOwnImmediateModifier", "nav", "TapHoldOwnImmediateLayer")
+				AssertEqual("'" . Row[2] . "'", StrSplit(_KCPR_Fire("copy", Hold, Map(Owner, Map("tap", true, "elapsed_ms", Row[1]))), " |")[1],
+					Hold . " released after " . Row[1] . " ms")
+	} finally TAP_MIN_DURATION_MS := Saved
+}
+Test("combination press: a brush shorter than the tap minimum is no tap", _KCPR_TapMinimum)
 
 ; A press, then the same press repeating.
 _KCPR_Repeat() {

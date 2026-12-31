@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Native Dialog Command
 --- DESCRIPTION:
---- The words that start Ergopti's dialog host, the exit status read back from
+--- The words that start the app's dialog host, the exit status read back from
 --- os.execute and the escaping of a markup dialog's text.
 --- ==============================================================================
 

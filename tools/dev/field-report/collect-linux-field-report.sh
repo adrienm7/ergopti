@@ -172,13 +172,13 @@ bstep() {
 	return 0
 }
 
-# Says at once, in the terminal, when one phase saw two Ergopti daemons: the
+# Says at once, in the terminal, when one phase saw two app daemons: the
 # second one types every expansion twice. $1: the instance step's name.
 warn_multiple_drivers() {
 	local count
 	count="$(grep -cE "^fact	instance	.*	role=driver	" "${out}/$1.txt" 2>/dev/null)"
 	[ "${count:-0}" -gt 1 ] || return 0
-	log "⚠️  ${count} Ergopti daemons are running at once (see $1.txt): stop the one you are not testing."
+	log "⚠️  ${count} app daemons are running at once (see $1.txt): stop the one you are not testing."
 }
 
 # Maps a check verdict to the mark the maintainer scans the output for, as the
@@ -399,7 +399,7 @@ step proxy sh -c 'for v in HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_prox
 step crash_dumps sh -c 'command -v coredumpctl >/dev/null || { echo "no coredumpctl"; exit 0; }; coredumpctl list --since today --no-pager 2>&1 | grep -iE "luajit|ergopti|ydotool|ollama|COMMAND|No coredumps" || echo "no core dump today"'
 # The checks that need no person (tools/dev/field-report/machine/linux-field-shell-checks.sh).
 step collector_checks field_linux_checks "${REPO_ROOT}"
-# Every Ergopti daemon and helper now, before the run, every
+# Every app daemon and helper now, before the run, every
 # FIELD_SAMPLER_SECONDS during it and after it: two daemons or a restart are
 # on record; then the other remappers, the access the daemon needs and the
 # machine.
@@ -411,7 +411,7 @@ bstep environment 30 field_linux_environment
 bstep service_state 30 field_linux_service_state
 bstep app_folders 60 field_linux_app_folders
 # The daemon's Debug field checks, run with no window (tools/dev/field-report/machine/linux-field-run.sh).
-# The composer check needs Ergopti's Python; running the collector is the consent.
+# The composer check needs the app's Python; running the collector is the consent.
 field_linux_ensure_python "${REPO_ROOT}" 2>&1 | tee "${out}/field_python.txt" | sed 's/^/[field-report] /'
 printf '%-28s exit=%s\n' "field_python" "${PIPESTATUS[0]}" >> "${steps}"
 bstep instances_before_run 30 field_linux_instances before_run

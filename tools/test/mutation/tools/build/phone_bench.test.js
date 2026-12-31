@@ -28,6 +28,11 @@ const BUDGETS = `${ANDROID}/tests/budgets.json`;
 const LISTED = ` 9  Defl:N  2048  50% 2026-01-01 00:00 0a1b2c3d  classes.dex\n`;
 const PRINTED = { Bench: 'a key\tB\t102400\t2\t3\t9\n', Pages: 'questions\t\t3\t3\t3\t1\n' };
 const HELD = { java: 21, slack: 10, most: { 'a key': 102400, questions: 3 } };
+/** What makes a count the same from one run to the next. */
+const COUNTED = [
+	...['-XX:-DoEscapeAnalysis', '-XX:+UseSerialGC'],
+	'-XX:MarkSweepAlwaysCompactCount=1'
+];
 
 /** The tool over these answers; nothing stands in out/ but the package. */
 function bench(t, args = [], options = {}) {
@@ -55,8 +60,9 @@ function bench(t, args = [], options = {}) {
 		fakes: {
 			...{ fs, child_process: { spawnSync }, '#paths': box.paths },
 			'./libraries.cjs': { files: (use) => [`${use}.jar`], runTool: (start) => (ended = start()) },
-			'./build-apk.cjs': {
-				...{ OUT: box.at('out'), TEST_APK: 'test.apk' },
+			'./build-apk.cjs': { TEST_APK: 'test.apk' },
+			'./run-tool.cjs': {
+				OUT: box.at('out'),
 				run: (program, argv) => calls.push([program, ...argv])
 			},
 			'./word-files.cjs': { refuse: () => {} },
@@ -79,7 +85,7 @@ test('both benchmarks are compiled over this build, then run without the network
 		await ended;
 		const here = box.at('out', 'bench-classes');
 		const java = (part) => [
-			...[part, '-XX:-DoEscapeAnalysis', '-Drobolectric.offline=true'],
+			...[part, ...COUNTED, '-Drobolectric.offline=true'],
 			...[`-Drobolectric.dependency.dir=${box.at('out', 'sdk')}`, '-Dwords'],
 			...[`-Dbench.out=${box.at('out', `bench-${part}.tsv`)}`, '-cp'],
 			...[`${here}:classes:test.jar:api.jar`, 'org.junit.runner.JUnitCore', `keyboard.${part}`]
@@ -100,7 +106,7 @@ test('--where asks for whole stacks', async (t) => {
 	const { ended, calls } = bench(t, ['--no-build', '--where']);
 	await ended;
 	const [, first] = calls;
-	assert.equal(first[2], '-XX:FlightRecorderOptions=stackdepth=96');
+	assert.equal(first[1 + COUNTED.length], '-XX:FlightRecorderOptions=stackdepth=96');
 });
 
 test('the columns of the table stand under each other', async (t) => {
@@ -138,7 +144,7 @@ test('a budget is held up to its slack, and a count up to itself', (t) => {
 	const row = (unit, median) => [{ name: 'it', unit, median }];
 	const wrong = (rows, limit) => over(rows, { slack: 10, most: { it: limit } });
 	assert.deepEqual(wrong(row('B', 1100), 1000), [], 'ten percent of slack');
-	assert.deepEqual(wrong(row('B', 1101), 1000), ['it: 1.1 KiB, for 1.0 KiB at most']);
+	assert.deepEqual(wrong(row('B', 1101), 1000), ['it: 1.1 KiB, for 1.1 KiB at most']);
 	assert.deepEqual(wrong(row('', 3), 3), []);
 	assert.deepEqual(wrong(row('', 4), 3.9), ['it: 4, for 3.9 at most'], 'a question has none');
 });

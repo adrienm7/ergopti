@@ -152,7 +152,13 @@ check(
 // The launcher is tested on Apple silicon macOS 26, beside the stages, whose Build
 // runs on Intel.
 for (const release of [true, false]) {
-	const context = { source_sha: 'a'.repeat(40), run_id: '1', event_name: 'push', release };
+	const context = {
+		source_sha: 'a'.repeat(40),
+		run_id: '1',
+		event_name: 'push',
+		release,
+		complete: false
+	};
 	const runners = ['e2e', 'build']
 		.flatMap((stage) =>
 			['plan', 'applePlan'].flatMap((plan) =>
@@ -173,6 +179,7 @@ const LAUNCHER_CELLS = macPlans
 		run_id: '1',
 		event_name: 'push',
 		release: false,
+		complete: false,
 		scenarios: ['clean']
 	})
 	.filter((cell) => cell.role === 'launcher-native');
@@ -908,6 +915,7 @@ for (const release of [false, true]) {
 		run_id: '1',
 		event_name: 'push',
 		release,
+		complete: true,
 		scenarios
 	};
 	const cells = ['plan', 'applePlan']

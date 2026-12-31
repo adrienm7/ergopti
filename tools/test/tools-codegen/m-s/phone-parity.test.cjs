@@ -270,6 +270,11 @@ test('the command writes the table, and --check refuses a stale one', () => {
 			`${repoPaths.rel('ergoptia.docs', 'phone-parity-table.md')} is stale; ` +
 			`run node ${repoPaths.rel('tools.codegen', SCRIPT)}`
 	});
+	assert.throws(
+		() => generator({ ...withRules, roots: [TABLE], main: true, argv: ['--check'] }),
+		/is stale/,
+		'no table at all'
+	);
 	assert.equal(checked({ ...stale, [TABLE]: fresh }).writes.size, 0);
 	assert.equal(generator(withRules).writes.size, 0, 'a module that loads it writes nothing');
 	const broken = PLANTED.replace('reason = "One | two."', 'reason = ""');

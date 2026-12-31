@@ -13,7 +13,7 @@ final class HeldUses {
 	static final String ON = "heldByUse",
 		COUNTS = "heldUses";
 	/** At this count all are halved: what was usual once gives way to what is now. */
-	private static final int FULL = 64;
+	private static final int FULL = Shared.Tuning.HELD_FULL;
 
 	private HeldUses() {}
 

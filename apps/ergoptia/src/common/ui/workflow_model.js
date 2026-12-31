@@ -39,13 +39,8 @@
 	const CARRIAGE_RETURN = 13;
 	const LAST_CONTROL = 31;
 	const DELETE = 127;
-	const ACTION_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
-	// A tray row of a menu_command step: « <menu_key>/<row> » of menu_manifest.json,
-	// the grammar of common/menu/engine/item_ref.lua without its mode or value.
-	const MENU_ITEM_PATTERN = /^[a-z][a-z0-9_]*\/[A-Za-z0-9_][A-Za-z0-9_.]*(?:@[\w.%/-]+)?$/;
 	// Pinned to [limits] menu_item_ref_bytes: a page cannot read the registry.
 	const MENU_ITEM_MAX_BYTES = 256;
-	const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 	const BASE64_QUANTUM = 4;
 	/** The step fields that hold steps, in document order. */
 	const BRANCHES = ['then', 'else', 'steps'];
@@ -213,6 +208,11 @@
 		const limits = catalogue.limits;
 		const identifier = new RegExp(catalogue.identifier_pattern);
 		const workflowId = new RegExp(catalogue.workflow_id_pattern);
+		const actionId = new RegExp(catalogue.action_pattern);
+		// A tray row of a menu_command step: « <menu_key>/<row> » of menu_manifest.json,
+		// the grammar of common/menu/engine/item_ref.lua without its mode or value.
+		const menuItem = new RegExp(catalogue.menu_item_pattern);
+		const base64 = new RegExp(catalogue.png_base64_pattern);
 		const reasons = new Set(catalogue.reasons);
 
 		function refuse(reason, path) {
@@ -305,11 +305,11 @@
 					return undefined;
 				case 'action':
 					if (typeof value !== 'string') refuse('bad_type', path);
-					if (!ACTION_PATTERN.test(value)) refuse('bad_identifier', path);
+					if (!actionId.test(value)) refuse('bad_identifier', path);
 					return undefined;
 				case 'menu_item':
 					if (typeof value !== 'string') refuse('bad_type', path);
-					if (value.length > MENU_ITEM_MAX_BYTES || !MENU_ITEM_PATTERN.test(value))
+					if (value.length > MENU_ITEM_MAX_BYTES || !menuItem.test(value))
 						refuse('bad_menu_item', path);
 					return undefined;
 				case 'image':
@@ -395,7 +395,7 @@
 				if (typeof data !== 'string') refuse('bad_type', imagePath);
 				if (data.length > limits.image_base64_bytes) refuse('too_long', imagePath);
 				if (
-					!BASE64_PATTERN.test(data) ||
+					!base64.test(data) ||
 					data.length % BASE64_QUANTUM !== 0 ||
 					!data.startsWith(catalogue.png_base64_prefix)
 				) {

@@ -453,7 +453,7 @@ logs after readiness.
 
 The isolated startup fixture still installs the real native keyboard owner:
 private code and configuration paths do not isolate desktop hooks. Receive it
-with one active Ergopti driver; another driver must not be assumed harmless
+with one active Ergoptia driver; another driver must not be assumed harmless
 because the fixture lives under `%TEMP%`.
 
 AHK v2's `Func` is a class, not the v1 string resolver: `Func("Callback")`
@@ -793,23 +793,32 @@ sent; keep both. The gesture's plain paste and macOS and Linux start theirs afte
 
 ### project-ahk-key-before-the-first-statement
 
-AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and
-the settings each new thread copies are not published yet. A key struck in between makes
-the hook ask for a `#HotIf` answer: the main thread counts one more thread, then reads a
-null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine ignores
-the fault and the count stays one too high: the driver boots, serves keys until its boot
-ends, then runs no hotkey and no timer, without a line in the log. Seen in about one
-reload in 400 under a typist striking every 15 ms on a loaded host, as « did not complete
-its reloads before the deadline: 5 of 6 ». On 2026-12-29, 3 of about 300 boots
-on a loaded host had it, each with its fault in the trace. The count named can be any, 0
-included: the first boot has it too, where no previous driver could help. The host's
+AutoHotkey 2.0.26 arms the hotkeys written in the script before it allocates the
+settings of its threads. A key struck in between makes the hook ask for a `#HotIf`
+answer, and the main thread reads a null pointer (0xc0000005 at 0x14005F01E). What it had
+begun stays: the thread count one too high, the flag that defers messages up, and every
+default setting at zero. Wine ignores the fault: the driver boots, then its idle loop
+returns at once and the process ends with exit code 0 and no line in the log. That is
+« did not complete its reloads before the deadline », the first process « ended with 0 ».
+Measured 2026-12-29 under constant typing: a small script with 750 written hotkeys died
+at 14 starts of 154, every faulted one; the same hotkeys created by `Hotkey()` under
+`Suspend`, 0 of 156, for 15 ms. Windows is expected to end the process instead, as
+0xC000041D (an exception inside a callback). Two such ends had no known cause: a
+statistics worker on 2026-12-14 and a compiled driver on 2026-12-24. A worker runs the
+same entry, so it arms the same hotkeys. That both are this fault is not proven.
+The first boot has it too, where no previous driver could
+help: 3 of about 300 boots on a loaded host, each with its fault in the trace. The host's
 slowness is not the cause: beside 14 busy loops on 4 cores, six reloads still took a
 quarter of the deadline.
-On a real Windows it is not measured. Nothing
-the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
-static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
-see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
-« ignoring exception ».
+Nothing
+the script runs comes early enough, `BootHotkeyWindowOpen` included, and a relaunch from
+the first statement cannot help a process Windows has ended. The cure is to
+create these hotkeys from the script (about 740 today). Decided on 2026-12-29: measure on a
+real PC first (`start_under_typing` in `TODO-tests-windows.md`), change no code before.
+Action: have a harness ask the script whether it still runs, since a
+dead start also exits with 0. To see it
+again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for « ignoring
+exception ».
 
 ### project-ahk-thread-ceiling-drops-com-references
 

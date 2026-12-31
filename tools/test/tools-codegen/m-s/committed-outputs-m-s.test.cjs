@@ -29,7 +29,7 @@ testCommittedOutputs({
 	'app/codegen-registry-constants.cjs': 4,
 	'app/codegen-second-launch.cjs': 1,
 	'app/codegen-secure-apps.cjs': 2,
-	'actions/codegen-shortcut-sequences.cjs': 3,
+	'actions/codegen-shortcut-sequences.cjs': 4,
 	'actions/codegen-slot-roles.cjs': 2,
 	'layouts/codegen-studio-ngrams-contract.cjs': 1,
 	'site/codegen-subject-hues.cjs': 1

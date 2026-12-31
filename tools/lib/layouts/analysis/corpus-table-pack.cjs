@@ -62,7 +62,8 @@ function literalText(text, patterns) {
 /**
  * The reader of packed tables, written at the head of each corpus file, which so
  * stays one classic script that defines plain token → count objects. The tables
- * are the largest data of every package: their tokens come sorted by count, so
+ * of the characters, pairs and triples, the largest ones, have their own reader
+ * (corpus-tree-pack.cjs). Here the tokens come sorted by count, so
  * the steps between the counts are short; and the first characters of the n-grams
  * apart from the second and third ones compress better than whole n-grams do.
  * ES5 with Array.from: the site serves this file as it is.
@@ -125,4 +126,4 @@ function tableText(table, patterns) {
 	return `layoutAnalysisCorpusTable(${size ? `[${columns.join(',')}]` : columns[0]},${JSON.stringify(packed)})`;
 }
 
-module.exports = { TABLE_READER, tableText };
+module.exports = { TABLE_READER, literalText, tableText };

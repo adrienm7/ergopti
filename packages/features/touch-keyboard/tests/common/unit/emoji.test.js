@@ -61,7 +61,7 @@ test('a list and its words of different lengths are refused, never matched one o
 		return require(module);
 	};
 	const short = reopened((text) => text.trimEnd().split('\n').slice(0, -1).join('\n'));
-	assert.throws(() => short.listEmoji(), /differ in number/);
+	assert.throws(() => short.listEmoji(), /lines of words for \d+ emojis/);
 	const long = reopened((text) => `${text.trimEnd()}\nextra\n`);
-	assert.throws(() => long.searchEmoji('extra'), /differ in number/);
+	assert.throws(() => long.searchEmoji('extra'), /lines of words for \d+ emojis/);
 });

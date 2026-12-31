@@ -28,12 +28,12 @@ Linux file. Which box a machine could take: [audit of 2026-12-24](../audits/todo
 On macOS, everything that does not need Accessibility starts before it is granted. This lands for the first prerelease
 of 2.0.0, not after the release.
 
-## One SendInput call stays in the Windows app (2026-12-24)
+## No SendInput call stays in the Windows app (2026-12-29)
 
-« SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
-`_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
-really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
-call. `tools/ci/security/windows-exe-av-sites.json` names the site and refuses another.
+« SendInput to 0 » (2026-11-25) is reached. One call had been kept on 2026-12-24 because it typed an accepted prediction
+in a terminal; nothing in the driver called it. The maintainer had that terminal output removed, with its tests; git keeps
+it. `tools/ci/security/windows-exe-av-surface.json` now forbids the name in the compiled script. The native library still exports
+the functions it used: they leave with its next build.
 
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
@@ -199,7 +199,7 @@ languages' opening quotes, so d’oeuf becomes d’œuf. The set gains ‘ ’ �
 in the four copies of decision-guillemet-and-no-break-space-open-a-word. These
 characters end no trigger. No shipped rule may damage a word that holds an
 apostrophe (« aujourd’hui », « quelqu’un », "don’t", "it’s"): `intact_words` in
-`catalogue_regression_vectors.json` types each one with both apostrophes against
+`catalogue_regression.cases.json` types each one with both apostrophes against
 every catalogue file and all of them together. The maintainer added » and › the
 same day: they open a quotation in Danish and in some German books, and a word
 glued to a closing French » is rare. Action: before
@@ -1237,7 +1237,7 @@ Answers of the maintainer's QCM of 2026-11-25:
   after them. The hotstring editor shows it as an accessible box under the
   action picker, the source file stores `erase_trigger = false` only when it
   is off, and the three drivers honor it from the shared vectors
-  (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
+  (`packages/features/hotstrings/tests/common/unit/action_entry.cases.json`).
 
 The step model, validator and interpreter contract are one shared definition
 (`packages/features/workflows/catalog/common/`) replayed by every driver from
@@ -1839,7 +1839,7 @@ the reference), Linux `LiveWpm.retract` (`common/metrics/engine/wpm/live_wpm.lua
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring` and the AI commit.
-Windows and Linux replay
+The three OS replay
 `packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not
 speed.
@@ -2031,8 +2031,10 @@ OS, as the shared pair policy (`packages/features/tap-hold/src/common/engine/key
 `activity`) and Karabiner's `to_if_alone` already did. Windows
 `TapHoldOwnImmediateLayer` judged that tap on its release time alone (a
 defect); it now takes an optional `CancelTapFn`, which the pair's `own_layer`
-port fills with `TapHoldShouldCancelTap`, as `TapHoldOwnImmediateModifier`
-does. The keys' own layer hotkeys keep asking the tracker in
+port fills, as `TapHoldOwnImmediateModifier` does. Since 2026-12-29 both holds
+of a pair ask `_KeyCombinationHoldWatch.CancelTap`: the tracker, the key history
+(a key the layer hides never reaches the tracker) and the first key let go before
+the second. Windows replays `key_pairs/owner_vectors.json` with both holds. The keys' own layer hotkeys keep asking the tracker in
 `TapHoldDispatchTap`. Regression: `pair-layer-hold-activity`.
 
 ## The macOS thumb Backspace follows BackSpaceLogic (2026-11-21)
@@ -2096,7 +2098,7 @@ Decided by the maintainer on 2026-11-21, from
   (`run_trigger_checks`) and its cascade (`pick_cascade_step`) filter the
   candidates on their group only and ask the delay of the winner
   (`delay_gate` of `try_auto_expand` / `try_terminator_expand`). Pinned by
-  `packages/features/hotstrings/tests/common/unit/expired_winner_vectors.json` on the three OS.
+  `packages/features/hotstrings/tests/common/unit/expired_winner.cases.json` on the three OS.
 - HCD-2, a bare `:` or `;` ends a trigger on the three OS; the no-break space
   the Ergopti layout types before them is still looked past and replaced. Why:
   the user is responsible for the hotstrings they create. Windows
@@ -2107,7 +2109,7 @@ Decided by the maintainer on 2026-11-21, from
   digit or a colon, and the only ones a URL scheme or a drive letter reaches
   (`r`, `ssh`, `vscode`) only re-case it, which a case-insensitive URL scheme
   or drive letter tolerates; a new such rule fails the gate until reviewed.
-  Pinned by `packages/features/hotstrings/tests/common/unit/end_character_vectors.json`.
+  Pinned by `packages/features/hotstrings/tests/common/unit/end_character.cases.json`.
 - HCD-4, the personal `@` tags and combos wait the dynamic category's
   expansion delay on the three OS, as Linux did since `e64e7faa6`: Windows
   gives the registered tags and the fire-time combo `_DynamicHotstringDelay()`,
@@ -2317,7 +2319,7 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
   `packages/features/hotstrings/catalog/common/magic_key.json` (`layout_families`, probed on the
   base level of named keys), read by `packages/features/hotstrings/src/common/magic_key_rules.lua`
   and `packages/features/hotstrings/src/windows/data/magic_key.ahk`, replaying
-  `packages/features/hotstrings/tests/common/unit/magic_key_vectors.json`. Linux accepts any
+  `packages/features/hotstrings/tests/common/unit/magic_key.cases.json`. Linux accepts any
   one character, as Windows and macOS do.
 - Hotstring data (catalogues, extensions, personal files) always writes the
   real ★; each driver replaces it by the configured character at runtime.
@@ -2362,7 +2364,7 @@ Completed by the maintainer on 2026-11-22 (QCM), on the three OS:
 Decided by the maintainer on 2026-11-19: undoing an expansion keeps the
 measured per-host Backspace count (`HSE_BackspaceSegments` with the family of
 the focused control: Win32 Edit, RichEdit, Chromium; vectors in
-`packages/features/hotstrings/tests/common/unit/backspace_step_vectors.json`, see
+`packages/features/hotstrings/tests/common/unit/backspace_step.cases.json`, see
 `project-backspace-steps-per-host` in `text-input-and-config.md`), not the
 perceived-character (grapheme) count `dev` had: one Backspace erases a
 different span in each host, so a grapheme count leaves accents or emoji parts
@@ -4376,7 +4378,7 @@ user's own hotstrings, • any other category. Each category declares `glyph`
 and `glyph_name_key` in its `[_meta]`; `defaults.toml [glyphs]` holds the
 personal and shared defaults, resolved by
 `packages/features/hotstrings/src/common/category_glyph.lua` (AHK port `category_glyph.ahk`,
-both pinned by `category_glyph_vectors.json`) on the tint's rungs. The same
+both pinned by `category_glyph.cases.json`) on the tint's rungs. The same
 day the maintainer asked for the glyph on the left and visibly apart from the
 output (« les glyphes doivent être plutôt à gauche [...] avec une bordure »):
 it is the row's first cell, in a 1 px framed badge before the output, the
@@ -4758,7 +4760,7 @@ is never rewritten; an imperative with its pronoun is one written-out trigger
 rule (« Lois », laws, opens sentences); « RAG » is ★ only. Proper names are
 case-conformed and non-final, so « Dubai » that opens a sentence gives
 « Dubaï » and the cascade may continue from it, except a name some other rule
-could fire on. `catalogue_regression_vectors.json` pins the corrected misfires.
+could fire on. `catalogue_regression.cases.json` pins the corrected misfires.
 
 ## Typed with the Ergopti+ shortcuts: settled scope (2026-12-09)
 
@@ -5156,7 +5158,7 @@ word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
 - Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
   Linux and macOS have it; the Windows menu says plainly why it cannot. Measured on Windows Server 2022 and 2025
-  (`tools/diagnostics/keyboard_device_windows_probe.ps1`): a key the low-level hook swallows never reaches Raw Input, the
+  (by a probe script that was never committed, so the measure cannot be run again): a key the low-level hook swallows never reaches Raw Input, the
   only thing that names the keyboard, and one it holds back reaches it only after the hook answered. No wait joins the
   two. A kernel driver, a library injected into every application and a guess from the last keyboard used are refused.
 - Two keyboards of one model are one entry. The keyboard's setting replaces the whole key, never a mix of fields.
@@ -5209,9 +5211,7 @@ path, which `test_staging_transport.ahk` checks.
 Closed by the coordination of 2.0.0; the maintainer can reopen any of them.
 
 - A tray setting says its effect in its own label. No help window, tooltip or second row is added.
-- One `SendInput` stays in the compiled Windows script: the Win32 call that types an accepted prediction in a terminal.
-  It counts the packets Windows really inserted, which AutoHotkey's `Send` does not report. Hiding its name would look
-  worse to an antivirus than the call.
+- One `SendInput` stays in the compiled Windows script. Replaced on 2026-12-29: nothing called it, it was removed.
 - The Linux package keeps the files the updaters of v1.0.9 and older look for. They leave in a release after 2.0.0.
 - A `layout.game_chat_vision` table that macOS 1.1.3 split is not rebuilt: its entry is ignored with a warning.
 
@@ -5240,7 +5240,7 @@ The maintainer asked for an option that types a space after the magic key ★ ex
 less on a computer, where it is offered too. So `hotstrings.magic_key_space_enabled` starts off on Windows, macOS and Linux
 (`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
 
-Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.
+Action: keep one rule for every system in `automatic_space.cases.json`; do not turn it on for computers.
 
 ## Hide begins the phone bar, the layout name ends it (2026-12-29)
 
@@ -5250,6 +5250,16 @@ other buttons, mirrored for a keyboard at the left hand) and on iOS (`TipsBar`, 
 not change. The edge of the keys under the hide button is lent to them on the left now (`meantKey`, `lentWidth`).
 
 Action: keep both ends reserved first so the buttons between them give way on a narrow bar; never move them back.
+
+## Four answers for 2.0: hotkeys, learned words, copies, iOS (2026-12-29)
+
+- **The Windows hotkeys are created by the script,** not written under `#HotIf`: a key struck before the first statement
+  left the driver without any. Tests must go red without it.
+- **The computers learn the words typed, by default,** as the phone does.
+- **The history of copies on the computers is part of 2.0.** The engine stays one shared module until the Rust core.
+- **Dates, CapsWord, typography while typing and personal information on iOS come after 2.0,** from the Rust core.
+
+Action: do not write these iOS rules in Swift, and do not ship learned words or the history switched off.
 
 ## 2.0 keeps native code; 3.0 moves the engines to one Rust core (2026-12-27)
 

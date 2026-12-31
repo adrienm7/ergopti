@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import repoPaths from '../../../lib/repo-paths.cjs';
-import { APP_ROUTE, headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
+import { APP_ROUTE, headOf, importOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 
 const FEATURES = `/${APP_ROUTE}/features`;
 const PHONE = `/${APP_ROUTE}/phone`;
@@ -123,14 +123,17 @@ test('a system nobody can have yet is not offered to a search engine', async () 
 });
 
 test('the phone page has its file, its code and one picture per scene', async () => {
-	const { load } = await loadRoute(`${PAGES}${PHONE}/+page.server.js`, {
+	const page = `${PAGES}${PHONE}/+page.server.js`;
+	const { load } = await loadRoute(page, {
 		...readers,
+		[importOf(page, 'content/data/catalog/shown_features.json')]: { phone: { words: ['a', 'b'] } },
+		'#lib/server/features.server.js': { shownFeatures: (...asked) => asked },
 		'#lib/server/android.server.js': {
 			libraryHundreds: () => 800,
 			androidDownload: (lang) => ({ file: { id: 'android' }, status: `stage ${lang}` })
 		}
 	});
-	const { head, count, code, pictures, file, status } = load({ params: { lang: 'fr' } });
+	const { head, count, code, pictures, features, file, status } = load({ params: { lang: 'fr' } });
 	assert.deepEqual(head, {
 		...headOf('fr', PHONE, 'phone'),
 		description: 'fr:phone.description{"count":800}'
@@ -138,6 +141,7 @@ test('the phone page has its file, its code and one picture per scene', async ()
 	assert.equal(count, 800);
 	assert.ok(code.endsWith(`/tree/dev/${repoPaths.rel(`${repoPaths.APP_ID}.android`)}`), code);
 	assert.deepEqual([file, status], [{ id: 'android' }, 'stage fr']);
+	assert.deepEqual(features, { words: [['a', 'b'], 'android', 'fr'] });
 	const { scenes } = pictures;
 	assert.equal(new Set(scenes).size, scenes.length, 'no scene twice');
 	for (const scene of ['star', 'azerty', 'hands', 'accents', 'thumbs', 'start'])

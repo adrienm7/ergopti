@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\lifecycle\engine\boot_hotkey_window.ahk
 
 global _ManagedNetworkWindowsContract := 0
 global _ManagedNetworkWindowsPorts := 0
@@ -50,7 +51,7 @@ ManagedNetworkFailureWindows_Init(Policy := unset, Ports := 0) {
 		if !IsSet(Policy)
 			Policy := JsonParse(FileRead(_SharedDir . "\core\network\data\managed_network.json", "UTF-8"))
 		if !(Ports is Map) {
-			Ports := Map("pause_admitted", () => !A_IsSuspended,
+			Ports := Map("pause_admitted", () => !DriverIsPaused(),
 				"proxy_available", _ManagedNetworkWindows_ProxyAvailable,
 				"log_path", LoggerTodayLogPath,
 				"file_regular", _ManagedNetworkWindows_RegularFile,

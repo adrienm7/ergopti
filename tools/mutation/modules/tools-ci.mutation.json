@@ -52,6 +52,7 @@
 				"{tools.test}/test-unit-verdict.cjs",
 				"{tools.test}/test-change-impact.cjs",
 				"{tools.test}/test-ci-part-plan.cjs",
+				"{tools.test}/test-ci-branch-run.cjs",
 				"{tools.test}/test-unit-scope.cjs",
 				"{tools.test}/test-common-site-verdict.cjs",
 				"{tools.test}/test-accepted-advisories.cjs",

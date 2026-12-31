@@ -362,6 +362,8 @@ test('an incomplete or unknown command fails and says its usage', (t) => {
 	const { repo, base, head } = pushed(t);
 	const wrong = [
 		[],
+		['base', base, head],
+		['base', base, head, base, 'more'],
 		['plan', base],
 		['plan', base, head, 'more'],
 		['record', base, head],
@@ -375,7 +377,10 @@ test('an incomplete or unknown command fails and says its usage', (t) => {
 	for (const args of wrong) {
 		const { status, out, said } = command(repo.root, ...args);
 		assert.deepEqual([status, out], [1, ''], args.join(' '));
-		assert.match(said, /^push-verdict: Usage: push-verdict plan <base> <head> \| record/);
+		assert.match(
+			said,
+			/^push-verdict: Usage: push-verdict base <remote> <head> <fallback> \| plan <base> <head> \| record/
+		);
 	}
 	const missing = command(repo.root, 'plan', 'nowhere', head);
 	assert.equal(missing.status, 1);

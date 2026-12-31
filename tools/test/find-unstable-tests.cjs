@@ -27,6 +27,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
+const { nearestMergeBase } = require('../lib/host/merge-bases.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
@@ -213,13 +214,12 @@ function scan() {
 /** The files this branch changed, or null when it has no known base. */
 function changedFiles() {
 	const env = isolatedGitEnv();
-	const base = spawnSync('git', ['merge-base', 'origin/dev', 'HEAD'], {
-		cwd: ROOT,
-		encoding: 'utf8',
-		env
-	});
-	if (base.status !== 0) return null;
-	return new Set(gitPaths(ROOT, ['diff', '--name-only', '-z', base.stdout.trim()], { env }));
+	const git = (args) =>
+		spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024 })
+			.stdout;
+	const base = nearestMergeBase(git, 'origin/dev', 'HEAD');
+	if (base === '') return null;
+	return new Set(gitPaths(ROOT, ['diff', '--name-only', '-z', base], { env }));
 }
 
 /** Prints the findings of one shape. */

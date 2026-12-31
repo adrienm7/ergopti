@@ -37,8 +37,11 @@ function picture(width, height, color) {
 		for (let x = 0; x < width; x++) raw.writeUInt32LE(color(x, y), 16 + (y * width + x) * 4);
 	return raw;
 }
-const KEYS = picture(WIDTH, HEIGHT, (x) => x);
-const PLAIN = picture(WIDTH, HEIGHT, () => 0);
+/** The screen the way it is turned, whose points have these colors. */
+const screen = ({ side }, color) =>
+	side ? picture(HEIGHT, WIDTH, color) : picture(WIDTH, HEIGHT, color);
+const keys = (phone) => screen(phone, (x) => x);
+const plain = (phone) => screen(phone, () => 0);
 const drawn = (visible) =>
 	`  Window #1 Window{a1 u0 InputMethod}:\n    isOnScreen=true\n    isVisible=${visible}\n`;
 
@@ -51,7 +54,7 @@ function compared(t, { fault = () => undefined, fresh = false } = {}) {
 			const own = fault(line, phone);
 			if (own !== undefined) return own;
 			if (line === 'shell dumpsys window windows') return drawn(phone.shown);
-			if (line === 'exec-out screencap') return phone.shown ? KEYS : PLAIN;
+			if (line === 'exec-out screencap') return phone.shown ? keys(phone) : plain(phone);
 			if (line.startsWith('shell input tap')) phone.shown = phone.page !== 'Home';
 			return undefined;
 		}
@@ -68,32 +71,40 @@ function compared(t, { fault = () => undefined, fresh = false } = {}) {
 
 const turn = (rotation) => `shell wm user-rotation lock ${rotation}`;
 const HOME = 'shell input keyevent KEYCODE_HOME';
-const LOOK = ['shell dumpsys window windows', 'exec-out screencap'];
+const SIZE = 'exec-out screencap';
+const LOOK = ['shell dumpsys window windows', SIZE];
 /** A page opened, then its field pressed as a person does. */
-const open = (page, app) => [
-	...['shell getprop ro.build.version.sdk', `shell am start -W -n ${app}.probe/probe.${page}`],
-	...['wait 1500', 'exec-out screencap', 'shell input tap 20 28', 'wait 1500', ...LOOK]
+const start = (page, app) => [
+	'shell getprop ro.build.version.sdk',
+	`shell am start -W -n ${app}.probe/probe.${page}`
 ];
+const open = (page, app, side) => [
+	...[...start(page, app), turn(side), 'wait 1500', SIZE],
+	...[`shell input tap ${side ? '50 11' : '20 28'}`, 'wait 1500', ...LOOK]
+];
+/** A page turned on its side: the screen is measured before and after, then looked at. */
+const TURNED = [SIZE, turn(1), 'wait 4000', SIZE, ...LOOK];
 const BELIEFS = ['shell dumpsys input_method', 'shell dumpsys window'];
 
 test('each keyboard does each thing eight times, and is looked at once it had time to go', (t) => {
 	const { log, Phone, process } = compared(t);
 	assert.equal(process.exitCode, undefined);
 	const times = (...steps) => Array(8).fill(steps.flat()).flat();
-	const page = (name) => open(name, Phone.APP);
-	const anew = times(...[turn(0), page('Remade'), BELIEFS, turn(1), 'wait 4000', BELIEFS, LOOK]);
-	const end = [...page('Field').slice(0, 2), turn(0), 'wait 1500', HOME];
+	const page = (name, side) => open(name, Phone.APP, side);
+	const anew = times(turn(0), page('Remade', 0), BELIEFS, TURNED, BELIEFS);
+	const end = [...start('Field', Phone.APP), turn(0), 'wait 1500', HOME];
 	const chosen = (id) => [`shell ime enable ${id}`, `shell ime set ${id}`, 'wait 1500'];
 	const both = [
-		...times(turn(1), page('Field'), HOME, 'wait 4000', LOOK[0]),
-		...times(turn(1), HOME, 'wait 1500', page('Field')),
-		...times(turn(0), page('Field'), turn(1), 'wait 4000', LOOK),
+		...times(HOME, 'wait 1500', page('Field', 1), SIZE, HOME, 'wait 4000', LOOK[0]),
+		...times(turn(0), page('Field', 0), TURNED),
 		...[...anew, ...end]
 	];
 	const first = log.indexOf(`shell ime enable ${OTHER}`);
 	assert.deepEqual(log.slice(first), [
 		...[...chosen(OTHER), ...both, ...chosen(Phone.SERVICE), ...both],
-		...[...chosen(`${Phone.APP}.probe/probe.Plain`), ...anew, ...end]
+		...[...chosen(`${Phone.APP}.probe/probe.Plain`), ...anew, ...end],
+		// Whatever stopped it, the phone is given back.
+		...end
 	]);
 	assert.deepEqual(log.slice(0, 2), ['shell getprop ro.build.version.sdk', 'shell ime list -a -s']);
 });
@@ -138,15 +149,15 @@ test('what Android believed is kept with its last requests, and the counts of ea
 
 test('keys that no window draws are those of the picture before', (t) => {
 	const { read } = compared(t, {
-		fault: (line) => (line === 'exec-out screencap' ? KEYS : undefined)
+		fault: (line, phone) => (line === SIZE ? keys(phone) : undefined)
 	});
 	// On the Home screen of the turn made anew, only the window tells that nothing is there.
 	const [counts] = Object.values(JSON.parse(read('results.json')));
 	assert.ok(Object.values(counts).every(({ good, tried }) => good === tried));
 	const blind = () =>
 		compared(t, {
-			fault: (line) => {
-				if (line === 'exec-out screencap') return KEYS;
+			fault: (line, phone) => {
+				if (line === SIZE) return keys(phone);
 				return line === 'shell dumpsys window windows' ? drawn(false) : undefined;
 			}
 		});

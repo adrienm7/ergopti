@@ -119,7 +119,7 @@ final class Dialogues {
 		final String[] was = l.rows.containsKey(code) ? l.rows.get(code) : new String[4];
 		LinearLayout v = column();
 		ui.begin(v);
-		String[] names = { "Seule", "Avec Majuscule", "Avec AltGr", "Avec AltGr et Majuscule" };
+		String[] names = { "Seule", "Avec Majuscule", "Avec AltGr", Shared.Texts.KEYS_ALTGR_SHIFT };
 		for (int i = 0; i < 4; i++) {
 			v.addView(ui.text(names[i], 14, ui.dim, false));
 			t[i] = ui.field(Layout.isDead(was[i]) ? "Touche morte, gardée si rien n’est écrit" : "Rien", false);
@@ -339,7 +339,7 @@ final class Dialogues {
 				new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface d, int w) {
 						if (t.getText().length() == 0) {
-							ui.say("Il faut un texte");
+							ui.say(Shared.Texts.WORKFLOWS_NEEDS_TEXT);
 							return;
 						}
 						Bottom.Cell c = was == null ? new Bottom.Cell(Bottom.TEXT, 1.2f) : was;

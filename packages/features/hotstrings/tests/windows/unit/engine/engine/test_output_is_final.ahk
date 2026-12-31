@@ -229,7 +229,7 @@ _HOF_PastedOutputIsNotFedBack() {
 
 ; The raw callbacks (the fixture, and the driver's own ê dead key) used to type with SendEvent at the caller's level.
 _HOF_RawCallbacksImpl() {
-	global _HOF_Sends
+	global _HOF_Sends, HSE_Buffer
 	_LSCResetFrom(["a", ".", ".", "."])
 	SendLevel(2)
 	Verdict := _RCF_DotsAfterALetter("")
@@ -240,9 +240,8 @@ _HOF_RawCallbacksImpl() {
 	AssertEqual("…", GetLastSentCharacterAt(-1), "the ring must record what reached the screen")
 
 	_HOF_Sends := []
-	UpdateLastSentCharacter(" ")
-	UpdateLastSentCharacter("ê")
-	UpdateLastSentCharacter("x")
+	HSE_Buffer := " êx"
+	AppState_TouchLastSentKey("ê")
 	Verdict := ShouldActivateDeadkey("êx", "¤", 5)
 	AssertTrue(Verdict.Ok, "the dead key callback must report its expansion")
 	AssertEqual(1, _HOF_Sends.Length, "the dead key is one burst")

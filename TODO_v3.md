@@ -53,13 +53,18 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)): after
       the maintainer's pass (`owned_runtime_wp9`), delete the shared mode and set the three macOS `follow_up` rows of
       `owned_runtimes.json` to done.
+- [ ] **The open screen of a foldable iPhone, from edge to edge:** build the iOS app with the iOS 27.1 SDK once the build
+      machine has it. With the SDK of iOS 26, [Apple](https://developer.apple.com/iphone-duo/prepare/) shows an app in
+      the middle of that screen. Then see whether its fold areas (`reservedRegions`) work in a keyboard, and run the UI
+      tests on that simulator.
 - [ ] **The other Windows tests that read source.**
 - [ ] **A web translation platform** (Weblate, for instance), on an account the maintainer opens; its pull requests
       pass the same locale gates.
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
-- [ ] **Stickers with any background** need a model of tens of megabytes; look again if Android offers one.
 - [ ] **Test runners:** key the ledger of `ahk-parallel` on the working tree; state the limits and the heading levels of the
       screen reader walk; have the Go relay and route-plan runners refuse a skipped test; find what depends on the order in
       `test_keyboard_layout_load_behaviour` under Wine.
+- [ ] **Stickers with any background** cost too much on Android today, and nothing in size on iOS 17:
+      [study](packages/features/touch-keyboard/docs/stickers.md). Look again if Android offers the cut itself.

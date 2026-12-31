@@ -6,19 +6,21 @@ import UIKit
 @MainActor
 final class Feedback {
 	enum Touch {
-		/// A key goes down; a long press or a slide opened something.
-		case key, opened
+		/// A key goes down; a long press or a slide opened something; what was done is no letter.
+		case key, opened, refused
 	}
 
 	private static let strength: CGFloat = 0.6
 	/// Made with the first tap: a keyboard that never vibrates holds none of them.
 	private lazy var light = UIImpactFeedbackGenerator(style: .light)
 	private lazy var strong = UIImpactFeedbackGenerator(style: .medium)
+	private lazy var wrong = UINotificationFeedbackGenerator()
 
 	func give(_ touch: Touch, sounds: Bool, vibrates: Bool) {
 		// iOS plays it only when its own setting « Touches du clavier » is on.
 		if sounds, touch == .key { UIDevice.current.playInputClick() }
 		guard vibrates else { return }
+		if touch == .refused { return wrong.notificationOccurred(.error) }
 		let generator = touch == .key ? light : strong
 		generator.impactOccurred(intensity: Feedback.strength)
 		// The next key must be felt at once.

@@ -81,14 +81,15 @@ test('the file is read letter by letter, a capital as its small letter', () => {
 	assert.deepEqual(run(text).exports.read(FILE), [
 		{
 			target: 1,
+			writer: 'trn_UJI_W01-01',
 			tests: false,
 			strokes: [
 				[1, 2, 3, 4],
 				[5, 6, 7, 8]
 			]
 		},
-		{ target: 26, tests: true, strokes: [[-9, 10, 11, 12]] },
-		{ target: 27, tests: false, strokes: [[3, 3, 4, 4]] }
+		{ target: 26, writer: 'tst_UJI_W41-01', tests: true, strokes: [[-9, 10, 11, 12]] },
+		{ target: 27, writer: 'trn_UPV_W02-02', tests: false, strokes: [[3, 3, 4, 4]] }
 	]);
 });
 

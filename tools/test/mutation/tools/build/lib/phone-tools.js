@@ -79,8 +79,8 @@ export const toolOf = (system, name) => repoPaths.rel(APPS[system], 'tools', nam
  * @param {string} rel The tool, repository-relative.
  * @param {{fakes: object, argv?: string[], env?: object}} options `fakes` maps a specifier
  *   to the object that answers for it.
- * @returns {Promise<{out: string[], err: string[], code: number|undefined, error: Error|undefined}>}
- *   What it said, the exit code it set and the error that ended it.
+ * @returns {Promise<{out: string[], err: string[], code: number|undefined, error: Error|undefined, module: object|undefined}>}
+ *   What it said, the exit code it set, the error that ended it and what it exports.
  */
 export async function runModule(t, rel, { fakes, argv = [], env = {} }) {
 	const url = `${pathToFileURL(path.join(repoPaths.REPO_ROOT, rel)).href}?run=${++imported}`;
@@ -93,8 +93,9 @@ export async function runModule(t, rel, { fakes, argv = [], env = {} }) {
 	process.env = { ...process.env, ...env };
 	process.exitCode = undefined;
 	let error;
+	let module;
 	try {
-		await import(url);
+		module = await import(url);
 	} catch (thrown) {
 		error = thrown;
 	}
@@ -104,5 +105,5 @@ export async function runModule(t, rel, { fakes, argv = [], env = {} }) {
 	process.exitCode = before.code;
 	log.mock.restore();
 	wrong.mock.restore();
-	return { ...said, code, error };
+	return { ...said, code, error, module };
 }

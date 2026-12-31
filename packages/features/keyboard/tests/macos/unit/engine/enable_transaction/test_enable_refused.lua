@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: An Enable That Does Not Reach Its Rules
 --- DESCRIPTION:
---- Turning « Ergopti uses Karabiner » on is answered as done only once the rules
+--- Turning « The app uses Karabiner » on is answered as done only once the rules
 --- run. Whatever fails on the way, the switch ends off in memory and on disk,
 --- the generation is stopped once, and every caller is told why, once.
 --- ==============================================================================

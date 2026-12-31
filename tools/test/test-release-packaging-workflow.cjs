@@ -2736,9 +2736,9 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 					};
 				assert(['/usr/bin/tar', '/usr/bin/ditto'].includes(executable));
 				if (refused) throw primary;
-				if (args[0] === '-cJf' || args[0] === '-c')
+				if (args[0] === '-cf' || args[0] === '-c')
 					fs.writeFileSync(
-						args[0] === '-cJf' ? args[1] : args.at(-1),
+						args[0] === '-cf' ? args[1] : args.at(-1),
 						'Modeled archive, not native acceptance.'
 					);
 				else

@@ -1,7 +1,7 @@
 # vendor/ergopti_updater_staging.ps1
 
 # ==============================================================================
-# MODULE: Ergopti Updater Staging Worker
+# MODULE: The app's Updater Staging Worker
 # DESCRIPTION:
 # Downloads one release executable, checks its size and trusted SHA-256 digest,
 # then publishes the bundled swap worker next to it. The driver starts this

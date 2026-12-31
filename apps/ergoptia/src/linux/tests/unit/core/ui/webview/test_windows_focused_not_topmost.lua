@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Windows Are Focused, Never Kept On Top (Linux)
 --- DESCRIPTION:
---- Maintainer rule (2026-09-29): an Ergopti window is shown, raised and focused
+--- Maintainer rule (2026-09-29): an app window is shown, raised and focused
 --- when it opens or is requested again, and never kept above the windows the
 --- user opens afterwards. Drives the real GTK constructor and the real re-open
 --- path against a recording Gtk.Window: the window is a TOPLEVEL, present()
@@ -95,7 +95,7 @@ end
 --- Asserts that nothing asked the window manager to keep the window on top.
 --- @param window table Recording window.
 local function assert_never_on_top(window)
-	helpers.assert_eq(window.properties.type, "TOPLEVEL", "an Ergopti window is an ordinary toplevel")
+	helpers.assert_eq(window.properties.type, "TOPLEVEL", "an app window is an ordinary toplevel")
 	helpers.assert_nil(window.properties.type_hint, "no floating type hint")
 	helpers.assert_nil(window.properties.keep_above, "no keep-above property")
 	for _, name in ipairs(ON_TOP_METHODS) do

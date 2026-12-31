@@ -8,7 +8,7 @@
 ; the user's layers.toml in the configuration folder, registered at boot by
 ; keyboard/engine/layers/nav_layer_table.ahk as one hotkey per bound key under the
 ; LayerEnabled gate. Without a layers.toml nothing is bound and every key keeps
-; its normal behaviour while the layer is held; Ergopti's own layer is
+; its normal behavior while the layer is held; the app's own layer is
 ; common/layouts/data/layers.recommended.toml, which reaches layers.toml through the
 ; first-run wizard or "Restore recommended values".
 ;

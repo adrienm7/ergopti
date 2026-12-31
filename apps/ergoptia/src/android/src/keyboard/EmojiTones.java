@@ -23,9 +23,10 @@ final class EmojiTones extends Floating {
 		// Two persons have a tone each: one row for each tone of the first, under the emoji without any.
 		int columns = written.size() > TONES + 1 ? TONES : TONES + 1,
 			first = written.size() > TONES + 1 ? 1 : 0;
+		EmojiRows.Brush brush = new EmojiRows.Brush(c, colors);
 		for (int i = 0; i < written.size(); i++) {
 			if (row == null || (i - first) % columns == 0) rows.addView((row = new LinearLayout(c)));
-			EmojiRows.Cell b = new EmojiRows.Cell(c, colors);
+			EmojiRows.Cell b = new EmojiRows.Cell(c, brush);
 			b.show(e, written.get(i));
 			b.emoji = null; // No corner here.
 			final String text = written.get(i);

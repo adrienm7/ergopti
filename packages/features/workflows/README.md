@@ -17,6 +17,12 @@ The three systems share one model and one interpreter: macOS and Linux run the
 Lua code, Windows an AutoHotkey port of it, and the same cases check both. The
 editor window stays in the application.
 
+Android runs a Java port, `src/android/engine/`, which replays the same cases.
+`catalog/common/phone.json` names the steps a phone does and says why the others
+do not run there; a workflow with one of these is refused before it starts. The
+keyboard keeps the same file as the computers and runs one workflow at a time,
+never in a password field. iOS runs none yet.
+
 The drivers still load these files from the app tree, under `shortcuts/` of the
 shared and per-driver folders: each is a generated mount of this package
 (manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so
@@ -50,7 +56,8 @@ still live in its `tests/` folder and run on its own system.
 
 - A kind of step: declare it in `catalog/common/steps.json`, give it its effect in
   `src/common/engine/interpreter.lua` and in the AutoHotkey port, then add a case
-  to `tests/common/unit/interpreter_vectors.json`.
+  to `tests/common/unit/interpreter_vectors.json`. Say in
+  `catalog/common/phone.json` whether a phone does it, or why not.
 
 ## Competitors
 

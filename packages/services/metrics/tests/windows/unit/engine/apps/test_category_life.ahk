@@ -156,6 +156,35 @@ _KCL_OneWriter(Home) {
 Test("App category life: one writer at a time, and the exit waits for it (category-life)",
 	CategoryHome_Run.Bind(_KCL_OneWriter))
 
+; A new application is seen once per session, so a write that failed is the only
+; thing left to bring its category to the disk: it plans the next one itself.
+_KCL_FailedWriteIsRetried(Home) {
+	Fired := []
+	Retry := (*) => Fired.Push(KL_AppCat_Save())
+	Delay := KLAppCatConst.DEFERRED_SAVE_RETRY_MS
+	AssertTrue(KL_AppCat_Init(Home.Root))
+	KLAppCat.save_fn := (*) => 0
+	KL_AppCat_Get("new.exe")
+	try {
+		KLAppCat.save_fn := Retry
+		KLAppCatConst.DEFERRED_SAVE_RETRY_MS := 10
+		AssertFalse(KL_AppCat_Save((*) => _KCL_Throw("locked")), "a locked file takes no write")
+		AssertTrue(KLAppCat.dirty, "the category is still to be written")
+		AssertFalse(InStr(_KCL_Text(Home), "new.exe"))
+		Started := A_TickCount
+		while Fired.Length == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(10)
+		AssertEqual(1, Fired.Length, "the failed write plans the next one")
+		AssertContains(_KCL_Text(Home), '"new.exe":{"type":"unknown","score":0}', "and that one reaches the disk")
+		AssertFalse(KLAppCat.dirty)
+	} finally {
+		SetTimer(Retry, 0)
+		KLAppCatConst.DEFERRED_SAVE_RETRY_MS := Delay
+	}
+}
+Test("App category life: a write that failed is tried again (category-life)",
+	CategoryHome_Run.Bind(_KCL_FailedWriteIsRetried))
+
 _KCL_ForeignChange(Home) {
 	AssertTrue(KL_AppCat_Init(Home.Root))
 	KL_AppCat_Get("new.exe")

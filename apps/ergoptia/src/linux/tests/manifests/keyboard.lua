@@ -24,6 +24,8 @@ return {
 	"tests.unit.keyboard.tap_hold.engine.test_engine_roll_memory",
 	"tests.unit.keyboard.test_busy_pair_engine",
 	"tests.unit.keyboard.test_decided_key_steps",
+	"tests.unit.keyboard.test_emoji_picker_bridge",
+	"tests.unit.keyboard.test_emoji_picker_session",
 	"tests.unit.keyboard.test_pair_chord_settings_read",
 	"tests.unit.keyboard.test_pair_delivery_frame",
 	"tests.unit.keyboard.test_pair_editor_commands",

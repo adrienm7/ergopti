@@ -5,7 +5,7 @@
  * MODULE: Phone Keyboard Page Tests
  * DESCRIPTION:
  * The page of the keyboard for phones and that of its questions: the pictures
- * each part shows, the ideas it lists, what is kept and where to go next.
+ * each part shows, the features it lists, what is kept and where to go next.
  *
  * ROOT CAUSE ENCODED:
  * A picture the page asks for under a name nobody drew, or a sentence its
@@ -30,8 +30,8 @@ import {
 const STUBS = [
 	'AppPages',
 	'Community',
+	'FeatureIdeas',
 	'FileSteps',
-	'Ideas',
 	'PageTitle',
 	'PhonePictures',
 	'Pledge',
@@ -50,12 +50,15 @@ const GROUPS = [
 	['thumbs', 'drawn', 'computer', 'physical'],
 	['start']
 ];
+/** The parts that show some features of the keyboard, as the page's data gives them. */
+const FEATURED = ['hotstrings', 'hands', 'words', 'adjust'];
 const DATA = {
 	head: '<meta data-phone content="x">',
 	count: 800,
 	code: 'https://code.test/phone',
 	file: { id: 'android', href: '/app.apk' },
 	status: 'Beta',
+	features: Object.fromEntries(FEATURED.map((part) => [part, [{ id: part }]])),
 	pictures: Object.fromEntries(GROUPS.flat().map((scene) => [scene, { scene, width: 1 }]))
 };
 
@@ -112,13 +115,10 @@ async function parts() {
 		given(out, 'PhonePictures').map(({ wide }) => wide),
 		GROUPS.map(([first]) => (first === 'hands' ? true : undefined))
 	);
-	const ideas = given(out, 'Ideas');
 	assert.deepEqual(
-		ideas.map(({ path }) => path),
-		['hotstrings', 'hands', 'words', 'adjust'].map((id) => `phone.${id}.items`)
+		given(out, 'FeatureIdeas'),
+		FEATURED.map((part) => ({ features: DATA.features[part], full: true }))
 	);
-	for (const { path, ids } of ideas)
-		for (const id of ids) assert.notEqual(t(`${path}.${id}.title`), '', `${path}.${id}`);
 	assert.deepEqual(given(out, 'FileSteps'), [
 		{ file: DATA.file, steps: list('download.systems.android.steps') }
 	]);

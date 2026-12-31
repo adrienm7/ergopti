@@ -163,7 +163,7 @@ _TextCodepointLength(Text) {
  * in a text field: an accent typed as a combining mark, an emoji with a skin
  * tone, a ZWJ sequence or a flag is one character of several code points. The
  * rules are those of the shared corpus
- * (common/tests/corpus/hotstrings/caret_steps_vectors.json), which the Linux
+ * (common/tests/corpus/hotstrings/caret_steps.cases.json), which the Linux
  * injector and the macOS composed-text walk replay too; "\r\n" is one step.
  * @param {String} Text The text.
  * @returns {Integer} The number of characters.

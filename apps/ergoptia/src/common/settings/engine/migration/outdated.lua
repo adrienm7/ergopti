@@ -25,6 +25,9 @@
 ---    ignored and the rest of the file kept; the WARNING names the file and the
 ---    entry to fix by hand. A file unreadable or malformed as a whole stays
 ---    its owner's failure.
+--- 5. One retired key of such a file may have a cleanup. Its owner then declares
+---    a collector the cleanup window also runs, and reports the key through
+---    report_cleanable(), whose WARNING names the file and offers the cleanup.
 --- ==============================================================================
 
 local M = {}
@@ -108,6 +111,22 @@ function M.report(segments, detail, sink)
 	return true
 end
 
+--- Logs one outdated entry of a named file, once per process.
+--- @param file string Path of the file holding the entry.
+--- @param path string Dotted path of the entry.
+--- @param detail string|nil Why this build does not use it.
+--- @param sink table|nil The reporting owner's logger; the shared one by default.
+--- @param remedy string What the user can do about it.
+--- @return boolean first True when this call logged the WARNING.
+local function warn_in_file(file, path, detail, sink, remedy)
+	detail = tostring(detail or "this build does not use it")
+	local identity = file .. "\0" .. path .. "\0" .. detail
+	if _reported[identity] then return false end
+	_reported[identity] = true
+	(sink or logger()).warn(LOG, "Outdated entry '%s' in '%s' ignored (%s); %s.", path, file, detail, remedy)
+	return true
+end
+
 --- Reports one outdated entry of a file the config cleanup never scans
 --- (layers.toml, tap_hold.toml, storage.json…), once per process. Only
 --- config.toml has a cleanup, so the WARNING names the file and the entry to
@@ -121,14 +140,25 @@ function M.report_in_file(file, segments, detail, sink)
 	if type(file) ~= "string" or file == "" then
 		error("config_outdated: an entry outside config.toml needs its file", 2)
 	end
-	local path = dotted(segments)
-	detail = tostring(detail or "this build does not use it")
-	local identity = file .. "\0" .. path .. "\0" .. detail
-	if _reported[identity] then return false end
-	_reported[identity] = true
-	(sink or logger()).warn(LOG, "Outdated entry '%s' in '%s' ignored (%s); the config cleanup only covers "
-		.. "config.toml, so fix or delete it in that file.", path, file, detail)
-	return true
+	return warn_in_file(file, dotted(segments), detail, sink,
+		"the config cleanup only covers config.toml, so fix or delete it in that file")
+end
+
+--- Reports one retired key of another file that the cleanup window does remove
+--- (its owner's collector is one of the window's files, and leaves the key
+--- unmarked), once per process. As for any other file, no scan records it.
+--- @param file string Path of the file holding the entry.
+--- @param segments table Bare-key path of the entry inside that file.
+--- @param detail string Why this build does not use it.
+--- @param sink table|nil The reporting owner's logger; the shared one by default.
+--- @return boolean first True when this call logged the WARNING.
+function M.report_cleanable(file, segments, detail, sink)
+	if type(file) ~= "string" or file == "" then
+		error("config_outdated: an entry outside config.toml needs its file", 2)
+	end
+	local path, offerable = dotted(segments)
+	if not offerable then error("config_outdated: the cleanup only removes a bare key", 2) end
+	return warn_in_file(file, path, detail, sink, "it is offered for cleanup")
 end
 
 --- Reads a persisted table of id = value settings. Another shape where this
@@ -169,6 +199,9 @@ function M.partition(prefix, map, is_known, mark)
 	if type(is_known) ~= "function" then error("config_outdated.partition needs an is_known owner", 2) end
 	local kept, outdated = {}, {}
 	if M.settings_table(map, prefix) == nil then return kept, outdated end
+	-- A table its owner saves with nothing in it has no entry to mark: it is read
+	-- all the same, and offering it warned at each start about the driver's own save.
+	if mark and next(map) == nil then mark(unpack(prefix)) end
 	for id, value in pairs(map) do
 		local known, detail = false, "not a text key"
 		if type(id) == "string" and id ~= "" then known, detail = is_known(id, value) end

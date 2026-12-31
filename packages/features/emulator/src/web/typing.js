@@ -40,6 +40,8 @@ const BUFFER_RESET_KEYS = new Set([
 ]);
 // An edit with this end opens a word: the matcher reads the space as one of its letters.
 const NO_BREAK_SPACE_END = /[\u00a0\u202f]$/;
+// What one Backspace takes from the buffer.
+const LAST_CHARACTER = /.$/su;
 // The keys without text the hotstring matcher reads as end keys, by its names.
 const END_KEY_NAMES = Object.freeze({ Enter: 'Enter', Tab: 'Tab' });
 const END_KEY_TEXTS = Object.freeze({ Enter: '\n', Tab: '\t' });
@@ -274,7 +276,9 @@ function backspace(state, code, at, ops) {
 		replaceEnd(state, edit.deleteCount, edit.insert, at, ops);
 		return;
 	}
-	state.buffer = state.buffer.slice(0, -1);
+	const erased = LAST_CHARACTER.exec(state.buffer)?.[0] ?? '';
+	state.buffer = state.buffer.slice(0, state.buffer.length - erased.length);
+	if (state.typography) state.typography.engine.erased(erased || null, state.buffer === '');
 	ops.push({ op: OPS.PASS, code });
 	record(state, { kind: 'backspace', at, code });
 }

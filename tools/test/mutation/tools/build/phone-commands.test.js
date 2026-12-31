@@ -101,7 +101,8 @@ test('an Android release holds the signed file, its checksum, its languages and 
 	for (const [file, text] of Object.entries(planted)) fs.writeFileSync(path.join(out, file), text);
 	const fakes = {
 		fs,
-		[ANDROID('build-apk.cjs')]: { APK: 'app.apk', OUT: out, VERSION_NAME: '1.2.3' },
+		[ANDROID('build-apk.cjs')]: { APK: 'app.apk', VERSION_NAME: '1.2.3' },
+		[ANDROID('run-tool.cjs')]: { OUT: out },
 		[ANDROID('build-bundle.cjs')]: { BUNDLE: 'app.aab' }
 	};
 	const { calls, out: said } = run('android.cjs', ['release', to], { fakes });
@@ -156,6 +157,6 @@ test('each iOS command makes the resources first, and the project on a Mac only'
 	for (const args of [[], ['units'], ['prepare', 'x'], ['unit', 'x']])
 		assert.throws(
 			() => run('ios.cjs', args),
-			/^Error: usage: ios\.cjs prepare \| unit \| simulator/
+			/^Error: usage: ios\.cjs prepare \| unit \| ipa \[variant\] \| check-ipa <file> \| simulator/
 		);
 });

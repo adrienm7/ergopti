@@ -287,31 +287,36 @@ test('a folder added since is looked at by the checks that list, unless it only 
 	assert.deepEqual(moved.written.known, ['p/*.json', 'p/*.lua', 'q/*.lua']);
 });
 
-test('a check red under strace says what Node saw beside what it read before', (t) => {
+test('a check red under strace alone says what Node saw beside what it read before', (t) => {
 	const scenario = {
-		checks: [check('passes'), check('fails')],
+		checks: [check('passes'), check('fails'), check('unknown')],
 		before: {
-			checks: { passes: entry('x', 'z.lua'), fails: entry('x', 'q/c.lua', 'z.lua') },
+			checks: { passes: entry('x', 'z.lua'), fails: entry('x', 'z.lua') },
 			known: []
 		},
 		runs: {
 			passes: { strace: { code: 1 }, node: { reads: ['p/a.lua', 'p/package.json'] } },
-			fails: { strace: { code: 2 }, node: { code: 1, reads: ['q/c.lua'] } }
+			// What a red check read says nothing of what it reads once it passes.
+			fails: { strace: { code: 2 }, node: { code: 1, reads: ['q/c.lua'] } },
+			unknown: { strace: { code: 2 }, node: { code: 1, reads: ['q/c.lua'] } }
 		}
 	};
 	const { written, said, started } = record(t, scenario);
 	assert.deepEqual(written.checks, {
-		fails: { source: null, scans: ['q/*.lua', 'q/c.lua', 'z.lua'] },
-		passes: entry('passes', 'p/a.lua', 'z.lua')
+		fails: { source: null, scans: ['z.lua'] },
+		passes: entry('passes', 'p/a.lua', 'z.lua'),
+		unknown: { source: null, scans: ['q/*.lua'] }
 	});
-	assert.match(said, /\n {2}it did not pass here: fails\n/);
-	assert.doesNotMatch(said, /here: passes/);
-	assert.equal(started.length, 4);
+	assert.match(said, /\n {2}it did not pass here, its last record is kept: fails\n/);
+	assert.match(said, /\n {2}it did not pass here, only what it read is recorded: unknown\n/);
+	assert.doesNotMatch(said, /: passes/);
+	assert.equal(started.length, 6);
 	const windows = record(t, { ...scenario, platform: 'win32' });
 	assert.deepEqual(windows.written.checks, written.checks);
 	assert.deepEqual(
 		windows.started.map(([program, , options]) => [program, options.detached, options.shell]),
 		[
+			[process.execPath, false, false],
 			[process.execPath, false, false],
 			[process.execPath, false, false]
 		]

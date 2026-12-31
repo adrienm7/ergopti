@@ -86,6 +86,7 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 	};
 	for (const [name, text] of Object.entries(java))
 		box.plant(`${APP}/tests/unit/${name}.java`, text);
+	box.plant(`${APP}/tests/pictures/Scenes.java`, 'class Scenes {}');
 	for (const name of ['sdk-1.jar', 'sdk-2.jar']) box.plant(`kept/${name}`);
 	fs.mkdirSync(box.at('out'));
 	const files = {
@@ -104,7 +105,7 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 			os: { tmpdir: () => box.at(), availableParallelism: () => 2 },
 			[box.at('tools.lib', 'android-app.cjs')]: { reaches: (file) => file.startsWith('known/') },
 			'./libraries.cjs': { files: (use) => files[use], runTool: (main) => (ended = main()) },
-			'./build-apk.cjs': { OUT: box.at('out'), run: world.run },
+			'./run-tool.cjs': { ANDROID: box.at(APP), OUT: box.at('out'), run: world.run },
 			'./lint-app.cjs': { lint: () => linted.push(world.calls.length) },
 			'./word-files.cjs': { refuse: () => world.calls.push(['refuse']) }
 		}

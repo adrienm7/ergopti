@@ -20,14 +20,17 @@ import test from 'node:test';
 import { OTHER, scriptedPhone } from './lib/scripted-phone.js';
 
 const TOOL = 'compare-keyboards.cjs';
-const [WIDTH, HEIGHT] = [40, 100];
+const UPRIGHT = [40, 100];
+/** Where the field is pressed, upright then on its side: in its middle, above any keyboard. */
+const PRESSED = { false: '20 28', true: '50 11' };
 
-/** The picture of a screen: many colors at its foot when a keyboard is there, one without. */
-function screen(shown) {
-	const raw = Buffer.alloc(16 + WIDTH * HEIGHT * 4);
-	raw.writeUInt32LE(WIDTH, 0);
-	raw.writeUInt32LE(HEIGHT, 4);
-	if (shown) for (let i = 0; i < WIDTH * HEIGHT; i++) raw.writeUInt32LE(i % WIDTH, 16 + i * 4);
+/** The picture of a screen, the way it is turned: many colors at its foot when a keyboard is there, one without. */
+function screen({ shown, side }) {
+	const [width, height] = side ? UPRIGHT.toReversed() : UPRIGHT;
+	const raw = Buffer.alloc(16 + width * height * 4);
+	raw.writeUInt32LE(width, 0);
+	raw.writeUInt32LE(height, 4);
+	if (shown) for (let i = 0; i < width * height; i++) raw.writeUInt32LE(i % width, 16 + i * 4);
 	return raw;
 }
 
@@ -42,10 +45,10 @@ function compared(t, { api = 34, loses = () => false, fault = () => undefined } 
 			const own = fault(line, phone);
 			if (own !== undefined) return own;
 			if (line === 'shell dumpsys window windows') return windows(phone.shown);
-			if (line === 'exec-out screencap') return screen(phone.shown);
+			if (line === 'exec-out screencap') return screen(phone);
 			// A field that is pressed asks for whichever keyboard is chosen.
 			if (line.startsWith('shell input tap')) {
-				assert.equal(line, `shell input tap ${WIDTH / 2} 28`);
+				assert.equal(line, `shell input tap ${PRESSED[phone.side]}`);
 				phone.shown = phone.page !== 'Home' && !loses(line, phone);
 			}
 			if (/rotation.* 1$/.test(line) && loses(line, phone)) phone.shown = false;
@@ -110,14 +113,13 @@ test('a keyboard that never opened was not tried, which is no success', (t) => {
 	const { ran, read, Phone } = compared(t, {
 		loses: (line, { chosen }) => line.includes('tap') && chosen !== OTHER
 	});
-	const { process, console: told } = ran();
-	assert.equal(process.exitCode, 1);
+	const never = [DEEDS[0], DEEDS[2], DEEDS[3]].join(', ');
+	assert.throws(ran, { message: `${Phone.SERVICE} never tried: ${never}` });
 	const { [Phone.SERVICE]: ours } = JSON.parse(read('results.json'));
 	assert.deepEqual(
 		DEEDS.map((deed) => ours[deed]),
 		[0, 8, 0, 0].map((tried) => ({ good: 0, tried }))
 	);
-	assert.equal(told.out.filter((line) => line.startsWith('RED')).length, 4);
 });
 
 test('a comparison that saw no keyboard, or has none to compare with, is an error', (t) => {

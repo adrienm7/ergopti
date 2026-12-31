@@ -37,6 +37,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { windowsTestName } = require('../../lib/drivers/driver-tests.cjs');
 const { checksFromJournals } = require('./change-verdict.cjs');
 const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 
@@ -283,6 +284,31 @@ function splitByEvidence(gates, evidence, alwaysChecks) {
 }
 
 /**
+ * The test files a Wine run proved. A run its budget cut, or with one red, still
+ * proves the files that ended before it: repeating them cost 900 s a push, and the
+ * files left out never had their turn.
+ * @param {string[]|undefined} files The listed files, repo-relative; none for the whole suite.
+ * @param {number|null} status Exit status of the runner.
+ * @param {{tests: object[], notRun: string[], unlisted: object[], stale: object[]}} report
+ * @returns {string[]}
+ */
+function wineProven(files, status, { tests, notRun, unlisted, stale }) {
+	const whole = status === 0 && notRun.length === 0;
+	if (!files || whole) return whole ? files || [WHOLE] : [];
+	// AutoHotkey names files without regard to case.
+	const named = (results) => results.map(({ file }) => file.toLowerCase());
+	const open = new Set([
+		...notRun.map((file) => file.toLowerCase()),
+		...named([...unlisted, ...stale])
+	]);
+	const ran = new Set(named(tests));
+	return files.filter((file) => {
+		const name = windowsTestName(`/${file}`).toLowerCase();
+		return ran.has(name) && !open.has(name);
+	});
+}
+
+/**
  * The units a finished gate proved: those that ran and passed, never one that
  * was skipped, excused or cut short.
  * @param {string} gate Gate name.
@@ -295,8 +321,7 @@ function provenUnits(gate, info, res) {
 	if (JS_GATES.has(gate)) return res.journal ? checksFromJournals(res.journal).passed : [];
 	if (res.shards)
 		return res.shards.flatMap(({ files, red }) => files.filter((file) => !red.includes(file)));
-	// A Wine run that met its time budget left files to the CI: it proved no whole.
-	if (res.wine?.notRun.length > 0) return [];
+	if (res.wine) return wineProven(info.files, res.status, res.wine);
 	return res.status === 0 ? info.files || [WHOLE] : [];
 }
 

@@ -57,16 +57,18 @@ test('every shared file is a class of its own in one Java file', (t) => {
 	const { text, inside } = shared(t);
 	assert.deepEqual(Object.keys(inside), [
 		...['Shapes', 'Arrangements', 'Look', 'Themes', 'Hotstrings', 'Typing', 'Practice', 'Morse'],
-		...['Braille', 'Chords', 'Loops', 'Dates', 'CapsWord', 'Emoji', 'Mail', 'Gestures'],
-		...['Dictation', 'Choices', 'Clipboard', 'Settings', 'WrapSymbols', 'Defaults']
+		...['Chords', 'Loops', 'Dates', 'CapsWord', 'Emoji', 'Mail', 'Gestures'],
+		...['Strikes', 'Drawn', 'Dictation', 'Choices', 'Profiles', 'Clipboard'],
+		...['Settings', 'Statistics', 'Workflows', 'Sequences', 'WrapSymbols'],
+		...['Defaults', 'Tuning', 'Texts']
 	]);
 	assert.match(
 		text,
 		/^package keyboard;\n\n\/\*\* Written by make-data\.cjs [^\n]+ \*\/\nfinal class Shared \{\n\tstatic final class Shapes \{\n/
 	);
-	assert.ok(text.endsWith('\n\t\tprivate Defaults() {}\n\t}\n\tprivate Shared() {}\n}\n'));
+	assert.ok(text.endsWith('\n\t\tprivate Texts() {}\n\t}\n\tprivate Shared() {}\n}\n'));
 	// One line of Java for each class that follows another.
-	assert.equal(text.match(/^\t\}\n\t(?:static final class|private Shared)/gm).length, 22);
+	assert.equal(text.match(/^\t\}\n\t(?:static final class|private Shared)/gm).length, 29);
 });
 
 test('a list of objects is a list for each field, and a comment is no constant', (t) => {

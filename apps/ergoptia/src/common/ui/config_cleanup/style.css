@@ -33,6 +33,8 @@ h1 {
 	max-height: 3em;
 	overflow: auto;
 	overflow-wrap: anywhere;
+	/* The host lists each file on its own line. */
+	white-space: pre-line;
 }
 main {
 	display: flex;
