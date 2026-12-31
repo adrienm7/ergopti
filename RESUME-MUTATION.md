@@ -11,7 +11,7 @@ Everything finished is on GitHub. A successor reads this section, the end of `co
 **Next join, `mutation/integration-25`:** start it from `dev` once `round_mutation` is there, merge each branch below one by one, solve conflicts once, run the whole Windows suite under Wine, push through the hook, announce it in `conversation.md`. What to watch for each one is in the notes below (lines that begin with « 25 », and older ones with « 24 » that did not enter 24).
 
 - Finished: `maintainer_decisions`, `coverage_windows_end`, `repairs_shell`, `repairs_entry_points`, `repairs_todo_leftovers`, `menu_windows_frame_b`, `proof_windows_metrics_ingest`.
-- Usable now, still being measured: `settings-windows-fin`, `settings_windows_replay_a`, `settings_windows_replay_b`, `ai-windows-engine-fin`, `repairs_ai_menu`, `repairs_diagnostics`, `repairs_lua_web_b`, `repairs_windows_network`, `metrics-linux-fin`, `tools-maintainer-mutation-fin`.
+- Usable now, still being measured: `settings-windows-fin` (its two replays have no commit of their own: their verdicts are in `replay/settings_windows_replay_a` and `_b` here), `ai-windows-engine-fin`, `repairs_ai_menu`, `repairs_diagnostics`, `repairs_lua_web_b`, `repairs_windows_network`, `metrics-linux-fin`, `tools-maintainer-mutation-fin`.
 - Windows lots measured again with the repaired tool, pushing for the first time tonight: `proof_windows_hotstrings`, `_hotstrings_b`, `_gestures`, `_keyboard`, `_core`, `_menu`, `_menu_ui`, `_metrics_reader`. Each lot page gives what is open and its resume command; a last commit may hold the verdict store: leave that commit out of the join.
 
 **Child sessions:** tag `ergopti-mutation`, environment `ergopti`. Archive one only when its branch is pushed and reported.
