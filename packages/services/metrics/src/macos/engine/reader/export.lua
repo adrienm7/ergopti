@@ -95,6 +95,8 @@ local _initialized = false
 local _foreign_readers = {}
 -- Ledgers of a newer app already reported, by path: { [path] = reason }.
 local _newer_ledgers = {}
+-- The ledgers a tool left cut short, told once until they are whole.
+local _cut_ledgers = {}
 
 
 
@@ -518,6 +520,13 @@ local function _report_newer_ledger(path, reason)
 	Logger.warn(LOG, "Foreign sync: a device is not imported: %s.", reason)
 end
 
+--- Says once that a sibling's ledger waits to be whole again.
+local function _report_cut_ledger(path)
+	if _cut_ledgers[path] then return end
+	_cut_ledgers[path] = true
+	Logger.warn(LOG, "Foreign sync: a ledger is cut short; its device's rows are kept until the whole file is back.")
+end
+
 --- Verify one source generation between ingest turns before admitting its SQL.
 --- A durable prefix receipt is the only authority for retaining an old offset.
 --- @param path string Foreign ledger path.
@@ -688,8 +697,13 @@ function M.sync_foreign_data_sql(on_applied)
 					if receipt and receipt.uncommitted then
 						Logger.debug(LOG, "Foreign sync: no complete batch yet — deferring.")
 					end
-					if chunk and #chunk > 0 then
-						if watermark > 0 and receipt.offset == 0 then
+					local replayed = chunk and #chunk > 0 and watermark > 0 and receipt.offset == 0
+					-- A file cut short by the tool that copies it stands for nothing yet
+					if replayed and receipt.cut then
+						_report_cut_ledger(data_sql)
+					elseif chunk and #chunk > 0 then
+						_cut_ledgers[data_sql] = nil
+						if replayed then
 							Logger.info(LOG, "Foreign sync: prior source prefix is unproved; replaying committed batches.")
 							replaced = _forget_rows_sql(db, entry)
 						end

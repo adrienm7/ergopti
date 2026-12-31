@@ -26,7 +26,8 @@
 ---    legacy row without a digest) is replayed from byte 0. The file then stands
 ---    for the whole device: its former rows go in the transaction of the first
 ---    replayed slice, or a row numbered anew would count twice. A purge is known
----    by its instant, never by its number, so it is applied once.
+---    by its instant, never by its number, so it is applied once. A file cut short
+---    by the tool that copies it stands for nothing: it is replayed once whole.
 --- 3. Raw and derived land together. The raw slice, its watermark and a pending
 ---    mark commit in one transaction; once the device is caught up, the
 ---    derived rebuild (ledger_rebuild) and the mark's removal commit in a
@@ -154,6 +155,24 @@ function M.last_complete_batch(chunk)
 			i = at + 1
 		end
 	end
+end
+
+--- Whether a ledger ends after a complete batch: only day markers and blank lines
+--- may follow it. A tool that copies the file can leave it cut in a statement.
+--- @param size integer Bytes of the file.
+--- @param read fun(offset:integer, length:integer):string|nil
+--- @return boolean whole False too when the file cannot be read.
+local function ends_whole(size, read)
+	local length = 0
+	repeat
+		length = math.min(size, math.max(M.IMPORT_BYTES_PER_STEP, 2 * length))
+		local tail = read(size - length, length)
+		if type(tail) ~= "string" or #tail ~= length then return false end
+		local rest = tail:match("^.*\nCOMMIT;\n(.*)$")
+		local statement = (rest or tail):gsub("%-%-[^\n]*\n", ""):find("%S")
+		if rest or statement then return not statement end
+	until length == size
+	return false
 end
 
 --- Reads one single-quoted SQL string at `pos`, doubled quotes included.
@@ -416,6 +435,16 @@ function M.new(opts)
 			length = math.min(#chunk, stat.size - offset - #chunk)
 		end
 		if boundary == 0 then return "idle" end
+		if replayed then
+			local function read(at, count)
+				return at + count <= #chunk and chunk:sub(at + 1, at + count) or fs.read_range(path, at, count)
+			end
+			if not ends_whole(stat.size, read) then
+				warn_once(device_id, "its file is cut short; its rows are kept until the whole file is back")
+				return "failed"
+			end
+			logger.info(LOG, "Foreign ledger %s: the imported prefix is not proved; replaying from byte 0.", device_id)
+		end
 		chunk = chunk:sub(1, boundary)
 		local statements, reason = M.admit(chunk, device_id, columns)
 		if not statements then
@@ -536,7 +565,6 @@ function M.new(opts)
 					local state = offset ~= nil and prove(device_id, path, stat, offset, digest) or "failed"
 					local replayed = state == "replay"
 					if replayed then
-						logger.info(LOG, "Foreign ledger %s: the imported prefix is not proved; replaying from byte 0.", device_id)
 						verified[device_id], verifying[device_id] = nil, nil
 						state = prove(device_id, path, stat, 0, nil)
 						offset = 0

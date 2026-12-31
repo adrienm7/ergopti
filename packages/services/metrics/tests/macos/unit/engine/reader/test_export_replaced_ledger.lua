@@ -71,6 +71,7 @@ local function with_cache(body)
 		logger.info = function(_, message)
 			if message:find("^Foreign sync") then world.logs[#world.logs + 1] = message end
 		end
+		logger.warn = logger.info
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.fs.engine.dir"] = { try_entries = function() return { "peer" }, true end }
 		package.preload[SNAPSHOT] = function() return { open = function(_, _, offset) return { handle = {}, expected_offset = offset } end,
@@ -85,8 +86,8 @@ local function with_cache(body)
 			if path ~= "/m/by_device/peer/device.json" then return real_open(path, mode) end
 			return { read = function() return '{"device_id":"peer"}' end, close = function() return true end }
 		end
-		function world.import(ledger, offset)
-			receipt = { chunk = ledger, offset = offset, applied_to = offset + #ledger, digest = "d" }
+		function world.import(ledger, offset, cut)
+			receipt = { chunk = ledger, offset = offset, applied_to = offset + #ledger, digest = "d", cut = cut }
 			return Export.sync_foreign_data_sql()
 		end
 		function world.value(sql) return (sqlite(world.path, sql):gsub("\n$", "")) end
@@ -151,6 +152,31 @@ helpers.describe("another computer's ledger", function()
 			world.import(first, 0)
 			world.import(batch(shortcut("peer", 2, "b")), #first)
 			helpers.assert_eq({ world.value(KEYS), #world.logs }, { "peer1a peer2b", 0 })
+		end)
+	end)
+
+	helpers.it("keeps its rows while the file that replaces it is cut short, and says so once", function()
+		with_cache(function(world)
+			world.import(batch(shortcut("peer", 1, "a"), shortcut("peer", 2, "b")), 0, true)
+			helpers.assert_eq({ world.value(KEYS), #world.logs }, { "peer1a peer2b", 0 }, "a first reading takes what is whole")
+			for _ = 1, 2 do
+				helpers.assert_eq(world.import(batch(shortcut("peer", 1, "a")), 0, true), {})
+				helpers.assert_eq(world.value(KEYS), "peer1a peer2b")
+			end
+			helpers.assert_eq(world.logs, { "Foreign sync: a ledger is cut short; its device's rows are kept until the whole file is back." })
+			helpers.assert_eq(world.import(batch(shortcut("peer", 1, "a")), 0), { "peer" })
+			helpers.assert_eq(world.value(KEYS), "peer1a")
+			world.import(batch(shortcut("peer", 7, "a")), 0, true)
+			helpers.assert_eq(#world.logs, 3, "told again for a new cut")
+		end)
+	end)
+
+	helpers.it("goes on adding rows to a file that is still being written", function()
+		with_cache(function(world)
+			local first = batch(shortcut("peer", 1, "a"))
+			world.import(first, 0)
+			world.import(batch(shortcut("peer", 2, "b")), #first, true)
+			helpers.assert_eq(world.value(KEYS), "peer1a peer2b")
 		end)
 	end)
 

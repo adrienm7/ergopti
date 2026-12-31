@@ -18,7 +18,9 @@ M.BYTES_PER_TURN = 64 * 1024
 --- Create one scanner with bounded lexical carry between native reads.
 --- @return table scanner
 local function new_scanner()
-	return { pending = "", processed = 0, committed = 0, quoted = false, comment = false }
+	return { pending = "", processed = 0, committed = 0, quoted = false, comment = false,
+		-- Whether a statement follows the last complete batch
+		statement = false }
 end
 
 --- Scan only new bytes, retaining enough lookahead for a complete COMMIT token.
@@ -46,10 +48,12 @@ local function scan(scanner, bytes, final)
 		elseif char == "-" and text:sub(at + 1, at + 1) == "-" then
 			scanner.comment = true
 			at = at + 1
-		elseif char == "'" then scanner.quoted = true
+		elseif char == "'" then scanner.quoted, scanner.statement = true, true
 		elseif char == "\n" and text:sub(at + 1, at + 8) == "COMMIT;\n" then
-			scanner.committed = scanner.processed + at + 8
-		end
+			scanner.committed, scanner.statement = scanner.processed + at + 8, false
+			-- Its newline is read again: another COMMIT may follow at once
+			at = at + 7
+		elseif not char:find("%s") then scanner.statement = true end
 		at = at + 1
 	end
 	scanner.processed = scanner.processed + at - 1
@@ -199,6 +203,7 @@ function M.advance(reader)
 			if reader.at == target then
 				if reader.step == "scan" then
 					reader.committed = reader.scanner.committed
+					reader.cut = reader.scanner.statement or reader.scanner.comment
 					reader.offset = reader.matches and reader.expected_offset or 0
 					if reader.committed == 0 or reader.committed == reader.offset then
 						stage = "close"
@@ -224,7 +229,7 @@ function M.advance(reader)
 					local chunk = table.concat(reader.chunks)
 					reader.chunks, reader.digest, reader.prefix = {}, nil, nil
 					return "ready", { chunk = chunk, offset = reader.offset,
-						digest = digest, applied_to = reader.committed }
+						digest = digest, applied_to = reader.committed, cut = reader.cut }
 				end
 			end
 		end

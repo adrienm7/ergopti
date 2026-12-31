@@ -83,7 +83,7 @@ local function fixture(options)
 		logger = { info = function() end, debug = function() end,
 			warn = function(_, fmt, ...) warnings[#warnings + 1] = string.format(fmt, ...) end },
 	}
-	local f = { dir = dir, db = db, ledger = folder .. "/data.sql", warnings = warnings }
+	local f = { dir = dir, db = db, ledger = folder .. "/data.sql", warnings = warnings, fs = ports.fs }
 	--- Opens the importer as a daemon that starts, which knows only what the store holds.
 	function f.restart() f.importer = Import.new(ports) end
 	f.restart()

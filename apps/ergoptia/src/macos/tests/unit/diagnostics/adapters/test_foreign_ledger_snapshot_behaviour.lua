@@ -93,7 +93,7 @@ helpers.describe("foreign ledger snapshot: SQL framing", function()
 	helpers.it("commits only up to the last whole COMMIT line and reads no further in the hash pass", function()
 		local status, receipt, sha, reads = verify(BATCH .. "torn\nCOMMIT;")
 		helpers.assert_eq(status, "ready")
-		helpers.assert_eq(receipt, { chunk = BATCH, offset = 0, digest = sha, applied_to = #BATCH })
+		helpers.assert_eq(receipt, { chunk = BATCH, offset = 0, digest = sha, applied_to = #BATCH, cut = true })
 		helpers.assert_eq(reads, { #BATCH + 12, #BATCH })
 	end)
 
@@ -353,6 +353,29 @@ helpers.describe("foreign ledger snapshot: paced start", function()
 				helpers.assert_eq(receipt, "schedule")
 				helpers.assert_eq(world.closes, 1)
 			end)
+		end
+	end)
+end)
+
+helpers.describe("a ledger whose last statement is not whole (macOS)", function()
+	helpers.it("foreign-ledger-cut: says so, whatever the length of the reads", function()
+		local whole = "-- it's a header\nPRAGMA x;\nBEGIN;\nINSERT 'a''\nCOMMIT;\n';\nCOMMIT;\n"
+		local cases = {
+			{ whole, false }, { whole .. "\n\n \r\n", false }, { whole .. "\n-- === day rollover a -> b ===\n", false },
+			{ whole .. whole, false }, { whole .. "BEGIN", true }, { whole .. "\nBEGIN;\nINSERT 'open", true },
+			{ whole .. "'", true }, { whole .. "\n-- a comment in the ma", true }, { whole .. "-", true },
+		}
+		for _, turn in ipairs({ 1, 7, 64 * 1024 }) do
+			for _, case in ipairs(cases) do
+				with_reader({ bytes = case[1] }, function(adapter, world)
+					local kept = adapter.BYTES_PER_TURN
+					adapter.BYTES_PER_TURN = turn
+					local reader, status, receipt = open(adapter, world), nil, nil
+					repeat status, receipt = adapter.advance(reader) until status ~= "pending"
+					adapter.BYTES_PER_TURN = kept
+					helpers.assert_eq({ status, receipt.cut }, { "ready", case[2] }, turn .. ": " .. case[1])
+				end)
+			end
 		end
 	end)
 end)

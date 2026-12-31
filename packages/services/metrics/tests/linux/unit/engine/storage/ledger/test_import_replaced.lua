@@ -140,3 +140,72 @@ helpers.describe("a purge in a foreign ledger written again", function()
 		helpers.assert_eq(held(f), { typing = "", system = "metrics_purge", chars = "0" })
 	end)
 end)
+
+helpers.describe("a foreign ledger cut short by the tool that copies it", function()
+	local ROWS = { typing(1, EVENTS), typing(2, EVENTS), typing(3, EVENTS) }
+	local WHOLE = HEADER .. batch(ROWS[1]) .. batch(ROWS[2]) .. batch(ROWS[3])
+	local function rewritten(ending)
+		return HEADER .. "-- repaired\n" .. batch(typing(11, EVENTS)) .. ending
+	end
+
+	--- What the page shows of the device after the file became `text`.
+	local function after(f, text)
+		write(f.ledger, text)
+		drain(f)
+		local now = held(f)
+		return now.typing .. " " .. now.chars
+	end
+
+	helpers.it("import-cut: keeps its rows, says so once, and takes the whole file when it is back", function()
+		local f = imported(nil, unpack(ROWS))
+		write(f.ledger, WHOLE)
+		drain(f)
+		helpers.assert_eq(held(f).typing, "1,2,3")
+		for _, size in ipairs({ #WHOLE - 1, #WHOLE - 9, #WHOLE - 40, #(HEADER .. batch(ROWS[1])) + 30 }) do
+			helpers.assert_eq(after(f, WHOLE:sub(1, size)), "1,2,3 18", "cut at byte " .. size)
+		end
+		helpers.assert_eq(#f.warnings, 1)
+		helpers.assert_contains(f.warnings[1], "cut short")
+		helpers.assert_eq(after(f, WHOLE .. batch(typing(4, EVENTS))), "1,2,3,4 24")
+	end)
+
+	helpers.it("import-cut: waits for the end of a file that replaces the former one", function()
+		for _, ending in ipairs({ "BEGIN TRANSACTION;\n", "\n-- === ingest batch", "\nBEGIN TRANSACTION;\n" .. typing(12, EVENTS):sub(1, -20) }) do
+			local f = imported(nil, unpack(ROWS))
+			helpers.assert_eq(after(f, rewritten(ending)), "1,2,3 18", ending)
+			helpers.assert_eq(after(f, rewritten("")), "11 6")
+		end
+	end)
+
+	helpers.it("import-cut: takes a whole file that ends with a day marker or blank lines", function()
+		for _, ending in ipairs({ "\n-- === day rollover 2026-11-05 -> 2026-11-06 ===\n", ("\n"):rep(5000), " \r\n\n" }) do
+			local slice = Import.IMPORT_BYTES_PER_STEP
+			Import.IMPORT_BYTES_PER_STEP = 1024
+			local f = imported(nil, unpack(ROWS))
+			local ok, shown = pcall(after, f, rewritten(ending))
+			Import.IMPORT_BYTES_PER_STEP = slice
+			helpers.assert_eq({ ok, shown }, { true, "11 6" })
+			helpers.assert_eq(f.warnings, {})
+		end
+	end)
+
+	helpers.it("import-cut: keeps the rows when the end of the file cannot be read", function()
+		local f = imported(nil, unpack(ROWS))
+		write(f.ledger, rewritten(""))
+		local real, refused = f.fs.read_range, 0
+		f.fs.read_range = function(path, offset, length)
+			if offset == 0 then return real(path, offset, length) end
+			refused = refused + 1
+			return nil
+		end
+		Import.IMPORT_BYTES_PER_STEP, f.slice = 64, Import.IMPORT_BYTES_PER_STEP
+		local ok, failure = pcall(drain, f)
+		Import.IMPORT_BYTES_PER_STEP = f.slice
+		f.fs.read_range = real
+		if not ok then error(failure, 0) end
+		helpers.assert_true(refused > 0)
+		helpers.assert_eq(held(f).typing, "1,2,3")
+		drain(f)
+		helpers.assert_eq(held(f).typing, "11")
+	end)
+end)
