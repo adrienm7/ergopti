@@ -26,13 +26,13 @@ const SHOTS = path.join(OUT, 'from-bundle');
 
 /** What a store asks a phone to choose its APKs. */
 function phone() {
-	const property = (name) => shell('getprop', name).trim();
+	const property = (name) => Phone.told('getprop', name).trim();
 	const density = /(\d+)\s*$/.exec(shell('wm', 'density').trim());
 	return {
 		supportedAbis: property('ro.product.cpu.abilist').split(','),
 		supportedLocales: [property('ro.product.locale') || 'en-US'],
 		screenDensity: Number(density[1]),
-		sdkVersion: Number(property('ro.build.version.sdk'))
+		sdkVersion: Phone.api()
 	};
 }
 

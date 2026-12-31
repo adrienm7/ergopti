@@ -17,6 +17,9 @@
  * 3. A deed done on a screen that did not turn is not counted: Android forgets a turn asked from the
  *    Home screen, and Android 14 sometimes one asked before it: a keyboard was then left eight times
  *    upright, where nothing goes wrong. The turn is asked each time, with the page there.
+ * 4. Android 14 sometimes believes a keyboard shown that nobody sees, when the page turns as it comes: no
+ *    touch brings it then, even with the bare keyboard. That is one failure to open, counted as such, and the
+ *    page is left and opened again, so that one loss does not take the seven tries that follow.
  *
  * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs   (after build-probe.cjs)
  * ==============================================================================
@@ -113,6 +116,17 @@ function open(page, api, turn) {
 	return seen();
 }
 
+/**
+ * Opens a page, and once more from the Home screen when no keyboard came, as a person does.
+ * @returns {{first: boolean, now: boolean}} Whether the first touch brought the keyboard, and whether it is there now.
+ */
+function openAtLast(page, api, turn) {
+	if (open(page, api, turn)) return { first: true, now: true };
+	shell('input', 'keyevent', 'KEYCODE_HOME');
+	sleep(SETTLE_MS);
+	return { first: false, now: open(page, api, turn) };
+}
+
 /** What Android believes of the keyboard, for who looks for the cause of a loss. */
 const believed = [];
 function note(when) {
@@ -139,6 +153,9 @@ function tellMore(api) {
 
 const LEAVES = 'leaves the Home screen free, on its side';
 const AGAIN = 'opens again, on its side';
+/** Whether the first touch brings the keyboard, in a page that stays and in one made anew. */
+const OPENS = 'opens upright';
+const OPENS_ANEW = 'opens anew';
 const TURNS_TOO = 'stays with a page that turns';
 
 /** Whether the page keeps its keyboard once turned on its side, or null when the screen did not turn. */
@@ -168,22 +185,23 @@ const VISITS = [
 		}
 	},
 	{
-		deeds: [TURNS_TOO],
+		deeds: [OPENS, TURNS_TOO],
 		visit(api) {
 			turnTo(api, UPRIGHT);
-			if (!open('Field', api, UPRIGHT)) return [null];
-			return [keptOnItsSide(api)];
+			const { first, now } = openAtLast('Field', api, UPRIGHT);
+			return [first, now ? keptOnItsSide(api) : null];
 		}
 	},
 	{
-		deeds: [ANEW],
+		deeds: [OPENS_ANEW, ANEW],
 		visit(api) {
 			turnTo(api, UPRIGHT);
-			if (!open('Remade', api, UPRIGHT)) return [null];
+			const { first, now } = openAtLast('Remade', api, UPRIGHT);
+			if (!now) return [first, null];
 			note('before the turn');
 			const kept = keptOnItsSide(api);
 			note('after the turn');
-			return [kept];
+			return [first, kept];
 		}
 	}
 ];
@@ -242,7 +260,7 @@ const untried = (counts) => Object.keys(counts).filter((deed) => counts[deed].tr
 
 function main() {
 	fs.mkdirSync(COMPARED, { recursive: true });
-	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	const api = Phone.api();
 	const other = Phone.keyboards().find((id) => id !== SERVICE && /latin/i.test(id));
 	if (!other) throw new Error(`Android brings no other keyboard among ${Phone.keyboards()}`);
 	const [gestures] = MODES;

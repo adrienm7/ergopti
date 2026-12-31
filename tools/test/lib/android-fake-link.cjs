@@ -13,7 +13,7 @@
  *    is empty, and a crash of the keyboard would be gone from it.
  * 2. It runs in a process of its own: it takes the place of adb.
  *
- * USAGE:  node {tools.test}/lib/android-fake-link.cjs breaks|gone|restarts|types
+ * USAGE:  node {tools.test}/lib/android-fake-link.cjs breaks|gone|restarts|types|unheard
  * ==============================================================================
  */
 
@@ -33,6 +33,7 @@ const START = 'Start it';
 /** What a phone within reach answers. */
 function told(line, starts, isOwner) {
 	if (line.startsWith('logcat')) return 'the log';
+	if (line.includes('version.sdk')) return '34';
 	// Android 8 tells its properties of the start to the owner alone
 	if (line.includes('getprop')) return isOwner ? starts : '';
 	return line.includes('boot_count') ? starts : '12-30 18:54:38.000';
@@ -55,8 +56,10 @@ function play(how) {
 			cut = false;
 			return say('');
 		}
-		const breaks = how === 'types' ? 'shell input' : 'logcat';
+		const breaks = { types: 'shell input', unheard: 'shell getprop' }[how] ?? 'logcat';
 		if (line.startsWith(breaks) && !cut && asked.filter((one) => one === line).length === 1) {
+			// The phone is still there, and closed the question before its answer
+			if (how === 'unheard') return { ...fail(''), status: 255 };
 			cut = true;
 			if (how === 'restarts') starts++;
 			return fail('');
@@ -73,6 +76,7 @@ function play(how) {
 	try {
 		const logged = Phone.listen();
 		if (how === 'types') Phone.tap({ x: 1, y: 2 });
+		if (how === 'unheard') ['Field', 'Field'].forEach(Phone.openPage);
 		if (how === 'owner') Phone.adb(['root']);
 		result.log = logged();
 	} catch (error) {
@@ -106,6 +110,11 @@ function checkLink() {
 		'the log',
 		'to become the owner of a phone starts nothing again'
 	);
+	const unheard = played('unheard');
+	assert.equal(unheard.error, undefined, 'one question without an answer stops no run');
+	assert.equal(times(unheard, 'shell getprop'), 2, 'the version is asked once, and once more');
+	assert.equal(times(unheard, 'shell am start'), 2, 'each page is opened once');
+	assert.match(unheard.printed[0], /^::warning::.*failed \(255\)/);
 	const typed = played('types');
 	assert.match(typed.error, /no fault of the keyboard.*shell input tap 1 2/);
 	assert.equal(times(typed, 'shell input'), 1, 'what types is never tried again');
