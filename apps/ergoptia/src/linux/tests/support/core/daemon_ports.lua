@@ -287,7 +287,7 @@ local function session_ports(world, ports)
 	ports["core.lifecycle.engine.reload.restart_pause"] = { restore = function(actions)
 		world.script = actions
 		if world.restore_paused then actions.toggle_pause() end
-		return world.restores, "controlled refusal"
+		return world.restores
 	end }
 	ports["core.process.adapters.host_environment"] = { install = nothing }
 	ports["core.process.engine.system_commands"] = M.quiet({ path = function(name) return "/controlled/" .. name end,

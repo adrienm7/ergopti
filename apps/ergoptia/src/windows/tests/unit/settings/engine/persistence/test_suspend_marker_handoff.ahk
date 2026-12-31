@@ -446,8 +446,9 @@ _CPT_ReloadPauseVector(Vector, Number) {
 				continue
 			}
 			_CPT_ToggleCalls := 0
-			AssertTrue(SuspendHandoffConsume(Path, false, FSStrictExists, FSMove,
-				FSDeleteStrict, _CPT_Toggle), Label)
+			Kept := Step.Has("record")
+			AssertEqual(!Kept, SuspendHandoffConsume(Path, false, FSStrictExists, FSMove,
+				Kept ? (*) => false : FSDeleteStrict, _CPT_Toggle), Label)
 			AssertEqual(Step["next_paused"] ? 1 : 0, _CPT_ToggleCalls, Label)
 		}
 	} finally _CPT_SuspendTempCleanup(Path)

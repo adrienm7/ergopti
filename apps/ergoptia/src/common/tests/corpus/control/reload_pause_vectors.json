@@ -1,5 +1,5 @@
 {
-	"_comment": "What a pause becomes across the end of a driver, replayed by the Windows, macOS and Linux suites over each system's own hand-over (suspend_handoff.ahk, pause_handoff.lua, restart_pause.lua). Every case is one driver after another: `paused` is the state the user last asked for when the driver ends, `end` is how it ends (a reload, a reload refused after its record was written, or a stop with no reload: a quit, a crash, a restart of the computer), and `next_paused` is the state the next driver starts in. A refused reload starts no driver.",
+	"_comment": "What a pause becomes across the end of a driver, replayed by the Windows, macOS and Linux suites over each system's own hand-over (suspend_handoff.ahk, pause_handoff.lua, restart_pause.lua). Every case is one driver after another: `paused` is the state the user last asked for when the driver ends, `end` is how it ends (a reload, a reload refused after its record was written, or a stop with no reload: a quit, a crash, a restart of the computer), and `next_paused` is the state the next driver starts in. A refused reload starts no driver. A `record` of `kept` cannot be removed by the next driver: it is not applied, or every later start would be paused, and the driver starts awake.",
 	"cases": [
 		{
 			"name": "a reload while paused stays paused",
@@ -41,6 +41,10 @@
 				{ "end": "refused_reload", "paused": true },
 				{ "end": "reload", "paused": true, "next_paused": true }
 			]
+		},
+		{
+			"name": "a record that cannot be removed starts the driver awake",
+			"steps": [{ "end": "reload", "paused": true, "record": "kept", "next_paused": false }]
 		}
 	]
 }

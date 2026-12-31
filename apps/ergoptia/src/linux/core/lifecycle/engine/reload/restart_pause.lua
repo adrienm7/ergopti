@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local M = {}
+local Logger = require("core.logger.engine.shim")
+local LOG = "restart_pause"
 local Files = require("core.fs.adapters.file_system")
 local Storage = require("core.fs.adapters.storage")
 local Shell = require("core.process.adapters.shell_runner")
@@ -61,30 +63,60 @@ function M.prepare(paused)
 	return nil, "restart pause publication was not acknowledged"
 end
 
---- Applies a pending handoff through the normal transition before capture.
---- Consumption follows acknowledged application, so a failed startup can retry
---- without losing the user's pause. Failure must stop startup before watchers.
---- @param controller table The newly constructed script actions controller.
---- @return boolean restored
---- @return string|nil detail
-function M.restore(controller)
+--- Reads the pending record.
+--- @return boolean|nil paused Nil without a usable record.
+--- @return string|nil problem Why a record that exists cannot be used.
+--- @return function|nil drop Removes the record; answers whether it is gone.
+local function pending_record()
 	local located, path = pcall(marker_path)
-	if not located then return false, tostring(path) end
+	if not located then return nil, tostring(path) end
 	local read, content, status = pcall(Files.read_with_status, path)
-	if read and status == "absent" then return true end
-	if not read or status ~= "ok" then return false, "restart pause handoff is unreadable" end
+	if read and status == "absent" then return nil end
+	if not read or status ~= "ok" then
+		return nil, "the record is unreadable", function()
+			local ok, removed = pcall(Files.delete, path)
+			return ok and removed == true
+		end
+	end
+	local lease = source_owner(path, content)
+	local function drop() return M.rollback(lease) end
 	local paused = type(content) == "string"
 		and content:match("^ERGOPTI_RESTART_PAUSE_V1\npaused=(%a+)\nowner=%d+:%d+:%d+\n$")
-	if paused ~= "true" and paused ~= "false" then return false, "restart pause handoff is invalid" end
-	local lease = source_owner(path, content)
-	local applied, result = pcall(function()
-		if controller.is_paused() ~= false then return false end
-		if paused == "false" then return true end
+	if paused ~= "true" and paused ~= "false" then return nil, "the record is damaged", drop end
+	return paused == "true", nil, drop
+end
+
+--- Pauses the controller, or leaves it awake when its owners refuse.
+--- @param controller table
+--- @return boolean paused
+local function pause(controller)
+	local asked, paused = pcall(function()
 		return controller.toggle_pause() == true and controller.is_paused() == true
 	end)
-	if not applied or result ~= true then return false, "restart pause transition was not acknowledged" end
-	if not M.rollback(lease) then return false, "restart pause handoff could not be consumed" end
-	return true
+	if asked and paused then return true end
+	Logger.error(LOG, "The pause before the restart was refused (%s): the driver starts awake.", tostring(paused))
+	-- A refused listener leaves the controller paused over owners that still run.
+	local woken, awake = pcall(function() return controller.is_paused() == false or controller.toggle_pause() == true end)
+	if not woken or awake ~= true then
+		Logger.error(LOG, "The refused pause could not be undone: %s.", tostring(awake))
+	end
+	return false
+end
+
+--- Applies the pause a restart carried, through the normal transition, before
+--- capture. The record is removed first: one that stays would pause every later
+--- start. Whatever is wrong with it costs the pause, never the driver: it is
+--- logged and the driver starts awake, as on Windows and macOS.
+--- @param controller table The newly constructed script actions controller.
+--- @return boolean restored True when the driver starts paused.
+function M.restore(controller)
+	local paused, problem, drop = pending_record()
+	if drop and not drop() then problem = (problem and problem .. ", and " or "") .. "the record could not be removed" end
+	if problem then
+		Logger.error(LOG, "The pause before the restart is lost (%s): the driver starts awake.", problem)
+		return false
+	end
+	return paused == true and pause(controller)
 end
 
 return M

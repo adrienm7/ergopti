@@ -116,9 +116,10 @@ helpers.describe("reload pause: the cases the three systems share", function()
 					-- Read on a copy: the next step's own driver restores the store.
 					local successor = new_store()
 					for key, value in pairs(store.values) do successor.values[key] = value end
+					successor.refuse_delete = step.record == "kept"
 					driver(successor, function(desk)
 						helpers.assert_eq(desk.sc.is_paused(), step.next_paused, case.name .. ", step " .. number)
-						helpers.assert_nil(next(successor.values), "the record is consumed")
+						helpers.assert_eq(next(successor.values) == nil, step.record ~= "kept", "the record is consumed")
 					end)
 				end
 			end
