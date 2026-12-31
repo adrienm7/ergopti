@@ -223,6 +223,27 @@ helpers.describe("the user's copy of a category with bound sections", function()
 			end)
 		end
 	end)
+
+	helpers.it("takes both when the copy is gone before it is read", function()
+		World.run(function(w)
+			local path = w.dir .. "/magickey.toml"
+			local out = w.config.route_bound_sources({ path },
+				{ extension({ bound("repeat", "magickey", { "a", "b" }) }) }, { [path] = true })
+			kept(out, path, { "a", "b" }, { "a", "b" })
+			helpers.assert_eq(log_count(w, "keeps its own bound section(s)."), 0)
+		end)
+	end)
+
+	helpers.it("judges a healthy copy on the version the reader accepted", function()
+		World.run(function(w)
+			local path = World.put(w, "magickey.toml", section("a"))
+			-- An editor saves another version between the two readings.
+			require("core.text.engine.toml_codec.writer").read_classified = function() return section("b"), "ok" end
+			local out = w.config.route_bound_sources({ path },
+				{ extension({ bound("repeat", "magickey", { "a", "b" }) }) }, { [path] = true })
+			kept(out, path, { "b" }, { "b" })
+		end)
+	end)
 end)
 
 return helpers
