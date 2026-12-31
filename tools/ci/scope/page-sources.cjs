@@ -58,7 +58,6 @@ function pageSources(files, planner, readPort = readPortOf(planner)) {
 }
 
 /** What the site's sources read among some files. */
-const readPortOf = (planner) => (files) =>
-	planner.siteReadPort(files, planner.treeClosures().siteClosure);
+const readPortOf = (planner) => (files) => planner.siteReadPort(files, planner.siteToolClosure());
 
 module.exports = { pageSources };

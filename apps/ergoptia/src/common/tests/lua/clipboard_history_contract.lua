@@ -17,6 +17,7 @@ local PageSession = require("clipboard.engine.page_session")
 local Pattern = require("clipboard.engine.pattern")
 local Paths = require("core.fs.engine.paths")
 local Service = require("clipboard.engine.service")
+local Settings = require("clipboard.engine.settings")
 local Stories = require("tests.lua.clipboard_history_stories")
 
 local NOON = Stories.NOON
@@ -31,6 +32,11 @@ end
 
 local rules = decoded("clipboard/clipboard.json")
 local vectors = decoded("tests/corpus/clipboard/history_vectors.json")
+
+--- An empty history, with what a case changes in the settings.
+local function new_history(changes)
+	return History.new({ rules = rules, settings = Stories.settings(vectors, changes) })
+end
 
 --- What a story keeps, written as the vectors write it.
 local function kept(history, names)
@@ -103,7 +109,7 @@ end
 
 --- A service started on a world.
 local function started(w, settings)
-	local opts = { rules = rules, settings = settings, enabled = true }
+	local opts = { rules = rules, settings = Stories.settings(vectors, settings), enabled = true }
 	for name, port in pairs(w.ports) do opts[name] = port end
 	local service = Service.new(opts)
 	service:start()
@@ -138,20 +144,22 @@ local function register_cases(helpers)
 		end)
 
 		helpers.it("starts from the settings the vectors start from", function()
-			local usual = History.usual_settings(rules)
-			for name, value in pairs(vectors.settings) do helpers.assert_eq(usual[name], value, name) end
+			local defaults = {}
+			for _, feature in ipairs(require("settings.engine.features.manifest_data").features) do defaults[feature.path] = feature.default end
+			local _, usual = Settings.read(function(key) return defaults[key] end)
+			helpers.assert_eq(usual, vectors.settings)
 		end)
 
 		for index, case in ipairs(vectors.kinds) do
 			helpers.it(string.format("code or not %d: %q", index, case.text), function()
-				local history = History.new({ rules = rules })
+				local history = new_history()
 				helpers.assert_eq(history:is_code({ text = case.text }), case.kind == "code")
 			end)
 		end
 
 		for _, story in ipairs(vectors.stories) do
 			helpers.it(story.name, function()
-				local history = History.new({ rules = rules, settings = story.settings })
+				local history = new_history(story.settings)
 				local checked, asks = 0, 0
 				Stories.play(history, story, function(index, _, names)
 					local step = story.steps[index]
@@ -170,7 +178,7 @@ end
 local function register_limits(helpers)
 	helpers.describe("clipboard history: limits past the vectors", function()
 		helpers.it("counts a picture's own number, size and weight together", function()
-			local history = History.new({ rules = rules, settings = { pictureCount = 2, pictureSize = 10, pictureTotal = 15 } })
+			local history = new_history({ pictureCount = 2, pictureSize = 10, pictureTotal = 15 })
 			local function picture(name, bytes) return history:copy_picture({ mime = "image/png", bytes = bytes, digest = name }, {}, NOON) end
 			helpers.assert_eq(picture("heavy", 11), nil)
 			picture("a", 4)
@@ -186,7 +194,7 @@ local function register_limits(helpers)
 		end)
 
 		helpers.it("tells the moment the next copy leaves", function()
-			local history = History.new({ rules = rules })
+			local history = new_history()
 			helpers.assert_eq(history:next_end(), nil)
 			history:copy("texte", {}, NOON)
 			history:copy("493021", {}, NOON)
@@ -194,8 +202,17 @@ local function register_limits(helpers)
 		end)
 
 		helpers.it("refuses a setting it does not know", function()
-			helpers.assert_eq((pcall(History.new, { rules = rules, settings = { day = 1 } })), false)
-			helpers.assert_eq((pcall(History.new, { rules = rules, settings = { days = "1" } })), false)
+			helpers.assert_eq((pcall(new_history, { day = 1 })), false)
+			helpers.assert_eq((pcall(new_history, { days = "1" })), false)
+			helpers.assert_eq((pcall(new_history, { days = 1 })), true)
+		end)
+
+		helpers.it("refuses to open while a setting is missing", function()
+			helpers.assert_eq((pcall(History.new, { rules = rules })), false)
+			local settings = Stories.settings(vectors)
+			settings.pictures = nil
+			local opened, reason = pcall(History.new, { rules = rules, settings = settings })
+			helpers.assert_eq({ opened, (reason:find("its setting pictures.", 1, true)) ~= nil }, { false, true })
 		end)
 
 		helpers.it("refuses a pattern it could only match wrongly", function()
@@ -346,7 +363,7 @@ local function register_oblivion(helpers)
 			local service = started(w)
 			service:copied("texte", {})
 			service:stop()
-			local opts = { rules = rules, enabled = false }
+			local opts = { rules = rules, settings = Stories.settings(vectors), enabled = false }
 			for name, port in pairs(w.ports) do opts[name] = port end
 			Service.new(opts):start()
 			helpers.assert_eq(next(w.disk), nil)

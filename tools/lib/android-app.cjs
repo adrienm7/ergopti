@@ -46,9 +46,16 @@ const INPUTS = Object.freeze(
 		'{tools.build}/site-library-ranking.cjs',
 		// What the phone must read of a drawn letter comes from them.
 		'{tools.codegen}/touch-keyboard/braille-cases.cjs',
+		'{tools.codegen}/touch-keyboard/braille-mixed.cjs',
 		'{tools.codegen}/touch-keyboard/braille-words.cjs',
 		'{tools.codegen}/touch-keyboard/pen-net.cjs',
 		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
+		// What no test runs, and the questions of the word engines that count as tests.
+		'{tools}/coverage/phones/',
+		'{tools.test}/lib/word-cases.cjs',
+		'{tools.test}/lib/word-lines.cjs',
+		'{tools.test}/lib/word-questions.cjs',
+		'{tools.test}/lib/word-replay-lua.cjs',
 		'{tools.lib}/android-app.cjs',
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/app-logo.cjs',
@@ -76,6 +83,8 @@ const INPUTS = Object.freeze(
 		// When a notification is due: the cases both phones replay.
 		'{packages}/features/touch-keyboard/tests/common/unit/notice_vectors.json',
 		'{workflows}/catalog/common/steps.json',
+		// Which finger types each key, for the widget of the hands.
+		'{analyzer}/catalog/common/analysis_model.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
@@ -83,9 +92,14 @@ const INPUTS = Object.freeze(
 		'{packages}/features/dictionary/src/common/engine/learned_share.lua',
 		'{packages}/features/dictionary/src/android/engine/',
 		'{packages}/features/dictionary/_generated/android/engine/',
-		'{packages}/features/dictionary/tests/android/unit/ReplayLearnedCases.java',
+		'{packages}/features/dictionary/tests/android/unit/',
+		// It says where the files of a language are.
+		'{packages}/features/dictionary/tests/android/integration/Measure.java',
 		'{packages}/features/dictionary/tests/common/unit/learned_vectors.json',
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
+		// The spaces of French, and the cases of the computers that the phones replay.
+		'{ergoptia.shared}/hotstrings/data/typography.json',
+		'{packages}/features/hotstrings/tests/common/unit/',
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/',
 		'{packages}/features/touch-keyboard/catalog/common/',
@@ -102,7 +116,7 @@ const INPUTS = Object.freeze(
 		'{workflows}/tests/common/unit/',
 		'{actions}/catalog/common/send_keys.json',
 		'{ergoptia.shared}/tests/corpus/action_parameters/send_input_vectors.json',
-		'{i18n.package}/locales/fr.json',
+		'{i18n.package}/locales/',
 		'{ergoptia.shared}/core/timing/data/constants.toml',
 		'{ergoptia.shared}/layouts/data/keycodes/key_names.json',
 		'{tap_hold.package}/_generated/',

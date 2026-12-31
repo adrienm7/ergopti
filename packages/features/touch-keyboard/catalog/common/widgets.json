@@ -1,0 +1,817 @@
+{
+	"_comment": "The widgets of the home screen of the phones: Android compiles this file in, iOS reads it. The page widgets.md of this package says how each number is computed, and widget_vectors.json holds the cases both phones answer. sizes are in cells, width × height: on iOS 1x1 is a circular accessory, 2x1 a rectangular one, 2x2 small, 4x2 medium, 4x4 large; 4x1 is for Android alone. reads: what the widget needs, « days » and « hours » being the typing statistics. counts: what is counted only once such a widget was added. private: it shows what the user wrote or uses, says so before it is added, and hides while the phone is locked. options: the choices of this widget besides its color and its transparency. opens: what a touch opens. texts begins the keys of the names and the texts in the i18n package. platforms of a tip: the phones that have what it tells.",
+	"texts": "phone_widgets.",
+	"groups": ["typing", "habits", "learn", "touch"],
+	"widgets": [
+		{
+			"id": "speed_day",
+			"group": "typing",
+			"icon": "CHART",
+			"sizes": ["2x1", "2x2", "4x1", "4x2"],
+			"reads": ["days", "hours"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "speed_trend",
+			"group": "typing",
+			"icon": "CHART",
+			"sizes": ["2x2", "4x2", "4x4"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": ["period"],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "goal",
+			"group": "typing",
+			"icon": "FLAG",
+			"sizes": ["1x1", "2x2", "4x1", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": ["goal"],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "streak",
+			"group": "typing",
+			"icon": "BOLT",
+			"sizes": ["1x1", "2x1", "2x2", "4x1"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": ["streak", "goal"],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "best_speed",
+			"group": "typing",
+			"icon": "SPARK",
+			"sizes": ["1x1", "2x1", "2x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "accuracy",
+			"group": "typing",
+			"icon": "DONE",
+			"sizes": ["1x1", "2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "saved",
+			"group": "typing",
+			"icon": "SPARK",
+			"sizes": ["2x1", "2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": ["period"],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "words",
+			"group": "typing",
+			"icon": "TYPE",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "typing_time",
+			"group": "typing",
+			"icon": "CLOCK",
+			"sizes": ["2x1", "2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "compare",
+			"group": "typing",
+			"icon": "SORT",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "records",
+			"group": "typing",
+			"icon": "SPARK",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "number",
+			"group": "typing",
+			"icon": "CHART",
+			"sizes": ["1x1", "2x1", "2x2", "4x1"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": ["metric"],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "dashboard",
+			"group": "typing",
+			"icon": "GRID",
+			"sizes": ["4x2", "4x4"],
+			"reads": ["days", "hours"],
+			"counts": "",
+			"private": false,
+			"options": ["goal"],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "keys_heat",
+			"group": "habits",
+			"icon": "KEYS",
+			"sizes": ["4x2", "4x4"],
+			"reads": ["keys"],
+			"counts": "keys",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "hands",
+			"group": "habits",
+			"icon": "HANDS",
+			"sizes": ["2x1", "2x2", "4x2"],
+			"reads": ["keys"],
+			"counts": "keys",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "hours",
+			"group": "habits",
+			"icon": "CLOCK",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["hours"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "weekdays",
+			"group": "habits",
+			"icon": "DATES",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "year",
+			"group": "habits",
+			"icon": "DATES",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["days"],
+			"counts": "",
+			"private": false,
+			"options": ["goal"],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "languages",
+			"group": "habits",
+			"icon": "WORLD",
+			"sizes": ["2x1", "2x2", "4x2"],
+			"reads": ["languages"],
+			"counts": "languages",
+			"private": false,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "apps",
+			"group": "habits",
+			"icon": "CARDS",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["apps"],
+			"counts": "apps",
+			"private": true,
+			"options": [],
+			"opens": "stats",
+			"platforms": ["android"]
+		},
+		{
+			"id": "layout",
+			"group": "learn",
+			"icon": "KEYS",
+			"sizes": ["4x2", "4x4"],
+			"reads": ["layout"],
+			"counts": "",
+			"private": false,
+			"options": ["layer"],
+			"opens": "layouts",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "find_key",
+			"group": "learn",
+			"icon": "SEARCH",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["layout"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "layouts",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "tip",
+			"group": "learn",
+			"icon": "BULB",
+			"sizes": ["2x2", "4x1", "4x2"],
+			"reads": [],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "tip",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "exercise",
+			"group": "learn",
+			"icon": "GO",
+			"sizes": ["2x1", "2x2", "4x1"],
+			"reads": [],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "exercise",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "hotstring",
+			"group": "learn",
+			"icon": "BOLT",
+			"sizes": ["2x1", "2x2", "4x1", "4x2"],
+			"reads": ["hotstrings"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "hotstrings",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "emojis",
+			"group": "touch",
+			"icon": "EMOJI",
+			"sizes": ["2x2", "4x1", "4x2"],
+			"reads": ["emojis"],
+			"counts": "",
+			"private": false,
+			"options": ["emojis"],
+			"opens": "copy",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "symbols",
+			"group": "touch",
+			"icon": "HASH",
+			"sizes": ["2x2", "4x1", "4x2"],
+			"reads": [],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "copy",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "clips",
+			"group": "touch",
+			"icon": "PIN",
+			"sizes": ["2x2", "4x2", "4x4"],
+			"reads": ["clips"],
+			"counts": "",
+			"private": true,
+			"options": [],
+			"opens": "copy",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "note",
+			"group": "touch",
+			"icon": "EDIT",
+			"sizes": ["2x2", "4x2"],
+			"reads": ["note"],
+			"counts": "",
+			"private": true,
+			"options": [],
+			"opens": "note",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "themes",
+			"group": "touch",
+			"icon": "COLORS",
+			"sizes": ["4x1", "4x2"],
+			"reads": ["themes"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "wear",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "layouts",
+			"group": "touch",
+			"icon": "KEYS",
+			"sizes": ["2x2", "4x1"],
+			"reads": ["layouts"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "wear",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "shortcuts",
+			"group": "touch",
+			"icon": "GRID",
+			"sizes": ["2x2", "4x1"],
+			"reads": [],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "each",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "dictation",
+			"group": "touch",
+			"icon": "VOICE",
+			"sizes": ["1x1", "2x1"],
+			"reads": [],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "dictation",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "keyboards",
+			"group": "touch",
+			"icon": "GLOBE",
+			"sizes": ["1x1", "2x1"],
+			"reads": [],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "keyboards",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "next_theme",
+			"group": "touch",
+			"icon": "COLORS",
+			"sizes": ["1x1", "2x1"],
+			"reads": ["themes"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "wear",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "learned",
+			"group": "touch",
+			"icon": "BOOK",
+			"sizes": ["1x1", "2x1"],
+			"reads": ["learned"],
+			"counts": "",
+			"private": false,
+			"options": [],
+			"opens": "words",
+			"platforms": ["android", "ios"]
+		}
+	],
+	"absent": [
+		{
+			"id": "apps",
+			"platform": "ios",
+			"reason": "iOS does not tell a keyboard in which application it writes."
+		}
+	],
+	"options": {
+		"metric": ["speed", "words", "time", "accuracy", "saved", "streak"],
+		"period": [7, 30, 365],
+		"goal": [200, 500, 1000, 2000, 3000, 5000],
+		"streak": ["typed", "goal"],
+		"layer": ["base", "shift", "altgr"],
+		"emojis": ["usual", "mine"],
+		"color": ["theme", "system", "light", "dark"],
+		"transparency": [0, 50, 100]
+	},
+	"defaults": {
+		"metric": "speed",
+		"period": 30,
+		"goal": 500,
+		"streak": "typed",
+		"layer": "base",
+		"emojis": "usual",
+		"color": "theme",
+		"transparency": 0
+	},
+	"limits": {
+		"hoursDays": 30,
+		"hourLeastMs": 10000,
+		"dayLeastMs": 60000,
+		"weekdaysDays": 56,
+		"months": 12,
+		"weeks": 53,
+		"weeksShort": 14,
+		"topKeys": 6,
+		"languages": 3,
+		"apps": 4,
+		"keysMost": 20000,
+		"exerciseWords": 4,
+		"clips": 12
+	},
+	"tones": {
+		"top": 0.25,
+		"topLight": 0.8,
+		"dim": 0.32,
+		"tile": 0.07,
+		"track": 0.13,
+		"series": [0.55, 0.3],
+		"levels": [0.3, 0.55, 0.78, 1.0],
+		"heat": 0.1,
+		"opacityStep": 5,
+		"shades": 25
+	},
+	"look": {
+		"corner": 24,
+		"gap": 6,
+		"margin": 10,
+		"header": 38,
+		"textLeast": 9,
+		"textSmall": 11.5,
+		"textLabel": 12,
+		"regular": 400,
+		"medium": 500,
+		"bold": 600,
+		"fade": 0.34,
+		"fuller": 0.85,
+		"stagger": [0.35, 0.55, 0.0]
+	},
+	"designs": [
+		{ "size": "1x1", "width": 66, "height": 66 },
+		{ "size": "2x1", "width": 140, "height": 66 },
+		{ "size": "2x2", "width": 140, "height": 148 },
+		{ "size": "4x1", "width": 270, "height": 66 },
+		{ "size": "4x2", "width": 270, "height": 148 },
+		{ "size": "4x4", "width": 270, "height": 300 }
+	],
+	"fingers": ["lp", "lr", "lm", "li", "ri", "rm", "rr", "rp"],
+	"saved": { "hotstring": 0, "completion": 1, "correction": 2 },
+	"example": {
+		"days": 200,
+		"keys": 4,
+		"keyMs": 215,
+		"slower": 9,
+		"hours": [0, 0, 0, 0, 0, 0, 0, 1, 3, 6, 5, 4, 2, 3, 5, 7, 6, 4, 2, 1, 2, 3, 1, 0],
+		"pace": [9, 7, 10, 8, 11, 0, 6, 9, 12, 8, 7, 4, 10, 0, 9, 11]
+	},
+	"themes": ["petrol", "blue", "violet", "rose", "green", "amber", "light", "dark"],
+	"symbols": ["→", "€", "«", "»", "…", "—", "✓", "•", "×", "≈", "°", "½"],
+	"shortcuts": ["dictation", "clips", "exercise", "settings"],
+	"findOrder": [
+		"KeyD",
+		"KeyK",
+		"KeyR",
+		"KeyO",
+		"KeyZ",
+		"KeyJ",
+		"KeyP",
+		"KeyW",
+		"KeyC",
+		"KeyL",
+		"KeyG",
+		"KeyM",
+		"KeyA",
+		"KeyY",
+		"KeyE",
+		"Semicolon",
+		"KeyT",
+		"KeyN",
+		"KeyS",
+		"KeyU",
+		"KeyX",
+		"KeyI",
+		"KeyV",
+		"KeyH",
+		"KeyQ",
+		"KeyB",
+		"KeyF",
+		"Comma",
+		"IntlBackslash",
+		"Quote",
+		"Period",
+		"BracketLeft"
+	],
+	"tips": [
+		{
+			"id": "space_cursor",
+			"page": "typing",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "space_lines",
+			"page": "typing",
+			"platforms": ["android"]
+		},
+		{
+			"id": "two_spaces",
+			"page": "typing",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "signs_slide",
+			"page": "typing",
+			"platforms": ["android"]
+		},
+		{
+			"id": "case_shift",
+			"page": "typing",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "undo_hotstring",
+			"page": "typing",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "draw_words",
+			"page": "typing",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "lessons",
+			"page": "suggestions",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "learn_words",
+			"page": "suggestions",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "clip_search",
+			"page": "clipboard",
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "theme_night",
+			"page": "theme",
+			"platforms": ["android"]
+		},
+		{
+			"id": "one_hand",
+			"page": "size",
+			"platforms": ["android", "ios"]
+		}
+	],
+	"hotstrings": [
+		{
+			"family": "french_magickey",
+			"trigger": "bjr★",
+			"text": "bonjour"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "bcp★",
+			"text": "beaucoup"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "pcq★",
+			"text": "parce que"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "rdv★",
+			"text": "rendez-vous"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "auj★",
+			"text": "aujourd’hui"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "pdt★",
+			"text": "pendant"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "svp★",
+			"text": "s’il vous plaît"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "cdt★",
+			"text": "cordialement"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "tlm★",
+			"text": "tout le monde"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "pex★",
+			"text": "par exemple"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "pb★",
+			"text": "problème"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "qc★",
+			"text": "qu’est-ce"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "ct★",
+			"text": "c’était"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "cv★",
+			"text": "ça va ?"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "tj★",
+			"text": "toujours"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "pq★",
+			"text": "pourquoi"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "tb★",
+			"text": "très bien"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "jm★",
+			"text": "j’aime"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "pj★",
+			"text": "pièce jointe"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "rs★",
+			"text": "résultat"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "id★",
+			"text": "identifiant"
+		},
+		{
+			"family": "french_magickey",
+			"trigger": "st★",
+			"text": "s’était"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "btw★",
+			"text": "by the way"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "asap★",
+			"text": "as soon as possible"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "bc★",
+			"text": "because"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "fyi★",
+			"text": "for your information"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "idk★",
+			"text": "I don’t know"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "imo★",
+			"text": "in my opinion"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "lmk★",
+			"text": "let me know"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "omw★",
+			"text": "on my way"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "pls★",
+			"text": "please"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "thx★",
+			"text": "thanks"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "tmr★",
+			"text": "tomorrow"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "ty★",
+			"text": "thank you"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "tbh★",
+			"text": "to be honest"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "nvm★",
+			"text": "never mind"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "mtg★",
+			"text": "meeting"
+		},
+		{
+			"family": "english_magickey",
+			"trigger": "brb★",
+			"text": "be right back"
+		}
+	]
+}

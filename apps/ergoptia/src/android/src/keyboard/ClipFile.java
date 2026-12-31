@@ -62,6 +62,17 @@ final class ClipFile {
 		return read(new FileInputStream(from));
 	}
 
+	/** The copies kept in clear, for who shows some while no keyboard is open; none when the file cannot be read. */
+	static List<Clips.Clip> kept(android.content.Context c) {
+		try {
+			return Clips.file(c).exists() ? read(Clips.file(c)) : new ArrayList<Clips.Clip>();
+		} catch (IOException e) {
+			// The message of a reader may quote the file.
+			android.util.Log.w("Clavier", "clipboard history unreadable: " + e.getClass().getSimpleName());
+			return new ArrayList<Clips.Clip>();
+		}
+	}
+
 	static List<Clips.Clip> read(InputStream from) throws IOException {
 		List<Clips.Clip> all = new ArrayList<Clips.Clip>();
 		JsonReader r = new JsonReader(new BufferedReader(new InputStreamReader(from, "UTF-8")));

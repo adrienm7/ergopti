@@ -313,7 +313,7 @@ public class ToldTest extends Bench {
 		);
 	}
 
-	private static View row(View v, String says) {
+	static View row(View v, String says) {
 		if (v.isClickable() && text(v).contains(says)) return v;
 		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
 			View r = row(((ViewGroup) v).getChildAt(i), says);

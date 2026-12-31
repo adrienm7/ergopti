@@ -1,6 +1,6 @@
 // apps/video/src/node/scripts/render-gifs.mjs
 //
-// Renders the README feature GIFs: every scene flagged gif=true in
+// Renders the feature GIFs of docs/gallery.md: every scene flagged gif=true in
 // catalog/common/timeline.json, rendered alone from its Scene-<id> composition,
 // scaled to GIF_WIDTH, then converted with a per-clip palette by the ffmpeg
 // that Remotion ships for this platform. Usage:
@@ -13,10 +13,11 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } fro
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { repoPaths } from './repo-paths.mjs';
+import { CHROMIUM_OPTIONS } from './chromium-options.mjs';
 import { keyvizWebpack } from './keyviz-webpack.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
-const OUT_DIR = repoPaths.abs('site_media', 'ergopti_plus');
+const OUT_DIR = repoPaths.abs('docs', 'media');
 const WORK_DIR = join(VIDEO_ROOT, 'out/gif-work');
 const GIF_WIDTH = 800;
 const GIF_FPS = 12;
@@ -68,7 +69,7 @@ try {
 		const composition = await selectComposition({
 			serveUrl,
 			id: `Scene-${scene.id}`,
-			chromiumOptions: { gl: 'angle' }
+			chromiumOptions: CHROMIUM_OPTIONS
 		});
 		const mp4 = join(WORK_DIR, `${scene.id}.mp4`);
 		await renderMedia({
@@ -79,7 +80,7 @@ try {
 			scale: GIF_WIDTH / composition.width,
 			crf: 12,
 			muted: true,
-			chromiumOptions: { gl: 'angle' },
+			chromiumOptions: CHROMIUM_OPTIONS,
 			timeoutInMilliseconds: 60000
 		});
 		// A flickering scene never becomes a GIF (src/node/scripts/check-flicker.mjs).

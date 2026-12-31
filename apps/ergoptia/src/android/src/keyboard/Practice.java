@@ -26,14 +26,14 @@ import java.util.List;
  * The gestures of a board of big keys in a minute: a few words, the key and the way to the next letter shown on the
  * keyboard itself. Nothing is written anywhere but how far the user came, on this phone alone.
  */
-public class Practice extends Activity implements KeyboardView.Host {
+public class Practice extends Activity implements KeyboardView.Paged {
 
 	/** Followed by the board: the stages done, and the best speed of the last one, in letters a minute. */
 	static final String DONE = "practiceDone_",
 		BEST = "practiceBest_";
 	/** Whether the bar has offered this training once. */
 	static final String OFFERED = "practiceOffered";
-	private static final int WORDS = 4;
+	private static final int WORDS = Shared.Widgets.LIMITS_EXERCISE_WORDS;
 	private static final long MINUTE = 60000;
 
 	static boolean local(String key) {
@@ -63,11 +63,11 @@ public class Practice extends Activity implements KeyboardView.Host {
 		ui = new Ui(this);
 		prefs = Store.prefs(this);
 		layout = Store.layout(this);
-		if (layout.big == null || !layout.big.teaches()) {
+		if (layout.big != null && !layout.big.teaches()) {
 			finish();
 			return;
 		}
-		if (layout.big.way != null) way = Way.of(
+		if (layout.big != null && layout.big.way != null) way = Way.of(
 			layout.big.way,
 			this,
 			// The letter asked for is known: nothing helps the drawing.
@@ -123,7 +123,7 @@ public class Practice extends Activity implements KeyboardView.Host {
 	}
 
 	private int last() {
-		if (layout.big.way != null) return 0;
+		if (layout.big == null || layout.big.way != null) return 0;
 		// The words tell the letters of a group: only the touch is to learn there.
 		return layout.big.guess ? 0 : Shared.Practice.STAGES_ID.length - 1;
 	}
@@ -133,11 +133,16 @@ public class Practice extends Activity implements KeyboardView.Host {
 	/** Whether the board writes a letter by a touch, or by any gesture. */
 	private boolean writes(char c, boolean touch) {
 		if (way != null) return way.how(String.valueOf(c)) != null;
-		return code(String.valueOf(Character.toLowerCase(c)), touch) != null;
+		// The keys of a usual layout are all touched: only a big one hides letters behind a slide.
+		return code(String.valueOf(Character.toLowerCase(c)), touch && layout.big != null) != null;
 	}
 
 	/** The code that writes a letter, looked for among the touches first. */
 	private String code(String s, boolean touch) {
+		return code(layout, s, touch);
+	}
+
+	private static String code(Layout layout, String s, boolean touch) {
 		String slid = null;
 		for (java.util.Map.Entry<String, String[]> e : layout.rows.entrySet()) {
 			String v = e.getValue()[0];
@@ -155,17 +160,53 @@ public class Practice extends Activity implements KeyboardView.Host {
 		return true;
 	}
 
+	/** The words of a day on a layout: those its keys write directly, the same all day, and others the next one. */
+	static List<String> today(Layout layout, int day) {
+		List<String> all = new ArrayList<String>(),
+			of = new ArrayList<String>();
+		for (String word : Shared.Practice.WORDS) {
+			boolean direct = true;
+			// A board of big keys has its own ways to write: nothing is left out there.
+			if (layout.big == null) for (char c : word.toCharArray())
+				direct &= code(layout, String.valueOf(c), false) != null;
+			if (direct) all.add(word);
+		}
+		for (int i = 0; i < Math.min(WORDS, all.size()); i++) of.add(all.get(Math.floorMod(day * WORDS + i, all.size())));
+		return of;
+	}
+
 	private void begin() {
 		words.clear();
-		String[] from = stage == 2 ? Shared.Practice.CAPITALS : Shared.Practice.WORDS;
+		List<String> from =
+			stage == 2
+				? java.util.Arrays.asList(Shared.Practice.CAPITALS)
+				: layout.big == null
+					? today(layout, Figures.of(this, System.currentTimeMillis()).today)
+					: java.util.Arrays.asList(Shared.Practice.WORDS);
 		for (String w : from) if (words.size() < WORDS && all(w, stage == 0) && (stage != 1 || !all(w, true))) words.add(w);
 		if (words.isEmpty()) Collections.addAll(words, letters());
 		at = letter = written = missed = 0;
 		this.from = 0;
 		head.removeAllViews();
-		title = add(ui.text(way == null ? Shared.Practice.STAGES_NAME[stage] : layout.name, 22, ui.ink, true), 0);
+		title = add(
+			ui.text(
+				layout.big == null
+					? Say.of(this).get("shortcut.exercise")
+					: way == null
+						? Shared.Practice.STAGES_NAME[stage]
+						: layout.name,
+				22,
+				ui.ink,
+				true
+			),
+			0
+		);
 		if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
-		add(ui.text(way == null ? Shared.Practice.STAGES_HELP[stage] : way.help(), 15, ui.dim, false), 4);
+		// A usual layout has no gesture to explain: only its words are to write.
+		if (layout.big != null) add(
+			ui.text(way == null ? Shared.Practice.STAGES_HELP[stage] : way.help(), 15, ui.dim, false),
+			4
+		);
 		bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
 		bar.setMax(length());
 		bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ui.hot));
@@ -221,6 +262,9 @@ public class Practice extends Activity implements KeyboardView.Host {
 	private String[] letters() {
 		StringBuilder b = new StringBuilder();
 		for (char c = 'a'; c <= 'z'; c++) if (writes(c, stage == 0)) b.append(c);
+		// Another alphabet: its own letters.
+		if (b.length() == 0) for (String[] key : layout.rows.values())
+			if (key[0] != null && key[0].length() == 1 && Character.isLetter(key[0].charAt(0))) b.append(key[0]);
 		return new String[] { b.toString() };
 	}
 
@@ -303,6 +347,11 @@ public class Practice extends Activity implements KeyboardView.Host {
 	}
 
 	@Override
+	public void rests(boolean on) {
+		if (way != null) way.touched(on);
+	}
+
+	@Override
 	public void value(String v) {
 		if (Way.is(v)) {
 			way.takes(v.substring(1));
@@ -374,58 +423,9 @@ public class Practice extends Activity implements KeyboardView.Host {
 		if (way != null) way.clear();
 	}
 
-	// ----- The other keys do nothing here -----
-
-	@Override
-	public void enter() {}
-
-	@Override
-	public void back() {}
-
-	@Override
-	public void move(int by) {}
-
-	@Override
-	public void tab() {}
-
-	@Override
-	public void nextKeyboard() {}
-
+	// The other keys do nothing here.
 	@Override
 	public void hide() {
 		finish();
 	}
-
-	@Override
-	public void word() {}
-
-	@Override
-	public void emojis() {}
-
-	@Override
-	public void list() {}
-
-	@Override
-	public void settings() {}
-
-	@Override
-	public void tool(int i) {}
-
-	@Override
-	public void voice() {}
-
-	@Override
-	public void speak() {}
-
-	@Override
-	public void clips() {}
-
-	@Override
-	public void paste(String text) {}
-
-	@Override
-	public void act(String action) {}
-
-	@Override
-	public void edit(String code) {}
 }

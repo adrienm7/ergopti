@@ -64,6 +64,8 @@ local function new_owner()
 			return {
 				stored = function(_, code) return world.stored[code] end,
 				expects = function(_, code) return world.stored[code] ~= nil end,
+				failed = function() return false end,
+				follow_failures = function() end,
 				stop = function() world.stopped = world.stopped + 1 end,
 				sync = function(_, codes) world.synced[#world.synced + 1] = codes end,
 			}

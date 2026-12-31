@@ -56,6 +56,10 @@
 		{
 			"task": "Change what a ready-made profile of the phone keyboards sets",
 			"path": "catalog/common/settings/profiles.json"
+		},
+		{
+			"task": "Add or change a widget of the home screen of the phones",
+			"path": "catalog/common/widgets.json"
 		}
 	]
 }

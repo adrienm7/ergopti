@@ -369,7 +369,8 @@ function fixture() {
 		manifest: manifest(),
 		locales: { en: locale('E'), fr: locale('F') },
 		localeNames: {
-			locales: { fr: { flag: 'FR', name: 'Français' }, en: { flag: 'GB', name: 'English' } }
+			locales: { fr: { flag: 'FR', name: 'Français' }, en: { flag: 'GB', name: 'English' } },
+			variants: {}
 		},
 		localeOrder: { order: ['fr', 'en'] },
 		hotstrings: hotstringFiles(),

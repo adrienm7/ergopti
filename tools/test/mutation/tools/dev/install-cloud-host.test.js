@@ -20,6 +20,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import androidApp from '../../../../lib/android-app.cjs';
 import gitBash from '../../../../lib/host/git-bash.cjs';
 
 const { bashExecutable } = gitBash;
@@ -143,4 +144,29 @@ test('a file holding a private key is never shared', { skip: SKIP }, (t) => {
 test('without sudo nothing is taken from the parent process', { skip: SKIP }, (t) => {
 	const run = install(t, () => ({ HTTPS_PROXY: PROXY }), { underSudo: false });
 	assert.equal(fs.readFileSync(run.file, 'utf8'), '');
+});
+
+test('every package that builds the Android keyboard is installed', { skip: SKIP }, (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cloud-host-'));
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	const asked = path.join(dir, 'asked');
+	const run = spawnSync(
+		bashExecutable(),
+		[
+			'--norc',
+			'-c',
+			'set -eu; source "$1"; ln() { :; }; asked="$2"; apt-get() { printf "%s\\n" "$@" >>"$asked"; }; install_packages',
+			'inner',
+			SCRIPT,
+			asked
+		],
+		{ encoding: 'utf8' }
+	);
+	assert.equal(run.status, 0, run.stderr);
+	const installed = fs.readFileSync(asked, 'utf8').split('\n');
+	assert.deepEqual(
+		androidApp.PACKAGES.filter((name) => !installed.includes(name)),
+		[],
+		'test:android stops on a host that lacks one'
+	);
 });

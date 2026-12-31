@@ -83,4 +83,17 @@ final class NoticesTests: XCTestCase {
 		XCTAssertEqual(Set(picked).count, 7)
 		XCTAssertEqual(picked[0], 20816 * 7919 % 1000, "the days since 1970, as Android counts them")
 	}
+
+	func testWhatTheNotificationsRememberComesBack() throws {
+		let before = Date()
+		var noticed = Noticed()
+		XCTAssertGreaterThanOrEqual(noticed.saved, before, "the first day of the app stands for the last backup")
+		XCTAssertEqual(noticed.words, 0)
+		XCTAssertTrue(noticed.planned.isEmpty)
+		(noticed.saved, noticed.words, noticed.planned) = (Date(timeIntervalSince1970: 60), 3, ["noticeTrick": [Date(timeIntervalSince1970: 90)]])
+		let back = try JSONDecoder().decode(Noticed.self, from: JSONEncoder().encode(noticed))
+		XCTAssertEqual(back.saved, noticed.saved)
+		XCTAssertEqual(back.words, 3)
+		XCTAssertEqual(back.planned, noticed.planned)
+	}
 }

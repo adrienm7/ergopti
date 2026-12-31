@@ -115,6 +115,47 @@ final class AimsTests: XCTestCase {
 		XCTAssertFalse(model.aims!.hasLearned)
 	}
 
+	/// Without the areas a key is where it is drawn, and a corrected word teaches nothing.
+	func testTheKeysStayWhereTheyAreDrawn() throws {
+		let model = try model {
+			$0["aims"] = .flag(false)
+			$0["correct"] = .text("auto")
+		}
+		for letter in "la mai" { try touch(model, letter) }
+		try touch(model, "s", 0.6)
+		for letter in "on " { try touch(model, letter) }
+		XCTAssertEqual(field.before, "la maison ")
+		start(model)
+		try touch(model, "e", 0.6)
+		XCTAssertNotEqual(field.before, "e")
+	}
+
+	/// The touches of a word are kept while its keyboard stays in its place, and are those of its letters alone.
+	func testTheTouchesOfTheWord() throws {
+		let aims = try Aims(kept: nil)
+		func key(_ code: String, _ x: Float) -> Key { Key(kind: .character, code: code, text: nil, x: x, y: 0, width: 1) }
+		let keys = ["a": key("KeyA", 0), "b": key("KeyB", 1), "c": key("KeyC", 2)]
+		func typed(_ text: String) { for letter in text { aims.touch(keys[String(letter)] ?? key("Comma", 3), String(letter), x: 1, y: 0.5) } }
+		aims.move(to: "here")
+		aims.start(learns: true)
+		typed("a")
+		aims.move(to: "here")
+		XCTAssertEqual(aims.touches, 0, "the same place: the word goes on")
+		aims.move(to: "there")
+		aims.move(to: "here")
+		XCTAssertEqual(aims.touches, 1, "another place: the word is over")
+		// The sign that ended it is no letter of it.
+		typed("a,")
+		aims.mend("a", into: "b", keys: keys)
+		XCTAssertEqual(aims.spot("KeyB")?.count, 1)
+		// Letters that nobody touched here, as those of a drawn word, prove nothing for the keys beside.
+		typed("ca")
+		aims.mend("ba", into: "bb", keys: keys)
+		XCTAssertEqual(aims.spot("KeyB")?.count, 1)
+		aims.mend("a", into: "b", keys: keys)
+		XCTAssertEqual(aims.spot("KeyB")?.count, 1, "no touch waits")
+	}
+
 	/// An erased letter is no proof, and a corrected one is a proof for the key that was meant.
 	func testLearnsWhatWasMeant() throws {
 		let model = try model { $0["correct"] = .text("auto") }
@@ -139,5 +180,58 @@ final class AimsTests: XCTestCase {
 		XCTAssertEqual(field.before, "la maison ")
 		XCTAssertEqual(aims.spot(code("n"))?.count, 2)
 		XCTAssertEqual(aims.spot(code("n"))?.x ?? 1, 0, accuracy: 0.02)
+	}
+
+	/// Without the areas, a key takes what falls on it and nothing of the fingers is kept.
+	func testTheKeysStayWhereTheyAreDrawnOnceSwitchedOff() throws {
+		let model = try model { $0["aims"] = .flag(false) }
+		XCTAssertNil(model.aims)
+		for letter in "la" { try touch(model, letter, 0.45) }
+		try touch(model, " ")
+		XCTAssertEqual(field.before, "la ")
+	}
+
+	/// The sign that ends a word is touched too: the word corrected begins before it.
+	func testTheSignThatEndsAWordIsNoLetterOfIt() throws {
+		let model = try model { $0["correct"] = .text("auto") }
+		for letter in "la mai" { try touch(model, letter) }
+		try touch(model, "s", 0.6)
+		for letter in "on," { try touch(model, letter) }
+		XCTAssertEqual(field.before, "la maison,")
+		XCTAssertEqual(model.aims!.spot(key(model, "s").code!)?.x ?? 0, 0.6, accuracy: 0.02)
+		XCTAssertEqual(model.aims!.spot(key(model, ",").code!)?.count, 1)
+	}
+
+	private func plainKey(_ letter: String, at x: Float) -> Key { Key(kind: .character, code: letter, text: nil, x: x, y: 0, width: 1) }
+
+	/// The keyboard named again in the middle of a word: its touches still wait for the end of it.
+	func testTheSamePlaceEndsNoWord() throws {
+		let aims = try Aims(kept: nil)
+		aims.start(learns: true)
+		aims.move(to: "here")
+		let touch = { aims.touch(self.plainKey("a", at: 0), "a", x: 0.5, y: 0.5) }
+		touch()
+		aims.move(to: "here")
+		aims.erase()
+		aims.settle()
+		XCTAssertEqual(aims.touches, 0, "the letter was erased in time")
+		touch()
+		aims.move(to: "there")
+		aims.move(to: "here")
+		XCTAssertEqual(aims.touches, 1, "another place ends the word")
+	}
+
+	/// The application wrote a letter over one touched: from there on, nobody knows which touch meant which letter.
+	func testAWordTheFingersDidNotTypeTeachesNothing() throws {
+		let keys = ["s": plainKey("s", at: 0), "d": plainKey("d", at: 1)]
+		for (typed, meant) in [("sd", 2), ("xd", 1)] {
+			let aims = try Aims(kept: nil)
+			aims.start(learns: true)
+			aims.touch(keys["s"]!, "s", x: 0.9, y: 0.5)
+			aims.touch(keys["d"]!, "d", x: 1.5, y: 0.5)
+			aims.mend(typed, into: "dd", keys: keys)
+			XCTAssertEqual(aims.spot("d")?.count, meant, typed)
+			XCTAssertEqual(aims.spot("s")?.count, meant == 2 ? nil : 1, typed)
+		}
 	}
 }

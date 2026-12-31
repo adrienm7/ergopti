@@ -5081,6 +5081,78 @@
 		"layout_analysis.group.ranking": {
 			"reason": "loanword-or-cognate",
 			"locales": ["pl"]
+		},
+		"phone_widgets.unit.minutes": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"phone_widgets.name.layout": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "sv"]
+		},
+		"phone_widgets.name.note": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr"]
+		},
+		"phone_widgets.name.layouts": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de"]
+		},
+		"phone_widgets.text.hotstrings": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "he", "nl", "no", "pt", "sv"]
+		},
+		"phone_widgets.option.emojis": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "pt"]
+		},
+		"phone_widgets.page.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "nl", "pt"]
+		},
+		"phone_widgets.unit.wpm": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["de", "nl"]
+		},
+		"phone_widgets.name.records": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"phone_widgets.name.apps": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"phone_widgets.text.corrections": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"phone_widgets.text.record": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "nl"]
+		},
+		"phone_widgets.name.dashboard": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"phone_widgets.option.layer_base": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"phone_widgets.option.period": {
+			"reason": "loanword-or-cognate",
+			"locales": ["sv"]
+		},
+		"phone_widgets.theme.petrol": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "nl", "no", "sv", "tr"]
+		},
+		"phone_widgets.theme.violet": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr"]
+		},
+		"phone_widgets.theme.amber": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
 		}
 	}
 }

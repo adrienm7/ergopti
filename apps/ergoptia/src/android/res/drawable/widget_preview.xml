@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the picker shows before Android 15, which draws each widget (Widgets.java): a card with its line and its bars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="146dp" android:height="146dp" android:viewportWidth="146" android:viewportHeight="146">
+	<path android:fillColor="@color/page" android:pathData="M24 0h98a24 24 0 0 1 24 24v98a24 24 0 0 1 -24 24h-98a24 24 0 0 1 -24 -24v-98a24 24 0 0 1 24 -24z"/>
+	<path android:strokeColor="@color/accent" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M22 56l24 -14l24 10l28 -24l26 8"/>
+	<path android:fillColor="@color/accent" android:pathData="M22 104h14v20h-14zM44 92h14v32h-14zM66 98h14v26h-14zM88 82h14v42h-14zM110 74h14v50h-14z"/>
+</vector>

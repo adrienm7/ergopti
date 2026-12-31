@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which picture of a widget Android shows (visible 0, gone 2): Android itself knows whether it is night. -->
+<resources>
+	<integer name="by_day">0</integer>
+	<integer name="by_night">2</integer>
+</resources>

@@ -441,7 +441,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil et dans les sauvegardes du téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -686,7 +686,7 @@ Par exemple : recieve devient « receive ».
 
 ### Typographie
 
-Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, et chacune a son interrupteur.
+Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, comme le français de France ou du Canada, et chacune a son interrupteur.
 
 Par exemple : Trois points deviennent « … ».
 
@@ -815,7 +815,7 @@ Réglages : Anglais · Français · Allemand
 | [Deux touches à la fois](#key-combinations) | Oui | Oui | Oui | Non | Non |
 | [Les touches au bout de la rangée des chiffres](#number-row-keys) | Oui | Oui | Oui | Non | Non |
 | [Un dessin de ce que fait chaque touche](#keyboard-map) | Oui | Oui | Oui | Non | Non |
-| [Des touches propres à chaque clavier](#keys-per-keyboard) | Oui | Oui | Oui | Non | Non |
+| [Des touches propres à chaque clavier](#keys-per-keyboard) | Impossible | Oui | Oui | Non | Non |
 | [Importer depuis un autre outil](#remap-import) | Oui | Oui | Oui | Non | Non |
 | [Des touches pour les jeux](#game-keys) | Oui | Oui | Oui | Non | Non |
 
@@ -889,6 +889,7 @@ Une fenêtre dessine le clavier avec tous les rôles, couches et raccourcis en s
 
 Un clavier peut avoir ses propres rôles, sans changer les autres. C’est utile pour un ordinateur portable utilisé aussi avec un second clavier.
 
+- Windows : Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer.
 - Android, iOS : Fait pour les touches d’un clavier d’ordinateur.
 
 <a id="remap-import"></a>
@@ -1098,6 +1099,7 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 | [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [Le temps dans chaque application](#screen-time) | Oui | Oui | Oui | Non | Non |
 | [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Oui | Oui |
+| [Des widgets sur l’écran d’accueil](#home-screen-widgets) | Non | Non | Non | Oui | Pas encore |
 | [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
 | [La vitesse hors du clavier du téléphone](#phone-speed-outside) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Une pause du comptage et de l’apprentissage](#pause-learning) | Non | Non | Non | Oui | Pas encore |
@@ -1126,6 +1128,16 @@ Un second tableau montre où passent les heures de la journée. Par application,
 Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
 
 Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · Ignorer les authentifications système · Ne jamais écrire le texte tapé en clair · Ignorer des applications
+
+<a id="home-screen-widgets"></a>
+
+### Des widgets sur l’écran d’accueil
+
+36 widgets pour l’écran d’accueil : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier. Chacun existe en plusieurs tailles, aux couleurs du clavier ou du téléphone, claires ou sombres. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les applications, les copies épinglées ou une note le disent avant l’ajout. Statistiques coupées, un widget le dit au lieu d’afficher un nombre.
+
+Par exemple : Dans les réglages, ouvrir « Widgets », choisir « Objectif du jour », puis « Ajouter à l’écran d’accueil ».
+
+- Windows, macOS, Linux : Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre.
 
 <a id="speed-display"></a>
 
@@ -1188,7 +1200,7 @@ Réglages : Disposition à émuler · Lettres de Ergopti · Couche AltGr de Ergo
 
 ### S’exercer à taper
 
-De courts exercices apprennent toute disposition, installée ou non. Ils viennent de vrais textes, et suivent les touches encore lentes.
+De courts exercices apprennent toute disposition, installée ou non. Ils viennent de vrais textes, et peuvent se limiter à une rangée, une main ou un doigt. Les touches ratées sont listées à la fin.
 
 - Android, iOS : Fait pour un ordinateur. Le même outil est sur le site.
 
@@ -1624,7 +1636,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Une hotstring pour ce qui est tapé souvent](#repeated-phrases), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [La vitesse hors du clavier du téléphone](#phone-speed-outside), [Une pause du comptage et de l’apprentissage](#pause-learning), [Des notifications choisies une par une](#phone-notifications), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Une hotstring pour ce qui est tapé souvent](#repeated-phrases), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [Des widgets sur l’écran d’accueil](#home-screen-widgets), [La vitesse pendant la frappe](#speed-display), [La vitesse hors du clavier du téléphone](#phone-speed-outside), [Une pause du comptage et de l’apprentissage](#pause-learning), [Des notifications choisies une par une](#phone-notifications), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

@@ -111,27 +111,6 @@
 			"reason": "The current key is 0 along every direction from itself, so the 'along <= 0.01' guard skips it anyway."
 		},
 		{
-			"file": "{keyviz}/src/common/render.js",
-			"source": "const place = entry.stack ? stackPlaces?.get(entry.stack) : undefined;",
-			"original": "entry.stack",
-			"replacement": "true",
-			"reason": "stackPlaces only holds the keys 'top' and 'bottom', so get(undefined) returns undefined like the other branch."
-		},
-		{
-			"file": "{keyviz}/src/common/view_model.js",
-			"source": "const normal = source !== undefined ? model.keys[source] : undefined;",
-			"original": "source !== undefined",
-			"replacement": "true",
-			"reason": "Without a source both model.keys[undefined] and cells[undefined] are undefined, the value of the other branch."
-		},
-		{
-			"file": "{keyviz}/src/common/view_model.js",
-			"source": "const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;",
-			"original": "source !== undefined",
-			"replacement": "true",
-			"reason": "Without a source both model.keys[undefined] and cells[undefined] are undefined, the value of the other branch."
-		},
-		{
 			"file": "{keyviz}/src/common/view_model.js",
 			"source": "const value = entry.kind === 'text' ? entry.text : entry.text;",
 			"original": "entry.kind === 'text'",

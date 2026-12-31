@@ -4,7 +4,8 @@
 ; MODULE: Auto-Click Matcher and Policy (Windows ports)
 ; DESCRIPTION:
 ; Replays common/tests/corpus/keep_awake/auto_click_match_vectors.json and
-; auto_click_policy_vectors.json, which the macOS and Linux suites replay
+; auto_click_policy_vectors.json (auto_click_refusal_vectors.json for what the
+; matcher refuses), which the macOS and Linux suites replay
 ; through common/shortcuts/engine/keep_awake/auto_click_*.lua, through the AutoHotkey
 ; ports shortcuts/engine/auto_click_matcher.ahk and auto_click_policy.ahk.
 ;
@@ -207,6 +208,87 @@ _TACM_RatioVectors() {
 }
 Test("auto-click matcher: the ratio between two display scales is the corpus' fraction (auto-click-capture-scale)",
 	_TACM_RatioVectors)
+
+; A capture scale, a factor or a registry no search can use is refused with the
+; corpus' word, never by a division by zero.
+_TACM_RefusalRatios() {
+	Checked := 0
+	for Vector in _TACM_Corpus("auto_click_refusal_vectors.json")["ratio_vectors"] {
+		Got := AutoClickRatio(Vector["capture_scale"], Vector["display_scale"], Vector["known"])
+		if Vector["expect"] == JSON_NULL {
+			AssertFalse(IsObject(Got), Vector["id"] . " has no ratio")
+		} else {
+			AssertEqual(Vector["expect"][1], Got.P, Vector["id"] . " p")
+			AssertEqual(Vector["expect"][2], Got.Q, Vector["id"] . " q")
+		}
+		Checked += 1
+	}
+	AssertTrue(Checked >= 9, "expected the refused ratios, found " . Checked)
+}
+Test("auto-click matcher: a display scale under one percent has no ratio (auto-click-refusals)", _TACM_RefusalRatios)
+
+_TACM_RefusalOptions() {
+	Corpus := _TACM_Corpus("auto_click_refusal_vectors.json")
+	Image := AutoClickFromRows(Corpus["image"]), Template := AutoClickFromRows(Corpus["template"])
+	Checked := 0
+	for Vector in Corpus["option_vectors"] {
+		Match := AutoClickFind(Image, Template, _TACM_Options(Corpus, , Vector["options"]), &Reason)
+		if Vector["reason"] == JSON_NULL {
+			AssertEqual("", Reason, Vector["id"] . " is accepted")
+			AssertEqual(2, IsObject(Match) ? Match.Scale : 0, Vector["id"] . " finds the doubled copy")
+		} else {
+			AssertFalse(IsObject(Match), Vector["id"] . " finds nothing")
+			AssertEqual(Vector["reason"], Reason, Vector["id"] . " reason")
+		}
+		Checked += 1
+	}
+	AssertTrue(Checked >= 11, "expected the refused options, found " . Checked)
+}
+Test("auto-click matcher: scales no search can use are refused with one reason (auto-click-refusals)",
+	_TACM_RefusalOptions)
+
+; A factor too large for the capture is skipped before its copy takes the memory:
+; the resizes asked for are measured, and one larger than the capture is not made.
+_TACM_RefusalSizes() {
+	Corpus := _TACM_Corpus("auto_click_refusal_vectors.json")
+	Image := AutoClickFromRows(Corpus["image"]), Template := AutoClickFromRows(Corpus["template"])
+	Checked := 0
+	for Vector in Corpus["size_vectors"] {
+		_TACM_RefusalSize(Image, Template, _TACM_Options(Corpus, , Vector["options"]), Vector)
+		Checked += 1
+	}
+	AssertTrue(Checked >= 4, "expected the skipped factors, found " . Checked)
+}
+Test("auto-click matcher: a factor too large for the capture costs no resize (auto-click-refusals)",
+	_TACM_RefusalSizes)
+
+_TACM_RefusalSize(Image, Template, Options, Vector) {
+	Widest := 0, Reason := ""
+	Made := Func.Prototype.GetOwnPropDesc("Call").Call
+	Asked(Width) {
+		Widest := Max(Widest, Width)
+		if Width > Image.Width
+			throw Error("A resize larger than the capture is not made here.")
+	}
+	Double(Source) {
+		Asked(2 * Source.Width)
+		return Made(AutoClickDouble, Source)
+	}
+	Resize(Source, P, Q) {
+		Asked(Source.Width * P / Q)
+		return Made(AutoClickResizeRational, Source, P, Q)
+	}
+	Match := UpdaterDoubles_With([[AutoClickDouble, Double], [AutoClickResizeRational, Resize]],
+		() => AutoClickFind(Image, Template, Options, &Reason))
+	AssertTrue(Widest <= Image.Width, Vector["id"] . " asked for a copy " . Widest . " pixels wide")
+	AssertEqual("", Reason, Vector["id"] . " refuses nothing")
+	if Vector["expect"] == JSON_NULL {
+		AssertFalse(IsObject(Match), Vector["id"] . " finds nothing")
+		return
+	}
+	for Key in ["X", "Y", "Width", "Height", "Scale"]
+		AssertEqual(Vector["expect"][StrLower(Key)], Match.%Key%, Vector["id"] . " " . Key)
+}
 
 _TACM_TemplateAndClickPoint() {
 	Corpus := _TACM_Corpus("auto_click_match_vectors.json")

@@ -14,37 +14,28 @@ local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 
 local M = {}
 
---- Splits one dotted path; hotstring names may be quoted TOML keys.
---- @param path string Rendered path.
---- @param root string Owned top-level table.
+--- Splits one path into its names; a quoted one may hold a dot or a quote.
+--- @param path string Path as an owner or the file spells it.
 --- @return table segments
-local function parts(path, root)
-	if root == "hotstrings" then
-		return assert(KeyPath.parse(path, true), "invalid semantic hotstring preference path")
-	end
-	local result = {}
-	for key in path:gmatch("[^.]+") do result[#result + 1] = key end
-	return result
+local function parts(path)
+	return assert(KeyPath.parse(path, true), "invalid semantic preference path")
 end
 
---- Renders the path one update addresses, in the form its owner matches on.
+--- Renders the path one update addresses. Every path compared here is rendered, so
+--- that one table has one spelling and two tables never share it.
 --- @param section string
 --- @param key string
---- @param root string
 --- @return string
-local function leaf_path(section, key, root)
-	if root ~= "hotstrings" then return section == "" and key or section .. "." .. key end
-	local segments = section == "" and {} or parts(section, root)
+local function leaf_path(section, key)
+	local segments = section == "" and {} or parts(section)
 	segments[#segments + 1] = key
 	return KeyPath.render(segments)
 end
 
 --- @param path string
---- @param root string
 --- @return string parent Empty above the first segment.
-local function parent_of(path, root)
-	if root ~= "hotstrings" then return path:match("^(.*)%.[^.]+$") or "" end
-	local segments = parts(path, root)
+local function parent_of(path)
+	local segments = parts(path)
 	table.remove(segments)
 	return #segments > 0 and KeyPath.render(segments) or ""
 end
@@ -58,14 +49,13 @@ local function inline_tables(content, root)
 	assert(scanned, detail)
 	local decoded, inline = LeafRows.decode_source(content), {}
 	for _, record in ipairs(scanned.records) do
-		-- One quoted key, such as an extension group's, is exposed apart; only the
-		-- hotstring paths are rendered so that such a name can be matched.
-		local named = record.addressable and record or (root == "hotstrings" and record.quoted)
+		-- One quoted key, such as an extension group's, is exposed apart.
+		local named = record.addressable and record or record.quoted
 		if named then
-			local path = leaf_path(named.section, named.key, root)
+			local path = leaf_path(named.section, named.key)
 			if path == root or path:sub(1, #root + 1) == root .. "." then
 				local value = decoded
-				for _, key in ipairs(parts(path, root)) do value = type(value) == "table" and value[key] or nil end
+				for _, key in ipairs(parts(path)) do value = type(value) == "table" and value[key] or nil end
 				-- A list is not a table of settings: no owned leaf lives inside it.
 				if type(value) == "table" and #value == 0 then inline[path] = { named = named, value = value } end
 			end
@@ -135,14 +125,14 @@ function M.fold(content, updates, root, owns_nothing)
 	end
 	local candidates, untouched = {}, {}
 	for _, row in ipairs(updates) do
-		local path = leaf_path(row.section, row.key, root)
-		local parent = row.section
-		while parent ~= "" and not inline[parent] do parent = parent_of(parent, root) end
+		local path = leaf_path(row.section, row.key)
+		local parent = parent_of(path)
+		while parent ~= "" and not inline[parent] do parent = parent_of(parent) end
 		if owns_nothing and owns_nothing(path, row) then
 			-- Neither written nor folded: the file keeps what it holds there.
 		elseif inline[parent] and not direct_parents[parent] then
 			candidates[parent] = candidates[parent] or LeafRows.clone_value(inline[parent].value)
-			apply(candidates[parent], parts(path:sub(#parent + 2), root), row)
+			apply(candidates[parent], parts(path:sub(#parent + 2)), row)
 		else
 			untouched[#untouched + 1] = row
 		end

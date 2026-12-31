@@ -28,6 +28,7 @@ _TPR_EveryOwnerIsSeen() {
 	_TPR_Names("retained configuration barrier", () => _TPR_Barrier({}), (*) => _TPR_Barrier(false))
 	_TPR_Names("boot value KeyboardShortcutAssignments", () => _TPR_BootValue(Map()), (*) => _TPR_BootValue())
 	_TPR_Names("AI helper request owing", () => _TPR_AuxDebt(true), (*) => _TPR_AuxDebt(false))
+	_TPR_Names("loaded AI menu", () => _TPR_AiMenu(true), _TPR_AiMenu)
 	_TPR_Names("child process residue, fixture.exe", () => _TPR_Child(true), (*) => _TPR_Child(false))
 }
 Test("process residue: every owner the driver keeps for the process is seen (process-residue)", _TPR_EveryOwnerIsSeen)
@@ -48,6 +49,13 @@ _TPR_AuxDebt(Owed) {
 		_LLM_AuxCleanupDebt["residue"] := Map("resources", Map("cancel", (*) => false), "cancel_work", true, "running", false)
 	else
 		_LLM_AuxCleanupDebt.Delete("residue")
+}
+
+; @returns {Integer} What the flag said, which gives it back.
+_TPR_AiMenu(Loaded) {
+	global _LLM_Menu_Loaded
+	Was := _LLM_Menu_Loaded, _LLM_Menu_Loaded := Loaded
+	return Was
 }
 
 _TPR_Child(Runs) {

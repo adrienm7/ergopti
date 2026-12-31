@@ -107,6 +107,24 @@ test('the whole page', async (t) => {
 	assert.equal(digest(named), 'd272c565b15de9ee');
 });
 
+test('another language changes the words, the place of the sparkles and nothing of the board', async (t) => {
+	const { html } = await build(t);
+	const french = await pageHtml('fr');
+	assert.ok(french.startsWith('<!doctype html><html lang="fr">'));
+	assert.ok(
+		french.includes(
+			'<h1>Écrire comme par <span class="magic">magie</span><span class="dot">.</span></h1>'
+		)
+	);
+	assert.ok(french.includes('body{}.title{font-size:6rem;top:0.3125rem}</style>'));
+	assert.ok(french.includes('left:65.03125em;top:7.65625em'));
+	assert.ok(french.includes('<span>Créer <em>&amp;</em> modifier</span>'));
+	const board = (page) =>
+		page.slice(page.indexOf('<div class="stage">'), page.indexOf('<div class="text">'));
+	assert.ok(board(html).length > 0);
+	assert.equal(board(french), board(html));
+});
+
 test('a card naming an unknown icon is refused', async (t) => {
 	const entry = content.CARDS[0];
 	const saved = entry.icon;

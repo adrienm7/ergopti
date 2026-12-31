@@ -234,7 +234,7 @@ public abstract class Options extends Bench {
 				// This line asks another question: what tells it from the others is what it asks.
 				kept.add(words(dialog().getWindow().getDecorView()));
 				dialog().dismiss();
-			} else kept.add(new HashMap<>(p.getAll()));
+			} else kept.add(Arrays.asList(new HashMap<>(p.getAll()), new HashMap<>(Widgets.file(a).getAll())));
 			works(where + " / line " + i);
 		}
 		// Two lines that keep the same thing are one too many; the first may be what was there.

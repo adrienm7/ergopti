@@ -77,6 +77,8 @@ global PLC_TIMER_DRIVER    := 0
 global PLC_PROCESS_TERMINATE := 0x0001
 global PLC_SYNCHRONIZE       := 0x00100000
 global PLC_PROCESS_QUERY_LIMITED_INFORMATION := 0x1000
+global PLC_PROCESS_MEMORY_PRIORITY_CLASS := 0 ; system-api: PROCESS_INFORMATION_CLASS ProcessMemoryPriority
+global PLC_MEMORY_PRIORITY_LOW := 2 ; system-api: MEMORY_PRIORITY_LOW, where a process normally has 5
 global PLC_WAIT_OBJECT_0     := 0x00000000
 global PLC_WAIT_TIMEOUT      := 0x00000102
 
@@ -110,18 +112,14 @@ _PLC_SetPollTimer(Enable) {
 ; Non-callable values are rejected with a WARNING (never silently dropped).
 ; @param Callback {Func} A callable object to append to PLC_FocusCallbacks.
 PLC_OnFocusChange(Callback) {
-	try {
-		; Guard: accept any callable (Func, Closure, BoundFunc, or any object
-		; exposing Call). Type(Callback)="Func" was too narrow - it rejected
-		; closures and bound methods (the idiomatic way to register instance
-		; handlers), silently dropping them. HasMethod covers every callable.
-		if HasMethod(Callback, "Call")
-			PLC_FocusCallbacks.Push(Callback)
-		else
-			LoggerWarn("ProcessLifecycle", "onFocusChange rejected a non-callable callback (type {1}).", Type(Callback))
-	} catch {
-		return
-	}
+	; Guard: accept any callable (Func, Closure, BoundFunc, or any object
+	; exposing Call). Type(Callback)="Func" was too narrow - it rejected
+	; closures and bound methods (the idiomatic way to register instance
+	; handlers), silently dropping them. HasMethod covers every callable.
+	if HasMethod(Callback, "Call")
+		PLC_FocusCallbacks.Push(Callback)
+	else
+		LoggerWarn("ProcessLifecycle", "onFocusChange rejected a non-callable callback (type {1}).", Type(Callback))
 }
 
 ; Registers a callback for application-launch events. While any launch or quit
@@ -129,28 +127,20 @@ PLC_OnFocusChange(Callback) {
 ; and calls Callback(AppId) when an executable name appears.
 ; @param Callback {Func} A callable object to append to PLC_LaunchCallbacks.
 PLC_OnAppLaunch(Callback) {
-	try {
-		if HasMethod(Callback, "Call")
-			PLC_LaunchCallbacks.Push(Callback)
-		else
-			LoggerWarn("ProcessLifecycle", "onAppLaunch rejected a non-callable callback (type {1}).", Type(Callback))
-	} catch {
-		return
-	}
+	if HasMethod(Callback, "Call")
+		PLC_LaunchCallbacks.Push(Callback)
+	else
+		LoggerWarn("ProcessLifecycle", "onAppLaunch rejected a non-callable callback (type {1}).", Type(Callback))
 }
 
 ; Registers a callback for application-quit events, called with the executable
 ; name once its last process has exited (same snapshot diff as launches).
 ; @param Callback {Func} A callable object to append to PLC_QuitCallbacks.
 PLC_OnAppQuit(Callback) {
-	try {
-		if HasMethod(Callback, "Call")
-			PLC_QuitCallbacks.Push(Callback)
-		else
-			LoggerWarn("ProcessLifecycle", "onAppQuit rejected a non-callable callback (type {1}).", Type(Callback))
-	} catch {
-		return
-	}
+	if HasMethod(Callback, "Call")
+		PLC_QuitCallbacks.Push(Callback)
+	else
+		LoggerWarn("ProcessLifecycle", "onAppQuit rejected a non-callable callback (type {1}).", Type(Callback))
 }
 
 ; Returns a Map describing the current foreground application.
@@ -376,6 +366,18 @@ PLC_ProcessExitCode(Handle) {
 	if !DllCall("Kernel32\GetExitCodeProcess", "Ptr", Handle, "UInt*", &ExitCode, "Int")
 		throw OSError(A_LastError, "GetExitCodeProcess", "The process exit code could not be read")
 	return ExitCode
+}
+
+; Asks Windows to take this process's memory pages before those of others when
+; memory runs short. It changes nothing while memory is free.
+; @param Handle {Integer} The process, this one by default.
+; @returns {Boolean} Whether Windows accepted it.
+PLC_LowerMemoryPriority(Handle := DllCall("Kernel32\GetCurrentProcess", "Ptr")) {
+	global PLC_PROCESS_MEMORY_PRIORITY_CLASS, PLC_MEMORY_PRIORITY_LOW
+	Priority := Buffer(4, 0)
+	NumPut("UInt", PLC_MEMORY_PRIORITY_LOW, Priority)
+	return DllCall("Kernel32\SetProcessInformation", "Ptr", Handle, "Int", PLC_PROCESS_MEMORY_PRIORITY_CLASS,
+		"Ptr", Priority, "UInt", Priority.Size, "Int") != 0
 }
 
 PLC_TerminateProcessHandle(Handle, ExitCode := 1) {

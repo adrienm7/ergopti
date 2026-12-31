@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same for colors that follow the night: Android shows one picture or the other, without asking the app. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
+	<ImageView android:id="@+id/widget_picture" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" android:visibility="@integer/by_day"/>
+	<ImageView android:id="@+id/widget_night" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" android:visibility="@integer/by_night"/>
+	<LinearLayout android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"/>
+</FrameLayout>

@@ -104,7 +104,7 @@ public class StatsTest extends Bench {
 			for (JSONObject key : keys) {
 				boolean erased = key.getString("char").equals("[BS]");
 				if (key.getJSONObject("meta").optBoolean("s")) {
-					stats.wrote(erased ? 0 : 1, erased ? 1 : 0, now);
+					stats.wrote(erased ? 0 : 1, erased ? 1 : 0, Stats.CORRECTION, now);
 					continue;
 				}
 				now += key.getLong("delay");
@@ -142,7 +142,7 @@ public class StatsTest extends Bench {
 				JSONObject step = steps.getJSONObject(s);
 				long at = NOON + step.getLong("at");
 				for (int n = step.optInt("typed"); n > 0; n--) stats.key(false, at);
-				if (step.has("produced")) stats.wrote(step.getInt("produced"), step.getInt("deletes"), at);
+				if (step.has("produced")) stats.wrote(step.getInt("produced"), step.getInt("deletes"), Stats.CORRECTION, at);
 			}
 			Assert.assertEquals(v.getString("id"), v.getInt("wpm"), stats.speed(NOON + v.getLong("read_at")));
 		}
@@ -194,15 +194,37 @@ public class StatsTest extends Bench {
 	@Test
 	public void theFileHoldsNumbersAndDatesOnly() {
 		stats.key(false, NOON);
-		stats.wrote(12, 3, NOON);
+		stats.wrote(12, 3, Stats.HOTSTRING, NOON);
 		stats.save();
 		for (java.util.Map.Entry<String, ?> e : RuntimeEnvironment.getApplication()
 			.getSharedPreferences(Stats.FILE, 0)
 			.getAll()
 			.entrySet()) {
 			Assert.assertTrue(e.getKey(), e.getKey().matches("\\d{4}-\\d\\d-\\d\\d"));
-			Assert.assertTrue("" + e.getValue(), ("" + e.getValue()).matches("\\d+(,\\d+){4}"));
+			Assert.assertTrue("" + e.getValue(), ("" + e.getValue()).matches("\\d+(,\\d+){7}"));
 		}
+	}
+
+	@Test
+	public void whatTheKeyboardWroteCountsForWhoWroteIt() {
+		stats.key(false, NOON);
+		stats.wrote(12, 3, Stats.HOTSTRING, NOON);
+		stats.wrote(5, 0, Stats.COMPLETION, NOON);
+		stats.save();
+		Stats.Day hour = Stats.hours(RuntimeEnvironment.getApplication(), NOON).lastEntry().getValue()[12];
+		for (Stats.Day d : new Stats.Day[] { sum(1, NOON), hour }) {
+			Assert.assertEquals(9, d.saved[Stats.HOTSTRING]);
+			Assert.assertEquals(5, d.saved[Stats.COMPLETION]);
+			Assert.assertEquals(0, d.saved[Stats.CORRECTION]);
+			Assert.assertEquals("the parts make the whole", d.gain(), 14);
+		}
+	}
+
+	@Test
+	public void aDayOfAnEarlierVersionKeepsItsNumbers() {
+		Stats.Day d = Stats.Day.read("100,4,60000,20,5");
+		Assert.assertEquals(100, d.keys);
+		Assert.assertEquals("100,4,60000,20,5,0,0,0", d.write());
 	}
 
 	@Test
@@ -289,10 +311,95 @@ public class StatsTest extends Bench {
 		Assert.assertTrue(d.produced > 0);
 		Assert.assertTrue(k.f.e.length() > 2);
 		balanced(0);
+		Assert.assertEquals("a hotstring wrote it", d.gain(), d.saved[Stats.HOTSTRING]);
 		int before = d.produced;
 		k.back();
 		Assert.assertEquals("what comes back is no typing", before, today().produced);
 		Assert.assertEquals(1, today().errors);
+	}
+
+	/** Puts a widget on the home screen, as its receiver would. */
+	private void widget(String id) {
+		android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(k);
+		try {
+			org.robolectric.Shadows.shadowOf(m).createWidget(
+				Class.forName("keyboard.widgets." + id).asSubclass(Widget.class),
+				R.layout.widget
+			);
+		} catch (ClassNotFoundException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	@Test
+	public void theKeysAndTheLanguagesAreCountedForTheWidgetsThatShowThem() throws Exception {
+		open(false);
+		keys("ete");
+		k.onFinishInputView(true);
+		Assert.assertTrue("no widget asks", Tally.read(k, Tally.KEYS, Store.layout(k).id).isEmpty());
+		widget("keys_heat");
+		widget("languages");
+		k.onStartInputView(k.i, false);
+		keys("ete");
+		k.onFinishInputView(true);
+		java.util.Map<String, Integer> of = Tally.read(k, Tally.KEYS, Store.layout(k).id);
+		Assert.assertEquals(Integer.valueOf(2), of.get(Store.layout(k).code("e")));
+		Assert.assertEquals(Integer.valueOf(1), of.get(Store.layout(k).code("t")));
+		int languages = 0;
+		for (int n : Tally.read(k, Tally.LANGUAGES, "").values()) languages += n;
+		Assert.assertEquals(3, languages);
+		Assert.assertTrue("no widget shows the applications", Tally.read(k, Tally.APPS, "").isEmpty());
+		k.onStartInputView(k.i, false);
+		// A text no key writes counts for its language only.
+		k.value("ete");
+		k.onFinishInputView(true);
+		Assert.assertEquals(of, Tally.read(k, Tally.KEYS, Store.layout(k).id));
+		k.onStartInputView(k.i, false);
+		enter(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, 0);
+		keys("ete");
+		k.onFinishInputView(true);
+		Assert.assertEquals("never in a password", of, Tally.read(k, Tally.KEYS, Store.layout(k).id));
+	}
+
+	@Test
+	public void theWidgetOfTheApplicationsCountsNothingElse() throws Exception {
+		open(false);
+		widget("apps");
+		k.i.packageName = "org.example.mail";
+		enter(InputType.TYPE_CLASS_TEXT, 0);
+		keys("ete");
+		k.onFinishInputView(true);
+		java.util.Map<String, Integer> apps = Tally.read(k, Tally.APPS, "");
+		Assert.assertEquals(java.util.Collections.singletonMap("org.example.mail", 3), apps);
+		Assert.assertTrue(Tally.read(k, Tally.LANGUAGES, "").isEmpty());
+		Assert.assertTrue(Tally.read(k, Tally.KEYS, Store.layout(k).id).isEmpty());
+	}
+
+	@Test
+	public void theLanguageCountedIsThatOfTheSentence() throws Exception {
+		open(false);
+		widget("languages");
+		k.onStartInputView(k.i, false);
+		k.f.e.append("I think they ");
+		keys("were");
+		k.onFinishInputView(true);
+		java.util.Map<String, Integer> of = Tally.read(k, Tally.LANGUAGES, "");
+		Assert.assertEquals(of.toString(), Integer.valueOf(4), of.get("en"));
+	}
+
+	@Test
+	public void aWidgetIsDrawnAgainOnceTheKeyboardIsClosed() throws Exception {
+		open(false);
+		widget("words");
+		android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(k);
+		int id = Widgets.live(k).keySet().iterator().next();
+		String before = "" + org.robolectric.Shadows.shadowOf(m).getViewFor(id).getContentDescription();
+		keys("un deux trois ");
+		k.onFinishInputView(true);
+		ShadowLooper.idleMainLooper();
+		String after = "" + org.robolectric.Shadows.shadowOf(m).getViewFor(id).getContentDescription();
+		Assert.assertNotEquals(before, after);
+		Assert.assertTrue(after, after.contains("3"));
 	}
 
 	@Test
@@ -305,6 +412,8 @@ public class StatsTest extends Bench {
 		k.takes(word);
 		Assert.assertEquals(5, today().keys);
 		balanced(0);
+		Assert.assertEquals("a suggestion wrote it", today().gain(), today().saved[Stats.COMPLETION]);
+		Assert.assertTrue(today().gain() > 0);
 		int produced = today().produced;
 		k.paste("copied");
 		k.instead(0, "copied");

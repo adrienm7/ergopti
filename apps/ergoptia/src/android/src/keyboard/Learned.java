@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -96,6 +95,11 @@ final class Learned {
 		);
 	}
 
+	/** How many words are kept, read from the file. */
+	static int size(Context c) {
+		return new Learned(c).all().size();
+	}
+
 	/** Waits for the last version of the file. */
 	private static void settle() {
 		// A reading on that very thread comes after what was written before it, and would wait for ever for what comes next.
@@ -104,14 +108,7 @@ final class Learned {
 		synchronized (DISK) {
 			last = writing;
 		}
-		if (last == null) return;
-		try {
-			last.get();
-		} catch (InterruptedException e) {
-			throw new IllegalStateException("learned words", e);
-		} catch (ExecutionException e) {
-			throw new IllegalStateException("learned words", e);
-		}
+		if (last != null) Store.waited(last);
 	}
 
 	private void load() {
@@ -126,13 +123,21 @@ final class Learned {
 			k = o.optJSONArray("banned");
 			for (int i = 0; k != null && i < k.length(); i++) sendAway(k.getString(i));
 		} catch (IOException e) {
-			Log.w("Clavier", "learned words", e);
+			startAfresh();
 		} catch (JSONException e) {
-			// Nothing is half read, and the message of this error quotes the whole file.
-			core = LearnedCore.create();
-			kept.clear();
-			Damaged.aside(file(c));
+			startAfresh();
 		}
+	}
+
+	/**
+	 * A file that is damaged or does not open is set aside, never written over, and the keyboard starts without it: half of
+	 * the words read from it would replace them all at the next writing. The error is not logged, its message quotes the
+	 * whole file.
+	 */
+	private void startAfresh() {
+		core = LearnedCore.create();
+		kept.clear();
+		Damaged.aside(file(c));
 	}
 
 	/** Words, or pairs « word next ». */
@@ -333,7 +338,7 @@ final class Learned {
 			!prefs().getBoolean(NEXT, Shared.Defaults.LEARN_NEXT)
 		) return r;
 		String w = last(before.trim());
-		if (w.isEmpty() || !before.trim().endsWith(w)) return r;
+		if (w.isEmpty()) return r;
 		return offered(LearnedCore.following(core, limits(), letters, w, Integer.MAX_VALUE), max);
 	}
 

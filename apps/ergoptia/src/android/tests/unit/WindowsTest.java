@@ -183,7 +183,7 @@ public class WindowsTest extends Options {
 		for (String[] s : new String[][] {
 			{ "", "x" },
 			{ "x", "" },
-			{ "a=b", "x" },
+			{ "a = b", "x" },
 			{ "  ", "x" },
 		}) {
 			press(page, "Ajouter une hotstring");
@@ -192,6 +192,13 @@ public class WindowsTest extends Options {
 			answer(YES);
 			Assert.assertEquals(kept, p.getString("mine", ""));
 		}
+		press(page, "Ajouter une hotstring");
+		fill(abbreviation, "=>★");
+		fill(text, "⇒");
+		answer(YES);
+		k.f.e.clear();
+		write("=>★");
+		eq("⇒ ");
 		press(page, "zz");
 		answer(OTHER);
 		k.f.e.clear();

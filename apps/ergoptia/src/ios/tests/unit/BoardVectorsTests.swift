@@ -191,8 +191,9 @@ final class BoardVectorsTests: XCTestCase {
 				settings[part[0]] = part[1] == "true" ? .flag(true) : .number(Int(part[1])!)
 			}
 			let (clock, heard) = (HandClock(), Heard())
+			let rest = Rest(clock)
 			var likely: [String: Float] = [:]
-			let way = try way(f[0], settings, clock, heard) { likely }
+			let way = try way(f[0], settings, rest, heard) { likely }
 			return f[2].components(separatedBy: " / ").map { step in
 				heard.said = ""
 				let words = step.split(separator: " ").map(String.init)
@@ -201,6 +202,7 @@ final class BoardVectorsTests: XCTestCase {
 				case "<": if !way.back() { heard.said = "←" }
 				case "!": way.end()
 				case "?": way.clear()
+				case "v", "^": rest.touched(step == "v")
 				case _ where words[0] == "likely":
 					likely = Dictionary(uniqueKeysWithValues: words.dropFirst().map { (String($0.first!), Float($0.dropFirst())!) })
 				case _ where words.count > 1:

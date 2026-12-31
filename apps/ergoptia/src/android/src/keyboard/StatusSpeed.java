@@ -92,7 +92,7 @@ final class StatusSpeed {
 
 	/** Android says it is gone without us: by the hand of the user, unless its time was up. */
 	static void gone() {
-		if (posted > 0 && SystemClock.elapsedRealtime() - posted < STAYS) dismissed = true;
+		if (SystemClock.elapsedRealtime() - posted < STAYS) dismissed = true;
 	}
 
 	/** Takes it away; nothing is asked of Android when nothing stands. */

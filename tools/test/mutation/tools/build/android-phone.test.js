@@ -270,10 +270,12 @@ function lint(t, issues, left, args = []) {
 	const root = scratch(t);
 	const out = path.join(root, 'out');
 	const sources = path.join('src', 'keyboard');
-	for (const folder of [sources, 'out/gen/keyboard', 'tests'])
+	const receivers = path.join(out, 'gen', 'widgets');
+	for (const folder of [sources, 'out/gen/keyboard', 'out/gen/widgets', 'tests'])
 		fs.mkdirSync(path.join(root, folder), { recursive: true });
 	fs.writeFileSync(path.join(root, sources, 'Key.java'), '');
 	fs.writeFileSync(path.join(root, 'out/gen/keyboard/R.java'), '');
+	fs.writeFileSync(path.join(receivers, 'goal.java'), '');
 	const kept = path.join(root, 'tests', 'lint.json');
 	fs.writeFileSync(kept, JSON.stringify({ why: 'x', warnings: left }));
 	const ran = [];
@@ -290,6 +292,7 @@ function lint(t, issues, left, args = []) {
 				'#paths': { abs: () => root },
 				'./libraries.cjs': { files: (use) => [`${use}.jar`], runTool: (main) => main() },
 				'./build-apk.cjs': { UBUNTU_SDK: '/sdk' },
+				'./make-widgets.cjs': { CLASSES: receivers },
 				'./run-tool.cjs': { ANDROID: root, OUT: out, run }
 			}
 		}).console.out;
@@ -301,7 +304,10 @@ test('the lint reads every source, and keeps no more warnings than were left', (
 	const warnings = [issue('Old', 'Warning', 'a/Key.java'), issue('Old', 'Warning', 'a/Key.java')];
 	const held = lint(t, warnings, { Old: 2 });
 	assert.deepEqual(held.go(), ['Android lint: no error, 2 known warning(s) left.']);
-	assert.match(held.project(), /keyboard\/Key\.java"[^]*out\/gen\/keyboard\/R\.java"/);
+	assert.match(
+		held.project(),
+		/keyboard\/Key\.java"[^]*out\/gen\/keyboard\/R\.java"[^]*gen\/widgets\/goal\.java"/
+	);
 	assert.ok(held.ran[0].includes('com.android.tools.lint.Main'));
 	assert.throws(lint(t, warnings, { Old: 1 }).go, {
 		message: 'Android lint refuses:\n  Key.java: Why Old [Old]\n  Key.java: Why Old [Old]'

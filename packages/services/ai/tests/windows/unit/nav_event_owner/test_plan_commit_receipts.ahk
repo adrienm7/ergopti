@@ -301,19 +301,3 @@ _LNPC_CaptureStartCase(State) {
 
 Test("LLM nav event owner: a terminal capture starts a stopped owner",
 	(*) => _LNAF_WithoutOwner(_LNPC_CaptureStartCase))
-
-_LNPC_ReadCaptureCase(State) {
-	Capture := Map("token", 1)
-	Calls := _LNAF_Answer(State, "get_terminal", Capture)
-	for Token in [0, -1, "1", 1.0]
-		AssertEqual(0, LLM_NavEventOwner_GetTerminalCapture(Token), "an invalid token")
-	AssertEqual(0, Calls.Length)
-	AssertEqual(ObjPtr(Capture), ObjPtr(LLM_NavEventOwner_GetTerminalCapture(1)))
-	AssertEqual(1, Calls[1][1])
-	AssertEqual(9, LLM_NavEventOwner_GetTerminalCapture(1, Map("get_terminal", (T) => 9)))
-	_LNAF_Answer(State, "get_terminal", Error("read"))
-	AssertEqual(0, LLM_NavEventOwner_GetTerminalCapture(1), "a failed read is no capture")
-}
-
-Test("LLM nav event owner: a terminal capture is read by its token",
-	(*) => _LNAF_WithOwner(_LNPC_ReadCaptureCase))

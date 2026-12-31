@@ -12,6 +12,7 @@
 		"signsPage": "Chiffres et signes",
 		"closeSearch": "Fermer la recherche",
 		"changeNothing": "Ne rien changer",
+		"wordCapitals": "Changer les majuscules du mot",
 		"perMinute": "{count} mots par minute"
 	},
 	"signs": {
@@ -186,6 +187,10 @@
 		"pastePart": "Coller une partie",
 		"forget": "Oublier cette copie",
 		"backToOne": "Revenir à la copie"
+	},
+	"widgets": {
+		"title": "Widgets",
+		"summary": "Vitesse, objectif, disposition, sur l’écran d’accueil"
 	},
 	"workflows": {
 		"needsAddress": "Il faut une adresse",

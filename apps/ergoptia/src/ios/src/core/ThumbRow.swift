@@ -48,11 +48,12 @@ struct ThumbRow {
 		var parts: [[Cell]] = [[]]
 		var isEven = false
 		for item in text.split(separator: ",") {
-			if item == ThumbRow.even {
+			let (names, width) = RowKeys.read(item)
+			if names[0] == ThumbRow.even {
 				isEven = true
-			} else if item == ThumbRow.cut {
+			} else if names[0] == ThumbRow.cut {
 				parts.append([])
-			} else if let cell = ThumbRow.cell(item) {
+			} else if let cell = ThumbRow.cell(names, Float(width)) {
 				parts[parts.count - 1].append(cell)
 			}
 		}
@@ -60,16 +61,13 @@ struct ThumbRow {
 		self.parts = parts
 	}
 
-	private static func cell(_ item: Substring) -> Cell? {
-		let sides = item.split(separator: ":", maxSplits: 1)
-		let width = sides.count > 1 ? Float(sides[1]) ?? 1 : 1
-		let names = sides[0].split(separator: "=", omittingEmptySubsequences: false)
+	private static func cell(_ names: [String], _ width: Float) -> Cell? {
 		if names[0] == ThumbRow.pair { return Cell(kind: .up, width: width, isPair: true) }
-		if names[0] == ofLayout, names.count > 1 { return Cell(kind: .character, width: width, code: String(names[1])) }
-		guard let kind = KeyKind(rawValue: String(names[0])), kind != .character else { return nil }
+		if names[0] == ofLayout, names.count > 1 { return Cell(kind: .character, width: width, code: names[1]) }
+		guard let kind = KeyKind(rawValue: names[0]), kind != .character else { return nil }
 		guard kind == .text else { return Cell(kind: kind, width: width) }
-		guard names.count > 1, let text = RowKeys.decoded(String(names[1])), !text.isEmpty else { return nil }
-		let label = names.count > 2 ? RowKeys.decoded(String(names[2])) : nil
+		guard names.count > 1, let text = RowKeys.decoded(names[1]), !text.isEmpty else { return nil }
+		let label = names.count > 2 ? RowKeys.decoded(names[2]) : nil
 		return Cell(kind: .text, width: width, text: text, label: label.flatMap { $0.isEmpty ? nil : $0 })
 	}
 

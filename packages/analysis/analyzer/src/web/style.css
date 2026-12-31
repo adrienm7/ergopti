@@ -35,8 +35,6 @@ body:has(> main.layout-analysis) {
 	--la-accent-soft: var(--theme-accent-soft);
 	--la-good: var(--theme-good-text);
 	--la-bad: var(--theme-bad-text);
-	--la-heat-scale: var(--theme-chart-heat-scale);
-	--la-heat-fill-ink: var(--theme-chart-heat-ink);
 	--la-heat-edge: var(--theme-chart-ramp-edge);
 	--la-heat-ink: var(--scale-text);
 	--la-target: var(--scale-text);
@@ -61,11 +59,6 @@ body:has(> main.layout-analysis) {
 	--la-gain-ground: var(--subject-heat-5);
 	--la-loss-ground: color-mix(in oklab, var(--scale-border) 45%, var(--la-surface-2));
 	--la-load: var(--subject-accent);
-	--la-heat-1: var(--subject-heat-0);
-	--la-heat-2: var(--subject-heat-1);
-	--la-heat-3: var(--subject-heat-2);
-	--la-heat-4: var(--subject-heat-3);
-	--la-heat-5: var(--subject-heat-5);
 	--la-heat-scale: linear-gradient(
 		to right,
 		var(--subject-heat-0),

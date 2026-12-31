@@ -94,7 +94,7 @@ _KMAP_WithSettings(Body, *) {
 		TapHold := Map("keys", Map("caps_lock", Map("enabled", true, "tap_action", "enter", "hold_modifier", "ctrl",
 			"tap_action_2", "copy", "hold_after_taps_1", "nav")))
 		NavLayerWritten := Map("KeyW", "doc_start")
-		KeyboardShortcutAssignments := Map("primary_g", "search")
+		KeyboardShortcutAssignments := Map("primary_g", "search", "physical_ctrl_KeyG", "paste")
 		GestureAssignments := Map("tap_3", "copy")
 		TapKeyAssignments := Map("number_row_left", "caps_word")
 		ScriptShortcutChordsOn := true
@@ -122,6 +122,11 @@ _KMAP_Live() {
 		Families .= Row["family"] . ":" . Row.Get("action", Row.Get("binding", "")) . " "
 	for Wanted in ["tap_hold:enter ", "tap_hold:hold:ctrl ", "layer:doc_start ", "shortcut:search ", "key:caps_word ", "script:script_reload ", "gesture:copy "]
 		AssertTrue(InStr(Families, Wanted) > 0, Wanted . "is in " . Families)
+	Placed := ""
+	for Row in Snapshot["rows"]
+		if Row["family"] == "shortcut" && Row.Get("action", "") == "paste"
+			Placed .= Row["modifiers"][1] . "+" . Row["keys"][1]
+	AssertEqual("ctrl+KeyG", Placed, "a shortcut bound to a position is on that key")
 	AssertTrue(Snapshot["levels"].Has("base"), "the first level is always given")
 	AssertTrue(JsonParse(_LayMgrWeb_Json(Snapshot)) is Map, "the snapshot can be sent")
 	for Action, Label in Snapshot["labels"]

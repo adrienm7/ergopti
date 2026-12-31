@@ -33,6 +33,7 @@ const {
 	TOUCH,
 	BOARD
 } = require('./lib/mutation-android-tools-assets.cjs');
+const { WIDGET_TEXTS } = require('./lib/mutation-android-tools-data.cjs');
 
 const DEAD = '\u0001';
 const data = {
@@ -84,6 +85,14 @@ const before = box.snapshot();
 const made = box.make();
 assert.equal(made.status, 0, made.stderr);
 assert.equal(made.stdout, '5 layouts, 1 hotstrings on by default.\n');
+
+// Say.java reads the languages, the names of the texts, then each language in that order; the names of the widgets are
+// among the resources.
+const [said, texts, ...blocks] = asset('widgets').split('\n\n');
+assert.equal(texts, 'page.private\nstate.off');
+assert.deepEqual(said.split('\n').sort(), ['en', 'fr', 'he', 'no']);
+for (const [i, language] of said.split('\n').entries())
+	if (language !== 'fr') assert.deepEqual(blocks[i].split('\n'), WIDGET_TEXTS[language].slice(2));
 
 // ===============================
 // ======= 1/ The layouts ========
@@ -175,9 +184,18 @@ assert.deepEqual(JSON.parse(box.asset('braille/xx.json')), { id: 'letters' });
 assert.deepEqual(JSON.parse(box.asset('braille/xx_contracted.json')), { id: 'words' });
 assert.equal(
 	box.read(`${APP}/out/braille.tsv`),
-	'xx_contracted\t1 2\tletters words 4 2\tletters words unread 2\nxx_contracted\t0\t\t'
+	[
+		'xx_contracted\t1 2\tletters words 4 2\tletters words unread 2',
+		'xx_contracted\t0\t\t',
+		'xx_contracted\tletters words\tletters words 4 2\tletters words unread 2'
+	].join('\n')
 );
 assert.equal(box.read(`${APP}/out/braille-likely.tsv`), 'xx_contracted\tone\t4');
+// The code, its contractions and its words are drawn from; both readers then say what each row is.
+assert.equal(
+	box.read(`${APP}/out/braille-mixed.tsv`),
+	'xx_contracted\tletters words 2\tletters words 7 3\tletters words unread 3\nxx_contracted\t0\t\t'
+);
 
 // ===============================
 // ======= 2/ The words ==========

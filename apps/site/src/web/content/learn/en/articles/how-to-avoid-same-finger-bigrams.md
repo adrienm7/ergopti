@@ -5,6 +5,7 @@ locale: en
 title: 'Same-finger bigrams: what are they, and how to avoid them?'
 summary: A same-finger bigram is two different keys in a row pressed by one finger, such as E then D on QWERTY. The finger must let go, move and press again, so nothing overlaps. A layout has few of them when letters that often meet sit on different fingers.
 description: What same-finger bigrams (SFBs) are, why they slow typing, the worst ones on QWERTY, and how to design a keyboard layout with few of them, with figures.
+category: metrics
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson and Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
@@ -19,9 +20,9 @@ related_terms:
   - corpus
 related:
   - article:what-is-keyboard-layout-optimization
-  - post:column-composition
-  - post:rolls-or-alternation
-  - post:same-finger-skipgrams-after-sfb
+  - article:column-composition
+  - article:rolls-or-alternation
+  - article:same-finger-skipgrams-after-sfb
 keywords:
   - same finger bigram
   - what is SFB keyboard
@@ -70,7 +71,7 @@ over the keyboard: it comes from a few common letters that share a finger.
 
 All four are measured on a million sentences of English Wikipedia. For English alone, Colemak does
 better here than Ergopti, which also has to serve French. Another tool may print other numbers for
-the same layouts; [how we count](post:how-we-measure-sfb) explains why.
+the same layouts; [how we count](article:how-we-measure-sfb) explains why.
 
 ## How much can moving two letters change?
 
@@ -90,13 +91,13 @@ where the gain is: in deciding who shares a finger with E.
    {{data:analysis.colemak.sfb.fr_wikipedia_1m}} on French, where U and E meet constantly.
 2. **Think in fingers, not in keys.** A finger's cost is the sum of the pairs its letters form.
    Choose the letters of each finger first, then their exact keys. This is called
-   [column composition](post:column-composition).
+   [column composition](article:column-composition).
 3. **Place E before anything else.** It meets almost every letter. Give it neighbors it rarely meets.
 4. **Watch the index fingers.** Each one holds two columns, so six letters and many more pairs.
 5. **Count the period and the comma.** They follow common letters, and a tool that ignores them hides
    real pairs.
 6. **Accept the least bad pair.** On Ergopti, C had to share a finger with one of four common
-   consonants. Its author kept [CT](post:ergopti-known-compromises-in-key-placement), knowingly.
+   consonants. Its author kept [CT](article:ergopti-known-compromises-in-key-placement), knowingly.
 
 The [Optimizer](page:lab-optimise) of the Lab runs this search by itself, and the
 [Comparer](page:lab-compare) lists the remaining pairs of any layout.
@@ -105,9 +106,9 @@ The [Optimizer](page:lab-optimise) of the Lab runs this search by itself, and th
 
 No. Below one or two percent, each further gain costs something else: a common letter on a weak
 finger, more awkward stretches, or shortcuts out of place. Look at the
-[same finger used one key later](post:same-finger-skipgrams-after-sfb) too, since a layout can win on
+[same finger used one key later](article:same-finger-skipgrams-after-sfb) too, since a layout can win on
 one count and lose on the other.
 
 Keyboard logic can remove some of what is left. Ergopti+ adds a repeat key and a few rules after the
-comma, and [other layouts](post:magic-keys-adaptive-keys-and-combos) use similar tricks. They need
+comma, and [other layouts](article:magic-keys-adaptive-keys-and-combos) use similar tricks. They need
 software and practice, which not everyone wants.

@@ -99,9 +99,7 @@ extension AppModel {
 			var shipped = settings
 			shipped.hotstrings = []
 			var tricks: [Hotstrings.Entry] = []
-			if on["noticeTrick"] != nil {
-				do { tricks = Notices.tricks(try Store.hotstrings(shipped)) } catch { Store.log.error("no hotstring of the day: \(error)") }
-			}
+			if on["noticeTrick"] != nil { tricks = Notices.tricks(Store.hotstrings(shipped)) }
 			let facts = notices.facts(saved: noticed.saved, newWords: words - noticed.words, tricks: tricks, now: now)
 			var counts: [String: Int] = [:]
 			for due in notices.plan(facts, on: on, sent: sent, most: settings.number("noticeMost"), now: now) {

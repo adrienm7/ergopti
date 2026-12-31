@@ -74,12 +74,17 @@ final class Center {
 		return b.toString();
 	}
 
-	/** How far apart the two halves must stand to hold these rows. */
 	/** The width of its rows, in keys; 0 when there is none. */
 	static float width(String s) {
 		float w = 0;
 		for (Row r : parse(s)) w = Math.max(w, r.width());
 		return w;
+	}
+
+	/** Whether Backspace is among these keys. */
+	static boolean hasBack(String s) {
+		for (Row r : parse(s)) for (Bottom.Cell c : r.cells) if (Bottom.kind(c.id) == Board.BACK) return true;
+		return false;
 	}
 
 	/** Draws the rows from the top of the keyboard, each centered in the space its neighbors leave. */
@@ -89,7 +94,7 @@ final class Center {
 			y = 0;
 		for (Row r : rows) all += r.h;
 		// Free rows at the top give way first, so that the others keep their place beside the letters.
-		while (all > b.height() + .01f && !rows.isEmpty() && rows.get(0).cells.isEmpty()) all -= rows.remove(0).h;
+		while (all > b.height() + .01f && rows.get(0).cells.isEmpty()) all -= rows.remove(0).h;
 		float scale = Math.min(1, b.height() / Math.max(all, 1));
 		List<Board.Key> halves = new ArrayList<Board.Key>(b.keys);
 		for (Row r : rows) {

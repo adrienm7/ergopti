@@ -17,6 +17,7 @@ public enum Texts {
 		public static let signsPage: String = "Chiffres et signes"
 		public static let closeSearch: String = "Fermer la recherche"
 		public static let changeNothing: String = "Ne rien changer"
+		public static let wordCapitals: String = "Changer les majuscules du mot"
 		public static let perMinute: String = "{count} mots par minute"
 	}
 
@@ -190,6 +191,11 @@ public enum Texts {
 		public static let pastePart: String = "Coller une partie"
 		public static let forget: String = "Oublier cette copie"
 		public static let backToOne: String = "Revenir à la copie"
+	}
+
+	public enum Widgets {
+		public static let title: String = "Widgets"
+		public static let summary: String = "Vitesse, objectif, disposition, sur l’écran d’accueil"
 	}
 
 	public enum Workflows {

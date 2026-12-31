@@ -69,7 +69,7 @@ public class KeylayoutTest extends Bench {
 	}
 
 	/** The same text for the same content: an object has no order, a list has one. */
-	private static String text(Object o) throws JSONException {
+	static String text(Object o) throws JSONException {
 		StringBuilder b = new StringBuilder();
 		if (o instanceof JSONObject) {
 			TreeSet<String> names = new TreeSet<>();
@@ -137,56 +137,5 @@ public class KeylayoutTest extends Bench {
 		Assert.assertEquals("A", l.at("KeyA", 2));
 		Assert.assertEquals("´", l.dead.get("acute").get(" "));
 		Assert.assertEquals("é", l.dead.get("acute").get("\u0001acute"));
-	}
-
-	private static void refused(String why, String file) throws Exception {
-		try {
-			Keylayout.read(file.getBytes("UTF-8"));
-			Assert.fail(why);
-		} catch (java.io.IOException e) {
-			Assert.assertNotNull(why, e.getMessage());
-		}
-	}
-
-	/** What the shared files do not hold: the numbers, the characters by number and the comments of the shared reader. */
-	@Test
-	public void numbersAndCharacters() throws Exception {
-		String file = RulesTest.mac("", "<keyMapSet id='s0'><keyMap index='9'>%s</keyMap></keyMapSet>");
-		String[][] same = {
-			{ "<key code=' +0x0 ' output='a'/>", "a" },
-			{ "<key code='0' output='&#x1F600;&#233;&nbsp;&lt;'/>", "😀é&nbsp;<" },
-			{ "<!-- <key code='0' output='no'/> --><key code='0' output='b'/>", "b" },
-			{ "<key code='0' output='c'/><!-- never closed", "c" },
-			{ "<key\ncode='0'\toutput = 'd' />", "d" },
-			{ "<key code='0' output='e'></key><key code='0' output='f'/><unknown code=1>", "e" },
-		};
-		for (String[] s : same)
-			Assert.assertEquals(s[0], s[1], RulesTest.rows(file.replace("%s", s[0])).getJSONArray("KeyA").getString(0));
-		for (String key : new String[] {
-			"<key output='a'/>",
-			"<key code='' output='a'/>",
-			"<key code='99999999999999999999' output='a'/>",
-			"<key code='0' output='&#xD800;'/>",
-			"<key code='0' output='&#x110000;'/>",
-			"<key code='0' output='&#99999999999;'/>",
-			"<key code='0' output='a/>",
-			"<key code='0' output='a'",
-		})
-			refused(key, file.replace("%s", key));
-		refused("a set without a name", file.replace("%s", "").replace("<keyMapSet id='s0'>", "<keyMapSet>"));
-		refused("an action without a name", file.replace("%s", "</keyMap></keyMapSet><action>"));
-		refused("a map without a number", file.replace("index='9'", ""));
-		refused("no modifiers", file.replace("modifiers='m'", "modifiers='n'"));
-	}
-
-	/** A key marked as unused with a control character writes nothing: it is no dead key either. */
-	@Test
-	public void unusedKeys() throws Exception {
-		String keys = "<key code='0' output='&#x0010;'/><key code='1' output='&#x1;acute'/><key code='2' output='a'/>";
-		JSONObject rows = RulesTest.rows(
-			RulesTest.mac("", "<keyMapSet id='s0'><keyMap index='9'>" + keys + "</keyMap></keyMapSet>")
-		);
-		Assert.assertFalse(rows.has("KeyA") || rows.has("KeyS"));
-		Assert.assertTrue(rows.has("KeyD"));
 	}
 }

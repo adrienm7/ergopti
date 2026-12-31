@@ -75,14 +75,14 @@ local function supervised(names, facts, body)
 end
 
 helpers.describe("the restart of a stopped hook", function()
-	local CLOSED = "the uinput output channel could not be reopened"
+	local CLOSED = "output_not_reopened"
 
 	helpers.it("says why it was refused", function()
 		for _, case in ipairs({
 			{ CLOSED, function(world) world.channel_reopens = false end },
-			{ "start refused", function(world) world.hook_starts = false end },
-			{ "start refused", function() port("platform.input.keyboard_hook").isRunning = function() return false end end },
-			{ "capture publication refused", function(world) world.capture_published = false end },
+			{ "start_refused", function(world) world.hook_starts = false end },
+			{ "start_refused", function() port("platform.input.keyboard_hook").isRunning = function() return false end end },
+			{ "capture_not_published", function(world) world.capture_published = false end },
 		}) do
 			supervised(nil, {}, function(world)
 				case[2](world)

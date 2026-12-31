@@ -1,0 +1,118 @@
+{
+	"_comment": "What a computer says of the words of a language that did not come, one try after the other (common/dictionary/engine/word_files.lua, windows/dictionary/engine/word_files.ahk): every computer replays these. A release puts its files up after the application can be installed, so the first « not found » says so and is asked again; the next one is a fault.",
+	"cases": [
+		{
+			"name": "a file not published yet, then still missing",
+			"answers": [
+				{
+					"why": "HTTP 404",
+					"status": 404,
+					"level": "warning",
+					"told": "The words of fr are not published yet; they are asked for again later."
+				},
+				{
+					"why": "HTTP 404",
+					"status": 404,
+					"level": "error",
+					"told": "The words of fr were not downloaded: HTTP 404."
+				},
+				{
+					"why": "HTTP 404",
+					"status": 404,
+					"level": "debug",
+					"told": "The words of fr were not downloaded: HTTP 404."
+				}
+			]
+		},
+		{
+			"name": "another failure is a fault at once, told once",
+			"answers": [
+				{
+					"why": "HTTP 500",
+					"status": 500,
+					"level": "error",
+					"told": "The words of fr were not downloaded: HTTP 500."
+				},
+				{
+					"why": "HTTP 500",
+					"status": 500,
+					"level": "debug",
+					"told": "The words of fr were not downloaded: HTTP 500."
+				}
+			]
+		},
+		{
+			"name": "a computer without a network has nothing to fix",
+			"answers": [
+				{
+					"why": "no answer",
+					"offline": true,
+					"level": "info",
+					"told": "The words of fr were not downloaded: no answer."
+				},
+				{
+					"why": "no answer",
+					"offline": true,
+					"level": "debug",
+					"told": "The words of fr were not downloaded: no answer."
+				}
+			]
+		},
+		{
+			"name": "a file still missing once the network is back",
+			"answers": [
+				{
+					"why": "HTTP 404",
+					"status": 404,
+					"level": "warning",
+					"told": "The words of fr are not published yet; they are asked for again later."
+				},
+				{
+					"why": "no answer",
+					"offline": true,
+					"level": "info",
+					"told": "The words of fr were not downloaded: no answer."
+				},
+				{
+					"why": "HTTP 404",
+					"status": 404,
+					"level": "error",
+					"told": "The words of fr were not downloaded: HTTP 404."
+				}
+			]
+		},
+		{
+			"name": "a server that fails before it says the file is missing",
+			"answers": [
+				{
+					"why": "HTTP 500",
+					"status": 500,
+					"level": "error",
+					"told": "The words of fr were not downloaded: HTTP 500."
+				},
+				{
+					"why": "HTTP 404",
+					"status": 404,
+					"level": "warning",
+					"told": "The words of fr are not published yet; they are asked for again later."
+				},
+				{
+					"why": "HTTP 404",
+					"status": 404,
+					"level": "error",
+					"told": "The words of fr were not downloaded: HTTP 404."
+				}
+			]
+		},
+		{
+			"name": "a reason that only reads like a missing file",
+			"answers": [
+				{
+					"why": "HTTP 404",
+					"level": "error",
+					"told": "The words of fr were not downloaded: HTTP 404."
+				}
+			]
+		}
+	]
+}

@@ -76,15 +76,16 @@ Some Linux desktops do not tell which app is in use. A password copied in a mana
 
 ## What the {app} keyboard for Android does
 
-The keyboard has no account, no ads and no telemetry. By default, nothing you type leaves your phone, and we receive nothing.
+The keyboard has no account, no ads and no telemetry. Nothing that is typed is sent to us.
 
-It keeps these on your phone only, in its private folder:
+The keyboard keeps these on the phone, in its private folder, and in the backups of Android:
 
 - **Words** you type often, and those that follow them.
 - **Email addresses** you typed last.
 - **Emojis:** how often you use each one.
 - **Copies:** texts and screenshots for a month, pictures for a week, unless you choose otherwise.
 - **Touches:** where your fingers land on each key.
+- **Typing statistics:** numbers for each day and each hour, never the text. The count by key, by language and by app only starts when you add the widget that shows it, and is erased with it.
 
 A copy that an app marks as private, such as a password, stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window. The passwords you type are not kept, unless you turn that on. In a password field the keyboard learns nothing.
 
@@ -92,7 +93,9 @@ The keyboard notices a phrase typed five times to suggest a hotstring. This opti
 
 You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone: it is never kept nor sent.
 
-You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.
+You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts.
+
+The backups of Android also take the settings, the personal hotstrings and the statistics, so that the keyboard comes back on a new phone. On the Google account, the learned words, the addresses, the copies and the pictures go there only if the phone encrypts the backup, which needs a screen lock. Private copies, passwords and the keys of the sites never go there. A setting takes the keyboard out of the backups. Uninstalling the app erases everything from the phone, but not from the last backup.
 
 It uses the Internet in two cases:
 

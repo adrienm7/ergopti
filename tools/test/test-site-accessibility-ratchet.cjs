@@ -703,6 +703,7 @@ function checkUnfoldedDisclosures() {
 	const sources = {
 		'/download/windows': problems,
 		'/download/android': problems,
+		'/download/ios': problems,
 		'/download/linux': [
 			problems,
 			repoPaths.rel('site.lib', 'components', 'site', 'LinuxChooser.svelte')

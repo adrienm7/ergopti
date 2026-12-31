@@ -76,11 +76,12 @@
 
 <Section tone="alt" kicker={kicker('boards')} title={words.boards.title} lead={words.boards.lead}>
 	<ul class="boards">
-		{#each data.layouts as { slug, name, credit, author, homepage, about, ours, svg } (slug)}
+		{#each data.layouts as { slug, name, credit, author, homepage, about, ours, svg, pressed } (slug)}
 			<li>
 				<h3>{name}</h3>
 				<Board
 					{svg}
+					{pressed}
 					label={t('compare.pair.drawing', { name })}
 					caption={t('compare.pair.credit', { credit, author })}
 				/>

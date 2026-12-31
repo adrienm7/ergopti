@@ -20,6 +20,7 @@ import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
+import widgets from './make-widgets.cjs';
 import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
@@ -38,6 +39,9 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
 const { default: brailleWords } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-words.cjs')
+);
+const { default: brailleMixed } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-mixed.cjs')
 );
 const { default: penNet } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-net.cjs')
@@ -214,7 +218,8 @@ function hotstrings() {
 				(h.wordStart ? 1 : 0) |
 					(h.expand === 'immediate' ? 2 : 0) |
 					(h.conformCase === false ? 4 : 0) |
-					(h.caseSensitive ? 8 : 0),
+					(h.caseSensitive ? 8 : 0) |
+					(h.finalResult ? 16 : 0),
 				h.priority
 			].join('\t');
 		fs.writeFileSync(
@@ -390,7 +395,7 @@ function brailleCases(codes) {
 			(words) =>
 				new brailleWords.BrailleWords(base, more, words && ((word) => words.get(word) ?? 0))
 		);
-		return cells.map(([dots]) =>
+		return [...cells.map(([dots]) => dots), ...brailleMixed.swept(base, more)].map((dots) =>
 			[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
 		);
 	});
@@ -399,6 +404,18 @@ function brailleCases(codes) {
 	);
 	fs.writeFileSync(path.join(OUT, 'braille.tsv'), lines.join('\n'));
 	fs.writeFileSync(path.join(OUT, 'braille-likely.tsv'), words.join('\n'));
+	const mixed = Object.entries(brailleWords.CASES).flatMap(([id, { cells }]) => {
+		const [base, more] = [codes[id.split('_')[0]], codes[id]];
+		const readers = [brailleMixed.weigh, null].map(
+			(weigh) => new brailleWords.BrailleWords(base, more, weigh)
+		);
+		return brailleMixed
+			.mixed(base, more, cells)
+			.map((dots) =>
+				[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
+			);
+	});
+	fs.writeFileSync(path.join(OUT, 'braille-mixed.tsv'), mixed.join('\n'));
 }
 
 /** The codes of braille, read by BrailleCode.java when a cell is first pressed. */
@@ -420,6 +437,7 @@ for (const folder of ['braille', 'hotstrings', 'layouts', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
 downloads();
 rules();
+fs.writeFileSync(path.join(ASSETS, 'widgets'), widgets.assets());
 scores();
 pen();
 braille();

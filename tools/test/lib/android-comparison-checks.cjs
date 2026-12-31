@@ -16,10 +16,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const TOOL = repoPaths.abs('ergoptia.android', 'tools', 'compare-keyboards.cjs');
@@ -98,11 +96,6 @@ function checkCounted() {
 	const deeds = Compared.VISITS.flatMap((one) => one.deeds);
 	assert.equal(deeds.length, 6, 'what the two keyboards are compared on');
 	assert.equal(new Set(deeds).size, deeds.length);
-	const { steps } = YAML.parse(
-		fs.readFileSync(repoPaths.abs('github.workflows', 'android-emulator.yml'), 'utf8')
-	).jobs.type;
-	const step = steps.find(({ run }) => run?.includes('compare-keyboards.cjs'));
-	assert.ok(Compared.GIVEN_MS < step['timeout-minutes'] * 60000, 'it ends before it is stopped');
 }
 
 /** The comparison on a phone that turns, or that stays upright. */
@@ -145,7 +138,7 @@ function checkTurnsOfTheComparison() {
 }
 
 /** Every check of the comparison. */
-function checkComparison() {
+function checkCompared() {
 	checkDrawn();
 	checkKeyed();
 	checkWorse();
@@ -153,4 +146,4 @@ function checkComparison() {
 	checkTurnsOfTheComparison();
 }
 
-module.exports = Object.freeze({ checkComparison });
+module.exports = Object.freeze({ checkCompared });

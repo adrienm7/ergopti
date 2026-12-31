@@ -49,6 +49,47 @@ const clean = page.ClipboardLinks.open(data);
 /** A value of the page's context as one of this one. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
+test('the phones start from the settings the computers start from', () => {
+	const MEGABYTE = 1024 * 1024;
+	const pages = JSON.parse(
+		fs.readFileSync(
+			repoPaths.abs(
+				'packages',
+				'features',
+				'touch-keyboard',
+				'catalog',
+				'common',
+				'settings',
+				'pages.json'
+			),
+			'utf8'
+		)
+	).pages;
+	const phone = {};
+	JSON.stringify(pages, (_key, value) => {
+		if (value?.id?.startsWith?.('clip') && 'default' in value) phone[value.id] = value.default;
+		return value;
+	});
+	const { settings } = vectors;
+	assert.deepEqual(
+		{
+			days: phone.clipDays,
+			longest: phone.clipLongest,
+			most: phone.clipMost,
+			heaviest: phone.clipWeight,
+			codeMinutes: phone.clipCodes,
+			sensitiveMinutes: phone.clipSensitive,
+			private: phone.clipPrivate,
+			pictures: phone.clipPictures,
+			pictureCount: phone.clipPicturesMost,
+			pictureDays: phone.clipPicturesDays,
+			pictureSize: phone.clipPicturesEach * MEGABYTE,
+			pictureTotal: phone.clipPicturesTotal * MEGABYTE
+		},
+		settings
+	);
+});
+
 test('each text is of the kind the vectors say', () => {
 	assert.ok(vectors.kinds.length > 20);
 	for (const { text, kind } of vectors.kinds)

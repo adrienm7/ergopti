@@ -42,6 +42,8 @@ The no-drift gate regenerates them and fails on any difference.
     `status`, `reason`, `finding`).
   - `comparisons`: every product of the modules' `competitors.json`, with what
     each module says of it.
+  - `comparison_ours`: our own side of each module that compares, computed from
+    what each product does on each published system.
   - `comparison_translations`: by language, the sentences of `comparisons` a
     page shows and their translation, from the `competitors.<language>.json`
     beside each `competitors.json`. The English sentence is the key: a changed
@@ -87,6 +89,15 @@ its own `competitors.json` (schema `manifest/competitors.schema.json`), and
 its `category`, sourced features and descriptive facts, and per module what the
 product does better and how the project differs. An absent value is unknown,
 never a no. `tools/test/test-competitors.cjs` is the gate.
+
+Our own answers are never written: the `ergopti` list of a `competitors.json`
+only ties each compared feature to the features that answer for it
+(`user_features`), to a fact of the project (`project`, or `ruled_out_by` for a
+no), or says that nothing answers for it (`absent`).
+`tools/lib/site/competitors/own-side.cjs` then reads the published systems that
+have it: all of them is a yes, some is a « partly » that names them, none is a
+no. `limit` says what a feature leaves out and turns a yes into a partly. A
+column tied to nothing, or to a feature that is gone, stops the generator.
 
 `catalog/layout_metrics_selection.json` (hand-edited, with its schema in
 `catalog/schema/`) names the layouts and corpora the metrics cover.

@@ -5,6 +5,7 @@ locale: en
 title: Why aren’t keyboards in alphabetical order?
 summary: The first typewriters did start in alphabetical order, and France tried it again on 110,000 terminals. It failed both times. Beginners gain almost nothing, because they search for each key anyway. And in our own test, an alphabetical keyboard doubles the pairs of letters that one finger has to type alone.
 description: 'Why keyboard letters are not in A to Z order: what happened when it was tried, what a 1982 study found, and what an ABC keyboard costs in our own test.'
+category: layouts
 sources:
   - title: Why Alphabetic Keyboards Are Not Easy to Use (Norman and Fisher, Human Factors, 1982)
     url: https://doi.org/10.1177/001872088202400502

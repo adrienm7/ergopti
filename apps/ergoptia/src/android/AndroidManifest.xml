@@ -49,6 +49,12 @@
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
       <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/>
     </service>
+    <activity android:name="keyboard.Notepad" android:exported="false" android:theme="@style/Over" android:excludeFromRecents="true" android:taskAffinity="" android:configChanges="keyboard|keyboardHidden"/>
+    <!-- What a touch on a widget asks, the day that changes and the language of the phone; then each widget (build-apk.cjs). -->
+    <receiver android:name="keyboard.Widget" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.LOCALE_CHANGED"/></intent-filter>
+    </receiver>
+{widgets}
     <!-- Android calls it when a sensitive copy has had its time. -->
     <receiver android:name="keyboard.Forget" android:exported="false"/>
     <!-- Android calls it at the hours of the notifications the user turned on. -->

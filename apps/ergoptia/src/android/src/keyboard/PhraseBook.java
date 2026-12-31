@@ -150,10 +150,7 @@ final class PhraseBook {
 	/** Whether a hotstring of the user writes it already. */
 	private boolean written(String phrase) {
 		String same = Phrases.same(phrase);
-		for (String line : Store.mine(c).split("\n")) {
-			int i = line.indexOf('=');
-			if (i > 0 && Phrases.same(line.substring(i + 1).trim()).equals(same)) return true;
-		}
+		for (String[] own : Mine.read(Store.mine(c))) if (Phrases.same(own[1]).equals(same)) return true;
 		return false;
 	}
 
