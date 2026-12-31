@@ -1,6 +1,6 @@
 # settings_windows_replay_b: what is open
 
-Base 98c476cb6f. 333 listed equivalents: 325 hold, 8 fell, 0 without a full verdict. 6214 other mutants: 6206 killed, 0 alive. Steps: 1798758122 start prove-kept
+Base 98c476cb6f. 333 listed equivalents: 325 hold, 8 fell, 0 without a full verdict. 6214 other mutants: 6206 killed, 0 alive. Steps: 1798758223 checks done
 
 ## Stale equivalents, entries to remove: 8
 
