@@ -205,3 +205,6 @@ tools/build/bundle_key_template*.py	tools/build/release/
 tools/build/*-generators.cjs	tools/build/generators/
 tools/build/remap_runtime_engine_folders_mutation_test.py	tools/build/remap-runtime/artifact/tests/remap_runtime_engine_folders_mutation_test.py
 tools/build/train_next_word_reading_mutation_test.py	tools/build/tests/train_next_word_reading_mutation_test.py
+tools/build/mutation_support.py	tools/build/tests/mutation_support.py
+tools/build/site-page-bundles.cjs	tools/build/site/site-page-bundles.cjs
+tools/build/site-registry-index.cjs	tools/build/site/site-registry-index.cjs
