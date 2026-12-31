@@ -91,10 +91,12 @@ function opened(extra, options) {
 // ==================================
 
 {
-	const strings = { 'hotstring_palette.count': '{1} of {2}' };
+	const strings = { 'common.search_results': '{1} of {2}' };
 	const it = opened({}, { strings });
+	it.settle();
 	assert.equal(it.elements.status.text, '3 of {2}', 'a value the page lacks stays visible');
 	it.type('nothing like it');
+	it.settle();
 	assert.equal(it.elements.status.text, 'hotstring_palette.no_match', 'the key until it lands');
 }
 

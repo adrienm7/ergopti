@@ -104,10 +104,16 @@
 			else owner.removeAttribute('aria-activedescendant');
 		});
 		el('btn-choose').disabled = busy || !shown.length || shown[active].disabled === true;
-		var status = '';
-		if (state && !shown.length) status = t('emulation_picker.no_match');
-		if (state && state.refused) status = t('menu.layout.emulation_not_saved');
-		el('status').textContent = status;
+		if (state && state.refused)
+			SearchStatus.tell(el('status'), t('menu.layout.emulation_not_saved'));
+		else if (state && query.trim() !== '')
+			SearchStatus.tellFound(
+				el('status'),
+				shown.length
+					? t('common.search_results').replace('{1}', String(shown.length))
+					: t('emulation_picker.no_match')
+			);
+		else SearchStatus.tell(el('status'), '');
 		var row = el('choice-' + active);
 		if (row && typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
 	}

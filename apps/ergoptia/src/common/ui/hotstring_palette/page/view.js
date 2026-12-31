@@ -40,12 +40,16 @@
 		return offered;
 	}
 
-	/** What the status line says: the refusal of the host, else what the search found. */
-	function statusText(count, minutes) {
-		if (!page.state) return '';
-		if (page.state.notice) return t(page.state.notice);
-		if (minutes !== null) return '';
-		return count ? fill('hotstring_palette.count', count) : t('hotstring_palette.no_match');
+	/** Says the refusal of the host, else what the search found. */
+	function tellStatus(count, minutes) {
+		var line = el('status');
+		if (page.state && page.state.notice) SearchStatus.tell(line, t(page.state.notice));
+		else if (!page.state || minutes !== null) SearchStatus.tell(line, '');
+		else
+			SearchStatus[page.query === '' ? 'tell' : 'tellFound'](
+				line,
+				count ? fill('common.search_results', count) : t('hotstring_palette.no_match')
+			);
 	}
 
 	/** Names the active result on the list, and on the field once it moved it. */
@@ -73,7 +77,7 @@
 				list.appendChild(page.resultRow(entry, index));
 			});
 		renderPills();
-		el('status').textContent = statusText(shown.length, minutes);
+		tellStatus(shown.length, minutes);
 		if (minutes !== null) pointAt('result-pause');
 		else pointAt(shown.length ? 'result-' + page.active : null);
 	}

@@ -15,6 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { choiceMismatch, controlMismatch } = require('./screen-reader/control-phrases.cjs');
 const sr = require('./screen-reader/phrases.cjs');
 const { DRY_ROLE_SPEECH } = require('./screen-reader/dry-reader.cjs');
 
@@ -178,47 +179,46 @@ checks++;
 // Controls: name, role and state.
 const layouts = { role: 'listbox', name: 'Layout to emulate' };
 check(
-	sr.controlMismatch(
+	controlMismatch(
 		'main landmark | Layout to emulate, list | Ergopti plus in use, 2 of 5',
 		layouts
 	) === null,
 	'NVDA says a listbox as a list'
 );
-check(sr.controlMismatch('Layout to emulate, list box', layouts) === null, 'Orca list box');
+check(controlMismatch('Layout to emulate, list box', layouts) === null, 'Orca list box');
 check(
-	sr.controlMismatch('Layout to emulate, Ergopti plus in use', layouts) !== null,
+	controlMismatch('Layout to emulate, Ergopti plus in use', layouts) !== null,
 	'a listbox said with no role word'
 );
 const box = { role: 'checkbox', name: 'Lire les aperçus', checked: true };
-check(sr.controlMismatch('Lire les aperçus, check box, checked', box) === null, 'NVDA checked box');
+check(controlMismatch('Lire les aperçus, check box, checked', box) === null, 'NVDA checked box');
 check(
-	sr.controlMismatch('Lire les aperçus, checked, checkbox', box) === null,
+	controlMismatch('Lire les aperçus, checked, checkbox', box) === null,
 	'VoiceOver checked box'
 );
 check(
-	sr.controlMismatch('Lire les aperçus, check box, not checked', box) !== null,
+	controlMismatch('Lire les aperçus, check box, not checked', box) !== null,
 	'checked said unchecked'
 );
 check(
-	sr.controlMismatch('Lire les aperçus, unchecked, checkbox', box) !== null,
+	controlMismatch('Lire les aperçus, unchecked, checkbox', box) !== null,
 	'VoiceOver unchecked'
 );
 check(
-	sr.controlMismatch('Lire les aperçus, check box, not checked', { ...box, checked: false }) ===
-		null,
+	controlMismatch('Lire les aperçus, check box, not checked', { ...box, checked: false }) === null,
 	'an unchecked box'
 );
-check(sr.controlMismatch('Lire les aperçus, button', box) !== null, 'wrong role word');
+check(controlMismatch('Lire les aperçus, button', box) !== null, 'wrong role word');
 check(
-	sr.controlMismatch('Copier, button', { role: 'button', name: 'Enregistrer' }) !== null,
+	controlMismatch('Copier, button', { role: 'button', name: 'Enregistrer' }) !== null,
 	'wrong name'
 );
 check(
-	sr.controlMismatch('button', { role: 'button', name: '' }) !== null,
+	controlMismatch('button', { role: 'button', name: '' }) !== null,
 	'a nameless control is refused'
 );
 check(
-	sr.controlMismatch('Plus, button, collapsed', {
+	controlMismatch('Plus, button, collapsed', {
 		role: 'button',
 		name: 'Plus',
 		expanded: false
@@ -226,19 +226,82 @@ check(
 	'a collapsed button'
 );
 check(
-	sr.controlMismatch('Plus, button', { role: 'button', name: 'Plus', expanded: true }) !== null,
+	controlMismatch('Plus, button', { role: 'button', name: 'Plus', expanded: true }) !== null,
 	'an expanded state not said'
 );
+// A combo box, as each reader said it in CI (run 52931072987).
+const search = { role: 'combobox', name: 'Search for a layout', expanded: true, value: '' };
+const NVDA_SEARCH =
+	'banner landmark, Search for a layout, combo box, expanded, has auto complete, editable, blank';
+const ORCA_SEARCH = 'tab, banner, Search for a layout, editable combo box, opens popup';
+check(controlMismatch(NVDA_SEARCH, search, 'nvda') === null, 'NVDA open combo box');
 check(
-	sr.controlMismatch('Nom, edit, blank', { role: 'textbox', name: 'Nom' }) === null,
+	controlMismatch(NVDA_SEARCH.replace('expanded, ', ''), search, 'nvda') === 'not said expanded',
+	'NVDA still owes « expanded »'
+);
+check(controlMismatch(ORCA_SEARCH, search, 'orca') === null, 'Orca open combo box');
+check(
+	controlMismatch(ORCA_SEARCH.replace(', opens popup', ''), search, 'orca') ===
+		'not said to open a list',
+	'Orca owes that a list opens'
+);
+const backend = { role: 'combobox', name: 'Backend', value: 'All backends' };
+check(
+	controlMismatch('Backend, combo box, All backends, opens popup', backend, 'orca') === null,
+	'Orca native combo box'
+);
+check(
+	controlMismatch('Backend, combo box, opens popup', backend, 'orca') ===
+		'not its value « All backends »',
+	'Orca owes what is chosen'
+);
+check(
+	controlMismatch('Plus, button', { role: 'button', name: 'Plus', expanded: true }, 'orca') ===
+		'not said expanded',
+	'Orca says « expanded » of a button'
+);
+check(sr.chosenValue('- combobox "Q" [expanded]: v 1') === 'v 1', 'the text of a field');
+check(sr.chosenValue('- combobox "Q" [expanded]') === '', 'an empty field');
+check(
+	sr.chosenValue('- combobox "A":\n  - option "x"\n  - option "y" [selected]') === 'y',
+	'the option of a native box'
+);
+
+// Playwright quotes a line whose name holds a sign of YAML (« : », « # »).
+const quoted = sr.parseSnapshotLine('- \'combobox "Trigger, text or #category" [expanded]\'');
+check(quoted?.name === 'Trigger, text or #category' && quoted.expanded, 'a quoted control');
+check(
+	sr.parseSnapshotLine("- 'heading \"L''aide : quoi: ?\" [level=2]'")?.name === "L'aide : quoi: ?",
+	'a quoted name with an apostrophe'
+);
+check(
+	sr.chosenValue('- \'combobox "A: b"\':\n  - option "x"\n  - \'option "y: z" [selected]\'') ===
+		'y: z',
+	'a quoted option'
+);
+
+// The choice an arrow moves to, in the list a field drives.
+check(
+	choiceMismatch('Actions, List with 2 items, Copy', 'combobox', 'Copy') === null,
+	'the choice is said'
+);
+check(choiceMismatch('Copy, 1 of 2', 'combobox', 'Cut') !== null, 'another choice is said');
+check(choiceMismatch('', 'combobox', 'Cut') !== null, 'nothing is said');
+check(choiceMismatch('Cut', 'combobox', null) !== null, 'the field points at no choice');
+check(choiceMismatch('Cut', 'combobox', ' ') !== null, 'a choice with no name');
+check(choiceMismatch('Cut', 'textbox', 'Cut') === null, 'a text box may drive a list');
+check(choiceMismatch('Cut', 'searchbox', 'Cut') !== null, 'a search field may not');
+
+check(
+	controlMismatch('Nom, edit, blank', { role: 'textbox', name: 'Nom' }) === null,
 	'NVDA edit field'
 );
 check(
-	sr.controlMismatch('Nom, edit text', { role: 'textbox', name: 'Nom' }) === null,
+	controlMismatch('Nom, edit text', { role: 'textbox', name: 'Nom' }) === null,
 	'VoiceOver edit text'
 );
 check(
-	sr.controlMismatch('Envoyer, button, unavailable', {
+	controlMismatch('Envoyer, button, unavailable', {
 		role: 'button',
 		name: 'Envoyer',
 		disabled: true
@@ -246,8 +309,7 @@ check(
 	'a disabled control said unavailable'
 );
 check(
-	sr.controlMismatch('Envoyer, button', { role: 'button', name: 'Envoyer', disabled: true }) !==
-		null,
+	controlMismatch('Envoyer, button', { role: 'button', name: 'Envoyer', disabled: true }) !== null,
 	'a disabled state not said'
 );
 for (const spoken of [
@@ -256,11 +318,11 @@ for (const spoken of [
 	'Chercher, entry'
 ])
 	check(
-		sr.controlMismatch(spoken, { role: 'searchbox', name: 'Chercher' }) === null,
+		controlMismatch(spoken, { role: 'searchbox', name: 'Chercher' }) === null,
 		'search field accepted: ' + spoken
 	);
 check(
-	sr.controlMismatch('Chercher, button', { role: 'searchbox', name: 'Chercher' }) !== null,
+	controlMismatch('Chercher, button', { role: 'searchbox', name: 'Chercher' }) !== null,
 	'a search field said as a button refused'
 );
 // The dry reader says each role in words a real reader uses, or a page with
@@ -316,10 +378,10 @@ check(
 // NVDA's voice splits a camel-case word: « Repo GitHub » is said « Repo Git Hub »
 // (run 49034142545 failed the site's link on it); another name is still refused.
 const repo = { role: 'link', name: 'Repo GitHub' };
-check(sr.controlMismatch('Repo Git Hub, link', repo) === null, 'a camel-case name said split');
-check(sr.controlMismatch('Repo GitHub, link', repo) === null, 'a camel-case name said whole');
-check(sr.controlMismatch('Repo Git Lab, link', repo) !== null, 'another split name refused');
-check(sr.controlMismatch('Repo Git, link', repo) !== null, 'a split name cut short refused');
+check(controlMismatch('Repo Git Hub, link', repo) === null, 'a camel-case name said split');
+check(controlMismatch('Repo GitHub, link', repo) === null, 'a camel-case name said whole');
+check(controlMismatch('Repo Git Lab, link', repo) !== null, 'another split name refused');
+check(controlMismatch('Repo Git, link', repo) !== null, 'a split name cut short refused');
 
 // NVDA says a symbol by its name (run 49051796138): « 🛑 Cancel » is « stop sign
 // Cancel », « Suivant → » « Suivant flèche droite », « (%) » « ( pour cent ) ».
@@ -333,7 +395,7 @@ for (const [name, spoken] of [
 	['🔐 HuggingFace Login', 'locked with key Hugging Face Login, heading, level 1']
 ])
 	check(
-		sr.controlMismatch(spoken, { role: 'button', name }) !== 'not its name « ' + name + ' »',
+		controlMismatch(spoken, { role: 'button', name }) !== 'not its name « ' + name + ' »',
 		'symbol said as words: ' + name
 	);
 for (const [name, spoken] of [
@@ -343,33 +405,33 @@ for (const [name, spoken] of [
 	['1 Letter repeater', 'list, with 2 items, 1Letter repeater, heading, level 3']
 ])
 	check(
-		sr.controlMismatch(spoken, { role: 'button', name }) === null ||
-			!sr.controlMismatch(spoken, { role: 'button', name }).startsWith('not its name'),
+		controlMismatch(spoken, { role: 'button', name }) === null ||
+			!controlMismatch(spoken, { role: 'button', name }).startsWith('not its name'),
 		'reader word joins: ' + name
 	);
 check(
-	sr.controlMismatch('Save the file, button', { role: 'button', name: 'Save file' }) !== null,
+	controlMismatch('Save the file, button', { role: 'button', name: 'Save file' }) !== null,
 	'a word added where the name has no symbol refused'
 );
 check(
-	sr.controlMismatch('stop sign Close, button', { role: 'button', name: '🛑 Cancel' }) !== null,
+	controlMismatch('stop sign Close, button', { role: 'button', name: '🛑 Cancel' }) !== null,
 	'another word beside the symbol refused'
 );
 check(
-	sr.controlMismatch('Cancel stop, button', { role: 'button', name: 'Stop 🛑 Cancel' }) !== null,
+	controlMismatch('Cancel stop, button', { role: 'button', name: 'Stop 🛑 Cancel' }) !== null,
 	'words out of order refused'
 );
 check(
-	sr.controlMismatch('Suivant, button', { role: 'button', name: 'Suivant → étape' }) !== null,
+	controlMismatch('Suivant, button', { role: 'button', name: 'Suivant → étape' }) !== null,
 	'a word after the symbol missing refused'
 );
 check(
-	sr.controlMismatch('anticlockwise open circle arrow, button', { role: 'button', name: '↺' }) !==
+	controlMismatch('anticlockwise open circle arrow, button', { role: 'button', name: '↺' }) !==
 		null,
 	'a name made of a glyph alone has no word to hear'
 );
 check(
-	sr.controlMismatch('Sui vant, button', { role: 'button', name: 'Suivant →' }) !== null,
+	controlMismatch('Sui vant, button', { role: 'button', name: 'Suivant →' }) !== null,
 	'a word cut in two refused'
 );
 
@@ -405,12 +467,11 @@ check(longProblems(longSaid.replace('heading level 3', 'heading level 4')) === 1
 // A control named by a glyph alone (the hotstring settings' « ↺ » reset buttons,
 // NVDA run 49051796138) is refused even when the reader says the glyph.
 check(
-	sr.controlMismatch('↺, button', { role: 'button', name: '↺' }) === 'its name « ↺ » has no word',
+	controlMismatch('↺, button', { role: 'button', name: '↺' }) === 'its name « ↺ » has no word',
 	'a glyph-only name refused'
 );
 check(
-	sr.controlMismatch('Restore default, button', { role: 'button', name: 'Restore default' }) ===
-		null,
+	controlMismatch('Restore default, button', { role: 'button', name: 'Restore default' }) === null,
 	'a worded name accepted'
 );
 

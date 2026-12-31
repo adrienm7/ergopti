@@ -203,6 +203,13 @@ _SPCC_Run() {
 			if Target is Map && OriginalPointer is Map && _SPCC_SamePoint(Target, MCGetPosStrict()) {
 				_SPCC_Require(DllCall("User32\SetPhysicalCursorPos", "Int", OriginalPointer["x"],
 					"Int", OriginalPointer["y"], "Int"), "The exact fixture-owned pointer must restore")
+				; The pointer leaves the private GUI: within a millisecond, Wine's desktop
+				; records the old place and answers with it for 100 ms, though the pointer
+				; has moved. One reading at once was a race with that record.
+				Restored := A_TickCount
+				while !_SPCC_SamePoint(OriginalPointer, MCGetPosStrict())
+					&& A_TickCount - Restored < EnvGet("ERGOPTI_TEST_SETTLE_MS")
+					Sleep(10)
 				_SPCC_Require(_SPCC_SamePoint(OriginalPointer, MCGetPosStrict()), "The pointer restoration must be observed")
 			}
 		} catch Any as Failure {
