@@ -48,6 +48,7 @@ final class ManagedImageAliasDescriptorTests: XCTestCase {
 	}
 
 	func testAReceiptHeldAtZeroIsRemovedAndClosed() throws {
+		openSystemQueues()
 		let before = try FileManager.default.subpathsOfDirectory(atPath: folder.path).sorted()
 		let saved = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 10)
 		defer { dup2(saved, STDIN_FILENO); Darwin.close(saved) }
