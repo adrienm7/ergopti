@@ -286,7 +286,7 @@
 	},
 	{
 		"query": "le micro s'arrête dès que je me tais",
-		"expect": ["dictationGoesOn"],
+		"expect": ["dictationGoesOn", "dictationSilence"],
 		"from": "written"
 	},
 	{

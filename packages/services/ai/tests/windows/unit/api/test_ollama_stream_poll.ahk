@@ -151,13 +151,13 @@ Test("Ollama live stream: a stopped stream is killed and told once", _OAAD_In.Bi
 
 _OSPO_LateStreamIsRetired(S) {
 	Live := _OSPO_Stream(S, _OSPO_Line("one"))
-	Live.State["start_tick"] := A_TickCount - 100000, Live.State["timeout_ms"] := 1
+	Live.State["start_tick"] := A_TickCount - 1000, Live.State["timeout_ms"] := 1
 	Live.Poll()
 	Live.Over("terminate | fail() | named on_fail", "past its deadline")
 	AssertEqual(1, S.Logs.Length)
-	AssertTrue(RegExMatch(S.Logs[1], "^warn\|LLM\.ollama\|Streaming timed out after 1\d{5} ms\.$") > 0, "logged: " . S.Logs[1])
+	AssertTrue(RegExMatch(S.Logs[1], "^warn\|LLM\.ollama\|Streaming timed out after 1\d{3} ms\.$") > 0, "logged: " . S.Logs[1])
 	S.Logs := []
-	for Vector in [["start_tick", A_TickCount, "timeout_ms", 180000], ["start_tick", A_TickCount - 100000], ["timeout_ms", 1]] {
+	for Vector in [["start_tick", A_TickCount, "timeout_ms", 180000], ["start_tick", A_TickCount - 1000], ["timeout_ms", 1]] {
 		Live := _OSPO_Stream(S, _OSPO_Line("one"))
 		_OAAD_With(Live.State, Vector)
 		Live.Poll()

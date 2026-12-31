@@ -38,6 +38,7 @@ local Chord  = require("keyboard.engine.chord")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
 local EventTapGate = require("keyboard.adapters.event_tap_gate")
+local HotkeyLoan = require("platform.input.hotkey_loan")
 
 local LOG = "platform.input.hotkey_registrar"
 
@@ -591,7 +592,7 @@ set_enabled = function(handle, enabled, preserve_claim_suspension)
 			entry.held = true
 			return entry.hotkey
 		end
-		entry.held = nil
+		entry.held, entry.lent = nil, nil
 		if want then return entry.hotkey:enable() end
 		return entry.hotkey:disable()
 	end)
@@ -613,6 +614,18 @@ end
 
 function M.setEnabled(handle, enabled)
 	return set_enabled(handle, enabled, false)
+end
+
+
+
+
+
+--- Leaves one chord to macOS for the time the driver types it.
+--- @param mods table Canonical modifier array.
+--- @param key string|number Native key name or virtual keycode.
+--- @return boolean lent False when a hotkey still holds the chord.
+function M.lend(mods, key)
+	return HotkeyLoan.lend(_bindings, M.physical_identity(mods, key))
 end
 
 

@@ -5,6 +5,7 @@ locale: en
 title: What are home row mods?
 summary: Home row mods turn the letter keys under your resting fingers into modifier keys. Tap A and you get "a"; hold it and you get Ctrl, Shift, Alt or the OS key. Your hands stay still, but fast typing can trigger a modifier by mistake, so the timing settings matter.
 description: 'Home row mods explained: tap-hold keys, mod-tap, GACS and CAGS orders, misfires, and the settings in QMK, ZMK, kanata and Karabiner that fix them.'
+category: input
 sources:
   - title: Tap-Hold Configuration Options
     url: https://docs.qmk.fm/tap_hold

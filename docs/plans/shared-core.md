@@ -38,8 +38,8 @@ system folder holds adapters only.
 - **Data first, certain.** Every setting default, list, text and rule table
   gets one source generated into each system, and a gate refuses a second
   copy. Started here with the phone setting defaults: Android now has the
-  generated `Shared.Defaults`, and `test-phone-setting-defaults.cjs` refuses a
-  new Java copy (50 copies left, held by a ratchet that only goes down).
+  generated `Shared.Defaults`, and `test-phone-setting-defaults.cjs` refuses
+  any Java copy: every read takes the generated constant.
 - **Engines: a Rust core.** One Rust library, called from each system the way
   that system already calls native code: JNI on Android, a static library on
   iOS, a DLL through `DllCall` on Windows, a Lua C module on macOS (the bundle
@@ -116,16 +116,14 @@ Done on this branch:
   `true`. It refuses two rows that give one id two defaults, or two ids that
   map to one Java name.
 - `tools/test/test-phone-setting-defaults.cjs` (`npm run
-test:phone-setting-defaults`, always run) refuses a Java default that
-  disagrees with `pages.json`, a new copy, and a new setting read with two
-  defaults. It first checks itself on a planted fixture. Baseline:
-  `tools/lint/baselines/phone-setting-default-copies.json` (50 copies in 10
-  files, plus `captures` and `last`).
+test:phone-setting-defaults`, always run) refuses a Java default that is
+  not the generated constant, a literal or a hand constant, and an
+  undeclared setting read with two defaults. It first checks itself on
+  planted lines. No copy is left, so it has no baseline.
 
 Next, in this order (one small commit each, owner session in brackets):
 
-1. Migrate the 50 Android copies to `Shared.Defaults`, file by file, and
-   `--shrink` [keyboard-settings]. Give `captures` one default.
+1. Done: every Android read of a setting takes `Shared.Defaults`.
 2. Move the 18 French labels that Java and Swift both type into the
    touch-keyboard catalogue, through skill `i18n` [keyboard-*].
 3. Turn the two phones' sums tests into a shared vector file that both

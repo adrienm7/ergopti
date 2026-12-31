@@ -164,28 +164,76 @@ public class RulesTest extends Bench {
 		Assert.assertEquals("[9, 2]", ClipFilter.days(all).values().toString());
 	}
 
-	/** Training shows what saves two keys at least, on the whole words of what a hotstring writes. */
+	/** The cases both phones replay. */
 	@Test
-	public void lessons() {
+	public void everyLessonOfTheSharedCases() throws Exception {
 		Hotstrings h = new Hotstrings();
-		h.add("bjr", "bonjour", 0, 0);
-		h.add("jour", "bonjour", 0, 0);
-		h.add("ab", "abc", 0, 0);
-		h.add("xy", "wxyz", 0, 0);
-		h.add("td", "tu dis", 0, 0);
-		h.add("pt", "!!!!!!", 0, 0);
+		org.json.JSONArray all = ExtrasTest.shared("lessons_vectors.json", "hotstrings"),
+			cases = ExtrasTest.shared("lessons_vectors.json", "cases");
+		for (int i = 0; i < all.length(); i++) {
+			org.json.JSONObject x = all.getJSONObject(i);
+			h.add(x.getString("trigger"), x.getString("output"), 0, 0);
+		}
+		Assert.assertTrue(cases.length() > 11);
 		Lessons l = new Lessons(h);
-		Assert.assertEquals("bjr", l.of("Bonjour").trigger);
-		Assert.assertEquals("bjr", l.of("et bonjour").trigger);
-		h.add("bjo", "bonjour", 0, 0);
-		Assert.assertEquals("the first of two that save as much", "bjr", new Lessons(h).of("bonjour").trigger);
-		Assert.assertNull("one key is not worth it", l.of("abc"));
-		Assert.assertEquals("two are", "xy", l.of("wxyz").trigger);
-		Assert.assertEquals("td", l.of("Tu dis").trigger);
-		Assert.assertEquals("td", l.of("que tu dis").trigger);
-		Assert.assertNull("the end of another word", l.of("battu dis"));
-		Assert.assertNull("not all of it", l.of("elle dis"));
-		Assert.assertNull("no word", l.of("!!!!!!"));
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			Hotstrings.Entry e = l.of(x.getString("text"));
+			Assert.assertEquals(
+				x.toString(),
+				x.isNull("shown") ? null : x.getString("shown"),
+				e == null ? null : Lessons.shown(e)
+			);
+		}
+	}
+
+	/** The text a hotstring writes triggers the next one, in one edit that gives back what was typed, as on a computer. */
+	@Test
+	public void everyChainOfTheSharedCases() throws Exception {
+		org.json.JSONArray vectors = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.typing"), "cascade.cases.json")
+				),
+				"UTF-8"
+			)
+		).getJSONArray("vectors");
+		int replayed = 0;
+		for (int i = 0; i < vectors.length(); i++) {
+			org.json.JSONObject x = vectors.getJSONObject(i);
+			String id = x.getString("id"),
+				end = x.getString("end_char");
+			// On a phone only the magic key is taken out of the text.
+			if (x.getBoolean("end_char_consumed") && !end.equals(Hotstrings.MAGIC)) continue;
+			replayed++;
+			Hotstrings h = new Hotstrings();
+			h.links = x.getInt("max_arrows");
+			org.json.JSONArray rules = x.getJSONArray("rules");
+			for (int r = 0; r < rules.length(); r++) {
+				org.json.JSONObject rule = rules.getJSONObject(r);
+				int flags =
+					(rule.getBoolean("auto") ? Hotstrings.AUTO : 0) |
+					(rule.getBoolean("word_start") ? Hotstrings.WORD : 0) |
+					(rule.optBoolean("case_sensitive") ? Hotstrings.STRICT : 0);
+				h.add(rule.getString("trigger"), rule.getString("replacement"), flags, 0);
+			}
+			String text = "";
+			int edits = 0;
+			for (String key : (x.getString("typed") + end).split("")) {
+				Hotstrings.Edit e = h.match(text, key);
+				if (e == null) {
+					text += key;
+					continue;
+				}
+				edits++;
+				String kept = text.substring(0, text.length() - e.remove);
+				Assert.assertEquals(id, key.equals(Hotstrings.MAGIC) ? text : text + key, kept + e.restore);
+				text = kept + e.insert;
+			}
+			Assert.assertEquals(id, x.getString("expect_buffer"), text);
+			Assert.assertEquals(id, x.getInt("expect_expansions"), edits);
+		}
+		Assert.assertTrue(replayed > 13);
 	}
 
 	static Layout layout(String rows, String dead) throws Exception {
@@ -369,5 +417,23 @@ public class RulesTest extends Bench {
 			Assert.assertEquals(w[1], Dress.of("plain", p, w[0], .5f, false).fill);
 			Assert.assertEquals(p.ink, Dress.of("plain", p, w[0], .5f, true).fill);
 		}
+	}
+
+	/** A hotstring that writes its own trigger ends a chain, and one that waits for the end of its word may win over another. */
+	@Test
+	public void whereAChainEnds() {
+		Hotstrings h = new Hotstrings();
+		h.links = 5;
+		h.add("un", "deux", 0, 0);
+		h.add("deux", "deux", 0, 0);
+		Assert.assertEquals("deux ", h.match("un", " ").insert);
+		h.add("trois", "a quatre", 0, 0);
+		h.add("quatre", "cinq", 0, 0);
+		h.add("re ", "x", Hotstrings.AUTO, 0);
+		Assert.assertEquals("a cinq ", h.match("trois", " ").insert);
+		h.add("six", "a sept", 0, 0);
+		h.add("pt", "huit", 0, 0);
+		h.add("sept ", "neuf", Hotstrings.AUTO, 0);
+		Assert.assertEquals("the immediate one is longer", "a sept ", h.match("six", " ").insert);
 	}
 }

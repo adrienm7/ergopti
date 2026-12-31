@@ -25,6 +25,9 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
 const BASE = 'a'.repeat(40);
 const SHORT = 'a'.repeat(12);
+// Tests of the core and meta rows, by the prefixes of the Linux groups.
+const CORE_TEST = 'tests/unit/platform/test_z.lua';
+const META_TEST = 'tests/meta/test_a.lua';
 const OTHER = 'b'.repeat(40);
 const proven = (base = BASE) => ({ base, red: null });
 const unproven = () => ({ base: null, red: null });
@@ -160,13 +163,13 @@ function aChangeRunsTheRowsThatCoverIt() {
 		mode: UnitScope.SCOPED,
 		reason: '2 test file(s) of core cover the change',
 		rows: ['meta', 'core', ...DISTROS],
-		files: ['z.lua', 'a.lua', 'z.lua']
+		files: [CORE_TEST, META_TEST, CORE_TEST]
 	};
 	const narrowed = lane({ plan, scope });
 	assert.deepEqual(narrowed.scoped, [['linux', BASE]], 'one scope answers every row of a base');
 	assert.deepEqual(narrowed.decided.scope.rows, ['meta', 'core']);
 	assert.deepEqual(narrowed.decided.scope.whole, []);
-	assert.deepEqual(narrowed.decided.scope.files, ['a.lua', 'z.lua']);
+	assert.deepEqual(narrowed.decided.scope.files, [META_TEST, CORE_TEST]);
 	assert.equal(narrowed.decided.tail, false);
 	assert.equal(narrowed.decided.runs, true);
 	// A narrowed row says why the lane is reached, a broadened one why it runs whole.
@@ -183,6 +186,7 @@ function aChangeRunsTheRowsThatCoverIt() {
 	);
 	const other = lane({ plan, scope, rows: { core: proven(OTHER) } });
 	assert.deepEqual(other.scoped, [['linux', BASE]], 'a base without changes asks for no scope');
+	assert.deepEqual(other.decided.scope.files, [META_TEST], 'a proven row leaves its files out');
 }
 
 function theLaterStagesRunWithTheSourceTests() {

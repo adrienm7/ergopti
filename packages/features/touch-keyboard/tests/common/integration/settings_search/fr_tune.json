@@ -126,7 +126,7 @@
 	},
 	{
 		"query": "parler sans que ça se coupe dès que je me tais",
-		"expect": ["dictationGoesOn"],
+		"expect": ["dictationGoesOn", "dictationSilence"],
 		"from": "help"
 	},
 	{

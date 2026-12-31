@@ -355,6 +355,8 @@ public abstract class Bench {
 	 * it, which may ask for more, then for the readings that follow. Only for a file nothing holds back.
 	 */
 	static void came() throws Exception {
+		// The keyboard asks for its files once its keys are drawn, or after a moment without any.
+		ShadowLooper.idleMainLooper(Clavier.TIDY_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
 		do {
 			brought();
 			ShadowLooper.idleMainLooper();

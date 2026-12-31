@@ -477,7 +477,7 @@
 		},
 		"correctSend": {
 			"label": "Correct the last word before it is sent",
-			"help": "With Enter; the send button of an application does not tell the keyboard"
+			"help": "With Enter, or as soon as a finger touches the application, perhaps its send button; what is not sent is again as it was typed"
 		},
 		"lettersBack": {
 			"label": "Back to the letters after a sign",
@@ -565,7 +565,7 @@
 		},
 		"frenchSpace": {
 			"label": "No-break space before ? ! : ;",
-			"help": "In place of the space typed, in French. In a text message, one that has any can count double"
+			"help": "In French, even when the sign is typed against the word: “Oui?” becomes “Oui ?”. In a text message, one that has any can count double"
 		},
 		"unitSpace": {
 			"label": "No-break space before a unit",
@@ -574,6 +574,18 @@
 		"hotCode": {
 			"label": "Hotstrings in fields without help",
 			"help": "Code, user names; ★ always works there"
+		},
+		"hotLinks": {
+			"label": "Hotstrings in a chain",
+			"help": "The text a hotstring writes may trigger another one, as on a computer"
+		},
+		"systemBackup": {
+			"label": "Include in the backups of iOS",
+			"help": "Settings, learned words, addresses, statistics, touches and copies then come back on a new device, never the private copies. In iCloud, Apple keeps the keys of the backup too, except with Advanced Data Protection"
+		},
+		"lessons": {
+			"label": "Training",
+			"help": "After a word typed in full, the bar shows the hotstring that would have written it and the keys saved"
 		},
 		"trustSlow": {
 			"label": "Leave words spelled slowly",
@@ -767,6 +779,10 @@
 		"dictationGoesOn": {
 			"label": "Go on after a pause",
 			"help": "Until another tap on the microphone, or a long silence"
+		},
+		"dictationSilence": {
+			"label": "Stop after a silence",
+			"help": "Closing the keyboard always stops the dictation"
 		},
 		"dictationSigns": {
 			"label": "Signs said aloud",

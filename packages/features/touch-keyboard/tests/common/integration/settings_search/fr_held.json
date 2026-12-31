@@ -56,7 +56,7 @@
 	},
 	{
 		"query": "la dictée s'arrête toute seule",
-		"expect": ["dictationGoesOn"],
+		"expect": ["dictationGoesOn", "dictationSilence"],
 		"from": "forum"
 	},
 	{

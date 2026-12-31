@@ -426,3 +426,23 @@ _LMI_NavigationLayer() {
 	}
 }
 Test("layout manager editor: an applied navigation layer is stored, then reloads keeping the pause", _LMI_NavigationLayer)
+
+; The page closes while its « Install for all users » is still being checked.
+_LMI_ClosedInstall() {
+	_LMI_WithPage(_LMI_ClosedInstallCase)
+}
+_LMI_ClosedInstallCase(Dir, Log, Deps) {
+	Capable := LayoutManager_Capabilities()["install_system"]["ids"][1], Installed := []
+	Deps["system_source"] := (Id) => _LWB_Raise("unreadable")
+	Deps["install_system"] := (Native) => Installed.Push(Native)
+	Closes(*) {
+		global _LayMgrWeb_SessionEpoch
+		_LayMgrWeb_SessionEpoch += 1
+		return true
+	}
+	_LMDB_Watching(Map("LayoutManager_CapabilityCovers", Closes), (Watched) =>
+		AssertFalse(LayoutManager_HandleMessage(Map("action", "install_system", "id", Capable), Deps)))
+	AssertEqual(0, Installed.Length, "nothing is installed for a page that is gone")
+	AssertEqual(0, Log.Length, "and no answer is sent to the next page")
+}
+Test("layout manager messages: a page closed during the check installs nothing", _LMI_ClosedInstall)

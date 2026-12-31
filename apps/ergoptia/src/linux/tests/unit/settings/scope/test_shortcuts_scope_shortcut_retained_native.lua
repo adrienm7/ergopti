@@ -202,7 +202,7 @@ helpers.describe("Linux ordinary obsolete shortcut parent policy", function()
 			local source = '[shortcuts]\nenabled = true\ntap_keys = ' .. literal .. ' # taps retained\n'
 				.. '[shortcuts.keyboard]\nfuture = "keep" # keyboard retained\n[future]\nkeep = 7\n'
 			local expected = '[shortcuts]\ntap_keys = ' .. literal .. ' # taps retained\n[shortcuts.keyboard]\n'
-				.. 'meta_star = "none"\nfuture = "keep" # keyboard retained\n[future]\nkeep = 7\n\n[shortcuts.script_control]\n'
+				.. 'meta_star = "none"\nmeta_period = "none"\nfuture = "keep" # keyboard retained\n[future]\nkeep = 7\n\n[shortcuts.script_control]\n'
 				.. 'script_altgr_backspace = "none"\nscript_altgr_delete = "none"\nscript_altgr_enter = "none"\nscript_altgr_escape = "none"\n\n[shortcuts.sequences]\nrelease-left_ctrl-left_shift = "none"\n'
 			with_scope(function(scope, owners, controls, path, backup)
 				local committed, detail = scope.apply("clear")

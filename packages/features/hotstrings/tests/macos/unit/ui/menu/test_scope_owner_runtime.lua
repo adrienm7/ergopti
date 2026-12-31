@@ -12,8 +12,8 @@ local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.menu_world.scope")
 
 local SCALARS = {
-	dynamichotstrings_enabled = true, dynamichotstrings_date = true, dictionary_autocorrect = true,
-	dictionary_completion = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "app" },
+	dynamichotstrings_enabled = true, dynamichotstrings_date = true, dictionary_correct = "auto",
+	dictionary_correct_send = false, dictionary_learn_times = 3, dictionary_completion = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "app" },
 	preview_star_enabled = true,
 }
 
@@ -32,8 +32,8 @@ helpers.describe("hotstrings scope: restoring a capture", function()
 			local published = world.keymap.published.set_dictionary_settings
 			helpers.assert_eq(published.languages, { "fr" })
 			local Keys = require("settings.engine.keys").LEAF
-			helpers.assert_eq({ published[Keys.AUTOCORRECT], published[Keys.COMPLETION], published[Keys.DISABLED_APPS] },
-				{ true, true, { "app" } })
+			helpers.assert_eq({ published.correct, published.correct_send, published.learn_times, published[Keys.COMPLETION],
+				published[Keys.DISABLED_APPS] }, { "auto", false, 3, true, { "app" } })
 		end)
 	end)
 

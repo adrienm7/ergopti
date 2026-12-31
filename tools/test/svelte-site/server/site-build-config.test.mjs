@@ -29,7 +29,6 @@ let facts = {};
 /** What each module of the build answers here: its own arguments. */
 const STAND_INS = {
 	'@sveltejs/kit/vite': 'export const sveltekit = (options) => ({ name: "kit", options });',
-	'@sveltejs/enhanced-img': 'export const enhancedImages = () => ({ name: "images" });',
 	'@sveltejs/adapter-static': 'export default (options) => ({ adapter: "static", options });',
 	'node:fs': 'export const readFileSync = (file) => globalThis.__readFacts(file);'
 };
@@ -87,13 +86,13 @@ test('a deployment below a path says so, any other is at the root', async () => 
 	assert.equal((await configuration({})).kit.paths.base, '');
 });
 
-test('the site is read from its folder, and its images are prepared before it', async () => {
+test('the site is read from its folder, by the one plugin of the build', async () => {
 	const { config, kit } = await configuration({});
 	assert.ok(fs.existsSync(path.join(repoPaths.REPO_ROOT, kit.files.src, 'app.html')));
 	assert.equal(kit.files.assets, repoPaths.manifest.public_tree);
 	assert.deepEqual(
 		config.plugins.map(({ name }) => name),
-		['images', 'kit']
+		['kit']
 	);
-	assert.deepEqual(kit.adapter, { adapter: 'static', options: { precompress: true } });
+	assert.deepEqual(kit.adapter, { adapter: 'static', options: undefined });
 });

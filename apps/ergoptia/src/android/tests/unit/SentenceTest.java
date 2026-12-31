@@ -293,6 +293,39 @@ public class SentenceTest extends Bench {
 		Assert.assertEquals("★our", p.starred("★our"));
 	}
 
+	/** The keys of a word that ended, its last sign or letter touched near the edge of the key beside. */
+	private void ended(Predictor p, String word, int at, String beside) throws Exception {
+		p.lift();
+		for (int i = 0; i < word.length(); i++) {
+			float[] on = middle(word.substring(i, i + 1)),
+				to = i == at ? middle(beside) : on;
+			// Just before the border of the two keys.
+			p.touch(word.substring(i, i + 1), on[0] + (to[0] - on[0]) * .48f, on[1] + (to[1] - on[1]) * .48f);
+		}
+		p.lift();
+	}
+
+	private float[] middle(String letter) throws Exception {
+		Layout l = (Layout) g("layout");
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == Board.CHAR && letter.equals(l.at(q.code, 0))) return new float[] { q.x + q.w / 2, q.y + q.h / 2 };
+		throw new AssertionError(letter);
+	}
+
+	/** The word after it comes when the fingers are gone: where they fell for the word before still tells what was meant. */
+	@Test
+	public void theTouchesOfTheWordBeforeAreKept() throws Exception {
+		open();
+		Predictor p = k.words();
+		p.lift();
+		Assert.assertEquals("robe", p.correctBefore("la rbe", "rbe", "est", null));
+		Assert.assertEquals("car", p.unsigned("la ", "ca'", "est"));
+		ended(p, "rbe", 1, "u");
+		Assert.assertEquals("rue", p.correctBefore("la rbe", "rbe", "est", null));
+		ended(p, "ca'", 2, "p");
+		Assert.assertEquals("cap", p.unsigned("la ", "ca'", "est"));
+	}
+
 	/** Two halves the engine cannot read, or written on purpose, stay on their lines. */
 	@Test
 	public void aLineIsJoinedOnlyInAWord() throws Exception {

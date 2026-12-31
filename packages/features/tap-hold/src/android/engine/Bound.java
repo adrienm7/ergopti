@@ -107,11 +107,7 @@ final class Bound {
 				: NOTHING;
 		loneModifier =
 			!mods.isEmpty() &&
-			layer == null &&
 			!rolls &&
-			!holdPastThreshold &&
-			!tapAtDown &&
-			!instant &&
 			!rule.strictTap &&
 			!tap.equals(ONE_SHOT);
 	}

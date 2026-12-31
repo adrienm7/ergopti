@@ -120,7 +120,7 @@ public class BarTest extends Bench {
 				set("theme", theme);
 				shot(fr, "words_" + screen[2] + "_" + theme);
 			}
-			margins("usual", KeyboardView.SPACE * dp, KeyboardView.LINES * dp);
+			margins("usual", Shared.Defaults.SPACE * dp, Shared.Defaults.LINES * dp);
 			int before = boxes("pills").size();
 			Store.prefs(k).edit().putInt("space", 8).putInt("lines", 6).commit();
 			settled();
@@ -182,7 +182,7 @@ public class BarTest extends Bench {
 			settled();
 			shot(fr, "x");
 			Assert.assertTrue("no button of the tools", box("moreBox").isEmpty());
-			Assert.assertEquals("the emojis, narrow", (23 + 2 * KeyboardView.SPACE) * dp, box("emojiBox").width(), 1);
+			Assert.assertEquals("the emojis, narrow", (23 + 2 * Shared.Defaults.SPACE) * dp, box("emojiBox").width(), 1);
 			Assert.assertEquals(
 				"words right after the button that hides",
 				(float) g("restFrom"),
@@ -199,6 +199,16 @@ public class BarTest extends Bench {
 			eq(text);
 			Assert.assertFalse("the buttons are there", boxes("toolBoxes").isEmpty());
 			chars("o");
+			settled();
+			shot(fr, "x");
+			// A second swipe before the bar is drawn again puts them away.
+			word = boxes("tipBoxes").get(1);
+			for (boolean shows : new boolean[] { true, false }) {
+				ev(0, word.centerX(), word.centerY());
+				ev(2, word.centerX() + 40 * dp, word.centerY());
+				ev(1, word.centerX() + 40 * dp, word.centerY());
+				Assert.assertEquals(shows, g("shownTools"));
+			}
 			settled();
 			shot(fr, "x");
 			Assert.assertTrue("a key gives the bar back to the words", boxes("toolBoxes").isEmpty());

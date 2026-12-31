@@ -64,7 +64,7 @@ const FIXTURE_DATA = {
 		x11: library('xx', 'xorg.libX11'),
 		x11_xcb: library('xcb', 'xorg.libX11')
 	},
-	optional_libraries: { description: 'd', wayland_client: 'libwl.so.0' },
+	optional_libraries: { description: 'd', wayland_client: 'libwl.so.0', xfixes: 'libxf.so.3' },
 	package_requirements: {
 		deb: ['base-deb', 'tool (>= 1.2)'],
 		rpm: ['base-rpm', 'polkit', 'udevrpm', 'tool >= 2.0'],

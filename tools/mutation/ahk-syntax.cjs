@@ -20,7 +20,7 @@ const CLOSERS = { '(': ')', '[': ']', '{': '}' };
 // whoever goes on from it finds the end of the text.
 const NONE = -Infinity;
 // A line starting or ending with one of these goes on.
-const JOINS = /^(?:and|or|is|in|\.|,|\?|:|&&|\|\||(?!\+\+|--)[-+*/<>=|&^]+|\?\?|:=|\.=)$/i;
+const JOINS = /^(?:and|or|is|in|\.|,|\?|:|&&|\|\||!==?|~=|(?!\+\+|--)[-+*/<>=|&^]+|\?\?|:=|\.=)$/i;
 
 /** Whether a token starting at an offset is the first of its line, at column 0. */
 const opensLine = (source, start) =>

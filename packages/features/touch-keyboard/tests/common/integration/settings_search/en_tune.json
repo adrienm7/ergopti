@@ -121,7 +121,7 @@
 	},
 	{
 		"query": "voice typing stops every time i pause",
-		"expect": ["dictationGoesOn"],
+		"expect": ["dictationGoesOn", "dictationSilence"],
 		"from": "forum"
 	},
 	{

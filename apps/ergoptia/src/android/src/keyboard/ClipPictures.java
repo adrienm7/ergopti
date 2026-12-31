@@ -39,10 +39,8 @@ final class ClipPictures {
 	/** The first bytes, which tell what a picture is. */
 	private static final int FIRST = 12;
 	private static final int COMING_MS = 60000;
-	private static final int USUAL_MOST = Shared.Clipboard.PICTURES_USUAL_COUNT,
-		USUAL_DAYS = Shared.Clipboard.PICTURES_USUAL_DAYS,
-		MEGA = 20,
-		SIDE = Shared.Clipboard.PICTURES_THUMBNAIL_SIDE;
+	private static final int SIDE = Shared.Clipboard.PICTURES_THUMBNAIL_SIDE,
+		MEGA = 20;
 	/** The files Android reads as pictures and that applications take: the end of their name, and their type. */
 	private static final String[][] TYPES = {
 		{ "png", "image/png" },
@@ -80,7 +78,7 @@ final class ClipPictures {
 	}
 
 	static boolean on(Context c) {
-		return Store.prefs(c).getBoolean(ON, true);
+		return Store.prefs(c).getBoolean(ON, Shared.Defaults.CLIP_PICTURES);
 	}
 
 	/** The type of a file by the end of its name. */
@@ -97,22 +95,21 @@ final class ClipPictures {
 	/** The room always left on the phone, in bytes: a history must not be what fills it. */
 	private static final long ROOM = 200L << MEGA;
 
-	/** A limit in bytes. */
-	private static long limit(Context c, String name, int usual) {
-		int megas = Store.prefs(c).getInt(name, usual >> MEGA);
+	/** A limit in bytes, of a setting in megabytes. */
+	private static long bytes(int megas) {
 		return megas == 0 ? Long.MAX_VALUE : (long) megas << MEGA;
 	}
 
 	/** How many days one is kept, beside the limit of every copy; 0 for no limit of its own. */
 	static int days(Context c) {
-		return Store.prefs(c).getInt(DAYS, USUAL_DAYS);
+		return Store.prefs(c).getInt(DAYS, Shared.Defaults.CLIP_PICTURES_DAYS);
 	}
 
 	/** The pictures to forget, the oldest first, so that those left are neither too many nor too heavy; the list has the last copy first. */
 	List<Clips.Clip> extra(List<Clips.Clip> all) {
-		int most = Store.prefs(c).getInt(MOST, USUAL_MOST),
+		int most = Store.prefs(c).getInt(MOST, Shared.Defaults.CLIP_PICTURES_MOST),
 			count = 0;
-		long together = limit(c, TOTAL, Shared.Clipboard.PICTURES_HEAVIEST_TOGETHER),
+		long together = bytes(Store.prefs(c).getInt(TOTAL, Shared.Defaults.CLIP_PICTURES_TOTAL)),
 			heavy = 0;
 		List<Clips.Clip> l = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : all) {
@@ -126,7 +123,7 @@ final class ClipPictures {
 	/** Keeps the pictures of a copy, if they are any; the line of each is made now, where the user is. */
 	void copied(ClipData d, final boolean sensitive, final Done then) {
 		if (!on(c) || work.isShutdown()) return;
-		boolean said = d.getDescription() != null && d.getDescription().hasMimeType("image/*");
+		boolean said = d.getDescription().hasMimeType("image/*");
 		final List<Clips.Clip> known = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : clips.all) if (is(k) && k.sensitive == sensitive) known.add(k);
 		for (int i = 0; i < d.getItemCount(); i++) {
@@ -159,7 +156,7 @@ final class ClipPictures {
 	private long heaviest() {
 		Clips.pictures(c).mkdirs();
 		long room = new android.os.StatFs(c.getFilesDir().getPath()).getAvailableBytes() - ROOM;
-		return Math.min(limit(c, EACH, Shared.Clipboard.PICTURES_HEAVIEST), room);
+		return Math.min(bytes(Store.prefs(c).getInt(EACH, Shared.Defaults.CLIP_PICTURES_EACH)), room);
 	}
 
 	/** Gives the files their names with their line, or a cleaning in between would find files that no line names. */
@@ -215,7 +212,7 @@ final class ClipPictures {
 			tiny = new File(Clips.pictures(c), NAME + at + PART + PART);
 		try {
 			if (!sure && !picture(u)) return;
-			copy(Captures.open(c.getContentResolver(), u), part, heaviest(), "too heavy");
+			copy(Captures.open(c.getContentResolver(), u), part, heaviest());
 			String end = end(part);
 			Bitmap b = end == null ? null : small(part, SIDE);
 			if (b == null) throw new IOException("no picture");
@@ -227,7 +224,7 @@ final class ClipPictures {
 			named(part, tiny, k, same, small, then);
 		} catch (IOException e) {
 			Log.w("Clavier", "copied picture not kept: " + e.getMessage());
-			if (part.exists() && !part.delete()) Log.w("Clavier", "part of a picture not deleted");
+			Store.drop(part);
 		} catch (SecurityException e) {
 			Log.w("Clavier", "copied picture out of reach");
 		}
@@ -238,8 +235,8 @@ final class ClipPictures {
 		return f.getName().endsWith(PART) && System.currentTimeMillis() - f.lastModified() < COMING_MS;
 	}
 
-	/** Copies a stream to a file, up to a weight; too heavy, it says so with these words. */
-	static void copy(InputStream in, File to, long heaviest, String refusal) throws IOException {
+	/** Copies a stream to a file, up to a weight; too heavy, it is refused. */
+	static void copy(InputStream in, File to, long heaviest) throws IOException {
 		try {
 			to.getParentFile().mkdirs();
 			OutputStream out = new FileOutputStream(to);
@@ -248,7 +245,7 @@ final class ClipPictures {
 				int n;
 				long all = 0;
 				while ((n = in.read(b)) > 0) {
-					if ((all += n) > heaviest) throw new IOException(refusal);
+					if ((all += n) > heaviest) throw new IOException("fichier de plus de " + (heaviest >> 20) + " Mo");
 					out.write(b, 0, n);
 				}
 			} finally {

@@ -54,7 +54,7 @@ public class MorseTest extends BigBench {
 			v.shift = 0;
 			code(all[t + 1][i]);
 			assertEquals("it waits for a silence", "", k.f.e.toString());
-			silence(Morse.PAUSE_USUAL + 1);
+			silence(Shared.Defaults.MORSE_PAUSE + 1);
 			assertEquals(all[t + 1][i], all[t][i], k.f.e.toString());
 		}
 	}
@@ -64,14 +64,57 @@ public class MorseTest extends BigBench {
 		board(TWO, NARROW);
 		after("");
 		code("...");
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		code("---");
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		code("...");
 		tap(Board.SPACE, null);
 		assertEquals("sos ", k.f.e.toString());
 		silence(3000);
 		assertEquals("nothing comes after", "sos ", k.f.e.toString());
+	}
+
+	/** A finger that stays on its key makes no silence, however long the one before it was over. */
+	@Test
+	public void aSlowPressDoesNotEndTheLetter() throws Exception {
+		board(TWO, NARROW);
+		after("");
+		code(".");
+		silence(Shared.Defaults.MORSE_PAUSE - 1);
+		press("-", 2 * Shared.Defaults.MORSE_PAUSE);
+		assertEquals("", k.f.e.toString());
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
+		assertEquals("a", k.f.e.toString());
+	}
+
+	/** The silence goes on for a finger that Android takes for itself. */
+	@Test
+	public void aFingerTakenAwayLeavesTheSilence() throws Exception {
+		board(TWO, NARROW);
+		after("");
+		code(".");
+		float[] p = middle(key("-"));
+		ev(MotionEvent.ACTION_DOWN, p[0], p[1]);
+		silence(2 * Shared.Defaults.MORSE_PAUSE);
+		ev(MotionEvent.ACTION_CANCEL, p[0], p[1]);
+		assertEquals("", k.f.e.toString());
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
+		assertEquals("e", k.f.e.toString());
+	}
+
+	/** A busy phone handles both ends of a press at once: their dates tell the dash from the dot. */
+	@Test
+	public void aPressIsAsLongAsTheFingerStayed() throws Exception {
+		board(ONE, NARROW);
+		for (long ms : new long[] { Shared.Defaults.MORSE_DASH - 1, Shared.Defaults.MORSE_DASH }) {
+			after("");
+			float[] p = middle(key("_"));
+			long fell = android.os.SystemClock.uptimeMillis() - 1000;
+			v.dispatchTouchEvent(MotionEvent.obtain(fell, fell, MotionEvent.ACTION_DOWN, p[0], p[1], 0));
+			v.dispatchTouchEvent(MotionEvent.obtain(fell, fell + ms, MotionEvent.ACTION_UP, p[0], p[1], 0));
+			silence(Shared.Defaults.MORSE_PAUSE + 1);
+			assertEquals(ms < Shared.Defaults.MORSE_DASH ? "e" : "t", k.f.e.toString());
+		}
 	}
 
 	@Test
@@ -80,7 +123,7 @@ public class MorseTest extends BigBench {
 		after("");
 		for (String c : new String[] { "-...", ".---", ".-." }) {
 			code(c);
-			silence(Morse.PAUSE_USUAL + 1);
+			silence(Shared.Defaults.MORSE_PAUSE + 1);
 		}
 		tap(Board.STAR, null);
 		assertEquals("bonjour ", k.f.e.toString());
@@ -96,7 +139,7 @@ public class MorseTest extends BigBench {
 		assertEquals("· – –   w", v.tips.get(2).label);
 		v.tips.get(0).run();
 		shot(fr, "morse-bar");
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertFalse("" + bar(), bar().contains("·"));
 	}
 
@@ -107,12 +150,12 @@ public class MorseTest extends BigBench {
 		after("x");
 		code(".-");
 		tap(Board.BACK, null);
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("xe", k.f.e.toString());
 		code(".");
 		tap(Board.BACK, null);
 		tap(Board.BACK, null);
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("x", k.f.e.toString());
 	}
 
@@ -121,7 +164,7 @@ public class MorseTest extends BigBench {
 		board(TWO, NARROW);
 		after("");
 		code("..--");
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("", k.f.e.toString());
 		code(".......");
 		assertTrue("seven signals are no sign", v.tips.isEmpty() || !v.tips.get(0).label.contains("·"));
@@ -135,9 +178,9 @@ public class MorseTest extends BigBench {
 		after("");
 		tap(Board.SHIFT, null);
 		code(".-");
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		code("-...");
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("Ab", k.f.e.toString());
 	}
 
@@ -148,8 +191,8 @@ public class MorseTest extends BigBench {
 		shot(fr, "morse-one");
 		after("");
 		press("_", 60);
-		press("_", Morse.DASH_USUAL + 20);
-		silence(Morse.PAUSE_USUAL + 1);
+		press("_", Shared.Defaults.MORSE_DASH + 20);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("a", k.f.e.toString());
 		Store.prefs(k).edit().putInt(Morse.DASH, 500).putInt(Morse.PAUSE, 300).commit();
 		settle();
@@ -167,8 +210,8 @@ public class MorseTest extends BigBench {
 		String all = pages.toString();
 		assertTrue(all.contains("\"id\":\"morsePause\""));
 		for (Object[] s : new Object[][] {
-			{ Morse.PAUSE, Morse.PAUSE_USUAL },
-			{ Morse.DASH, Morse.DASH_USUAL },
+			{ Morse.PAUSE, Shared.Defaults.MORSE_PAUSE },
+			{ Morse.DASH, Shared.Defaults.MORSE_DASH },
 		}) {
 			int at = all.indexOf("\"id\":\"" + s[0] + "\""),
 				from = all.lastIndexOf('{', at),
@@ -183,7 +226,7 @@ public class MorseTest extends BigBench {
 		Store.prefs(k).edit().putBoolean(Morse.SOUND, true).commit();
 		after("");
 		code(".-");
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("a", k.f.e.toString());
 		k.onFinishInputView(true);
 	}
@@ -198,7 +241,7 @@ public class MorseTest extends BigBench {
 		silence(3000);
 		assertEquals("", k.f.e.toString());
 		code("-");
-		Store.choose(k, Store.LAYOUT);
+		Store.choose(k, Shared.Defaults.LAYOUT);
 		settle();
 		silence(3000);
 		assertEquals("", k.f.e.toString());
@@ -226,7 +269,7 @@ public class MorseTest extends BigBench {
 		assertTrue(p.name, p.name.startsWith("Point"));
 		after("");
 		p.press.run();
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("e", k.f.e.toString());
 	}
 
@@ -239,10 +282,10 @@ public class MorseTest extends BigBench {
 		android.widget.TextView t = (android.widget.TextView) told.get(p);
 		assertEquals("« e » : ·", t.getText().toString());
 		p.value(Way.value("."));
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertEquals("« s » : · · ·", t.getText().toString());
 		for (int i = 0; i < 4; i++) p.value(Way.value(i < 2 ? "." : "-"));
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		assertTrue(t.getText().toString(), t.getText().toString().startsWith("Aucune lettre. « s »"));
 		shot(p.findViewById(android.R.id.content), "morse-practice");
 		p.finish();

@@ -22,6 +22,10 @@
 ---    whose chord runs that action (M.hint_slot). Windows mirrors it in
 ---    common/keyboard/engine/layers/script_chord_hint.ahk; both replay
 ---    common/tests/corpus/shortcuts/script_chord_hint_vectors.json.
+--- 5. A reload while paused carries the chords of pause time as text, because the
+---    successor reads a configuration that may have moved them. Windows writes the
+---    same text (ScriptShortcutPausedChordsText in settings/engine/io.ahk); the
+---    three replay common/tests/corpus/control/paused_chord_vectors.json.
 --- ==============================================================================
 
 local M = {}
@@ -117,6 +121,60 @@ function M.hint_slot(catalogue, assignments, chords_on, action)
 		if bound == action and M.runs(catalogue, bound, chords_on, false) then return slot.id end
 	end
 	return nil
+end
+
+
+
+
+
+-- =================================================
+-- =================================================
+-- ======= 3/ Chords carried across a reload =======
+-- =================================================
+-- =================================================
+
+-- The line that holds the submenu's switch; every other line is a slot.
+local SWITCH_LINE = "chords_enabled"
+
+--- Writes the chords of pause time: the switch, then one `<slot>=<action>` line
+--- per slot in catalogue order.
+--- @param catalogue table From M.catalogue.
+--- @param assignments table Slot id -> action id.
+--- @param chords_on boolean The submenu's switch.
+--- @return string text
+function M.pause_text(catalogue, assignments, chords_on)
+	assert(type(assignments) == "table" and type(chords_on) == "boolean", "script chords: nothing to carry")
+	local lines = { SWITCH_LINE .. "=" .. (chords_on and "1" or "0") }
+	for _, slot in ipairs(catalogue.slots) do
+		lines[#lines + 1] = slot.id .. "=" .. assert(assignments[slot.id], "script chords: no action for " .. slot.id)
+	end
+	return table.concat(lines, "\n") .. "\n"
+end
+
+--- Reads what M.pause_text wrote. Every slot and the switch must be there, each
+--- action known to this build; anything else raises.
+--- @param catalogue table From M.catalogue.
+--- @param text string
+--- @param is_action function Whether an action id is one the driver runs.
+--- @return table assignments Slot id -> action id.
+--- @return boolean chords_on
+function M.read_pause_text(catalogue, text, is_action)
+	assert(type(text) == "string", "script chords: the carried chords are not text")
+	local values = {}
+	for line in text:gmatch("[^\n]+") do
+		local key, value = line:match("^([^=]+)=(.*)$")
+		assert(key and (key == SWITCH_LINE or catalogue.by_id[key]), "script chords: a carried line is malformed")
+		values[key] = value
+	end
+	local switch = values[SWITCH_LINE]
+	assert(switch == "0" or switch == "1", "script chords: the carried chords lack their switch")
+	local assignments = {}
+	for _, slot in ipairs(catalogue.slots) do
+		local action = values[slot.id]
+		assert(action and (action == "none" or is_action(action)), "script chords: no known carried action for " .. slot.id)
+		assignments[slot.id] = action
+	end
+	return assignments, switch == "1"
 end
 
 return M

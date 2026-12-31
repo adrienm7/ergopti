@@ -5,10 +5,10 @@
 ; DESCRIPTION:
 ; Names what the driver holds for the whole process and a later test refuses to
 ; share or reads as its own: the configuration write leases and barriers, the error
-; window, the pending timers, the child processes, the AI requests, the password
-; field observer, the interface language and what only the boot assigns. The suite
-; compares them before and after each test (test_framework.ahk), so the test that
-; leaves one behind is red itself, in every order.
+; window, the pending timers, the child processes, the AI requests, the loaded AI
+; menu, the password field observer, the interface language and what only the boot
+; assigns. The suite compares them before and after each test (test_framework.ahk), so
+; the test that leaves one behind is red itself, in every order.
 ;
 ; What nobody owns is simply put back before each test: the files the driver refuses to
 ; write until it restarts, the navigation layer, the submenus waiting for their rows,
@@ -33,7 +33,7 @@ ProcessResidueHeld() {
 	global _ED_Busy, _ED_PendingRecord, _TIMER_ADAPTER_REGISTRY, _I18nLocale, _I18nCache, _I18nCacheLoaded
 	global _LLM_Remote_Async, KeyboardShortcutAssignments, ScriptShortcutAssignments, ScriptShortcutChordsOn
 	global SCRIPT_SHORTCUT_SLOTS, KEYBOARD_SHORTCUT_DEFAULTS, _ConfigTransitionRetainedBarrier
-	global _SR_TreeOwnedTasks
+	global _SR_TreeOwnedTasks, _LLM_Menu_Loaded
 	static MIN_CATALOGUE := 1000
 	; The end of a command line names its script, which tells whose child it is.
 	static COMMAND_TAIL := 160
@@ -62,6 +62,9 @@ ProcessResidueHeld() {
 		Held["AI helper request owing its cleanup"] := true
 	if SFD_FIELD_CACHE.Get("focus_tracking_active", false) || SFD_FIELD_CACHE.Get("focus_hook", 0)
 		Held["password field observer"] := true
+	; Every full save then writes that menu too, and one of a few settings was refused.
+	if IsSet(_LLM_Menu_Loaded) && _LLM_Menu_Loaded
+		Held["loaded AI menu"] := true
 	Held["interface language " . _I18nLocale] := true
 	; The boot assigns these, and the driver takes that as the sign that it has run.
 	for Name in ["KeyboardShortcutAssignments", "ScriptShortcutAssignments", "ScriptShortcutChordsOn",

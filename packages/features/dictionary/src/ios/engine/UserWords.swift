@@ -99,19 +99,22 @@ public final class UserWords {
 		set(lower, use)
 	}
 
+	/// Whether a word may be learned: made of letters, and not too long.
+	public func takes(_ word: Units) -> Bool { learnable(word) != nil }
+
 	/// Whether the user took back the correction of this very spelling.
 	public func isKept(_ lower: Units) -> Bool { words[lower]?.kept ?? false }
 
-	private func dropLeastUsed() {
+	/// Asked when too many are kept: there is one to drop.
+	private func dropLeastUsed(pairsFirst: Bool = false) {
 		var least: (before: Units?, word: Units, use: Use)?
 		func weigh(_ before: Units?, _ word: Units, _ use: Use) {
 			if let known = least, !use.isLess(than: known.use) { return }
 			least = (before, word, use)
 		}
-		for (word, use) in words { weigh(nil, word, use) }
+		if !pairsFirst || pairCount == 0 { for (word, use) in words { weigh(nil, word, use) } }
 		for (before, after) in pairs { for (word, use) in after { weigh(before, word, use) } }
-		guard let least else { return }
-		if let before = least.before { dropPair(before, least.word) } else { dropWord(least.word) }
+		if let before = least!.before { dropPair(before, least!.word) } else { dropWord(least!.word) }
 	}
 
 	private func dropWord(_ word: Units) {
@@ -119,10 +122,11 @@ public final class UserWords {
 		byFold.remove(at: position(letters.fold(word), word))
 	}
 
+	/// - Parameter word: One that was seen after the other.
 	private func dropPair(_ before: Units, _ word: Units) {
-		guard pairs[before]?.removeValue(forKey: word) != nil else { return }
+		pairs[before]![word] = nil
 		pairCount -= 1
-		if pairs[before]?.isEmpty == true { pairs.removeValue(forKey: before) }
+		if pairs[before]!.isEmpty { pairs.removeValue(forKey: before) }
 	}
 
 	/// Forgets a word and every pair it is in.
@@ -160,7 +164,8 @@ public final class UserWords {
 		guard let lower = learnable(word) else { return }
 		clock += 1
 		set(lower, Use(times: times, last: clock, kept: isKept))
-		while words.count + pairCount > maxEntries { dropLeastUsed() }
+		// A word asked for costs a pair before it costs another word.
+		while words.count + pairCount > maxEntries { dropLeastUsed(pairsFirst: true) }
 	}
 
 	/// What frequent use adds to a gain, or nil when it is not learned yet.

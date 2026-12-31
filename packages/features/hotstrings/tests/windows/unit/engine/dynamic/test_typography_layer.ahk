@@ -179,6 +179,14 @@ TestTypographyLayer_PersonalOnly() {
 	try _TypographyWith((Screen) => AssertEqual(Text, Screen.Type(Text)))
 	finally HotstringScopePublish(false)
 }
+TestTypographyLayer_QuietTyping() {
+	global HSE_QuietTyping
+	Text := "l'eau " . '"vive" ? Oui...'
+	HSE_QuietTyping := true
+	try _TypographyWith((Screen) => AssertEqual(Text, Screen.Type(Text)))
+	finally HSE_QuietTyping := false
+}
+Test("(leave-text-alone) the typography changes nothing", TestTypographyLayer_QuietTyping)
 Test("(typography) an application that runs the personal hotstrings only changes nothing",
 	TestTypographyLayer_PersonalOnly)
 Test("(typography) terminals, editors, remote desktops, passwords and the switch off change nothing",
@@ -198,7 +206,7 @@ TestTypographyLayer_SettingsAndMenu() {
 		AssertTrue(MenuFeatureRowChecked(ConfigKey.HOTSTRINGS_TYPOGRAPHY_ACTIVE))
 		Written := []
 		Row := TypographyMenuRows((Path, Value) => Written.Push(Path . "=" . Value))[1]
-		AssertEqual(21, Row["items"].Length, "every interface language, in the order of the menus")
+		AssertEqual(22, Row["items"].Length, "every interface language and the French of Canada, in the order of the menus")
 		AssertFalse(Row["items"][5]["checked"], "French is not the language in force")
 		AssertTrue(Row["items"][3]["checked"], "English is")
 		Row["items"][5]["action"].Call()

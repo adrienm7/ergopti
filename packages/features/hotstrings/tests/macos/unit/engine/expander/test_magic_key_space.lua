@@ -99,7 +99,7 @@ end
 require("tests.lua.hotstrings.matcher.automatic_space_contract")(helpers, require("core.text.engine.json"),
 	helpers.shared(""), function(options, body)
 		with_screen({
-			off = not options.enabled, language = options.french and "fr" or "en",
+			off = not options.enabled, language = options.language,
 			app = options.field == "text" and "Notes" or options.field == "code" and "Code" or "Terminal",
 			mappings = options.replacement and { { options.trigger, options.replacement,
 				{ auto_expand = true, is_word = true } } } or {},

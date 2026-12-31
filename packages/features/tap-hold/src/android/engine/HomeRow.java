@@ -105,10 +105,13 @@ public final class HomeRow {
 	}
 
 	private void release(String modifier, boolean unused) {
-		int n = refs.containsKey(modifier) ? refs.get(modifier) - 1 : -1;
-		if (n > 0) refs.put(modifier, n);
-		else refs.remove(modifier);
-		if (n == 0) host.modifier(modifier, false, unused);
+		int n = refs.get(modifier) - 1;
+		if (n > 0) {
+			refs.put(modifier, n);
+			return;
+		}
+		refs.remove(modifier);
+		host.modifier(modifier, false, unused);
 	}
 
 	private void unwrap() {
@@ -247,19 +250,18 @@ public final class HomeRow {
 	}
 
 	private void endHold(Input e) {
-		for (int i = 0; i < holds.size(); i++) {
-			Holding h = holds.get(i);
-			if (!h.key.equals(e.key)) continue;
-			if (h.role == Role.HOLD && !h.used && e.at - h.at <= set.loneTapMs) {
-				retire(set.oppositeHand ? set.hands.get(h.key) : null, e.at);
-				role.remove(h.key);
-				return;
-			}
-			holds.remove(i);
-			release(h.modifier, !h.used);
-			if (h.role == Role.ONE_SHOT && !h.used && !h.cancels) armed.add(h.modifier);
+		// A key that holds something is always there.
+		int i = 0;
+		while (!holds.get(i).key.equals(e.key)) i++;
+		Holding h = holds.get(i);
+		if (h.role == Role.HOLD && !h.used && e.at - h.at <= set.loneTapMs) {
+			retire(set.oppositeHand ? set.hands.get(h.key) : null, e.at);
+			role.remove(h.key);
 			return;
 		}
+		holds.remove(i);
+		release(h.modifier, !h.used);
+		if (h.role == Role.ONE_SHOT && !h.used && !h.cancels) armed.add(h.modifier);
 	}
 
 	private void goUp(Input e) {
@@ -325,7 +327,7 @@ public final class HomeRow {
 			return false;
 		}
 		if (!queue.isEmpty()) settle(at);
-		if (!pressed && !known && !role.containsKey(key) && queue.isEmpty()) return false;
+		if (!pressed && !known && queue.isEmpty()) return false;
 		admit(new Input(key, pressed, at));
 		settle(at);
 		return true;

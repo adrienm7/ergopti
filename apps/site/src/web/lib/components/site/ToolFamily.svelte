@@ -16,6 +16,8 @@ and the weaknesses of each, ours included.
 	/** @type {{id: string, features: string[], tools: object[], more: {href: string, words: string}[]}} */
 	let { id, features, tools, more } = $props();
 	const { t, link } = pageTranslator();
+	const ours = $derived(tools.find((tool) => tool.ours));
+	const others = $derived(tools.filter((tool) => !tool.ours));
 </script>
 
 <PageTitle
@@ -46,7 +48,7 @@ and the weaknesses of each, ours included.
 	title={t('compare.table.title')}
 	lead={t('compare.family.table_lead')}
 >
-	<FeatureTable label={t(`compare.subnav.${id}`)} {features} entries={tools} />
+	<FeatureTable label={t(`compare.subnav.${id}`)} {features} {ours} entries={others} />
 </Section>
 
 <Section

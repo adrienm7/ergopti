@@ -218,6 +218,15 @@ TestMagicKeySpace_Off() {
 }
 Test("(magic-key-space) off, it changes nothing", TestMagicKeySpace_Off)
 
+TestMagicKeySpace_QuietTyping() {
+	global HSE_QuietTyping
+	Check(Screen) => AssertEqual("Facebook", Screen.Type("fb★"))
+	HSE_QuietTyping := true
+	try _MagicSpaceWith(Check)
+	finally HSE_QuietTyping := false
+}
+Test("(leave-text-alone) no space is added while the text is left alone", TestMagicKeySpace_QuietTyping)
+
 TestMagicKeySpace_None() {
 	AssertEqual("(", _MagicSpaceTyped("op★"), "none after an opening sign")
 	AssertEqual("YouTube", _MagicSpaceTyped("yt!"), "none when another key fired the hotstring")
@@ -472,7 +481,7 @@ _MagicSpaceReplay(Shared) {
 			AssertEqual(Step[2], Shown . "‸" . After, Shared["name"] . ", " . Step[1])
 		}
 	}
-	Options := Map("off", !Shared["enabled"], "language", Shared["french"] ? "fr" : "en", "app", APPS[Shared["field"]],
+	Options := Map("off", !Shared["enabled"], "language", Shared["language"], "app", APPS[Shared["field"]],
 		"repeat", Repeats)
 	Options["hotstring"] := Repeats ? ["zz★", "zz"] : [Shared["typed"] . "★", Shared["written"]]
 	_MagicSpaceWith(Play, Options)

@@ -8,12 +8,18 @@ import KeyboardCore
 final class Silence: NSObject, Pause {
 	private var timer: Timer?
 	private var then: (() -> Void)?
+	#if DEBUG || MEASURED
+		/// The tests of a slow Mac touch the keys as many times more slowly.
+		private let slower = Store.slower
+	#else
+		private let slower = 1.0
+	#endif
 
 	func wait(_ milliseconds: Int, _ then: @escaping () -> Void) {
 		stop()
 		self.then = then
 		timer = Timer.scheduledTimer(
-			timeInterval: Double(milliseconds) / 1000, target: self, selector: #selector(end), userInfo: nil, repeats: false)
+			timeInterval: slower * Double(milliseconds) / 1000, target: self, selector: #selector(end), userInfo: nil, repeats: false)
 	}
 
 	func stop() {

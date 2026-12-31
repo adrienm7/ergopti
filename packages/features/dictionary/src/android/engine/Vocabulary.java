@@ -380,8 +380,10 @@ public final class Vocabulary {
 		for (int at = section[0]; at < section[1];) {
 			int to = lineEnd(file, at);
 			int colon = at;
-			while (file[colon] != separator) colon++;
-			int score = number(file, at, colon, 10);
+			while (colon < to && file[colon] != separator) colon++;
+			if (colon == at || colon == to) throw new IllegalArgumentException("words without a score: « " + text(file, at, to) + " »");
+			int score = 0;
+			for (int i = at; i < colon; i++) score = score * 10 + digit(file[i], 10);
 			for (int word = colon + 1; word < to;) {
 				int end = word;
 				while (end < to && file[end] != ' ') end++;
@@ -392,14 +394,17 @@ public final class Vocabulary {
 		}
 	}
 
-	private static int number(byte[] file, int from, int to, int base) {
-		return number(ByteBuffer.wrap(file), from, to, base);
-	}
-
 	private static int number(ByteBuffer file, int from, int to, int base) {
 		int value = 0;
 		for (int i = from; i < to; i++) value = value * base + Character.digit(file.get(i), base);
 		return value;
+	}
+
+	/** A digit of a file; anything else in its place is a damaged file. */
+	private static int digit(byte sign, int base) {
+		int digit = Character.digit(sign, base);
+		if (digit < 0) throw new IllegalArgumentException("no digit: " + (char) sign);
+		return digit;
 	}
 
 	/** The bytes written as two hexadecimal digits each, in as many lines as wanted. */
@@ -408,7 +413,7 @@ public final class Vocabulary {
 		int count = 0;
 		for (int i = section[0]; i < section[1]; i++) {
 			if (file[i] == '\n') continue;
-			out[count++] = (byte) (Character.digit(file[i], 16) << 4 | Character.digit(file[++i], 16));
+			out[count++] = (byte) (digit(file[i], 16) << 4 | digit(file[++i], 16));
 		}
 		return Arrays.copyOf(out, count);
 	}
@@ -433,6 +438,7 @@ public final class Vocabulary {
 		}
 		String display = text(file, from, to);
 		String word = letters.toLower(display);
+		if (word == null) throw new IllegalArgumentException("a word with other signs than letters: « " + display + " »");
 		byte[] packed = bytes(word);
 		number(packed, 0, packed.length, score, word.equals(display) ? null : display);
 	}
@@ -858,10 +864,6 @@ public final class Vocabulary {
 	}
 
 	/** Whether a position exists and its folded word starts with a prefix. */
-	boolean foldStarts(int position, byte[] prefix) {
-		return foldStarts(position, prefix, prefix.length);
-	}
-
 	boolean foldStarts(int position, byte[] prefix, int length) {
 		return position < folds.count && folds.startsWith(position, prefix, length);
 	}

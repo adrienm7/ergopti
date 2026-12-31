@@ -91,7 +91,7 @@
 	},
 	{
 		"query": "dictaton keeps stopping",
-		"expect": ["dictationGoesOn"],
+		"expect": ["dictationGoesOn", "dictationSilence"],
 		"from": "written"
 	},
 	{

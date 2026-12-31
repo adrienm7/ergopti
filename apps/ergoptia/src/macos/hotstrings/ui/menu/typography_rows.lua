@@ -11,6 +11,7 @@
 
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
+local LocaleVariants = require("_generated.locale_variants")
 local Rows = require("hotstrings.engine.dynamic.typography.rows")
 local Settings = require("hotstrings.engine.dynamic.typography.typography_settings")
 local Logger = require("core.logger.engine.logger")
@@ -47,8 +48,8 @@ end
 function M.group(ctx, ManifestMenu)
 	local ports = {
 		t = i18n.get, settings = Settings.current(), languages = Settings.languages(),
-		label = function(code) return Languages.label(code, LocaleTable) end,
-		name = function(code) return Languages.name(code, LocaleTable) end,
+		label = function(code) return Languages.label(code, LocaleTable, LocaleVariants) end,
+		name = function(code) return Languages.name(code, LocaleTable, LocaleVariants) end,
 		set = function(name, value) return commit(ctx, name, value) end,
 	}
 	local render_ctx = {}

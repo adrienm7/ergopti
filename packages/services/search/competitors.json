@@ -3,37 +3,37 @@
 	"ergopti": [
 		{
 			"key": "typing-mistakes",
-			"support": "yes",
+			"user_features": ["phone-settings-search"],
 			"fact": "Accepts one or two mistakes a word, and counts the keys next to each other on the caller's layout for less.",
 			"source": "{search.package}"
 		},
 		{
 			"key": "word-forms",
-			"support": "yes",
+			"user_features": ["phone-settings-search"],
 			"fact": "Has the endings and the empty words of 21 languages as data.",
 			"source": "{search.package}"
 		},
 		{
 			"key": "synonyms",
-			"support": "yes",
+			"user_features": ["phone-settings-search"],
 			"fact": "Each entry carries its own synonyms and whole phrases, by language.",
 			"source": "{search.package}"
 		},
 		{
 			"key": "highlighting",
-			"support": "yes",
+			"user_features": ["phone-settings-search"],
 			"fact": "Gives the reason of each match and the places to highlight in each field.",
 			"source": "{search.package}"
 		},
 		{
 			"key": "unsure-results",
-			"support": "yes",
+			"user_features": ["phone-settings-search"],
 			"fact": "Says whether it is sure of its results, so the caller can present the others as guesses.",
 			"source": "{search.package}"
 		},
 		{
 			"key": "other-languages",
-			"support": "yes",
+			"user_features": ["phone-settings-search"],
 			"fact": "Gives the same results in JavaScript, Java and Swift, on shared cases.",
 			"source": "{search.package}"
 		}

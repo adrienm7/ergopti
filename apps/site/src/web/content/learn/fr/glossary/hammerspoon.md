@@ -2,7 +2,7 @@
 type: term
 slug: hammerspoon
 locale: fr
-translates: '8744d407c3c5'
+translates: '505a833ef466'
 title: Hammerspoon
 term: Hammerspoon
 aliases: [Hammerspoon 2, hs, automatisation macOS]
@@ -14,8 +14,8 @@ Hammerspoon est avant tout un pont. Ses modules ouvrent des morceaux de macOS,
 comme les fenêtres, le presse-papiers ou le clavier, à un langage de script. Le
 Hammerspoon d’origine, appelé désormais Hammerspoon 1, exécute des scripts Lua à
 partir de `~/.hammerspoon/init.lua`. Son site présente aussi Hammerspoon 2, une
-réécriture qui se programme en JavaScript. À la dernière relecture de cette
-page, il était encore en bêta et demandait macOS 27 ou une version plus récente.
+réécriture qui se programme en JavaScript. En décembre
+2026, il était encore en bêta et demandait macOS 27 ou une version plus récente.
 Le site assure que Hammerspoon 1 « ne va pas disparaître »{en: isn't going
 anywhere}.
 

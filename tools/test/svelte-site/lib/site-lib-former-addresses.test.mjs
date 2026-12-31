@@ -68,8 +68,8 @@ const APP_PAGES = Object.fromEntries(
 const INFORMATIONS = page(
 	'/fr/learn/layouts/ergopti',
 	table(`
-		changelog /fr/learn/blog/what-changed-in-each-ergopti-version
-		licence /fr/learn/blog/ergopti-license-and-contact
+		changelog /fr/learn/what-changed-in-each-ergopti-version
+		licence /fr/learn/ergopti-license-and-contact
 	`)
 );
 const SYSTEMS = table(`

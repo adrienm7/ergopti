@@ -11,6 +11,8 @@ enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
+	/// What the build of Android prepared before this one, with the cases of the engines it shares.
+	static let prepared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/out")
 	/// The cases every system replays (the Android suites and the shared core read them too).
 	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus")
 
@@ -41,14 +43,14 @@ enum Fixtures {
 
 	/// A keyboard with its own settings, a few of them changed.
 	static func model(
-		_ field: Field, _ words: WordService?, families: [String] = ["french_magickey"], pause: Pause = NoPause(), touches: Data? = nil,
-		_ change: (inout Settings) -> Void = { _ in }
+		_ field: Field, _ words: WordService?, families: [String] = ["french_magickey"], hotstrings own: Hotstrings? = nil, pause: Pause = NoPause(),
+		touches: Data? = nil, _ change: (inout Settings) -> Void = { _ in }
 	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
-			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try hotstrings(families), spaces: try spaces(),
-			rules: try rules(),
+			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try own ?? hotstrings(families),
+			spaces: try spaces(), rules: try rules(),
 			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return try KeyboardModel(
@@ -117,7 +119,10 @@ final class Field: TextTarget {
 		selected = nil
 		before += text
 	}
-	func deleteBackward() { _ = before.popLast() }
+	func deleteBackward() {
+		if selected == nil { before.removeLast(before.isEmpty ? 0 : 1) }
+		selected = nil
+	}
 
 	func move(_ characters: Int) {
 		let text = before + after

@@ -3137,6 +3137,54 @@
 				"text expansion in code"
 			]
 		},
+		"hotLinks": {
+			"fr": [
+				"enchaîner les abréviations",
+				"une abréviation qui en lance une autre",
+				"raccourcis de texte en cascade",
+				"abréviation dans une abréviation",
+				"imbriquer les hotstrings",
+				"déclencher la suivante",
+				"mes abréviations ne s’enchaînent pas",
+				"deux remplacements de suite",
+				"réaction en chaîne"
+			],
+			"en": [
+				"chain abbreviations",
+				"one shortcut triggers another",
+				"nested text shortcuts",
+				"cascading expansions",
+				"abbreviation inside an abbreviation",
+				"trigger the next one",
+				"my shortcuts do not chain",
+				"two replacements in a row"
+			]
+		},
+		"lessons": {
+			"fr": [
+				"apprendre les abréviations",
+				"me rappeler les raccourcis de texte",
+				"je ne connais pas mes hotstrings",
+				"touches économisées",
+				"astuce après un mot",
+				"conseils pendant la frappe",
+				"taper moins de touches",
+				"exercice",
+				"m’entraîner",
+				"il me dit que j’aurais pu taper plus court"
+			],
+			"en": [
+				"learn the abbreviations",
+				"remind me of my shortcuts",
+				"I forget my hotstrings",
+				"keystrokes saved",
+				"tip after a word",
+				"hints while typing",
+				"type fewer keys",
+				"practice",
+				"it tells me I could have typed less"
+			]
+		},
 		"selected": {
 			"fr": [
 				"transformer le texte sélectionné",
@@ -4489,6 +4537,31 @@
 				"listens too long",
 				"dictation timeout",
 				"long dictation"
+			]
+		},
+		"dictationSilence": {
+			"fr": [
+				"la dictée s’arrête trop vite",
+				"le micro se coupe quand je réfléchis",
+				"le micro reste allumé",
+				"durée du silence",
+				"délai avant la fin de la dictée",
+				"couper le micro tout seul",
+				"arrêt automatique de la dictée",
+				"je n’ai pas fini de parler",
+				"fin de l’écoute"
+			],
+			"en": [
+				"dictation stops too soon",
+				"the mic cuts off when I think",
+				"the mic stays on",
+				"silence duration",
+				"delay before dictation ends",
+				"turn off the mic automatically",
+				"automatic stop",
+				"I was not done talking",
+				"end of listening",
+				"voice typing timeout"
 			]
 		},
 		"dictationSigns": {

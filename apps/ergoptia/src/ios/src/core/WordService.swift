@@ -29,6 +29,8 @@ public final class WordService {
 		public var coarse: [String: String] = [:]
 		/// What a dot shortens before a name, which has its capital although no sentence starts.
 		public var titles: [String] = []
+		/// The signs that open a sentence with no space before its first letter.
+		public var openings = ""
 
 		public init() {}
 
@@ -43,12 +45,14 @@ public final class WordService {
 			if settings.flag("wordsMild") {
 				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
 			}
-			titles = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8)).titles
+			let typing = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8))
+			(titles, openings) = (typing.titles, typing.openings)
 		}
 
 		/// What typing.json holds that this keyboard reads.
 		private struct Typing: Decodable {
 			let titles: [String]
+			let openings: String
 		}
 	}
 
@@ -123,12 +127,21 @@ public final class WordService {
 		regions = try offered.sorted().compactMap { try Region($0, country: manners.countries[$0] ?? "", rules) }
 		writesFrench = offered.contains("fr")
 		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
-		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
+		capitals = Capitals(
+			shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles, openings: manners.openings)
 		try remember(learned)
 	}
 
-	/// Takes what `learned` gave the last time; from a damaged text, nothing at all.
+	/// Takes what `learned` gave the last time. A damaged text is refused whole: half of it would then be all that is kept.
 	public func remember(_ learned: String) throws {
+		do { try take(learned) } catch {
+			user.clear()
+			(parted, banned, days) = ([], [], [:])
+			throw error
+		}
+	}
+
+	private func take(_ learned: String) throws {
 		let lines = learned.split(separator: "\n")
 		func marked(_ mark: String) -> Set<String> { Set(lines.filter { $0.hasPrefix(mark) }.map { String($0.dropFirst(mark.count)) }) }
 		var days: [String: Int] = [:]
@@ -142,7 +155,7 @@ public final class WordService {
 			user.clear()
 			throw error
 		}
-		(parted, banned, self.days) = (marked(WordService.partedMark), marked(WordService.bannedMark), days)
+		(parted, banned, self.days) = (marked(WordService.partedMark), Set(marked(WordService.bannedMark).map(LearnedFile.key)), days)
 	}
 
 	/// What the user's typing taught, to keep for the next time.
@@ -155,10 +168,10 @@ public final class WordService {
 	/// Never offers a word again, and forgets that it was learned. It may still be typed.
 	public func ban(_ word: String) {
 		forget(word)
-		banned.insert(word.lowercased())
+		banned.insert(LearnedFile.key(word))
 	}
 
-	private func isAllowed(_ word: String) -> Bool { banned.isEmpty || !banned.contains(word.lowercased()) }
+	private func isAllowed(_ word: String) -> Bool { banned.isEmpty || !banned.contains(LearnedFile.key(word)) }
 
 	/// The first words that may be offered, among more than asked: a word sent away leaves its place to the next one.
 	private func allowed(_ words: [String], _ max: Int) -> [String] { Array(words.lazy.filter(isAllowed).prefix(max)) }
@@ -169,31 +182,23 @@ public final class WordService {
 	public func place(_ keys: [KeyNeighbours.Key]) { engine.neighbours = KeyNeighbours(keys) }
 
 	private func context(_ before: String) -> Context {
-		Context(before: WordService.apart(before), signs: signs, letters: letters)
+		Context(before: before, signs: signs, letters: letters)
 	}
 
 	private static func units(_ text: some StringProtocol) -> Units { Units(text.utf16) }
 
-	/// As the dictionaries write it: « coeur ».
-	private static func apart(_ text: String) -> String {
-		text.replacing("œ", with: "oe").replacing("Œ", with: "Oe")
-	}
-
 	/// The word being typed at the end of a text, without « l’ » or « qu’ ».
 	public func word(_ before: String) -> String {
-		var left = context(before).typed.count
-		var word = before.unicodeScalars.suffix(0)
-		while left > 0 {
-			word = before.unicodeScalars.suffix(word.count + 1)
-			left -= word.first == "œ" || word.first == "Œ" ? 2 : 1
-		}
-		return String(word)
+		String(before.unicodeScalars.suffix(context(before).typed.count))
 	}
 
 	/// The language of the sentence that ends a text, for who writes several; nil when nothing tells it.
 	public func language(_ before: String) -> String? { count > 1 ? engine.language(of: context(before)) : nil }
 
 	public func startsSentence(_ before: String) -> Bool { context(before).startsSentence }
+
+	/// Whether a word offered after this text takes a capital.
+	func takesCapital(_ before: String) -> Bool { context(before).takesCapital }
 
 	// ======= Languages =======
 
@@ -278,7 +283,7 @@ public final class WordService {
 		case .end: return Context.start
 		case .cut: return Context.break
 		case .word(let word):
-			guard let lower = letters.toLower(WordService.units(WordService.apart(word))), engine.knows(lower) else { return nil }
+			guard let lower = letters.toLower(WordService.units(word)), engine.knows(lower) else { return nil }
 			return lower
 		}
 	}
@@ -294,20 +299,19 @@ public final class WordService {
 			let made = engine.correct(context, next: next, strength, touches: fell.touches, strays: fell.strays)
 		else { return nil }
 		// A word left before its end is not a longer way to write a shorter one; the comma given back is no letter of it.
-		if made.text.utf16.count - (made.text.hasSuffix(",") ? 1 : 0) < context.typed.count {
-			let start = letters.toLower(context.typed).map(letters.fold) ?? []
-			let isBegun = engine.suggest(context, strength).contains {
-				(letters.toLower(WordService.units($0.text)).map(letters.fold) ?? []).starts(with: start)
-			}
-			if isBegun { return nil }
-		}
+		if made.text.utf16.count - (made.text.hasSuffix(",") ? 1 : 0) < context.typed.count,
+			let start = letters.toLower(context.typed).map(letters.fold),
+			engine.suggest(context, strength).contains(where: {
+				letters.toLower(WordService.units($0.text)).map(letters.fold)?.starts(with: start) == true
+			})
+		{ return nil }
 		let text = written(made.text, before)
 		return isAllowed(text) ? text : nil
 	}
 
 	/// A text with other letters at its end.
 	private static func ending(_ text: String, _ typed: Units, with meant: Units) -> String {
-		meant == typed ? text : String(decoding: Array(apart(text).utf16.dropLast(typed.count)) + meant, as: UTF16.self)
+		meant == typed ? text : String(decoding: Array(text.utf16.dropLast(typed.count)) + meant, as: UTF16.self)
 	}
 
 	/// What the word that ends a text should have been, now that the word after it is known; or nil.
@@ -334,7 +338,7 @@ public final class WordService {
 		guard !WordService.isJoined(typed), let next = told(next) else { return nil }
 		let letters = WordService.units(typed)
 		let touches = fingers.fell(letters).touches ?? fingers.fellBefore(letters).touches
-		return engine.mend(WordService.apart(before) + typed, next: next, strength, touches: touches)
+		return engine.mend(before + typed, next: next, strength, touches: touches)
 			.map { written($0.text, before + typed) }
 	}
 
@@ -360,7 +364,7 @@ public final class WordService {
 		else { return nil }
 		let both = String(start + " " + end)
 		if isHyphened(start.lowercased(), end.lowercased()) { return ("\(start)-\(end.lowercased())", both) }
-		guard let one = letters.toLower(WordService.units(WordService.apart(String(start) + end))), one.count >= Tuning.Predictor.wholeLeast,
+		guard let one = letters.toLower(WordService.units(String(start) + end)), one.count >= Tuning.Predictor.wholeLeast,
 			engine.isListed(one)
 		else { return nil }
 		let shape = letters.shape(WordService.units(start))
@@ -386,11 +390,11 @@ public final class WordService {
 
 	/// Whether a language, or the user, has this word.
 	func knows(_ word: String) -> Bool {
-		letters.toLower(WordService.units(WordService.apart(word))).map(engine.knows) ?? false
+		letters.toLower(WordService.units(word)).map(engine.knows) ?? false
 	}
 
 	/// How likely a word is without its sentence, 0 when it does not exist.
-	func likely(_ word: String) -> Int { letters.toLower(WordService.units(WordService.apart(word))).map(engine.likely) ?? 0 }
+	func likely(_ word: String) -> Int { letters.toLower(WordService.units(word)).map(engine.likely) ?? 0 }
 
 	/// Whether two words differ by their accents alone.
 	func isSameButAccents(_ a: String, _ b: String) -> Bool {
@@ -406,8 +410,17 @@ public final class WordService {
 				text = text.replacing(apart, with: joined)
 			}
 		}
-		for region in regions where isWritten(region.language, word, before) { text = region.write(text, letters) }
+		for region in regions {
+			text = WordService.pieces(text).map { isWritten(region.language, $0, before) ? region.write($0, letters) : $0 }.joined()
+		}
 		return before.contains("'") && !before.contains("’") ? text.replacing("’", with: "'") : text
+	}
+
+	/// The words of a text, and the spaces and commas beside them: « the center » lost its space, « color, » its comma.
+	private static func pieces(_ text: String) -> [String] {
+		text.reduce(into: [""]) { pieces, sign in
+			if sign == " " || sign == "," { pieces += [String(sign), ""] } else { pieces[pieces.count - 1].append(sign) }
+		}
 	}
 
 	// ======= Learning =======
@@ -422,9 +435,12 @@ public final class WordService {
 
 	/// The user took back the correction of a word.
 	public func keep(_ word: String) {
-		banned.remove(word.lowercased())
+		banned.remove(LearnedFile.key(word))
 		user.keep(WordService.units(word))
 	}
+
+	/// Whether a word may be learned: made of letters, and not too long.
+	func takes(_ word: String) -> Bool { user.takes(WordService.units(word)) }
 
 	public var words: [String] { user.all() }
 
@@ -439,7 +455,7 @@ public final class WordService {
 	/// Does what the user asked in the app, in the order it was asked.
 	public func fulfil(_ wishes: [String: Wish]) {
 		for (word, wish) in wishes.sorted(by: { ($0.value.date, $0.key) < ($1.value.date, $1.key) }) {
-			banned.remove(word)
+			banned.remove(LearnedFile.key(word))
 			switch wish.state {
 			case .known(let times, let isKept):
 				user.restore(WordService.units(word), times: times, isKept: isKept)

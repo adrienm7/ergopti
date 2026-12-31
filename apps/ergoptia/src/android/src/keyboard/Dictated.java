@@ -177,9 +177,9 @@ final class Dictated {
 		return Hotstrings.upper(s.substring(0, n)) + s.substring(n);
 	}
 
-	/** A text said after this line, with the space it needs: none after « ( », an apostrophe or a quote just opened. */
+	/** A text said after this line, with the space it needs: none before a new line, nor after « ( », an apostrophe or a quote just opened. */
 	static String after(String line, String text) {
-		if (text.isEmpty()) return text;
+		if (text.isEmpty() || text.charAt(0) == '\n') return text;
 		// The space a sign brings is the one that is already there.
 		if (
 			text.charAt(0) == NO_BREAK && (line.isEmpty() || Character.isWhitespace(line.charAt(line.length() - 1)))

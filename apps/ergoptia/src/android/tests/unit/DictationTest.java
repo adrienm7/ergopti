@@ -41,7 +41,9 @@ public class DictationTest extends Bench {
 		}
 	}
 
-	private void silence() {
+	/** The engine waited so many seconds for a word, and heard none. */
+	private void silence(int seconds) {
+		ShadowLooper.idleMainLooper(seconds, java.util.concurrent.TimeUnit.SECONDS);
 		SpeechTest.ear().triggerOnError(SpeechRecognizer.ERROR_NO_MATCH);
 		ShadowLooper.idleMainLooper();
 	}
@@ -60,9 +62,11 @@ public class DictationTest extends Bench {
 		Assert.assertTrue(v.listening);
 		says("voici la suite");
 		eq("Bonjour à tous, je suis là. Voici la suite");
-		silence();
+		silence(5);
 		Assert.assertTrue("one pause", v.listening);
-		silence();
+		silence(24);
+		Assert.assertTrue("not the silence of the setting yet", v.listening);
+		silence(1);
 		Assert.assertFalse("a long one", v.listening);
 		Assert.assertFalse("nothing to blame", bar().contains("Rien entendu"));
 		listen();
@@ -72,6 +76,158 @@ public class DictationTest extends Bench {
 		says("fini");
 		Assert.assertFalse(v.listening);
 		eq("Bonjour à tous, je suis là. Voici la suite encore fini");
+	}
+
+	/** Each silence of the setting ends the dictation then, no sooner; words start it anew, and « never » is never. */
+	@Test
+	public void aSilenceOfItsOwn() {
+		for (int most : Shared.Choices.DICTATION_SILENCE_ID) {
+			Store.prefs(k).edit().putInt(Dictee.SILENCE, most).commit();
+			listen();
+			silence(3);
+			Assert.assertTrue(most + ": not a word yet", v.listening);
+			says("bonjour");
+			if (most == 0) {
+				for (int i = 0; i < 100; i++) silence(60);
+				Assert.assertTrue("never", v.listening);
+				k.voice();
+				silence(1);
+			} else {
+				silence(most - 1);
+				Assert.assertTrue(most + ": too soon", v.listening);
+				silence(1);
+			}
+			Assert.assertFalse(most + ": over", v.listening);
+		}
+	}
+
+	/** An engine that hears nothing any more, and says so at once, is not asked without end. */
+	@Test
+	public void aBrokenEngineIsLeft() {
+		Store.prefs(k).edit().putInt(Dictee.SILENCE, 0).commit();
+		listen();
+		says("bonjour");
+		silence(0);
+		silence(0);
+		Assert.assertTrue(v.listening);
+		silence(5);
+		silence(0);
+		silence(0);
+		Assert.assertTrue("not in a row", v.listening);
+		silence(0);
+		Assert.assertFalse(v.listening);
+	}
+
+	/** A long session whose engine has a limit of its own is asked for again, until the silence of the setting. */
+	@Test
+	public void aLongSessionCutShort() {
+		listen();
+		segments("bonjour");
+		ShadowLooper.idleMainLooper(5, java.util.concurrent.TimeUnit.SECONDS);
+		ear().onEndOfSegmentedSession();
+		Assert.assertTrue("the engine stopped too soon", v.listening);
+		ShadowLooper.idleMainLooper(28, java.util.concurrent.TimeUnit.SECONDS);
+		ear().onEndOfSegmentedSession();
+		Assert.assertFalse(v.listening);
+		Store.prefs(k).edit().putInt(Dictee.SILENCE, 0).commit();
+		listen();
+		segments("encore");
+		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.HOURS);
+		ear().onEndOfSegmentedSession();
+		Assert.assertTrue("never", v.listening);
+	}
+
+	/** What the engine answers to: Robolectric has no trigger for the segments of a session. */
+	private RecognitionListener ear() {
+		return org.robolectric.util.ReflectionHelpers.getField(k, "dictee");
+	}
+
+	/** What was said until a pause, in a session that goes on. */
+	private void segments(String... pieces) {
+		for (String s : pieces) {
+			SpeechTest.ear().triggerOnPartialResults(SpeechTest.said(s));
+			ear().onSegmentResults(SpeechTest.said(s));
+			ShadowLooper.idleMainLooper();
+		}
+	}
+
+	private static boolean isLong(android.content.Intent asked) {
+		return (
+			asked.hasExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION) &&
+			// The way it ends has to be told too, or the engine refuses.
+			asked.getIntExtra(asked.getStringExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION), 0) ==
+				Shared.Defaults.DICTATION_SILENCE * 1000
+		);
+	}
+
+	/** One session goes on through the pauses: the engine is asked once, so it does not beep again. */
+	@Test
+	public void oneSessionForAllPauses() {
+		listen();
+		android.content.Intent asked = SpeechTest.ear().getLastRecognizerIntent();
+		Assert.assertTrue(isLong(asked));
+		asked.putExtra("same", true);
+		segments("bonjour à tous", "point", "voici la suite");
+		eq("Bonjour à tous. Voici la suite");
+		Assert.assertTrue(v.listening);
+		Assert.assertSame("never asked again", asked, SpeechTest.ear().getLastRecognizerIntent());
+		ShadowLooper.idleMainLooper(30, java.util.concurrent.TimeUnit.SECONDS);
+		ear().onEndOfSegmentedSession();
+		ShadowLooper.idleMainLooper();
+		Assert.assertFalse(v.listening);
+		Assert.assertFalse(bar().contains("Rien entendu"));
+		eq("Bonjour à tous. Voici la suite");
+		listen();
+		segments("arrête la dictée");
+		Assert.assertFalse("the order to stop is heard there too", v.listening);
+		// The key pressed again: what was just said still comes.
+		listen();
+		segments("encore");
+		listen();
+		Assert.assertTrue(v.listening);
+		segments("fini");
+		ear().onEndOfSegmentedSession();
+		ShadowLooper.idleMainLooper();
+		Assert.assertFalse(v.listening);
+		eq("Bonjour à tous. Voici la suite encore fini");
+		listen();
+		ShadowLooper.idleMainLooper(30, java.util.concurrent.TimeUnit.SECONDS);
+		ear().onEndOfSegmentedSession();
+		ShadowLooper.idleMainLooper();
+		Assert.assertTrue(bar(), bar().contains("Rien entendu"));
+	}
+
+	/** An engine that refuses the long session is asked once for an ordinary one. */
+	@Test
+	public void aRefusedLongSession() {
+		listen();
+		SpeechTest.ear().triggerOnError(SpeechRecognizer.ERROR_CLIENT);
+		ShadowLooper.idleMainLooper();
+		Assert.assertTrue(v.listening);
+		Assert.assertFalse(isLong(SpeechTest.ear().getLastRecognizerIntent()));
+		says("bonjour");
+		eq("Bonjour");
+		Assert.assertTrue(v.listening);
+		SpeechTest.ear().triggerOnError(SpeechRecognizer.ERROR_CLIENT);
+		ShadowLooper.idleMainLooper();
+		Assert.assertFalse("once only", v.listening);
+	}
+
+	/** One sentence at a time, or before Android 13: the engine is asked as it always was. */
+	@Test
+	public void noLongSessionWhereItHasNoUse() {
+		Store.prefs(k).edit().putBoolean(Dictee.GOES_ON, false).commit();
+		listen();
+		Assert.assertFalse(isLong(SpeechTest.ear().getLastRecognizerIntent()));
+	}
+
+	@Test
+	@Config(sdk = 26)
+	public void noLongSessionBeforeAndroid13() {
+		SpeechTest.engine(RuntimeEnvironment.getApplication(), "un.moteur");
+		Store.prefs(k).edit().putString("dictation", "un.moteur/un.moteur.Ear").commit();
+		listen();
+		Assert.assertFalse(isLong(SpeechTest.ear().getLastRecognizerIntent()));
 	}
 
 	/** Another field, above all a password, never gets what was said for the first one. */
@@ -136,7 +292,7 @@ public class DictationTest extends Bench {
 			says(c[1]);
 			eq(c[2]);
 			listen();
-			silence();
+			silence(1);
 		}
 	}
 
@@ -312,5 +468,21 @@ public class DictationTest extends Bench {
 			field(text);
 			Assert.assertFalse(v.listening);
 		}
+	}
+
+	/** An engine that answers after its end writes nothing; one whose service fails is asked for an ordinary session. */
+	@Test
+	public void afterItsEndAndAfterAFailure() throws Exception {
+		listen();
+		SpeechTest.ear().triggerOnError(SpeechRecognizer.ERROR_SERVER);
+		ShadowLooper.idleMainLooper();
+		Assert.assertTrue(v.listening);
+		Assert.assertFalse(isLong(SpeechTest.ear().getLastRecognizerIntent()));
+		((Dictee) (Object) ear()).stop();
+		ear().onSegmentResults(SpeechTest.said("trop tard"));
+		ear().onEndOfSegmentedSession();
+		ShadowLooper.idleMainLooper();
+		eq("");
+		Assert.assertFalse(bar(), bar().contains("Rien entendu"));
 	}
 }

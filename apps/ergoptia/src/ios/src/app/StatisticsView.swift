@@ -60,9 +60,7 @@ extension AppModel {
 	}
 
 	/// Reads them again: the keyboard may have closed since, for instance over the field that tries it.
-	func readStatistics() {
-		counted = Store.sharedStatistics()
-	}
+	func readStatistics() { counted = Store.sharedStatistics() }
 
 	/// Erases what the keyboard gave the app now, and asks it to erase its own file when it opens.
 	func forgetStatistics() {

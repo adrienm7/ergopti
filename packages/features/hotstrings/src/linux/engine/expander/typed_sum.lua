@@ -24,6 +24,7 @@ local Rule = require("hotstrings.engine.matcher.typed_sum")
 local WordReset = require("hotstrings.engine.word_reset")
 local MagicKey = require("hotstrings.engine.magic_key")
 local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local Logger = require("core.logger.engine.shim")
 
 local LOG = "hotstrings.typed_sum"
@@ -68,7 +69,7 @@ function M.result(ch, engine, readable)
 	-- A magic key « = » ends a trigger, and its undo would give back no « = ».
 	if MagicKey.get() == EQUALS then return nil end
 	-- Not where only the user's own hotstrings run (hotstrings.personal_only_apps).
-	if require("hotstrings.engine.catalogue.language_settings").personal_only() then return nil end
+	if QuietTyping.is_on() or require("hotstrings.engine.catalogue.language_settings").personal_only() then return nil end
 	local written = Rule.written(engine:current_buffer(), Rule.decimal_comma(TypographySettings.current().language, shared_json))
 	if written == nil then return nil end
 	-- The numbers are typed text: only the result's length reaches the log.

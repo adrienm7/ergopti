@@ -29,15 +29,29 @@ local function once(done)
 	end
 end
 
---- Downloads a file through the managed HTTP client and tells done(ok, why) once its transfer is settled.
+--- Why the client took no download: the refusal its operation settled with.
+local function refusal_of(operation)
+	local read, result = pcall(function() return operation:settled_result() end)
+	return tostring(read and type(result) == "table" and result.error or "no reason")
+end
+
+--- Downloads a file through the managed HTTP client and tells done(ok, why, offline, status) once its transfer
+--- is settled. Word files say what an answer means: the client writes none of them as an error of its own.
 local function fetch(timeout_ms)
 	local HttpClient = require("core.network.adapters.http_client")
+	local NetworkFailure = require("core.network.engine.failure")
+	local contract = NetworkFailure.canonical_loader(function(rel) return require("core.fs.engine.paths").shared(rel) end,
+		FileSystem.read)
+	local function is_offline(receipt)
+		return NetworkFailure.is_offline(contract, receipt, Logger, LOG, "word files")
+	end
 	return function(url, path, bytes, done)
 		done = once(done)
 		local called, started, operation = pcall(HttpClient.download, url, {}, path,
-			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true }, function() end)
+			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true,
+				failure_log_level = "caller" }, function() end)
 		if not called or started ~= true or type(operation) ~= "table" then
-			done(false, "the download was not admitted: " .. tostring(called and started or started))
+			done(false, "the download was not admitted: " .. (called and refusal_of(operation) or tostring(started)))
 			return
 		end
 		-- The boolean alone does not prove the transfer released its file: its settled receipt does.
@@ -46,11 +60,15 @@ local function fetch(timeout_ms)
 			if not observed or closed ~= true then return end
 			local read, result = pcall(operation.settled_result, operation)
 			if read and type(result) == "table" and result.ok == true and result.status == 200 then done(true)
-			else done(false, read and type(result) == "table" and tostring(result.error or result.status) or "no result") end
+			elseif read and type(result) == "table" then
+				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt), result.status)
+			else done(false, "no result") end
 		end
 		local registered, accepted = pcall(operation.on_settled, operation, settled)
 		if not registered or accepted ~= true then
-			Logger.error(LOG, "A word download settlement could not be followed; its file is left.")
+			-- Its end will not be told: it is given up, so that the other languages still come and this one is asked again.
+			pcall(operation.cancel, operation)
+			done(false, WordFiles.UNFOLLOWED)
 			return
 		end
 		settled()
@@ -72,9 +90,10 @@ end
 --- @param listed table The decoded word_downloads.json.
 --- @param version string|nil The release version that runs, nil for a build no release published.
 --- @param defer function(fn) Runs fn on a later turn of the daemon's loop.
+--- @param later function(fn) Runs fn once, when a failed download may be asked for again.
 --- @param arrived function(code) Told once the words of a language are in place.
 --- @return table word_files object
-function M.files(listed, version, defer, arrived)
+function M.files(listed, version, defer, later, arrived)
 	local Paths = require("settings.engine.paths")
 	local FileDigest = require("core.fs.adapters.file_digest")
 	local ShellRunner = require("core.process.adapters.shell_runner")
@@ -99,6 +118,7 @@ function M.files(listed, version, defer, arrived)
 		read = FileSystem.read,
 		write = FileSystem.write,
 		defer = defer,
+		later = later,
 		rename = require("core.fs.engine.no_replace_move").move,
 		delete = function(path)
 			return not FileSystem.exists(path) or FileSystem.delete(path)

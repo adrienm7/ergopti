@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest } = require('#products');
+const { jarArguments } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const { TEST_APK, testKey } = require('./build-apk.cjs');
 const { testApks } = require('./build-bundle.cjs');
 const { TEST_APKS } = require('./bundletool.cjs');
@@ -61,9 +62,14 @@ function main() {
 		],
 		folder
 	);
+	run('jar', jarArguments('classes'), folder);
+	const [r8] = libraries.files('r8');
 	run(
-		'dalvik-exchange',
-		['--dex', '--min-sdk-version=26', '--output=classes.dex', 'classes'],
+		'java',
+		[
+			...['-cp', r8, 'com.android.tools.r8.D8', '--min-api', '26'],
+			...['--lib', api, '--output', '.', 'classes.jar']
+		],
 		folder
 	);
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], folder);

@@ -12,7 +12,7 @@
 #Include stories.ahk
 
 ; Each name declared below is a call to somebody else, told and answered by Door.
-global AltGrFamilyStopFollowing, BootProfile_Mark, BootProfile_StageAbort, BootProfile_StageBegin, BootProfile_StageEnd, BootProfile_TotalBootMs, BuildLanguageMenuDeferred, CB_PrepareShutdown
+global AltGrFamilyStopFollowing, BootProfile_Mark, BootProfile_StageAbort, BootProfile_StageBegin, BootProfile_StageEnd, BootProfile_TotalBootMs, BuildLanguageMenuDeferred, CB_PrepareShutdown, ClipboardHistory_Stop
 global ConfigTransitionRetainedBarrier, ConfigWriteAcquireLifecycleBundle, ConsoleWindow_Open, CrashReportWorker_StopAll, DiagCallerName, DriverControl_Stop, ErrorNet_Describe, ExitKeyRelease
 global ExitKeyReleaseHoldsSuspend, ExitKeysLetThrough, ExitKeysMustServeFirst, ExitKeysServeAgain, ExitMayInterruptKey, FSAtomicMoveReplace, FSDeleteStrict, FSMove, FSRead, FSStrictExists
 global FSWriteDurable, FieldRun_ShutdownCause, FieldRun_Stop, FileReadActivityBusy, GestureReleaseLeftClick, GestureReleaseRightClick, GestureSystemUnwatchMenu, Gui_DestroyAll

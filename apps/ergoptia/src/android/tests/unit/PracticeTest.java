@@ -136,7 +136,7 @@ public class PracticeTest extends Bench {
 
 	@Test
 	public void aUsualLayoutHasNoTraining() {
-		assertTrue(open(Store.LAYOUT).isFinishing());
+		assertTrue(open(Shared.Defaults.LAYOUT).isFinishing());
 	}
 
 	/** The bar offers it once, when the text is empty. */

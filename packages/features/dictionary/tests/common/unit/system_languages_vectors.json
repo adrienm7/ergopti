@@ -1,0 +1,102 @@
+{
+	"_comment": "Which languages a choice means on a computer (common/dictionary/engine/system_languages.lua, and the AutoHotkey generated from it): every system replays these.",
+	"with_words": ["de", "en", "es", "fr", "it", "nl", "pt"],
+	"cases": [
+		{
+			"name": "the languages of the system settings, those with words, in their order",
+			"chosen": ["system"],
+			"locales": ["fr-FR", "en-US", "sv-SE"],
+			"languages": ["fr", "en"]
+		},
+		{
+			"name": "the locale of a Linux session",
+			"chosen": ["system"],
+			"locales": ["de_DE.UTF-8"],
+			"languages": ["de"]
+		},
+		{
+			"name": "a locale with a modifier",
+			"chosen": ["system"],
+			"locales": ["es_ES@euro"],
+			"languages": ["es"]
+		},
+		{
+			"name": "a locale without a country",
+			"chosen": ["system"],
+			"locales": ["it"],
+			"languages": ["it"]
+		},
+		{
+			"name": "a script and a country",
+			"chosen": ["system"],
+			"locales": ["pt-Latn-BR"],
+			"languages": ["pt"]
+		},
+		{
+			"name": "one language of two countries is one",
+			"chosen": ["system"],
+			"locales": ["en-GB", "en-US"],
+			"languages": ["en"]
+		},
+		{
+			"name": "a language without words corrects nothing",
+			"chosen": ["system"],
+			"locales": ["ja-JP"],
+			"languages": []
+		},
+		{
+			"name": "a session without a language",
+			"chosen": ["system"],
+			"locales": ["C.UTF-8"],
+			"languages": []
+		},
+		{
+			"name": "POSIX is no language",
+			"chosen": ["system"],
+			"locales": ["POSIX"],
+			"languages": []
+		},
+		{
+			"name": "a computer that says nothing",
+			"chosen": ["system"],
+			"locales": [],
+			"languages": []
+		},
+		{
+			"name": "a system that answers an empty name",
+			"chosen": ["system"],
+			"locales": [""],
+			"languages": []
+		},
+		{
+			"name": "a language whose name begins as another",
+			"chosen": ["system"],
+			"locales": ["fro-FR", "frr_DE"],
+			"languages": []
+		},
+		{
+			"name": "a choice wins over the computer",
+			"chosen": ["en"],
+			"locales": ["fr-FR"],
+			"languages": ["en"]
+		},
+		{
+			"name": "a choice of none stays none",
+			"chosen": [],
+			"locales": ["fr-FR"],
+			"languages": []
+		},
+		{
+			"name": "a choice without words in this version is kept: the menu says it waits",
+			"chosen": ["sv"],
+			"locales": ["fr-FR"],
+			"languages": ["sv"]
+		},
+		{
+			"name": "the languages of the computer beside a chosen one",
+			"chosen": ["es", "system"],
+			"locales": ["fr-FR", "es-ES"],
+			"languages": ["es", "fr"]
+		}
+	]
+}
