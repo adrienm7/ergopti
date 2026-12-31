@@ -60,7 +60,7 @@ HotstringsReadableText(FilePath, ReadOwner := 0) {
  * @returns {String} The text without a NUL, its other lines in their place; Content
  *   itself when it holds none.
  */
-TOML_LinesWithoutNul(Content, &Numbers := 0) {
+TOML_LinesWithoutNul(Content, &Numbers?) {
 	; Stands for the NUL where a function would stop at it. TOML refuses it as well.
 	static STAND_IN := Chr(1)
 	Numbers := []
@@ -69,7 +69,7 @@ TOML_LinesWithoutNul(Content, &Numbers := 0) {
 	Text := "", Position := 1, LineNumber := 1
 	while RegExMatch(Content, "[^\r\n]*\x00[^\r\n]*", &Line, Position) {
 		Before := SubStr(Content, Position, Line.Pos - Position)
-		RegExReplace(Before, "\r\n|\r|\n", "", &Breaks)
+		RegExReplace(Before, "\r\n|\r|\n", , &Breaks)
 		LineNumber += Breaks
 		Kept := TOML_StripInlineComment(RegExReplace(Line[0], "\x00", STAND_IN))
 		if InStr(Kept, STAND_IN)
