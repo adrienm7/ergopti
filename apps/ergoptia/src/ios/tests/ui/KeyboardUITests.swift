@@ -729,7 +729,7 @@ final class KeyboardUITests: XCTestCase {
 	/// to the list, where it can be managed.
 	func testMakesALayoutInTheLab() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		reach(layouts)
 		layouts.tap()
 		app.buttons["layout-add"].tap()
 		// Its engine starts with it, and a busy Mac takes a while.
@@ -742,7 +742,7 @@ final class KeyboardUITests: XCTestCase {
 		let use = app.webViews.buttons.matching(NSPredicate(format: "label IN {'Utiliser', 'Use'}")).firstMatch
 		XCTAssertTrue(use.waitForExistence(timeout: KeyboardUITests.patience), "the page shows no layout")
 		picture("lab-edit")
-		for _ in 0..<6 where !use.isHittable { app.webViews.firstMatch.swipeUp() }
+		reach(use)
 		use.tap()
 		let own = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'own-layout-'")).firstMatch
 		XCTAssertTrue(own.waitForExistence(timeout: KeyboardUITests.patience), "the layout is not in the list")

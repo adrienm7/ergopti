@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The applications show pages of the computers in a web view, which opens nothing
  * while its locks hold. Each case here takes one lock away, on Android or on iOS, and
- * says what tools/lib/features/phone-network.cjs must answer.
+ * says what phone-network.cjs must answer.
  * ==============================================================================
  */
 
