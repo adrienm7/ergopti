@@ -189,12 +189,12 @@ final class VHIDReportMainDesk {
 		return try XCTUnwrap(lock.withLock { result })
 	}
 	private final class Weak<Owner: AnyObject> { weak var owner: Owner?; init(_ owner: Owner) { self.owner = owner } }
-	/// Four threads make an owner together, then end it together, many times, so that they reach the list of
-	/// owners at the same moment.
-	/// - Returns: How many could not be ended, and how many are still kept by somebody.
-	static func crowd<Owner: AnyObject>(make: @escaping () -> Owner, end: @escaping (Owner) -> Bool) -> (refused: Int, kept: Int) {
-		let turn = NSLock(), over = DispatchSemaphore(value: 0), size = 4
-		var arrived = 0, refused = 0, seen: [Weak<Owner>] = []
+	/// Four threads make owners together, then end them together, many times, so that they reach the list of
+	/// owners at the same moment; one owner each would leave them too little time to meet there. In between nobody but that list keeps them: one the list lost is gone.
+	/// - Returns: How many the list lost, how many could not be ended, and how many are still kept by somebody.
+	static func crowd<Owner: AnyObject>(make: @escaping () -> Owner, end: @escaping (Owner) -> Bool) -> (lost: Int, refused: Int, kept: Int) {
+		let turn = NSLock(), over = DispatchSemaphore(value: 0), size = 4, each = 25
+		var arrived = 0, lost = 0, refused = 0, seen: [Weak<Owner>] = []
 		/// Waits, without sleeping, until every thread is here; the computer may be busy.
 		func meet() {
 			let goal: Int = turn.withLock { arrived += 1; return (arrived + size - 1) / size * size }
@@ -205,16 +205,17 @@ final class VHIDReportMainDesk {
 			Thread.detachNewThread {
 				for _ in 0..<150 {
 					meet()
-					let owner = make()
-					turn.withLock { seen.append(Weak(owner)) }
+					let made = (0..<each).map { _ in Weak(make()) }
+					turn.withLock { seen += made }
 					meet()
-					if !end(owner) { turn.withLock { refused += 1 } }
+					let owners = made.compactMap(\.owner), left = owners.filter { !end($0) }
+					turn.withLock { lost += each - owners.count; refused += left.count }
 				}
 				over.signal()
 			}
 		}
 		for _ in 0..<size { over.wait() }
-		return (refused, seen.filter { $0.owner != nil }.count)
+		return (lost, refused, seen.filter { $0.owner != nil }.count)
 	}
 }
 #endif
