@@ -32,6 +32,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\local_offer.ahk
+#Include %A_LineFile%\..\quick_answers.ahk
 
 ; More digits than anyone reads at a glance.
 global TYPED_SUM_DIGITS := 12
@@ -827,12 +828,17 @@ TypedSum_Written(Before, DecimalComma, Names) {
 	Result := TypedSum_Of(Before, DecimalComma, Names)
 	if (Result == "")
 		return ""
+	return _TypedSum_SpaceBefore(Before) . Result
+}
+
+; The space right before the last « = » of a text, "" for none.
+_TypedSum_SpaceBefore(Before) {
 	Chars := _TypedSum_Chars(Before)
 	Equals := Chars.Length
 	while Equals > 0 && Chars[Equals] != "="
 		Equals -= 1
 	Space := Equals > 1 ? Chars[Equals - 1] : ""
-	return (_TypedSum_IsSpace(Space) ? Space : "") . Result
+	return _TypedSum_IsSpace(Space) ? Space : ""
 }
 
 

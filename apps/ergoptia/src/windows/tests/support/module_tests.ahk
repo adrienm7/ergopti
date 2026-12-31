@@ -913,6 +913,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/expander/test_probe_worker_rest.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_probe_worker_retirement.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_probe_worker_start.ahk"] := true
+		Names["unit/hotstrings/engine/expander/test_quick_answers.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_reminder_rules.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_transient_specs.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_typed_sum.ahk"] := true
@@ -3024,6 +3025,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_probe_worker_rest.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_probe_worker_retirement.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_probe_worker_start.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_quick_answers.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_reminder_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_transient_specs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_typed_sum.ahk
