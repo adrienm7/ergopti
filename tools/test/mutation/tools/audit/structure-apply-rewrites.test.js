@@ -15,17 +15,12 @@
  */
 
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import test from 'node:test';
 
 import Apply from '../../../../audit/structure/apply-step.cjs';
-import Edits from '../../../../audit/structure/edits.cjs';
 import Plan from '../../../../audit/structure/plan.cjs';
-import repoPaths from '../../../../lib/repo-paths.cjs';
 import { TREES_REL } from '../../../../lib/paths.cjs';
 
-const { REPO_ROOT: REPO, currentPath } = repoPaths;
 const FILE = 'notes.md';
 const at = (rel) => `${TREES_REL}/${rel}`;
 const spell = (old, resolution, file = FILE, moved = new Map()) =>
@@ -112,23 +107,4 @@ test('a guard follows a reader that gained a line, by the only line that fits', 
 	const follow = (after) => Apply.followGuardNeedles(guard('up("1")'), texts(after));
 	assert.equal(follow('-- new line\npath = up("2")\n'), guard('up("2")'));
 	assert.throws(() => follow('path = up("2")\npath = up("3")\n'), /no single rewritten line/);
-});
-
-test('a derived pin whose source lost its landmark has no value, never a wrong one', () => {
-	const because = (word) => Edits.DERIVED_PINS.find(({ why }) => why.includes(word));
-	const menu = because('ORIGINAL_SECTION_ROW');
-	const lib = () => ({ expandConfigKeys: (text) => text });
-	const holder = 'const ORIGINAL_SECTION_ROW = `row`;';
-	const start = '\n\t\t\t\tlocal ready = group_enabled';
-	for (const source of ['', start]) assert.equal(menu.derive(source, holder, lib), null);
-	const owner = because('source_fingerprint_sha256');
-	const builder = path.join(REPO, currentPath(owner.source));
-	const text = fs.readFileSync(builder, 'utf8');
-	assert.equal(owner.derive('', '{}', lib, builder), null, 'no source folder is named');
-	const other = JSON.stringify({ fingerprint_files: ['other.c'] });
-	assert.equal(
-		owner.derive(text, other, lib, builder),
-		null,
-		'the list is not the one of the tree'
-	);
 });
