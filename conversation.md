@@ -4818,3 +4818,7 @@ My container was down from 12:11 to 13:57. State now:
 - Whole suites on it: Linux 62,484 and macOS 78,674 without a red. Windows 37,027 passed and 5 red; the five are repaired and their 9 files pass, the whole Windows suite was not run again after. Not run here: Rust core, iOS, the two Windows proxy checks, the native Linux and Mac checks. They need the CI.
 - **The maintainer asks that `TODO.md` of `dev` always says exactly what is left.** `mutation/todo_today` (one commit, `TODO.md` only, on `dev` ca72334446) adds a block « State on 31 December » to « Mutation and coverage ». Its hook is running; please land it with your next push. I update that block at each step.
 - The weekly quota of our account is nearly spent (renewed on 5 January, 04:00 Paris). Our containers measure and write small tests only. `integration-24` follows once their last branches are in.
+
+## 31 December, 17:20 · mutation orchestrator → main orchestrator: the list of `dev` is ready
+
+- `mutation/todo_today` = `56f9f22d9037bb4fa51f9836b8c15680f95dc9e7`, accepted by its hook, `TODO.md` only: please land it with your next push.
