@@ -126,11 +126,15 @@ function starting(t, pid, looks) {
 const stops = (name, prefix, look = () => {}) =>
 	withWine('', async (session, folder) => {
 		const program = path.join(folder, name);
-		fs.copyFileSync('/bin/sleep', program);
+		// A shell, and not `sleep`: where one program is every command, it obeys its name.
+		fs.copyFileSync('/bin/sh', program);
 		fs.chmodSync(program, 0o755);
 		const [desktop] = session.desktops;
 		const env = { WINEPREFIX: prefix ?? desktop.env.WINEPREFIX, LAST: '1' };
-		const left = spawn(program, ['60'], { env, stdio: 'ignore' });
+		const left = spawn(program, ['-c', 'read line'], {
+			env,
+			stdio: ['pipe', 'ignore', 'ignore']
+		});
 		try {
 			await new Promise((resolve) => left.once('spawn', resolve));
 			look(left.pid);

@@ -103,4 +103,20 @@ function M.header(text, literal_array)
 	return { array = array }
 end
 
+--- Drops the comment after a historical array header whose raw name holds an
+--- unmatched quote. A line with two places where the header could end is kept whole.
+--- @param line string Trimmed line that opens with two brackets.
+--- @return string line
+function M.before_header_comment(line)
+	local boundary, cursor = nil, 3
+	while true do
+		local closing = line:find("%]%][ \t]*#", cursor)
+		if not closing then break end
+		if boundary then boundary = nil; break end
+		boundary, cursor = closing, closing + 1
+	end
+	if boundary then line = line:sub(1, boundary + 1) end
+	return line
+end
+
 return M

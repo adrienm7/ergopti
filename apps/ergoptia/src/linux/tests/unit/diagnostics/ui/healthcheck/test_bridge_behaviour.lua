@@ -167,6 +167,22 @@ helpers.describe("diagnostics bridge (linux): system and input", function()
 					require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL), Logger))
 		end)
 	end)
+
+	helpers.it("names each log level the daemon can run at", function()
+		with_bridge(function(bridge)
+			local Logger = require("core.logger.engine")
+			local before = Logger.get_level()
+			local named = {}
+			for name in pairs(Logger.LEVELS) do
+				Logger.set_level(name)
+				local ok, developer = pcall(function() return sections(bridge).developer end)
+				Logger.set_level(before)
+				assert(ok, developer)
+				named[name] = developer.log_level
+			end
+			helpers.assert_eq(named, { DEBUG = "DEBUG", INFO = "INFO", WARNING = "WARNING", ERROR = "ERROR" })
+		end)
+	end)
 end)
 
 helpers.describe("diagnostics bridge (linux): devices and permissions", function()

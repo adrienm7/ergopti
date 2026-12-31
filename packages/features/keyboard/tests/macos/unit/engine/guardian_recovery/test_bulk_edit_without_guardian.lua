@@ -75,6 +75,29 @@ local function assert_saved_for_later(results, status, label)
 end
 
 helpers.describe("Karabiner bulk edits while the guardian is not ready", function()
+	helpers.it("settles at the next guardian answer when a layout change held it", function()
+		with_remap({
+			initial_phase = "idle",
+			guardian_status = "unavailable",
+			guardian_probe_default_status = "unavailable",
+		}, function(remap, calls)
+			boot_regeneration(remap)
+			calls.layout_revision = "layout-b"
+			calls.input_source_callback("layout-b")
+			local accepted, results = run_entry(ENTRY_POINTS[1], remap)
+			helpers.assert_true(accepted == true)
+			helpers.assert_eq(results, {}, "the edit is retained until the layout settles")
+			helpers.assert_true(remap.settings_pending() == true)
+
+			calls.latest_layout_timer():fire()
+			helpers.assert_eq(results, {}, "the guardian has not answered since the edit")
+			calls.recovery_timers[#calls.recovery_timers]:fire()
+			assert_saved_for_later(results, "unavailable", "the edit made during the layout change")
+			helpers.assert_true(remap.settings_pending() == false)
+			helpers.assert_eq(calls.builds, 0)
+		end)
+	end)
+
 	for _, status in ipairs({ "unavailable", "requires_approval" }) do
 		for _, entry in ipairs(ENTRY_POINTS) do
 			helpers.it(entry.id .. " settles as saved while the guardian is " .. status

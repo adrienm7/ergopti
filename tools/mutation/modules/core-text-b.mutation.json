@@ -282,21 +282,21 @@
 			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/key_path.lua",
 			"source": "local boundary, cursor = nil, 3",
 			"original": "3",
 			"replacement": "4",
 			"reason": "This branch needs an unmatched quote in the group name, so the name is never empty and the closing brackets never start at the third character."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/key_path.lua",
 			"source": "boundary, cursor = closing, closing + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The next closing pair must stand before another hash, so it cannot overlap the pair just found."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/key_path.lua",
 			"source": "if boundary then line = line:sub(1, boundary + 1) end",
 			"original": "boundary",
 			"replacement": "true",
@@ -488,6 +488,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The section of a record is rendered from its decoded header, colons quoted, so the strict form reads it as well."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if (value_depth > 0 or value_quote ~= nil) and not in_code(line) then value_depth, value_quote = 0, nil end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A depth is never negative, so this one always holds. The test only spares the work: a value that opened nothing already holds the depth 0 and the nil quote the line sets."
 		}
 	]
 }

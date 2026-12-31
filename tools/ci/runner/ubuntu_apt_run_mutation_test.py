@@ -135,7 +135,7 @@ class NetworkCall(unittest.TestCase):
         failure = subprocess.CalledProcessError(9, ["apt"])
         result, calls, waits, stream = self.run_call([failure, failure, None])
         self.assertEqual(result, "done")
-        self.assertEqual(calls, [{"check": True, "timeout": 600}] * 3)
+        self.assertEqual(calls, [{"check": True, "timeout": bound} for bound in (120, 240, 480)])
         self.assertEqual(waits, [15, 30])
         self.assertEqual(
             stream.getvalue().splitlines(),

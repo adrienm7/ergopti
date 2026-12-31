@@ -210,12 +210,12 @@ _UpdaterTest_ManualUrlAllowlistPrecedesRunner() {
 
 	Runs := []
 	RunFn := (Url) => Runs.Push(Url)
-	Result := _Updater_OpenManualUrl(() => "audit-canary://noop", , false, 0, RunFn)
+	Result := _Updater_OpenManualUrl(() => "audit-canary://noop", , false, RunFn)
 	AssertFalse(Result,
 		"a rejected bridge URL must report failure")
 	AssertEqual(0, Runs.Length,
 		"the native runner must remain unreachable for a rejected URL")
-	Result := _Updater_OpenManualUrl(() => RepoRoot . "/releases", , false, 0, RunFn)
+	Result := _Updater_OpenManualUrl(() => RepoRoot . "/releases", , false, RunFn)
 	AssertTrue(Result,
 		"an allowlisted repository URL must still open")
 	AssertEqual(1, Runs.Length,

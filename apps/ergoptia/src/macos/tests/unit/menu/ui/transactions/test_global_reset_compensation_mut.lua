@@ -332,4 +332,34 @@ helpers.describe("factory reset retained inverse debt", function()
 	end)
 end)
 
+
+helpers.describe("factory reset asked while another one closes", function()
+	helpers.it("is refused until the closing line is written, and leaves the outer one alone", function()
+		local world = Reset.build({ defer_reset = true, script = {
+			["remap-reset"] = { value = false }, ["restore-state:true"] = { value = false },
+		} })
+		helpers.assert_eq(world.owner.reset_defaults(), false)
+		world.clear()
+		local nested, asked
+		-- The debt of the first reset settles inside the second request, and its
+		-- closing line is where a third request asks to get in.
+		setmetatable(world.logs, { __newindex = function(logs, index, line)
+			rawset(logs, index, line)
+			if line == ROLLED_BACK and not asked then
+				asked = true
+				nested = world.owner.reset_defaults()
+			end
+		end })
+		helpers.assert_eq(world.owner.reset_defaults(), true)
+		setmetatable(world.logs, nil)
+		helpers.assert_eq({ asked, nested }, { true, false })
+		local starts = 0
+		for _, line in ipairs(world.logs) do if line == START then starts = starts + 1 end end
+		helpers.assert_eq(starts, 1, "only the outer reset started")
+		world.clear()
+		world.terminals.reset(true, "ready")
+		helpers.assert_eq(world.journal, FILES, "the outer reset still ends")
+	end)
+end)
+
 return true
