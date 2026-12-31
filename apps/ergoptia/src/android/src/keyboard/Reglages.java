@@ -2445,12 +2445,18 @@ public final class Reglages
 		return o.toByteArray();
 	}
 
-	private void ground(Uri u) throws IOException {
+	/**
+	 * Puts a file behind the keys. The points of the photo a theme is made from are read first: one that cannot be read
+	 * changes nothing.
+	 */
+	private void ground(Uri u, boolean makesTheme) throws IOException {
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
+		int[] points = null;
 		try {
 			ClipPictures.copy(open(u), part, GROUND_MAX);
+			if (makesTheme) points = ThemeCreation.points(part);
 			if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		} finally {
 			// Refused halfway, a film would stay on the phone for nothing.
@@ -2462,6 +2468,7 @@ public final class Reglages
 			.putLong("backAt", System.currentTimeMillis());
 		if (prefs.getInt("solid", Shared.Defaults.SOLID) == 100) e.putInt("solid", 60);
 		e.apply();
+		if (points != null) ThemeCreation.taken(ui, points);
 	}
 
 	@Override
@@ -2474,10 +2481,9 @@ public final class Reglages
 		if (r != RESULT_OK || d == null || d.getData() == null) return;
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
-			else if (q == GROUND) ground(d.getData());
+			else if (q == GROUND) ground(d.getData(), false);
 			else if (q == PHOTO) {
-				ground(d.getData());
-				ThemeCreation.taken(ui, Fond.file(this));
+				ground(d.getData(), true);
 				recreate();
 				return;
 			} else if (q == EMOJIS) {

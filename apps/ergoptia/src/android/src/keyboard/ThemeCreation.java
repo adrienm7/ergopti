@@ -59,14 +59,13 @@ final class ThemeCreation {
 		);
 	}
 
-	/** Takes the colors of the picture that now stands behind the keys. */
-	static void taken(Ui ui, File picture) throws IOException {
-		int[] points = points(picture);
+	/** Puts on the theme these points of a photo give. */
+	static void taken(Ui ui, int[] points) {
 		ThemeMaker.wear(ui.prefs, ThemeMaker.from(ThemeMaker.main(points), ThemeMaker.deep(ThemeMaker.mean(points))));
 	}
 
-	/** Some points of a picture, spread over all of it. */
-	private static int[] points(File picture) throws IOException {
+	/** Some points of a picture, spread over all of it; what is no picture is refused. */
+	static int[] points(File picture) throws IOException {
 		int side = Shared.Tuning.CREATE_SIDE;
 		BitmapFactory.Options o = new BitmapFactory.Options();
 		o.inJustDecodeBounds = true;

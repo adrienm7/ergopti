@@ -125,4 +125,25 @@ public class ThemeMakerTest extends Options {
 			p.getInt("cHot", 0),
 		});
 	}
+
+	/** A file that is no picture leaves the background and the theme as they were, as the message says. */
+	@Test
+	public void aPhotoThatCannotBeReadChangesNothing() throws Exception {
+		open(585);
+		press(Reglages.THEME, Shared.Texts.THEMES_PHOTO);
+		java.util.Map<String, ?> before = new java.util.HashMap<>(p.getAll());
+		int asked = Shadows.shadowOf(a).getNextStartedActivityForResult().requestCode;
+		android.net.Uri file = android.net.Uri.parse("content://photos/2");
+		Shadows.shadowOf(a.getContentResolver()).registerInputStream(
+			file,
+			new ByteArrayInputStream("no picture".getBytes())
+		);
+		a.onActivityResult(asked, Activity.RESULT_OK, new Intent().setData(file));
+		Assert.assertEquals(
+			"Rien n’a changé : " + Shared.Texts.THEMES_NO_PHOTO,
+			org.robolectric.shadows.ShadowToast.getTextOfLatestToast()
+		);
+		Assert.assertEquals(before, p.getAll());
+		Assert.assertFalse(Fond.file(a).exists());
+	}
 }
