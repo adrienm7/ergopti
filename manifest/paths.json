@@ -1475,6 +1475,18 @@
 		{
 			"to": "{ergoptia.windows}/shortcuts/ui",
 			"from": ["{shortcuts}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/ui",
+			"from": ["{gestures}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/ui",
+			"from": ["{gestures}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/ui",
+			"from": ["{gestures}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],
