@@ -25,6 +25,23 @@ Every listed equivalent names one mutant and has a reason of its own, and
 A verdict belongs to the text it was given on. The comments of 44 files changed when the
 branches were joined, so a run on the joined tree judges these files again.
 
+### Repairs after the pass, not judged yet
+
+The weaknesses listed here were repaired on 2026-12-31, each with a test seen red. The
+mutants of the changed lines have no verdict: the run was stopped before its end. What
+is left, in order:
+
+- Judge the lines changed since `a4df130ad2` in `parser_core.lua` (`ai-common-servers`),
+  the Linux `engine.lua` (`ai-linux`) and the 13 Windows files (`ai-windows-engine`),
+  with `--check-equivalents`; then a test or a reason for each survivor.
+- 37 equivalents named a line that is gone and were removed: their successors count as
+  ordinary mutants now.
+- Merge `mutation/integration-23` once it is published.
+- The same misreading of a missing number is left in other lots: `layout_rows_policy.ahk`,
+  `program_providers.ahk`, `quit_admission.ahk`, `http_client.ahk`,
+  `source_emulation.ahk` and `source_store.ahk`. Read `.Get(Name, 0) is Integer`
+  followed by `[Name]`.
+
 ## Command
 
     node tools/mutation/run.cjs tools/mutation/modules/ai-windows-engine.mutation.json --file=packages/services/ai/src/windows/engine/api/parser.ahk --report=report.json --mutant-budget=30
@@ -86,14 +103,9 @@ Windows. `test_remote_poll_outcomes.ahk` holds it for a plain request, and
 - A pass over the equivalents proves that no test sees them, not that nobody can: read
   the place again before you trust a reason, above all a copied one.
 - Never give a fixture a short window number such as 102: it is accepted for the real
-  window whose number ends with it. That made `test_agent_ai_off.ahk` and
-  `test_bridge_apply_expansion.ahk` fail in some runs. `_LAG_UnrealFocus` gives numbers no
-  window has. `test_corpus_llm_request_plan.ahk` and `test_char_admission.ahk`, of other
-  lots, still use 102.
-- Seen red once under load, then green alone, without a known cause: « a request carries
-  its family's control » (`test_remote_thinking_state.ahk`), « an entry's listing is asked
-  for that entry alone » (`test_remote_model_listing.ahk`) and « a refused final claim
-  restores both old images » (`test_transactions_retained.ahk`).
+  window whose number ends with it. `_LLM_TestUnrealFocus` gives numbers no window has.
+- A test that reads every log line or every request hears the timers of other tests: hold
+  them back (`TestTimersHeld`), or let them run before counting.
 - A stand-in with a `__Delete` that writes to a global holds its child open: when a case
   fails, the exit frees the global first, and the error has no one to close it. Every
   case then reads as a timeout. Guard the write with `IsSet`.
@@ -131,26 +143,9 @@ each one against its own test instead, about 7,000 an hour here.
 
 - `« ` typed with a plain space becomes a no-break one when a tagged reply repeats
   it, on the three systems, as `?`, `!` and `:` do. Kept on purpose.
-- Seen and left as they are, each to be decided on its own:
-  - `parser_limits.json` bounds the whole context, not the part compared: above
-    about 3,400 bytes a corrected tail is refused, above 4,096 bytes every answer
-    is, while `context_length` allows 4,000 characters. The three systems share it.
-  - A missing option or target key raises an unset-item error instead of a named one
-    (`local_servers.ahk`, `models.ahk`, `runtime_owner.ahk`).
-  - The reader of `engine/api/common.ahk` counts the braces inside quoted texts.
-  - `token_crypto.ahk` never frees a pointer that comes with a size of 0.
-  - `LLM_ParseProfilesJSON` and `_LLM_Engine_SplitBatchBlocks` have no caller in the
-    driver.
-  - A field that is missing reads 0, and AutoHotkey finds `"0"` equal to 0: a layout or
-    a provider named `0` would pass as the missing one (`nav_event_owner`,
-    `local_servers.ahk`). No caller leaves these fields out today.
-  - An answer without its `ok`, `status` or `saved` field raises instead of being
-    refused (`local_server_auth.ahk`, `local_servers.ahk`).
-  - `LLM_GetModelRam` has no caller but its tests, and `_Error` of
-    `managed_bootstrap.ahk` puts a second period after a message that has one.
-  - `nav_event_owner`: a claimed receipt whose owner cannot be found is never
-    retired, and a number row that changes during a retirement refuses the stop when
-    the port is a custom one.
+- A stop is refused when the number row changes during a retirement and the port is a
+  custom one. Kept on purpose: only Windows can confirm routes Windows registered, and the
+  driver has no custom port.
 
 ## Scores
 
