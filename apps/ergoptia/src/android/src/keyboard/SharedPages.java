@@ -105,8 +105,10 @@ final class SharedPages {
 			help = r.optString("help"),
 			key = key(r);
 		Act then = r.optBoolean("redraws") ? again : null;
-		if (type.equals("slot")) slots.fill(r.getString("slot"));
-		else if (type.equals("missing")) ui.missing(name, r.optString("reason"));
+		if (type.equals("slot")) {
+			slots.fill(r.getString("slot"));
+			missing(r.optJSONArray("lines"));
+		} else if (type.equals("missing")) ui.missing(name, r.optString("reason"));
 		else if (type.equals("switch")) ui.toggle(name, help, key, r.getBoolean("default"), then);
 		else if (type.equals("slider")) ui.slider(
 			name,
@@ -120,6 +122,14 @@ final class SharedPages {
 		);
 		else if (type.equals("choice")) choice(r, name, help, key, then);
 		else throw new JSONException("type " + type);
+	}
+
+	/** After what code draws of a slot, the lines of it that this system lacks. */
+	void missing(JSONArray lines) throws JSONException {
+		for (int i = 0; lines != null && i < lines.length(); i++) {
+			JSONObject line = lines.getJSONObject(i);
+			if (line.has("reason")) ui.missing(line.getString("label"), line.getString("reason"));
+		}
 	}
 
 	/** What a slider shows until it is moved: its own default, or the setting it follows, of the same mode when asked. */

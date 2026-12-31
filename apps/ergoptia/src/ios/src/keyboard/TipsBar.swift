@@ -8,6 +8,8 @@ final class TipsBar: UIView {
 	/// The least Apple asks for a target.
 	private static let target = CGFloat(BarChoices.button)
 	static let inset = CGFloat(Tuning.Bar.inset)
+	/// What begins the identifier of a button, before its kind.
+	private static let mark = "bar-"
 	private static let textSize = CGFloat(Tuning.Bar.textSize)
 	/// Hiding the keyboard is asked for blindly, from any page: its button is wider and never moves.
 	private static let hideWidth = CGFloat(Tuning.Bar.hideWidth)
@@ -53,6 +55,8 @@ final class TipsBar: UIView {
 	/// An offer was held, and the user answered.
 	var onAnswer: ((Typist.Answer, Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
+	/// A button was held: where its setting is.
+	var onHold: ((KeyKind) -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
 	/// Beside the offers, so that they never hide the way to the emojis.
@@ -367,8 +371,23 @@ final class TipsBar: UIView {
 		button.accessibilityLabel = KeySign.name(kind)
 		if kind == .layouts { button.accessibilityValue = layoutName }
 		if kind == .quiet { button.accessibilityValue = isOn ? "Activé" : "Désactivé" }
-		button.accessibilityIdentifier = "bar-\(kind.rawValue)"
+		button.accessibilityIdentifier = TipsBar.mark + kind.rawValue
+		// What repeats while it is held, and the globe that Apple rules, keep their own long press.
+		if ![.back, .space, .globe, .page, .settings].contains(kind) {
+			button.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+			button.accessibilityCustomActions = [
+				UIAccessibilityCustomAction(name: Texts.Settings.whereIsIt) { [weak self] _ in
+					self?.onHold?(kind)
+					return true
+				}
+			]
+		}
 		return button
+	}
+
+	@objc private func held(_ gesture: UILongPressGestureRecognizer) {
+		guard gesture.state == .began, let id = gesture.view?.accessibilityIdentifier else { return }
+		if let kind = KeyKind(rawValue: String(id.dropFirst(TipsBar.mark.count))) { onHold?(kind) }
 	}
 
 	private func offer(_ tip: Tip) -> UIView {

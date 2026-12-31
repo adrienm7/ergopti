@@ -253,6 +253,8 @@ public enum Texts {
 		public static let more: String = "Plus de réglages ({count})"
 		public static let origin: String = "Remettre la valeur d’origine : {value}"
 		public static let originOnly: String = "Remettre la valeur d’origine"
+		public static let whereIsIt: String = "Où est son réglage"
+		public static let placeOf: String = "Son réglage est dans l’application, page « {page} »"
 		public static let originDone: String = "{name} : valeur d’origine remise"
 		public static let all: String = "Réglages"
 		public static let originCard: String = "Valeurs d’origine"

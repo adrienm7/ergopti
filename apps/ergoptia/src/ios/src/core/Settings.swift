@@ -188,6 +188,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 	}
 
 	public let pages: [Page]
+	/// The page each button of the bar has its setting on, by the number of the button.
+	public let buttons: [String]
 	public let accents: [Accent]
 	public let sets: [ColorSet]
 	public let themeGroups: [ThemeGroup]

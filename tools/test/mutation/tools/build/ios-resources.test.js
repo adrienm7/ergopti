@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: iOS Keyboard Resources Tests
  * DESCRIPTION:
- * Runs make-resources.mjs and make-project.mjs ({ergoptia.ios}/tools) on a small
+ * Runs make-resources.mjs ({ergoptia.ios}/tools) on a small
  * repository with a scripted Swift: each file the keyboard carries, and each mistake
  * of the settings that stops the build.
  *
@@ -23,6 +23,7 @@ import { pathToFileURL } from 'node:url';
 import { stringify } from 'smol-toml';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import { choice, GRAY, SHARED } from './lib/ios-shared-data.js';
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
 const PACK = pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs')).href;
@@ -33,64 +34,6 @@ const [IOS, ANDROID] = ['ergoptia.ios', 'ergoptia.android'];
 const OUT = `${IOS}/out`;
 const CARRIED = `${OUT}/carried`;
 
-const choice = (id, name = id) => ({ id, name });
-/** What only Android has. */
-const GRAY = { platforms: ['android'], unavailable: 'grey', reason_key: 'why' };
-const SHARED = {
-	look: { accents: ['blue'], sets: ['flat'], themes: [choice('dark'), choice('light')] },
-	shapes: { last: 'cut,copy' },
-	arrangements: {
-		...{ actions: [choice('enter', 'Entrée'), choice('droid')], androidOnly: ['droid'] },
-		...{ bottom: ['enter'], rows: { compact: 'enter,space' } }
-	},
-	gestures: {
-		moves: [
-			{ id: 'tap', name: 'Toucher', two: 'copy' },
-			{ id: 'up', name: 'Haut', two: 'text' }
-		],
-		actions: [choice('none', 'Nothing'), choice('copy', 'Copier'), choice('text'), choice('droid')],
-		androidOnly: ['droid'],
-		layers: [{ id: 'enter', shift: 'copy', alt: 'none' }]
-	},
-	'settings/choices': { sizes: [choice('big'), choice('small')] },
-	'settings/profiles': {
-		profiles: [
-			{ id: 'plain', name: 'Plain', help: 'As it was', set: ['sound=false', 'height*=7'] },
-			{ id: 'own', name: 'Own', help: 'Of the phone', set: ['theme=light'] }
-		]
-	},
-	hotstrings: { families: [choice('dates')] },
-	themes: { groups: [choice('calm')], ready: [choice('night')] },
-	typing: { accents: { e: 'éè' } },
-	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
-	emoji: { usual: 'a' },
-	mail: { most: 1 },
-	texts: { settings: { missing: '{name}, not on {system}' } },
-	'settings/pages': {
-		menu: [{ id: 'main', title: 'One', help: 'What it holds', pages: [] }],
-		pages: {
-			main: [
-				{
-					id: 'part',
-					title: 'Part',
-					rows: [
-						{ id: 'sound', type: 'switch', default: true, label: 'Sound', when: { id: 'gone' } },
-						{
-							id: 'theme',
-							type: 'choice',
-							default: 'dark',
-							label: 'Theme',
-							choices: 'look.themes'
-						},
-						{ type: 'slot', slot: 'preview', label: 'Preview' },
-						{ id: 'phone', type: 'switch', default: false, label: 'Phone', ...GRAY },
-						{ type: 'slot', slot: 'place', label: 'Place' }
-					]
-				}
-			]
-		}
-	}
-};
 const CLIPBOARD = { days: [{ count: 7, name: 'A week' }], usual: 7 };
 /** The name of the rows that iOS alone has. */
 const LABEL = 'Own';
@@ -518,57 +461,4 @@ test('a row that is not sound is refused by its name', async (t) => {
 			`settings.toml: x is no sound ${row.type}`,
 			JSON.stringify(row)
 		);
-});
-
-/** make-project.mjs, from this description of the project. */
-async function project(t, { text = 'id: ${APP_ID}\nteam: "${APP_TEAM}"\n', argv, env = {} } = {}) {
-	const box = sandbox(t);
-	box.plant(`${IOS}/project.yml`, text);
-	box.plant(`${IOS}/data/release.json`, { name: '1.2.3', code: 45 });
-	const calls = [];
-	const manifest = {
-		reverse_dns: { current: 'org.example' },
-		products: { app: { current: { display: 'Shown', asset_stem: 'shown' } } }
-	};
-	const names = await runModule(t, toolOf('ios', 'app-names.mjs'), {
-		env: { GITHUB_RUN_NUMBER: '', ...env },
-		fakes: { '#paths': { default: box.paths }, '#products': { default: { manifest } } }
-	});
-	const said = await runModule(t, toolOf('ios', 'make-project.mjs'), {
-		...{ argv, env },
-		fakes: {
-			'node:child_process': { execFileSync: (...call) => calls.push(call) },
-			'#paths': { default: box.paths },
-			'./app-names.mjs': names.module,
-			'./make-icon.mjs': { ICON: 'Icon', writeIcon: async (folder) => calls.push(['icon', folder]) }
-		}
-	});
-	return { ...said, box, calls };
-}
-
-test('the project of Xcode gets the names, the version and the team of its environment', async (t) => {
-	const text =
-		'${APP_ID} ${APP_GROUP} ${APP_NAME} ${APP_VERSION} ${APP_BUILD} ${APP_ICON} [${APP_TEAM}] ${APP_ROOT}';
-	const { error, box, calls } = await project(t, { text });
-	assert.equal(error, undefined);
-	const id = 'org.example.clavier';
-	assert.equal(box.read(`${OUT}/project.yml`), `${id} group.${id} Shown 1.2.3 45 Icon [] ..`);
-	assert.equal(box.read(`${OUT}/app-id.txt`), `${id}\n`, 'the simulator finds the app by it');
-	const asked = ['generate', '--spec', box.at(OUT, 'project.yml'), '--project', box.at(OUT)];
-	assert.deepEqual(calls, [
-		['icon', box.at(OUT, 'App.xcassets')],
-		['xcodegen', asked, { stdio: 'inherit' }]
-	]);
-	const signed = await project(t, { argv: ['/my/xcodegen'], env: { APPLE_TEAM_ID: 'TEAM' } });
-	assert.match(signed.box.read(`${OUT}/project.yml`), /^team: "TEAM"$/m);
-	assert.equal(signed.calls[1][0], '/my/xcodegen');
-	const numbered = { text: '${APP_BUILD}', env: { GITHUB_RUN_NUMBER: '7' } };
-	const { box: run } = await project(t, numbered);
-	assert.equal(run.read(`${OUT}/project.yml`), '45.7', 'who tries an app can say which one');
-});
-
-test('a name of the project without a value stops before Xcode', async (t) => {
-	const { error, calls } = await project(t, { text: '${APP_COLOR}' });
-	assert.equal(error.message, 'project.yml: APP_COLOR has no value');
-	assert.ok(!calls.some(([program]) => program === 'xcodegen'));
 });

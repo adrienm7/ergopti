@@ -5,6 +5,14 @@ import XCTest
 @testable import KeyboardCore
 
 final class BarChoicesTests: XCTestCase {
+	/// A long press on a button names the page of its setting, as Android opens it; what repeats has none.
+	func testAButtonKnowsThePageOfItsSetting() throws {
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		let page = { (kind: KeyKind) in BarChoices.page(of: kind, in: catalog)?.id }
+		XCTAssertEqual([.undo, .clips, .speak, .stand, .layouts, .hide].map(page), ["bar", "clipboard", "voice", "size", "layouts", "bar"])
+		XCTAssertNil(page(.back))
+	}
+
 	private func choices(_ change: (inout Settings) -> Void = { _ in }) throws -> BarChoices {
 		var settings = try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)))
 		change(&settings)

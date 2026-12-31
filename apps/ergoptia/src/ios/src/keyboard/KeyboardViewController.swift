@@ -232,6 +232,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			self?.changed()
 		}
 		bar.onButton = { [weak self] kind in self?.press(kind) }
+		bar.onHold = { [weak self] kind in self?.tellPlace(of: kind) }
 		view.backgroundColor = UIColor(look.palette.back)
 		ground.frame = view.bounds
 		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -632,6 +633,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let key = Key(kind: kind)
 		if let action = model.press(key, time: ProcessInfo.processInfo.systemUptime) { run(action) }
 		if kind == .quiet, model.isQuiet { saying = Texts.Keyboard.leftAlone }
+		changed()
+	}
+
+	/// Says on which page of the settings a button is: Apple forbids a keyboard to open them.
+	private func tellPlace(of kind: KeyKind) {
+		guard let page = try? BarChoices.page(of: kind, in: Store.catalog()) else { return }
+		saying = Texts.Settings.placeOf.with("page", page.title)
 		changed()
 	}
 

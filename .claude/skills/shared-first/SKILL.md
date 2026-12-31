@@ -55,7 +55,7 @@ which call its own APIs. The plan and its figures are in
 - `npm run test:cross-language-duplicates`: the same string set, constant,
   regex or text in two systems' folders fails, whatever the languages.
 - `npm run test:phone-pages`: Android and iOS show the same pages, sections and
-  rows, in the same order (`settings/pages.json`, the one manifest of the
+  rows, in the same order (`packages/features/touch-keyboard/catalog/common/settings/pages.json`, the one manifest of the
   phones). What a system lacks is grayed there, never hidden: `platforms`,
   `"unavailable": "grey"`, `reason_key` (a `platform_reason.*` of the i18n
   package), and `"pending": true` when nobody wrote it yet; the list of those

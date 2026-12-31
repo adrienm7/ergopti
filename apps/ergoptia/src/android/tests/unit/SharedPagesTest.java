@@ -57,6 +57,18 @@ public class SharedPagesTest extends Options {
 		row.performClick();
 		Assert.assertEquals(View.VISIBLE, said.getVisibility());
 		Assert.assertNull(ConfigFile.usual("ai"));
+		// A slot tells the lines it lacks after those it draws, and only these.
+		Ui ui = new Ui(a);
+		Finder of = new Finder();
+		ui.lines = of.reading(Reglages.OFFERS, "");
+		ui.begin(new android.widget.LinearLayout(a));
+		ui.card("Sonneries");
+		new SharedPages(a, ui, null, null).missing(
+			new JSONArray("[{'id':'x','label':'Cloche'},{'id':'y','label':'Gong — non disponible','reason':'Trop grave.'}]")
+		);
+		Assert.assertEquals(1, of.find("gong").size());
+		Assert.assertTrue(of.find("gong").get(0).isMissing);
+		Assert.assertTrue(of.find("cloche").isEmpty());
 		Finder found = new Finder();
 		Finder.Listener lines = found.reading(Reglages.OFFERS, "");
 		lines.isMissing = true;

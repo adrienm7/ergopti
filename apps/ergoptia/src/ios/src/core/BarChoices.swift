@@ -22,6 +22,14 @@ public struct BarChoices: Equatable, Sendable {
 		("tool8", .emoji), ("tool10", .stand), ("tool0", .undo), ("tool2", .copy), ("tool3", .paste), ("tool4", .clips),
 		("tool5", .speak), ("tool7", .hands)
 	]
+	/// The others whose page a long press names.
+	private static let apart: [(id: String, kind: KeyKind)] = [("tool11", .layouts), ("tool12", .hide)]
+
+	/// The page of settings of a button, which a long press names; nil for one that has none.
+	public static func page(of kind: KeyKind, in catalog: SettingsCatalog) -> SettingsCatalog.Page? {
+		guard let tool = (tools + apart).first(where: { $0.kind == kind }), let number = Int(tool.id.dropFirst(4)) else { return nil }
+		return catalog.pages.first { $0.id == catalog.buttons[number] }
+	}
 
 	private let tools: [KeyKind]
 	public let hasHide: Bool

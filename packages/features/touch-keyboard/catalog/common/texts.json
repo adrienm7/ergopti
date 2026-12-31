@@ -265,6 +265,8 @@
 		"more": "Plus de réglages ({count})",
 		"origin": "Remettre la valeur d’origine : {value}",
 		"originOnly": "Remettre la valeur d’origine",
+		"whereIsIt": "Où est son réglage",
+		"placeOf": "Son réglage est dans l’application, page « {page} »",
 		"originDone": "{name} : valeur d’origine remise",
 		"all": "Réglages",
 		"originCard": "Valeurs d’origine",
