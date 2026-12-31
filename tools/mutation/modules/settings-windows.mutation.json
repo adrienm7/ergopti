@@ -484,13 +484,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "global _ConfigTransitionRetainedBarrier := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "true is not an Object, so every reader treats it as no retained barrier"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
 			"source": "if CanonicalPort == InspectPort",
 			"original": "CanonicalPort == InspectPort",
 			"replacement": "(true)",
