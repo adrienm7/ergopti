@@ -48,6 +48,26 @@ final class BackupValuesTests: XCTestCase {
 		XCTAssertEqual(try read(file(#"texts:{"rowFold":"shift,space"}"#)).settings.text("row"), "even,shift,space")
 	}
 
+	/// The widths alone keep the usual keys, and those of a screen no phone has wait for one that has it.
+	func testTheWidthsAloneKeepTheKeys() throws {
+		let usual = try usual().text("row")
+		for (isEven, begins) in [("true", "even,"), ("false", "")] {
+			let backup = try read(file("booleans:{\"evenFold\":\(isEven),\"evenHalf\":true}"))
+			XCTAssertEqual(backup.settings.text("row"), begins + usual.dropFirst("even,".count), isEven)
+			XCTAssertEqual(backup.left, ["evenHalf"])
+		}
+	}
+
+	/// A switch under the name of changed keys says nothing: it stays apart while a settings file is read, and no backup takes it.
+	func testASwitchUnderTheNameOfKeysIsNoKey() throws {
+		var settings = try read(file(#"booleans:{"own_ergopti":true,"tipsLater":true}"#)).settings
+		XCTAssertEqual(settings.ownKeys("ergopti"), [:])
+		try settings.read(ConfigFile("[phone]\nspace = 9\n", settings, Fixtures.families()))
+		XCTAssertEqual(settings.saved.foreign, ["own_ergopti": .flag(true)], "the settings file is the truth for what it may hold")
+		let written = try XCTUnwrap(JSONSerialization.jsonObject(with: write(settings)) as? [String: Any])
+		XCTAssertEqual(written["texts"] as? [String: String], [:])
+	}
+
 	/// « beforeFold » is a name of iOS alone: in a file of Android it is another setting, kept for it.
 	func testANameThatMeansSomethingElseHereIsKeptApart() throws {
 		let backup = try read(file(#"texts:{"beforeFold":"keyboard"}"#))

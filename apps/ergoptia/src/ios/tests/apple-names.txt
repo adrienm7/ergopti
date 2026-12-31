@@ -1,4 +1,5 @@
 .accessibilityCustomActions
+.accessibilityIdentifier
 .accessibilitySpeechQueueAnnouncement
 .accessibilityTraits
 .addAction
@@ -13,6 +14,7 @@
 .heightAnchor
 .isHidden
 .isLowPowerModeEnabled
+.isSelected
 .isUserInteractionEnabled
 .item
 .keyboardKey
@@ -73,6 +75,7 @@ ColorPicker
 Content
 Context
 EdgeInsets
+EmptyView
 FileDocument
 FileWrapper
 ForEach

@@ -118,6 +118,18 @@ final class TomlTests: XCTestCase {
 		XCTAssertEqual(toml.broken, [3, 4])
 	}
 
+	/// Swift reads more numbers than a file may hold, and fewer signs than one may have.
+	func testReadsTheNumbersOfAFile() {
+		for (text, value) in [("1.5", 1.5), ("-0.5", -0.5), ("+2.0", 2), ("1e3", 1000), ("1E3", 1000), ("2.5e-1", 0.25)] {
+			XCTAssertEqual(Toml("n = \(text)")[["n"]], .real(value), text)
+		}
+		for text in ["1.", ".5", "1e", "1e+", "1x3", "1e3x", "nan", "0x1p3", "01.5"] {
+			let toml = Toml("n = \(text)")
+			XCTAssertNil(toml[["n"]], text)
+			XCTAssertEqual(toml.broken, [1], text)
+		}
+	}
+
 	func testEveryTextComesBack() {
 		for text in ["", "a\"b\\c", "\u{0}\u{1}\u{7F}\n\t", "é😀\u{2028}", "'''", "# = [x]"] {
 			let toml = Toml("").with(["a b", "c"], .text(text)).with(["a b", "d"], .list([.text(text), .flag(true), .real(0.5)]))

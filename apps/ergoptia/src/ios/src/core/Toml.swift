@@ -49,7 +49,7 @@ struct Toml {
 	private let signs: [Sign]
 	private var at = 0
 
-	var text: String { Self.string(signs[...]) }
+	var text: String { Self.string(signs[0...]) }
 
 	init(_ text: String) { self.init(Array(text.unicodeScalars)) }
 
@@ -211,7 +211,7 @@ struct Toml {
 			guard digits.first?.isHexDigit ?? false, let whole = Int(digits, radix: radix) else { throw Unread() }
 			return .whole(whole)
 		}
-		let unsigned = number.first == "-" || number.first == "+" ? number.dropFirst() : number[...]
+		let unsigned = number.dropFirst(number.first == "-" || number.first == "+" ? 1 : 0)
 		let digits = unsigned.prefix { $0.isASCII && $0.isNumber }
 		guard !digits.isEmpty, digits == "0" || digits.first != "0" else { throw Unread() }
 		if digits.count == unsigned.count {
@@ -405,17 +405,17 @@ struct Toml {
 	/// The names of a line as they are written there.
 	private func told(_ entry: Entry) -> String {
 		var names = signs[entry.start..<entry.valueStart]
-		names = names[..<(names.lastIndex(of: "=") ?? names.endIndex)]
-		while let last = names.last, isBlank(last) { names.removeLast() }
+		while let last = names.last, last == "=" || isBlank(last) { names.removeLast() }
 		return Self.string(names)
 	}
 
 	private func without(_ entry: Entry) -> Toml {
 		guard let index = entry.inline else { return changed(entry.around, "") }
 		let inline = inlines[index]
-		let place = inline.members.firstIndex { $0.lowerBound == entry.around.lowerBound } ?? 0
-		if place + 1 < inline.members.count { return changed(entry.around.lowerBound..<inline.members[place + 1].lowerBound, "") }
-		return place > 0 ? changed(inline.members[place - 1].upperBound..<entry.valueEnd, "") : changed(entry.around.lowerBound..<inline.close, "")
+		let start = entry.around.lowerBound
+		if let next = inline.members.first(where: { $0.lowerBound > start }) { return changed(start..<next.lowerBound, "") }
+		if let last = inline.members.last(where: { $0.lowerBound < start }) { return changed(last.upperBound..<entry.valueEnd, "") }
+		return changed(start..<inline.close, "")
 	}
 
 	private static func written(_ names: [String]) -> String { names.map { written($0) }.joined(separator: ".") }
@@ -440,8 +440,7 @@ struct Toml {
 			if let known = escaping[sign] {
 				signs.append(contentsOf: ["\\", known])
 			} else if sign < " " || sign == "\u{7F}" {
-				let code = String(sign.value, radix: 16, uppercase: true)
-				signs.append(contentsOf: ("\\u" + String(repeating: "0", count: (codes["u"] ?? 0) - code.count) + code).unicodeScalars)
+				signs.append(contentsOf: String(format: "\\u%04X", sign.value).unicodeScalars)
 			} else {
 				signs.append(sign)
 			}

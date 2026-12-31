@@ -52,7 +52,10 @@ public struct SettingsFiles {
 
 	/// Which file is there: its size and its date change with it.
 	private func stamp() -> String? {
-		guard let told = try? FileManager.default.attributesOfItem(atPath: truth.path), let date = told[.modificationDate] as? Date else { return nil }
-		return "\(told[.size] ?? ""):\(date.timeIntervalSince1970)"
+		let told = try? FileManager.default.attributesOfItem(atPath: truth.path)
+		return told.map { told in
+			let date = told[.modificationDate] as? Date
+			return [told[.size], date?.timeIntervalSince1970].compactMap { $0.map { "\($0)" } }.joined(separator: ":")
+		}
 	}
 }

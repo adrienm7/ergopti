@@ -140,6 +140,40 @@ final class SettingsFinderTests: XCTestCase {
 		XCTAssertEqual(try SettingsFinder(catalog(), others: [own]).find("sauvegardes").first?.page, "backup")
 	}
 
+	/// A result says where its line is: the page and the section, or what the page is for.
+	func testAResultSaysWhereItIs() throws {
+		let catalog = try catalog()
+		let finder = SettingsFinder(catalog, others: [.init(id: "x", page: "backup", title: "Sauvegarde", name: "Licorne")])
+		XCTAssertEqual(finder.find("licorne").map(\.place), ["Sauvegarde"])
+		let pages = catalog.pages.filter { $0.isHidden != true && $0.reason == nil }
+		let page = try XCTUnwrap(pages.first { $0.help != nil })
+		XCTAssertEqual(finder.find(page.title).first { $0.id == page.id }?.place, page.help)
+		for page in pages {
+			// A row may stand in two sections of its page.
+			let places = Dictionary(
+				grouping: page.sections.flatMap { section in
+					section.rows.map { row in
+						(row.id, section.title.isEmpty || section.title == row.label ? page.title : "\(page.title) › \(section.title)")
+					}
+				}, by: \.0)
+			for row in page.rows where row.label != page.title {
+				guard let line = finder.find(row.label).first(where: { $0.id == row.id && $0.page == page.id }) else { continue }
+				XCTAssertTrue(places[row.id]!.contains { $0.1 == line.place }, "\(row.id): \(line.place)")
+			}
+		}
+	}
+
+	/// A page that says nothing more than its name is found by it, and a catalog of one page gives one line.
+	func testAPageWithoutWordsIsFoundByItsName() throws {
+		let whole = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Fixtures.text("settings.json").utf8)) as? [String: Any])
+		var page = try XCTUnwrap((whole["pages"] as? [[String: Any]])?.first { $0["isHidden"] == nil && $0["reason"] == nil })
+		(page["help"], page["words"], page["title"]) = (nil, nil, "Licorne")
+		page["sections"] = [Any]()
+		let finder = try SettingsFinder(SettingsCatalog(json: JSONSerialization.data(withJSONObject: whole.merging(["pages": [page]]) { $1 })))
+		XCTAssertEqual(finder.find("licorne").map(\.place), [""])
+		XCTAssertEqual(finder.maybe("licorne volante").map(\.name), ["Licorne"])
+	}
+
 	/// A page first shows what most people change, and what the user changed.
 	func testAPageKeepsTheRestForLater() throws {
 		let catalog = try catalog()

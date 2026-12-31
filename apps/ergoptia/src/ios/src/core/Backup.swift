@@ -99,7 +99,7 @@ public struct Backup: Sendable {
 			if let screen = rows[id], case .text(let keys) = value {
 				let isEven = keys.hasPrefix(even)
 				named[evenRow + screen] = .flag(isEven)
-				named[row + screen] = .text(isEven ? String(keys.dropFirst(even.count)) : keys)
+				named[row + screen] = .text(withoutEven(keys))
 			} else if id == split, case .flag(let isSplit) = value {
 				named[whole] = .flag(!isSplit)
 			} else {
@@ -138,7 +138,7 @@ public struct Backup: Sendable {
 		switch value {
 		case .text where name == layout || name == recent: return true
 		case .flag where name == whole || name.hasPrefix(family) || rows.values.contains { name == evenRow + $0 }: return true
-		default: return own(name, value).map { settings.accepts($0.value, for: $0.id) } ?? false
+		default: return own(name, value).map { settings.accepts($0.value, for: $0.id) } == true
 		}
 	}
 
