@@ -39,25 +39,39 @@ final class ReleaseRenameRefusalTests: XCTestCase {
 		XCTAssertEqual(ReleaseRenameWorker.move(source: "/dev", destination: "/dev-" + UUID().uuidString), 2)
 	}
 
-	func testTheLockIsTakenUnderAnyFileMask() throws {
+	/// The launcher itself, started by a shell with the given words.
+	private func run(_ shell: String, _ arguments: [String]) throws -> (status: Int32, output: String) {
 		let programs = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
 		let program = try XCTUnwrap([programs, programs.deletingLastPathComponent()]
 			.map { $0.appendingPathComponent("ErgoptiPlus").path }.first(where: FileManager.default.isExecutableFile(atPath:)))
+		let process = Process(), output = Pipe()
+		process.executableURL = URL(fileURLWithPath: "/bin/sh")
+		process.arguments = ["-c", shell, "shell", program, kReleaseRenameFlag] + arguments
+		process.environment = NativeFixtureChildEnvironment.make()
+		process.standardInput = FileHandle.nullDevice
+		process.standardOutput = output
+		try process.run()
+		let said = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+		process.waitUntilExit()
+		return (process.terminationStatus, said)
+	}
+
+	func testTheLockIsTakenUnderAnyFileMask() throws {
 		let app = root.appendingPathComponent("a.app").path, staged = root.appendingPathComponent("b.app").path
 		for mask in ["000", "022", "077"] {
-			let process = Process(), output = Pipe()
-			process.executableURL = URL(fileURLWithPath: "/bin/sh")
-			process.arguments = ["-c", "umask \(mask); exec \"$@\"", "lock", program, kReleaseRenameFlag, "lock",
-				app, "echo \"$1 $2 $3 $4\"", "42", staged, app + ".previous"]
-			process.environment = NativeFixtureChildEnvironment.make()
-			process.standardInput = FileHandle.nullDevice
-			process.standardOutput = output
-			try process.run()
-			let said = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-			process.waitUntilExit()
-			XCTAssertEqual(process.terminationStatus, 0, mask)
-			XCTAssertEqual(said, "42 \(app) \(staged) \(app).previous\n", mask)
+			let end = try run("umask \(mask); exec \"$@\"", ["lock", app, "echo \"$1 $2 $3 $4\"", "42", staged, app + ".previous"])
+			XCTAssertEqual(end.status, 0, mask)
+			XCTAssertEqual(end.output, "42 \(app) \(staged) \(app).previous\n", mask)
 			try FileManager.default.removeItem(atPath: app + ".release-lock")
 		}
+	}
+
+	/// A caller may start the program with its input and its output closed: the first files it opens are then 0 and 1.
+	func testAMoveAndALockWorkWithoutInputOrOutput() throws {
+		let source = root.appendingPathComponent("a.app").path, target = root.appendingPathComponent("b.app").path
+		try FileManager.default.createDirectory(atPath: source, withIntermediateDirectories: false)
+		XCTAssertEqual(try run("exec \"$@\" <&- >&-", ["move", source, target]).status, 0)
+		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), ["b.app"])
+		XCTAssertEqual(try run("exec \"$@\" <&- >&-", ["lock", source, "exit 9", "42", target, source + ".previous"]).status, 9)
 	}
 }
