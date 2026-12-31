@@ -27,6 +27,8 @@ Every session was told to push all its work with a file RESUME of ten lines on i
 
 - **Linux bundle guard** (the red « Generators and parity »): commit 9688734b48 of `unstable-tests-causes` (local on b4c43c9bae, comes with its push); then
   `record:check-scans`. Same shape elsewhere: wall limits under 120 s judged as failures in tools/build and tools/test; its session has the list.
+- **`words-languages-rest`, Windows**: the Lua host with « .bin » is built by run 53055728973 (branch `build/windows-lua-hosts`, 93ded89f07); its artifact
+  `windows-lua-export-…` holds the exe and its identity. Expected sha256 of the changed `lua_host.c`: e7d04e0b85a25ae716684d5f44571204cb9c8a5e88d088903d136c31d98f4e9c.
 - **`coverage-phones`**: read the Mac run 53031421576 (iphone green); repair the hosted screen tests, never run on a Mac, then measure (1,721 of 5,154 lines unrun):
   menus of RowView, move and delete in lists, pickers, context menus, held press of EmojiPage. After landing B: join it, carry its behaviours into Store.files,
   ClipFiles, EmojiShelf, with `offeredUntil`/`close` and the step offer-capture; then KeyboardView, sounds, vibration, speech; reasons in
