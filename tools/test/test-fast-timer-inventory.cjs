@@ -229,6 +229,7 @@ const TIMER_LITERAL_BASELINE = path.join(__dirname, 'timer-literal-baseline.json
 const TIMER_LITERAL_COMMENT =
 	'Timer and sleep calls per file that carry a non-zero numeric delay (tools/test/test-fast-timer-inventory.cjs). Shrink it with --update-timer-baseline as delays move to the timing registry; never add to it.';
 const MIN_LITERAL_SCAN_FILES = 1000;
+// What the phones build stands in `out`, which git ignores: a bundle there writes the constants of its sources as numbers.
 const LITERAL_SKIPPED_DIRECTORIES = new Set([
 	'node_modules',
 	'.git',
@@ -236,7 +237,8 @@ const LITERAL_SKIPPED_DIRECTORIES = new Set([
 	'tests',
 	'Tests',
 	'vendor',
-	'_generated'
+	'_generated',
+	'out'
 ]);
 const LITERAL_EXTENSIONS = /\.(?:ahk|lua|js|cjs|mjs)$/;
 const NONZERO = /^-?(?:\d+\.?\d*|\.\d+)$/;
