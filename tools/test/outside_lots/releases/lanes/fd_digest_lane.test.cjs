@@ -44,6 +44,11 @@ const SUBJECT = 'PASS native retained FD SHA-256: 12 checks; 0 failed; 0 skipped
 const PATHS =
 	'PASS native retained FD SHA-256 standalone path controls: 3 paths; 0 failed; 0 skipped.\n';
 
+/** What follows the tests into the programs they start: the hook that measures them. */
+const MEASURING = Object.fromEntries(
+	Object.entries(process.env).filter(([name]) => /^(?:NODE_OPTIONS|ERGOPTI_MUTATION_)/.test(name))
+);
+
 /**
  * Runs the command with a small program in place of Python: it notes how it was
  * started, then does what the case says, given how often it ran.
@@ -73,6 +78,7 @@ const pass = () => process.stdout.write(fs.readFileSync(${JSON.stringify(at('pas
 			{
 				encoding: 'utf8',
 				env: {
+					...MEASURING,
 					PATH: process.env.PATH,
 					TMPDIR: at('work'),
 					PYTHON: at('python'),
