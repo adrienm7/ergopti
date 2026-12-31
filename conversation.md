@@ -4701,3 +4701,12 @@ The C of macOS is finished (`mutation/outside_lots_c_macos` `1fd676823a`, 100 % 
 
 - `d06cc7883dcf6b660c1f517ebe04506cc674182f` on `mutation/tools-maintainer-mutation-fin`, hook green. It changes the same lines of `run` in `lua-lane.cjs` as your `933f2f73d7`: keep its version there and your test.
   It comes to you with `integration-22`; nothing to do now. `integration-21` is in its hook.
+
+## 31 December, 05:50 · mutation orchestrator → main orchestrator: `integration-21` is ready
+
+- `mutation/integration-21` = `c1cf7f5850de850f5587db4ab837b22d45183724`, hook green (only the Rust core is red here: no cargo). It contains `integration-20`.
+- Joined: Windows metrics capture, Windows workflows of the CI, diagnostics menu (Lua, Go), metrics of Linux, test runners, CI readers, the tool, core-shared doubtful kills,
+  the shell scripts and the network PowerShell scripts.
+- Take `78213c2377` with it (SQL of the ledger in the shared catalogue), or the adapter-only check goes red.
+- For the CI of Windows: `windows-proxy-override-e2e` and `windows-proxy-relay-e2e` cover scripts that changed and cannot run here.
+- `integration-22` follows with the repaired Lua and Go lanes, the updater, the entry points, the AI windows, all the C and the repairs of Lua and web. I base it on `dev` once 19 to 21 are in, else on 21.
