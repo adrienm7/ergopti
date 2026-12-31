@@ -6512,9 +6512,6 @@
 		"tools/test/test-reading-preferences-seed.cjs": {
 			"app": 2
 		},
-		"tools/test/test_rebuild_sqlite_bridge.py": {
-			"app": 1
-		},
 		"tools/test/test-release-body-sections.cjs": {
 			"app": 2
 		},
@@ -6948,6 +6945,9 @@
 			"app": 1
 		},
 		"tools/test/test_ollama_acquisition_owner.ps1": {
+			"app": 1
+		},
+		"tools/test/test_rebuild_sqlite_bridge.py": {
 			"app": 1
 		},
 		"tools/test/test_screen_vision_matcher_replay.ps1": {

@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4058,
-		"total": 17373,
-		"complex_function": 2977,
+		"total": 17364,
+		"complex_function": 2975,
 		"dead_export": 346,
-		"long_function": 4862,
-		"duplicate_block": 3280,
-		"long_file": 5601,
+		"long_function": 4860,
+		"duplicate_block": 3277,
+		"long_file": 5599,
 		"import_cycle": 307
 	},
 	"files": {
@@ -1041,7 +1041,7 @@
 			"long_file": 3
 		},
 		"apps/ergoptia/src/common/ui/metrics_typing/table.js": {
-			"complex_function": 6,
+			"complex_function": 5,
 			"duplicate_block": 2,
 			"long_file": 15,
 			"long_function": 8
@@ -6388,7 +6388,7 @@
 			"complex_function": 7,
 			"duplicate_block": 5,
 			"long_file": 78,
-			"long_function": 14
+			"long_function": 13
 		},
 		"packages/analysis/analyzer/src/web/corpus_files.js": {
 			"long_file": 2
@@ -13041,14 +13041,13 @@
 			"dead_export": 1
 		},
 		"tools/codegen/settings/codegen-feature-inventory.cjs": {
-			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/codegen/settings/codegen-onboarding-catalogue.cjs": {
 			"complex_function": 8,
 			"dead_export": 1,
 			"long_file": 12,
-			"long_function": 5
+			"long_function": 4
 		},
 		"tools/codegen/settings/codegen-platform-parity.cjs": {
 			"complex_function": 1
@@ -13099,8 +13098,7 @@
 			"long_function": 1
 		},
 		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
-			"complex_function": 2,
-			"duplicate_block": 1
+			"complex_function": 2
 		},
 		"tools/diagnostics/macos_action_picker_pool.lua": {
 			"duplicate_block": 7,
@@ -13277,20 +13275,20 @@
 		},
 		"tools/lib/menu/menu-native-layout-binding.cjs": {
 			"complex_function": 2,
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
 			"complex_function": 20,
 			"dead_export": 1,
-			"duplicate_block": 4,
-			"long_file": 25,
+			"duplicate_block": 3,
+			"long_file": 24,
 			"long_function": 12
 		},
 		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
 			"complex_function": 3,
 			"duplicate_block": 1,
-			"long_file": 4,
+			"long_file": 3,
 			"long_function": 2
 		},
 		"tools/lib/menu/menu-native-root-binding-predecessor.cjs": {

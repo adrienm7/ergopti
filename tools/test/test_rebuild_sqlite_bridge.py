@@ -5,11 +5,15 @@ import importlib.util
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
-SUPPORT = ROOT / "apps/ergoptia/src/macos/tests/support/keystats"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
+SUPPORT = ROOT / rel("ergoptia.macos", "tests", "support", "keystats")
 spec = importlib.util.spec_from_file_location(
     "rebuild_sqlite_bridge", SUPPORT / "rebuild_sqlite_bridge.py"
 )
