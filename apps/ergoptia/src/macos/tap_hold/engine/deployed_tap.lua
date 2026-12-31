@@ -9,7 +9,8 @@
 --- ==============================================================================
 
 --- @param owners function fn() -> keyboard.engine, keyboard.engine.runtime.generator;
----   nil in a session whose remap engine could not load.
+---   nil in a session whose remap engine could not load: it is read there, never
+---   required, since requiring it again raised at each watched copy.
 --- @return function config fn(key_id) -> string|nil action, number|nil timeout_ms: nil
 ---   while the tap-holds are off or absent; the timeout Karabiner was given, the lone tap
 ---   window when it applies (Generator.last_tap_timeouts), else the key's delay.

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2275,
-		"total": 10676,
-		"app": 10111,
+		"files": 2274,
+		"total": 10674,
+		"app": 10109,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -4258,7 +4258,7 @@
 			"app": 5
 		},
 		"tools/ci/security/windows-exe-av-sites.json": {
-			"app": 2
+			"app": 1
 		},
 		"tools/ci/security/windows-exe-av-surface.cjs": {
 			"app": 3
@@ -6961,9 +6961,6 @@
 		},
 		"tools/test/test_windows_key_combination_source_roster.py": {
 			"app": 2
-		},
-		"tools/test/timer-literal-baseline.json": {
-			"app": 1
 		},
 		"tools/test/validate-ahk-e2e-manifest.cjs": {
 			"app": 1

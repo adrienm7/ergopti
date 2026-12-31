@@ -1430,11 +1430,8 @@ local function main()
 	})
 	end)
 	privacy_owners.remapping = privacy_owners.tap_hold_called and privacy_owners.tap_hold_initialized == true
-	if not privacy_owners.tap_hold_called then
-		Logger.error(LOG, "Tap-hold initialization failed: %s.", tostring(privacy_owners.tap_hold_initialized))
-	end
-	-- Still initialized after a refusal: the hook kept an engine nobody commands,
-	-- so no key may be captured. Otherwise the session only loses the remapping.
+	if not privacy_owners.tap_hold_called then Logger.error(LOG, "Tap-hold initialization failed: %s.", tostring(privacy_owners.tap_hold_initialized)) end
+	-- Still initialized: the hook kept an engine nobody commands. Else only the remapping is lost.
 	if not privacy_owners.remapping and TapHold.is_initialized() then
 		shutdown.request("tap-hold startup refused", "tap-hold startup refused")
 		if shutdown.is_pending() then
@@ -1458,11 +1455,7 @@ local function main()
 			end
 		end)
 	end
-	if privacy_owners.remapping then
-		require("tap_hold.engine.writer_start")(TapHold)
-	else
-		require("tap_hold.ui.without_remapping").start(notifier, RuntimeGuard.optional_require("core.i18n.engine.i18n"))
-	end
+	if privacy_owners.remapping then require("tap_hold.engine.writer_start")(TapHold) else require("tap_hold.ui.without_remapping").start(notifier, RuntimeGuard.optional_require("core.i18n.engine.i18n")) end
 
 	-- The desktop layout a pause, a resume and a quit switch to (Layout menu).
 	do
@@ -3352,8 +3345,7 @@ local function main()
 		llm           = prediction_engine,
 		gestures      = gestures,
 		shortcuts     = shortcuts,
-		-- nil without the engine: the menu then draws its declared row for that.
-		tap_holds     = privacy_owners.remapping and TapHold or nil,
+		tap_holds     = privacy_owners.remapping and TapHold or nil, -- nil: the menu has a row for that
 		updater       = updater,
 		webview       = webview_manager,
 			dry_run       = opts.dry_run,

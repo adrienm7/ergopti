@@ -1296,8 +1296,7 @@ end
 
 do
 	local guard_ok, loaded_guard = pcall(require, "core.lifecycle.engine.launcher_guard")
-	-- Anything but a table is no guard: the later owners read its fields.
-	LauncherGuard = guard_ok and type(loaded_guard) == "table" and loaded_guard or nil
+	LauncherGuard = guard_ok and type(loaded_guard) == "table" and loaded_guard or nil -- later owners read its fields
 	if not LauncherGuard or type(LauncherGuard.init) ~= "function" then
 		Logger.error(LOG, "Swift launcher liveness guard failed to load — managed launch is fail-closed: %s",
 			tostring(loaded_guard))
