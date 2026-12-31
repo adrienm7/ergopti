@@ -99,6 +99,7 @@ async function openLane(options) {
 			for (const mutant of mutants)
 				if (plan.unrun?.[keyOf(mutant)]) mutant.unrun = plan.unrun[keyOf(mutant)];
 		},
+		noteKiller: plan.notes && ((file) => note({ call: 'noteKiller', file })),
 		dispose: () => note({ call: 'dispose', name })
 	};
 	if (plan.proofs)
