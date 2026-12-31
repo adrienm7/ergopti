@@ -855,6 +855,7 @@
 		"{ergoptia.ios}/tests/unit/*.swift",
 		"{ergoptia.ios}/tools/*.json",
 		"{ergoptia.ios}/tools/*.mjs",
+		"{ergoptia.linux}/*.''p''a''r''t''",
 		"{ergoptia.linux}/*.lua",
 		"{ergoptia.linux}/*.md",
 		"{ergoptia.linux}/*.service",
