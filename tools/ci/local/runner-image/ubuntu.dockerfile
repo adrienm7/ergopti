@@ -25,9 +25,9 @@ RUN apt-get update \
 	&& apt-get install -y --no-install-recommends \
 		apt-utils bash-completion binutils bison brotli build-essential bzip2 ca-certificates cargo \
 		cmake curl dbus dbus-x11 dnsutils docker.io docker-buildx file flex fakeroot fonts-dejavu-core fonts-liberation \
-		fonts-noto-color-emoji g++ gawk gettext gh git gnupg iproute2 iputils-ping jq kmod less libicu-dev libssl-dev libxkbcommon0 \
-		locales lsb-release lsof make netcat-openbsd ninja-build openssl patchelf perl \
-		pkg-config procps psmisc python3 python3-dev python3-pip python3-venv rsync shellcheck socat \
+		fonts-noto-color-emoji g++ gawk gettext gh git gnupg golang-go iproute2 iputils-ping jq kmod less libicu-dev libssl-dev libxkbcommon0 \
+		locales lsb-release lsof make netcat-openbsd ninja-build openjdk-17-jdk-headless openssl patchelf perl \
+		pkg-config procps psmisc python-is-python3 python3 python3-dev python3-pip python3-venv rsync shellcheck socat \
 		software-properties-common sqlite3 ssh strace sudo systemd time tree tzdata unzip wget \
 		xauth xvfb xz-utils zip zsync zstd \
 	&& rm -rf /var/lib/apt/lists/*

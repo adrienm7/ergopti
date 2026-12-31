@@ -24,6 +24,7 @@ const { STATE, rowsOf, walkPipeline, wantedJobs } = require('../ci/local/pipelin
 const { assignmentsOf, runJob } = require('../ci/local/run-job.cjs');
 const { EXIT, summarize } = require('../ci/local/run.cjs');
 const { hostCases } = require('./lib/ci-local-host-cases.cjs');
+const { RUNNER_IMAGE } = require('./lib/common-job-tools.cjs');
 
 const quiet = {
 	always: () => true,
@@ -91,6 +92,35 @@ function everyActionIsKnown() {
 	};
 	visit('ci.yml');
 	assert.deepEqual([...missing], []);
+}
+
+/** What gives the image of ci:local each tool the lots expect of the hosted runner. */
+const PROVIDERS = {
+	python: 'python-is-python3',
+	python3: 'python3',
+	pwsh: 'powershell',
+	javac: 'openjdk-17-jdk-headless',
+	cc: 'build-essential',
+	go: 'golang-go',
+	cargo: 'cargo',
+	bzip2: 'bzip2',
+	zstd: 'zstd',
+	sqlite3: 'sqlite3'
+};
+/** What Ubuntu itself or its file system gives. */
+const OF_UBUNTU = ['dpkg-deb', 'symlink', 'git-long-paths'];
+
+/**
+ * A lot that declares a tool of the hosted runner counts on it without installing it: the
+ * image lacked the Java compiler, and the lot « Input and actions » was red here alone.
+ */
+function everyToolOfTheRunner() {
+	const recipe = repoPaths.abs('tools.ci', 'local/runner-image/ubuntu.dockerfile');
+	const words = new Set(fs.readFileSync(recipe, 'utf8').split(/\s+/));
+	const missing = [...RUNNER_IMAGE]
+		.filter((tool) => !OF_UBUNTU.includes(tool))
+		.filter((tool) => !words.has(PROVIDERS[tool]));
+	assert.deepEqual(missing, [], 'tools of the hosted runner the image of ci:local lacks');
 }
 
 function matrixRows() {
@@ -369,6 +399,7 @@ async function main() {
 	expressions();
 	everyWorkflowExpression();
 	everyActionIsKnown();
+	everyToolOfTheRunner();
 	matrixRows();
 	await graph();
 	assert.deepEqual(assignmentsOf('a=b=c\nd<<E\n1\n2\nE\n'), { a: 'b=c', d: '1\n2' });
