@@ -272,6 +272,7 @@ async function steps(work) {
 		env: { ROW: 'row ${{ matrix.n }}' },
 		outputs: { said: '${{ steps.say.outputs.said }}' },
 		steps: [
+			{ run: 'echo "account $USER $LOGNAME"' },
 			{ run: 'echo "KEPT=from a step" >> "$GITHUB_ENV"; echo "$RUNNER_TEMP" >> "$GITHUB_PATH"' },
 			{
 				id: 'say',
@@ -287,6 +288,7 @@ async function steps(work) {
 		]
 	});
 	assert.deepEqual(green.failed, [], green.text);
+	assert.match(green.text, /^account runner runner$/m);
 	assert.equal(green.result, 'success');
 	assert.equal(green.outputs.said, 'row 3 from a step\nown');
 	assert.match(green.text, /^reached$/m);
@@ -445,6 +447,7 @@ function runnerTools() {
 	// libxkbcommon0: the hosted runner carries it, and the unit tests load it without installing it.
 	for (const name of ['gh', 'libxkbcommon0'])
 		assert.ok(installed.includes(name), `the image of the runner has no ${name}`);
+	assert.match(image, /^RUN .*\/usr\/bin\/pwsh/m, 'the image of the runner has no PowerShell');
 }
 
 /** Only a run where every job ran green ends green. */

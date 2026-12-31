@@ -175,6 +175,8 @@ async function runJob(task, openBox) {
 			GITHUB_WORKSPACE: workspace,
 			HOME: box.home,
 			LANG: 'C.UTF-8',
+			LOGNAME: box.user,
+			USER: box.user,
 			RUNNER_ARCH: contexts.runner.arch,
 			RUNNER_OS: contexts.runner.os,
 			RUNNER_NAME: contexts.runner.name,
