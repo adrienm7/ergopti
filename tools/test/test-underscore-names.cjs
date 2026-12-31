@@ -86,6 +86,22 @@ function paths() {
 	);
 }
 
+/** The names Lua patterns escape, and those whose start may be a folder or nothing. */
+function rareSpellings(read) {
+	const cases = [
+		// A Lua pattern escapes each hyphen.
+		['path:match("^(.*)/main/build%-one%.sh$")', 'path:match("^(.*)/main/build_one%.sh$")'],
+		['find("/tap%-hold/plain%.js$")', 'find("/tap_hold/plain%.js$")'],
+		['find("a tap%-hold key")', 'find("a tap%-hold key")'],
+		['find("user%-list%.json$")', 'find("user%-list%.json$")'],
+		["`a/${b ? 'c/' : ''}build-${kind}.sh`", "`a/${b ? 'c/' : ''}build_${kind}.sh`"],
+		["`a/${b ? 'c/' : ''}deploy-${kind}.sh`", "`a/${b ? 'c/' : ''}deploy-${kind}.sh`"],
+		// What a replacement matched.
+		["replace(/x/, 'build-$&.sh')", "replace(/x/, 'build_$&.sh')"]
+	];
+	for (const [text, wanted] of cases) assert.equal(read(text), wanted);
+}
+
 function references() {
 	const index = createIndex(
 		TREE,
@@ -138,11 +154,6 @@ function references() {
 		['/\\bbuild-[\\w.-]+\\.(?:sh|cjs)\\b/', '/\\bbuild_[\\w.-]+\\.(?:sh|cjs)\\b/'],
 		['/\\bbuild-one\\.sh\\b/', '/\\bbuild_one\\.sh\\b/'],
 		['.\\\\build-one.sh', '.\\\\build_one.sh'],
-		// A Lua pattern escapes each hyphen.
-		['path:match("^(.*)/main/build%-one%.sh$")', 'path:match("^(.*)/main/build_one%.sh$")'],
-		['find("/tap%-hold/plain%.js$")', 'find("/tap_hold/plain%.js$")'],
-		['find("a tap%-hold key")', 'find("a tap%-hold key")'],
-		['find("user%-list%.json$")', 'find("user%-list%.json$")'],
 		// A link of a page, and the argument of a call that builds a path.
 		['[one](main/engine-core.js)', '[one](main/engine_core.js)'],
 		["path.join(ROOT, BUILD, 'tap-hold')", "path.join(ROOT, BUILD, 'tap_hold')"],
@@ -153,6 +164,7 @@ function references() {
 		['live-check  its title', 'live_check  its title'],
 		['a live-check of ours', 'a live-check of ours']
 	];
+	rareSpellings(read);
 	for (const [text, wanted] of cases) assert.equal(read(text), wanted);
 	const prefixes = "[/^(edit-history-|a-b)/, 'bug-csv-', 'x-', 'a-word', 'edit-x.test.cjs']";
 	assert.equal(

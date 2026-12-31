@@ -534,6 +534,16 @@
 				"file": "{tools.test}/test-verify-change-git-paths.cjs",
 				"from": "`${driver}-e2e`",
 				"to": "`${driver}_e2e`"
+			},
+			{
+				"file": "{tools.test}/lib/dev-push-gates.cjs",
+				"from": "gate: 'rename-drill'",
+				"to": "gate: 'rename_drill'"
+			},
+			{
+				"file": "{tools.test}/lib/dev-push-gates.cjs",
+				"from": "'rename-drill': {",
+				"to": "rename_drill: {"
 			}
 		],
 		"scripts": []

@@ -31,11 +31,13 @@ const WORD = /[\w.]*\w(?:-+[\w.]*\w)+/g;
 const EXTENSIONS =
 	'cjs|mjs|js|ts|json|sh|py|ps1|yml|md|tsv|txt|toml|lua|ahk|svelte|css|png|c|cpp|hpp|h|swift';
 // What stands for any text in a name: a glob, a template, a regular expression, a sum.
-const HOLE = String.raw`\.[*+]|\[(?:\\\w|[\w.-])+\][+*]|\*|\$\{[^{}\n]*\}|\$\w+|\{[a-z_]*\}|<[a-z_-]+>|%s|(?:'\s*\+\s*[\w.]+\s*\+\s*'|"\s*\+\s*[\w.]+\s*\+\s*")`;
+const HOLE = String.raw`\.[*+]|\[(?:\\\w|[\w.-])+\][+*]|\*|\$\{[^{}\n]*\}|\$\w+|\$&|\{[a-z_]*\}|<[a-z_-]+>|%s|(?:'\s*\+\s*[\w.]+\s*\+\s*'|"\s*\+\s*[\w.]+\s*\+\s*")`;
 const PATTERN = new RegExp(
 	`(?<![\\w.-])(?:${HOLE}|[\\w-]|\\.(?![*+]))+\\\\{0,2}\\.(?:(?:${EXTENSIONS})\\b|(?:c\\?|\\[cm\\]\\??)js\\b|\\((?:\\?:)?(?:\\w+\\|)+\\w+\\))`,
 	'g'
 );
+// A folder that may be there or not: `${isNative ? 'native/' : ''}`.
+const OPTIONAL_FOLDER = /^\$\{[^{}\n]*\/['"][^{}\n]*\}/;
 const HOLES = new RegExp(String.raw`${HOLE}|c\?|\[cm\]\??|\((?:\?:)?(?:\w+\|)+\w+\)`, 'g');
 // The end of the run of a path before a name: an address, a package, a dependency.
 const FOREIGN =
@@ -226,6 +228,8 @@ function renamePatterns(text, index, tell) {
 		const said = patternVerdict(match, index);
 		const inner = said === null ? withoutEscape(text, offset, match) : null;
 		if (inner && patternVerdict(inner, index)) return match[0] + underscoredPattern(inner);
+		const folder = said === null ? match.match(OPTIONAL_FOLDER)?.[0] : null;
+		if (folder) return folder + renamePatterns(match.slice(folder.length), index, tell);
 		if (said === false) tell('pattern', match, offset);
 		return said ? underscoredPattern(match) : match;
 	});
