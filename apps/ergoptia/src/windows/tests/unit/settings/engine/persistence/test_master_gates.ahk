@@ -287,15 +287,17 @@ Test("master gates: application retains explicit candidate targets",
 
 ; Boot's captured intent must remain editable while only its runtime is gated.
 _A1_WithDesiredFixture(Body) {
-	global Features, TapHold, CategoryEnabled, ConfigurationFile
+	global Features, TapHold, CategoryEnabled, ConfigurationFile, _LLM_Menu_Loaded
 	Saved := Map("features", Features, "tap_hold", TapHold,
-		"categories", CategoryEnabled, "path", ConfigurationFile)
+		"categories", CategoryEnabled, "path", ConfigurationFile, "ai_menu", _LLM_Menu_Loaded)
 	Owner := MasterGateState()
 	SavedOwner := Owner.Clone()
 	Directory := A_Temp . "\ergopti-a1-desired-" . A_TickCount . "-" . Random(10000, 99999)
 	DirCreate(Directory)
 	try {
 		Owner["initialized"] := false
+		; These features hold no AI: a menu an earlier test left loaded has nothing to save here.
+		_LLM_Menu_Loaded := false
 		; Two layout switches that default off and that only the Layout master
 		; gates: the layer switches default on and the layout selection also
 		; gates them (maintainer decision of 2026-11-23), so they cannot tell a
@@ -321,6 +323,7 @@ _A1_WithDesiredFixture(Body) {
 		TapHold := Saved["tap_hold"]
 		CategoryEnabled := Saved["categories"]
 		ConfigurationFile := Saved["path"]
+		_LLM_Menu_Loaded := Saved["ai_menu"]
 		Owner.Clear()
 		for Key, Value in SavedOwner
 			Owner[Key] := Value
