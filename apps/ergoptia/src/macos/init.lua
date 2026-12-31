@@ -2861,15 +2861,12 @@ end
 -- is told now, with the step it stopped at and its partial report's folder:
 -- its window died with the previous state.
 do
-	local told, told_error = pcall(function()
-		return require("diagnostics.ui.field_check").show_interrupted_run()
-	end)
+	local told, told_error = pcall(function() return require("diagnostics.ui.field_check").show_interrupted_run() end)
 	if not told then Logger.error(LOG, "The interrupted field report notice failed: %s.", tostring(told_error)) end
 end
--- Trigger the first Karabiner deploy HERE, after init.lua fully completes.
--- hs.timer callbacks scheduled during module init do not fire reliably;
--- calling regenerate() from this top-level context guarantees the event loop
--- is active and subsequent async timers in prime_ke_for_session will fire.
+-- Trigger the first Karabiner deploy HERE, after init.lua fully completes: hs.timer callbacks
+-- scheduled during module init do not fire reliably, while from this top-level context the
+-- event loop is active and the later async timers of prime_ke_for_session fire.
 pcall(function()
 	if type(karabiner) == "table"
 		and type(karabiner.get_enabled) == "function"
@@ -2879,14 +2876,11 @@ pcall(function()
 		karabiner.regenerate()
 	end
 end)
--- A reload while paused starts paused. After the deploy: a pause that arrives
--- during one is what script control and the lease already settle, and a pause
--- that is refused leaves a driver whose remaps are deployed.
+-- A reload while paused starts paused. After the deploy: script control and the lease
+-- settle a pause that arrives during one, and a refused one leaves the remaps deployed.
 do
 	local restored, restore_err = xpcall(pause_handoff.restore, debug.traceback, shortcuts)
-	if not restored then
-		Logger.error(LOG, "The pause before the reload could not be restored: %s", tostring(restore_err))
-	end
+	if not restored then Logger.error(LOG, "The pause before the reload could not be restored: %s", tostring(restore_err)) end
 end
 pcall(function()
 	local ok_l, kl = pcall(require, "keyboard.adapters.karabiner.ke_lifecycle")
