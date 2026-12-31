@@ -477,7 +477,7 @@ helpers.describe("tap-holds end to end: nothing stays pressed", function()
 			}, {
 				onEmitRaw = function(code, value)
 					emitted[#emitted + 1] = code .. ":" .. value
-					if code == LSHIFT and value == DOWN then s.hook.release_remapped() end
+					if code == LSHIFT and value == DOWN then s.hook.set_remapper(nil) end
 					return true
 				end,
 			}, true)

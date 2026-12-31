@@ -40,7 +40,7 @@ helpers.describe("keyboard hook: an engine taken out as it answers", function()
 			s.type({ A, 1 })
 			local told = #s.physical
 			s.armed = true
-			assert_eq({ s.hook.release_remapped(), #s.physical - told }, { false, 0 })
+			assert_eq({ s.hook.set_remapper(nil), #s.physical - told }, { false, 0 })
 		end)
 	end)
 
@@ -117,7 +117,7 @@ helpers.describe("keyboard hook: an engine taken out as its capture ends", funct
 		Dispatch.session({ engine = engine, start = { onPhysical = function(_, _, _, _, source) sources[#sources + 1] = source end } }, function(s)
 			s.hook.emergency_stop("the output failed")
 			sources = {}
-			s.hook.release_remapped()
+			s.hook.set_remapper(nil)
 			for _, source in ipairs(sources) do assert_eq(source:find(Dispatch.KEYBOARD, 1, true), nil, source) end
 			assert_eq(#sources > 0, true)
 		end)

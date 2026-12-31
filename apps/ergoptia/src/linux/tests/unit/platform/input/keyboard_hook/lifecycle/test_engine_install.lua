@@ -120,16 +120,17 @@ helpers.describe("keyboard hook: how an engine is installed", function()
 		end)
 	end)
 
-	helpers.it("lifts the engine's keys for a pause and says whether it could", function()
-		Session.run({ engine = caps_as(CTRL, true) }, function(w)
-			w.type(LEFT, { CAPS, 1 })
-			w.happened()
-			helpers.assert_eq(w.hook.release_remapped(), true)
-			helpers.assert_eq(emitted(w), { "29:0" })
-			w.on.ack_retirement = function() return false end
-			helpers.assert_eq(w.hook.release_remapped(), false)
-		end)
-		Session.run({}, function(w) helpers.assert_eq(w.hook.release_remapped(), true, "no engine holds nothing") end)
+	helpers.it("lifts the engine's keys as it is switched off and says whether it could", function()
+		for _, accepted in ipairs({ true, false }) do
+			Session.run({ engine = caps_as(CTRL, true) }, function(w)
+				w.type(LEFT, { CAPS, 1 })
+				w.happened()
+				if not accepted then w.on.ack_retirement = function() return false end end
+				helpers.assert_eq(w.hook.set_remapper(nil), accepted)
+				helpers.assert_eq(emitted(w), { "29:0" })
+			end)
+		end
+		Session.run({}, function(w) helpers.assert_eq(w.hook.set_remapper(nil), true, "no engine holds nothing") end)
 	end)
 
 end)

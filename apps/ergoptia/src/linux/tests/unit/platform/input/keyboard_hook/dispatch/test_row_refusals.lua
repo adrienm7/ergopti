@@ -91,7 +91,7 @@ helpers.describe("number row: a digit let go by a callback", function()
 		local answers = {}
 		Rows.session({}, function(s, rows)
 			s.type({ 2, 1 })
-			s.on_wire = function(code) if code == A then answers[#answers + 1] = s.hook.release_remapped() end end
+			s.on_wire = function(code) if code == A then answers[#answers + 1] = s.hook.set_remapper(nil) end end
 			s.type({ A, 1 })
 			s.type({ A, 0 })
 			s.on_wire = nil
@@ -101,7 +101,7 @@ helpers.describe("number row: a digit let go by a callback", function()
 
 	helpers.it("goes up once and leaves the capture running when its own release finds the row gone", function()
 		local session
-		Rows.session({ start = { onPhysical = function(_, _, _, value) if value == 0 then session.hook.release_remapped() end end } }, function(s)
+		Rows.session({ start = { onPhysical = function(_, _, _, value) if value == 0 then session.hook.set_remapper(nil) end end } }, function(s)
 			session = s
 			s.type({ 2, 1 }, { 2, 0 })
 			assert_eq({ s.wire, s.hook.isRunning() }, { { "42:1", "2:1", "42:0", "2:0" }, true })

@@ -5121,12 +5121,6 @@ function M.set_home_row(settings, trace)
 	})
 end
 
---- Releases every key the tap-hold engine holds (pause, feature switch).
-function M.release_remapped()
-	if _number_row.retire() ~= true then return false end
-	return _release_remapped()
-end
-
 --- Returns true if the keyboard hook is currently active.
 --- @return boolean
 function M.isRunning()

@@ -74,13 +74,13 @@ helpers.describe("keyboard hook + tap-hold engine", function()
 		local released_mid_hold = false
 		drive({ { 58, 1 }, { 30, 1 } }, function(kh)
 			return { onKey = function()
-				kh.release_remapped()
+				kh.set_remapper(nil)
 				released_mid_hold = true
 			end }
 		end)
 		helpers.assert_true(released_mid_hold, "the shortcut reached the hook")
 		local emitted = drive({ { 58, 1 }, { 30, 1 }, { 30, 0 } }, function(kh)
-			return { onKey = function() kh.release_remapped() end }
+			return { onKey = function() kh.set_remapper(nil) end }
 		end)
 		helpers.assert_eq(emitted, "29:1 30:1 29:0 30:0", "Ctrl went up at the request, before A")
 	end)

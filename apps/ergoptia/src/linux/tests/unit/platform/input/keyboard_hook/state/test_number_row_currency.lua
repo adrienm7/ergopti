@@ -83,10 +83,10 @@ helpers.describe("keyboard hook: a number row that cannot be reordered", functio
 		end
 		Rows.with_rows({ prepare = prepare }, function(s, row)
 			helpers.assert_eq(tap(s, 10), "2:1 2:0")
-			helpers.assert_eq(s.hook.release_remapped(), false, "the source is still open")
+			helpers.assert_eq(s.hook.set_remapper(nil), false, "the source is still open")
 			helpers.assert_eq(s.hook.isRunning(), true)
 			closes = true
-			helpers.assert_eq(s.hook.release_remapped(), true, "closed at last")
+			helpers.assert_eq(s.hook.set_remapper(nil), true, "closed at last")
 			row.answer.capture_rows = nil
 			helpers.assert_eq(s.hook.set_remapper(nil), true)
 			helpers.assert_eq(tap(s, 100), REORDERED, "the row is reordered again once nothing is owed")

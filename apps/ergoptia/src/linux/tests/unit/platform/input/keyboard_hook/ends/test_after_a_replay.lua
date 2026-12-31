@@ -45,7 +45,7 @@ helpers.describe("keyboard hook: after a replay", function()
 		Dispatch.session({ idle = true, engine = engine }, function(s)
 			s.hook._test_drive({ PRESS }, { onEmitRaw = yes, onPhysical = function(_, _, _, _, source) sources[#sources + 1] = source end }, true)
 			sources = {}
-			s.hook.release_remapped()
+			s.hook.set_remapper(nil)
 			for _, source in ipairs(sources) do assert_eq(source:find("/dev/input", 1, true), nil, source) end
 			assert_eq(#sources > 0, true)
 		end)

@@ -145,7 +145,7 @@ helpers.describe("number row: an output replaced under it", function()
 				replace(s, name)
 				s.type({ KEY_1, 0 })
 				assert_eq(s.hook.isRunning(), false, name)
-				assert_eq(s.hook.release_remapped(), false, name .. ": the digit is still owed")
+				assert_eq(s.hook.set_remapper(nil), false, name .. ": the digit is still owed")
 			end)
 		end
 	end)
