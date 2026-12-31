@@ -124,14 +124,11 @@ helpers.describe("llm-menu-layout-shared (macOS): the shared spec + its consumer
 			helpers.assert_true(MenuLayout.greys_when_off(c.id) == c.greys_off,
 				"MenuLayout.greys_when_off('" .. c.id .. "') must be " .. tostring(c.greys_off))
 		end
-		-- row_disabled must map the policy to hs's disabled convention: greys-off rows
-		-- disable on (off OR paused); the rest disable only on paused.
-		helpers.assert_true(MenuLayout.row_disabled("llm_model", true, false) == true,
-			"llm_model must be disabled when the feature is off")
-		helpers.assert_true(MenuLayout.row_disabled("llm_model", true, true) == true,
-			"llm_model must be disabled when paused")
-		helpers.assert_true(MenuLayout.row_disabled("llm_profile", true, false) == true,
-			"llm_profile (greys off) must be disabled when the feature is off")
+		-- A row that grays-when-off is the shared renderer's to gray, with its reason.
+		for _, paused in ipairs({ true, false }) do
+			helpers.assert_eq(MenuLayout.row_disabled("llm_model", paused), nil)
+			helpers.assert_eq(MenuLayout.row_disabled("llm_profile", paused), nil)
+		end
 		helpers.assert_eq(MenuLayout.has_health_dot, nil,
 			"no submenu row carries the health dot any more — the AI title does")
 	end)

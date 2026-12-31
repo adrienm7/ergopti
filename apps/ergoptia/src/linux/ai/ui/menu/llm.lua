@@ -429,7 +429,7 @@ local function _build_llm(ctx)
 		})
 		local child_rows = ManifestMenu.native_child_rows(rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 
 	providers["llm_profile"] = function()
@@ -671,7 +671,7 @@ local function _build_llm(ctx)
 		return { {
 			label = string.format(i18n_safe("menu.profiles.profile_label_prefix"), effective_label),
 			items = rows,
-			disabled = not enabled or blocked ~= nil or nil,
+			disabled = enabled and blocked ~= nil or nil,
 			disabled_reason_key = enabled and blocked or nil,
 		} }
 	end
@@ -796,7 +796,7 @@ local function _build_llm(ctx)
 		})
 		local child_rows = ManifestMenu.native_child_rows(display_rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 
 	group_builders["llm_navigation"] = function()
@@ -867,7 +867,7 @@ local function _build_llm(ctx)
 		local rows = ManifestMenu.build("llm_navigation_rows", "LLM navigation", nil, nil, ctx, navigation_providers)
 		local child_rows = ManifestMenu.native_child_rows(rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 
 	-- The dialogs the model selector page's transactions open: the menu owns
@@ -998,7 +998,7 @@ local function _build_llm(ctx)
 		local rows = ManifestMenu.build("llm_ollama_runtime_rows", "LLM Ollama", nil, nil, runtime_ctx, nil)
 		local child_rows = ManifestMenu.native_child_rows(rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 	-- One button opens the model selector page, where the backend and the model
 	-- are chosen together (maintainer, 2026-10-27): the backend's emoji, then
@@ -1050,7 +1050,6 @@ local function _build_llm(ctx)
 		return {
 			label = string.format(i18n_safe("menu.llm.num_predictions_label"), tostring(current)),
 			items = choices,
-			disabled = not enabled or nil,
 		}
 	end
 
