@@ -1441,7 +1441,7 @@ OPENS_SUBMENU.llm_profile.push({
 				platforms: ['ahk'],
 				unavailable: 'hide'
 			},
-			owner_signature: '_LLM_Menu_ProfileParentRows(NativeChild, Caption, Disabled) {',
+			owner_signature: '_LLM_Menu_ProfileParentRows(NativeChild, Caption) {',
 			call: 'Parent := MenuRenderer_GroupRow("llm_profile_parent_ahk", "llm_profile_parent", NativeChild, Getters)',
 			handoff: 'ParentRows := [Parent]',
 			consumer: 'Map("llm_profile_parent_rows", (*) => ParentRows)'

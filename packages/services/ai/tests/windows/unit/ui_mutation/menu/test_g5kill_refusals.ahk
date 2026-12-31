@@ -44,7 +44,7 @@ Test("menu g5kill: a refused install warning names its declaration", _G5K_Warnin
 _G5K_TargetCause() {
 	_MNU_Run(Body)
 	Body(S) {
-		Err := _G5K_Thrown(() => _LLM_Menu_EmitRow(Map(), "llm_model", false), "target")
+		Err := _G5K_Thrown(() => _LLM_Menu_EmitRow(Map(), "llm_model"), "target")
 		AssertTrue(Err is TypeError)
 		AssertEqual("An LLM settings row requires its native target.", Err.Message)
 	}
@@ -58,7 +58,7 @@ _G5K_ModelRowCauses() {
 		C := _MNU_ModelPorts(S)
 		_LLM_Menu := Map("backend", "api")
 		Target := Menu()
-		Emit := () => _LLM_Menu_EmitRow(Target, "llm_model", false)
+		Emit := () => _LLM_Menu_EmitRow(Target, "llm_model")
 
 		; No thinking note: only the button guard can refuse this row.
 		C.Thinking := false
@@ -84,7 +84,7 @@ _G5K_ProfileWithdrawnCause() {
 		_LLM_Menu := Map("profile_id", "p")
 		Target := Menu()
 		C.Rows := false
-		Err := _G5K_Thrown(() => _LLM_Menu_EmitRow(Target, "llm_profile", false), "withdrawn frame")
+		Err := _G5K_Thrown(() => _LLM_Menu_EmitRow(Target, "llm_profile"), "withdrawn frame")
 		AssertEqual("Declared profile parent frame was withdrawn.", Err.Message)
 	}
 }

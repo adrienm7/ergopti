@@ -66,7 +66,7 @@ _G5K_NoSelectorPage() {
 (
 Run_() {
 	global _LLM_Menu := Map("backend", "api")
-	Rows := _LLM_Menu_EmitRow(Menu(), "llm_model", false)
+	Rows := _LLM_Menu_EmitRow(Menu(), "llm_model")
 	return Rows.Length "|" Rows[1]["ready"]
 }
 _LLM_Menu_FireHealthProbe(Args*) {

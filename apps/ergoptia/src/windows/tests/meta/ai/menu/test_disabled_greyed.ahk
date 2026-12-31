@@ -46,19 +46,10 @@ _LMDG_BuildGuardsDepsProbe() {
 }
 Test("menu_main: LLM_Menu_Build guards the deps probe so the toggle always renders (llm-menu-disabled-greyed)", _LMDG_BuildGuardsDepsProbe)
 
-; Guard 2 — the SETTINGS rows grey out when off and the enable toggle is added
-; unconditionally. Greying is now driven through the shared layout spec: the build
-; computes _disabled from the enabled flag and resolves each row's flag against the
-; spec's disabled_when_off policy (`_row["disabled_when_off"] ? _disabled : false`).
-; The per-row policy itself (backend/model stay usable, the rest grey) lives in
-; the menu manifest's llm_menu key and is asserted by test_llm_menu_layout_shared.
-_LMDG_BuildGreysRowsWhenOff() {
-	Seg := _DriverFuncBody("LLM_Menu_BuildSubmenu")
-	Assert(Seg != "", "LLM_Menu_BuildSubmenu() declaration must exist in menu_main.ahk")
-	Assert(InStr(Seg, '_disabled := !_LLM_Menu["enabled"]') > 0,
-		"LLM_Menu_BuildSubmenu must compute _disabled from the enabled flag to grey settings rows when off")
-	Assert(InStr(Seg, '_row["disabled_when_off"] ? _disabled : false') > 0,
-		"LLM_Menu_BuildSubmenu must resolve each row's greying against the shared spec policy (disabled_when_off ? _disabled : false) — so backend/model stay usable while the rest grey out")
+; Guard 2 — the enable toggle heads the menu, live in every state. What the settings
+; rows show while the AI is off is read from the built menu itself, in
+; unit/ai/ui_mutation/menu/test_off_reason.ahk.
+_LMDG_ToggleHeadsTheMenu() {
 	; The switch heading the off submenu, its readiness and its pause rule are
 	; driven by _LBMS_OffSwitchStaysReachable in unit/ai/menu/test_build_submenu.ahk.
 	Toggle := _MR_GetMenuDef("llm_menu")[1]
@@ -71,31 +62,9 @@ _LMDG_BuildGreysRowsWhenOff() {
 	AssertEqual("llm_toggle_ready", Toggle["disabled_when"][1])
 	Assert(_MR_IsForAhk(Toggle), "the genuine first toggle is available on Windows")
 }
-Test("menu_main: LLM_Menu_Build greys the settings rows when the feature is off (llm-menu-disabled-greyed)", _LMDG_BuildGreysRowsWhenOff)
+Test("menu_main: the enable toggle heads the AI menu (llm-menu-disabled-greyed)", _LMDG_ToggleHeadsTheMenu)
 
-; Guard 3 — the model selector button greys with the spec-resolved flag: the
-; readiness predicate the shared renderer reads carries `disabled` from live
-; code, not from a comment or string.
-_LMDG_SelectorButtonGreys() {
-	Seg := _DriverFuncBody("_LLM_Menu_EmitRow")
-	Assert(Seg != "", "_LLM_Menu_EmitRow() must exist in menu_main.ahk")
-	Code := Seg
-	Masked := _DriverMaskNonCode(&Code)
-	Key := '"llm_model_selector_ready"', Predicate := ", (*) => !disabled"
-	Position := InStr(Code, Key . Predicate)
-	Assert(Position > 0, "the selector button's readiness must read the resolved greying flag")
-	; The mask blanks strings and comments: the key is a string, the predicate
-	; after it must survive as code.
-	AssertEqual(Predicate, SubStr(Masked, Position + StrLen(Key), StrLen(Predicate)),
-		"the readiness predicate must be live code")
-	Rows := _MR_GetMenuDef("llm_model_selector_commands")
-	Assert(Rows.Length == 1 && Rows[1]["disabled_when"].Length == 1
-		&& Rows[1]["disabled_when"][1] == "llm_model_selector_ready",
-		"the shared declaration greys the button through llm_model_selector_ready")
-}
-Test("menu_main: the model selector button greys with the resolved flag (llm-menu-disabled-greyed)", _LMDG_SelectorButtonGreys)
-
-; Guard 4 — the parent IA tray check follows user intent alone. Backend
+; Guard 3 — the parent IA tray check follows user intent alone. Backend
 ; readiness already owns the health dot and the install warning row; folding
 ; it into this checkbox repeated the fixed inner-toggle bug one level up:
 ; enabled with Ollama missing rendered unchecked, reading as "IA is off".

@@ -7108,11 +7108,12 @@ console.log(
 	}
 	// The independent predecessor signatures locate source bodies, rather than
 	// declaring a public ABI. The admitted warning receipt adds one optional port.
-	// The health dot moved to the AI title, so no row receives operational state.
+	// The health dot moved to the AI title, so no row receives operational state, and
+	// the renderer grays the rows of an AI that is off, so none receives that either.
 	const frozenWarningLocator = '_LLM_Menu_EmitRow(id, disabled) {';
 	const reviewedWarningLocator = frozenWarningLocator
 		.replace('(', '(TargetMenu, ')
-		.replace(') {', ', CapturedWarningRows := unset) {');
+		.replace(', disabled) {', ', CapturedWarningRows := unset) {');
 	assert.equal(
 		expected.producer_edges.filter((edge) => edge.signatures.ahk === frozenWarningLocator).length,
 		1,
@@ -7121,14 +7122,14 @@ console.log(
 	const warningOwnerSource = readSourceFile(resolve(SHARED, '../windows/ai/ui/menu/menu_main.ahk'));
 	assert(
 		authenticBody(warningOwnerSource, '.ahk', reviewedWarningLocator).trim().length > 0,
-		'one actual constructor retains the original state and warning ports with its explicit native target'
+		'one actual constructor retains the original row and warning ports with its explicit native target'
 	);
 	for (const [description, candidate] of [
 		[
 			'wrong original parameter',
 			warningOwnerSource.replace(
 				reviewedWarningLocator,
-				reviewedWarningLocator.replace('disabled', 'foreign_disabled')
+				reviewedWarningLocator.replace(' id,', ' foreign_id,')
 			)
 		],
 		[
@@ -7140,7 +7141,7 @@ console.log(
 		],
 		['duplicate owner', warningOwnerSource + '\n' + reviewedWarningLocator + '\n}\n'],
 		[
-			'unrelated fourth parameter',
+			'unrelated third parameter',
 			warningOwnerSource.replace(
 				reviewedWarningLocator,
 				reviewedWarningLocator.replace(
@@ -7150,14 +7151,14 @@ console.log(
 			)
 		],
 		[
-			'required fourth parameter',
+			'required third parameter',
 			warningOwnerSource.replace(
 				reviewedWarningLocator,
 				reviewedWarningLocator.replace('CapturedWarningRows := unset', 'CapturedWarningRows')
 			)
 		],
 		[
-			'missing fourth parameter',
+			'missing third parameter',
 			warningOwnerSource.replace(reviewedWarningLocator, frozenWarningLocator)
 		]
 	]) {
@@ -10109,7 +10110,7 @@ console.log(
 	assert.deepEqual(generated[group], [parent]);
 	const source = readSourceFile(resolve(SHARED, '../windows/ai/ui/menu/menu_main.ahk'));
 	const owner = (candidate) => {
-		const signature = '_LLM_Menu_ProfileParentRows(NativeChild, Caption, Disabled) {';
+		const signature = '_LLM_Menu_ProfileParentRows(NativeChild, Caption) {';
 		const at = candidate.indexOf('\n' + signature);
 		assert(at >= 0, 'actual appended owner signature has a source floor');
 		return candidate.slice(at + 1);
@@ -10137,7 +10138,7 @@ console.log(
 	}
 	const proof = {
 		row: parent,
-		owner_signature: '_LLM_Menu_ProfileParentRows(NativeChild, Caption, Disabled) {',
+		owner_signature: '_LLM_Menu_ProfileParentRows(NativeChild, Caption) {',
 		call: 'Parent := MenuRenderer_GroupRow("llm_profile_parent_ahk", "llm_profile_parent", NativeChild, Getters)',
 		handoff: 'ParentRows := [Parent]',
 		consumer: 'Map("llm_profile_parent_rows", (*) => ParentRows)'
@@ -10153,10 +10154,7 @@ console.log(
 		),
 		source.replace('ParentRows := [Parent]', 'ParentRows := []'),
 		source.replace(proof.consumer, 'Map("foreign_profile_rows", (*) => ParentRows)'),
-		source.replace(
-			proof.owner_signature,
-			'_Unused_ProfileParentRows(NativeChild, Caption, Disabled) {'
-		)
+		source.replace(proof.owner_signature, '_Unused_ProfileParentRows(NativeChild, Caption) {')
 	]) {
 		assert.notEqual(candidate, source);
 		assert.equal(
@@ -10172,8 +10170,7 @@ console.log(
 			wanted = tokens(needle);
 		return all.some((_, at) => wanted.every((token, i) => all[at + i] === token));
 	};
-	const handoff =
-		'ProfileRows := _LLM_Menu_ProfileParentRows(ProfileMenu, ProfileCaption, disabled)';
+	const handoff = 'ProfileRows := _LLM_Menu_ProfileParentRows(ProfileMenu, ProfileCaption)';
 	// The emitter returns the admitted frame; MenuRenderer_Build draws it.
 	const consumer = 'return ProfileRows';
 	assert(contains(source, 'ProfileMenu := LLM_Menu_BuildProfileMenu()'));
