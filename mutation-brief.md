@@ -160,3 +160,23 @@ Kills are sound. A `survived` verdict or a checked equivalent given since 3a73a8
 
 The checks of the App Cloner (`test:shipped_shell -- --script=cloner`) run its script with zsh, as the CI does: `apt-get install -y zsh`
 before a push that reaches them, else 34 reds « spawnSync /usr/bin/zsh ENOENT ».
+
+## Quota nearly spent (31 December, 16:50 Paris, until 5 January, 04:00 Paris)
+
+The maintainer asked for it: the containers go on computing, nobody writes code. This section wins over every « repair it » above.
+
+### Measuring session (COMPUTE)
+
+1. Put ALL your remaining measures in ONE background script that goes from file to file by itself, survives a failing file, and copies verdicts and reports after each file. Longest allowed background time; when it is cut, start it again from its stored verdicts.
+2. Between the start and the end: no look at the progress, no message, no status report, no subagent. End your turn and wait for the end of the command.
+3. A survivor, a fallen equivalent, a bug: never repaired now. One line each in `replay/<branch name without mutation/>/open.md`: file, line, occurrence, replacement, what was seen.
+4. The verdicts must outlive the container. The script itself pushes them (gzip) after each file to the branch `coordination`, folder `replay/<same name>/`: own files only, `git pull --rebase` before the push.
+5. Do not merge integration-23, do not push your code branch again unless it holds commits that are not on GitHub.
+6. At the end: one message to the orchestrator, ten lines at most (mutants, killed, equivalents, survivors, path of open.md).
+
+### Repairing session (STOP)
+
+1. Finish only the edit in hand if a few minutes are enough; otherwise put it aside as a patch in `waiting_patches/` on `coordination`.
+2. Commit, push your branch through its hook (computing is free), without a new merge.
+3. Write what is left, one line per point, in `replay/<branch name without mutation/>/left.md` on `coordination`.
+4. One message to the orchestrator, ten lines at most: SHA, done, left. Then stop.
