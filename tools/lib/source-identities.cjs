@@ -106,11 +106,20 @@ function proxyRelay(manifest, { files, read }, holder) {
 	return { source_fingerprint: sha256(identity) };
 }
 
-/** Each tracked binary whose sources a manifest identifies: the manifest, and how. */
-const IDENTITIES = [
+/**
+ * Each tracked binary whose sources a manifest identifies: the manifest, and how. A tree
+ * without a Windows driver, as the tests of the moves plant, tracks none.
+ */
+const BINARIES = [
 	['ergopti_nav_owner.manifest.json', navigationOwner],
 	['ergopti-proxy-relay.json', proxyRelay]
-].map(([file, identify]) => ({ holder: repoPaths.rel(VENDOR_ID, 'vendor', file), identify }));
+];
+const IDENTITIES = VENDOR_ID
+	? BINARIES.map(([file, identify]) => ({
+			holder: repoPaths.rel(VENDOR_ID, 'vendor', file),
+			identify
+		}))
+	: [];
 
 /** The fields of a manifest that the given identity disagrees with. */
 function staleFields(manifest, fields) {
