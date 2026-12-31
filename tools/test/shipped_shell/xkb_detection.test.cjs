@@ -226,6 +226,36 @@ function probes() {
 		});
 }
 
+/** Answers that are not what they look like. */
+function impostors() {
+	check('a verdict that cannot be written is not « clean »', () => {
+		const at = plantHost();
+		at.stub('xkbcli', 'echo 1.13.1');
+		fs.mkdirSync(path.join(at.base, 'versioned'));
+		assert.equal(at.detect(WAYLAND).status, 0);
+		const full = fs.openSync('/dev/full', 'w');
+		const script = path.join(at.folder, 'detect_installation_method.sh');
+		const run = spawnSync('/bin/bash', [script], {
+			env: { PATH: at.env.PATH, ...WAYLAND },
+			stdio: ['ignore', full, 'ignore']
+		});
+		fs.closeSync(full);
+		assert.equal(run.status, 1);
+	});
+	check('what the shell answers for a missing program is no version', () => {
+		const at = plantHost();
+		const handler = { 'BASH_FUNC_command_not_found_handle%%': '() { echo 9.9.9; }' };
+		const run = at.detect({ ...WAYLAND, ...handler });
+		assert.deepEqual(run.lines.slice(0, 3), first('wayland', NONE, NONE));
+	});
+	check('a program that answers nothing is not searched for a version', () => {
+		const at = plantHost();
+		at.stub('xkbcli', 'exit 0');
+		for (const name of ['grep', 'head']) fs.rmSync(path.join(at.programs, name));
+		assert.equal(at.detect(WAYLAND).said, '');
+	});
+}
+
 try {
 	sessions();
 	thresholds();

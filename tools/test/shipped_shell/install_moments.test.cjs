@@ -150,6 +150,31 @@ function receipts() {
 		assert.equal(at.run(QUICK).status, 1);
 		assert.ok(!fs.existsSync(at.command));
 	});
+	const KILLED = 'kill -9 $$';
+	check('a stamp whose digest is cut short stops with the status of the installer', () => {
+		const at = plantInstaller(cases, { checkout: true });
+		at.stub('git', `echo ${quote(at.source)}`);
+		at.stub('sha256sum');
+		at.hook(
+			'sha256sum',
+			`[ "$(readlink /proc/self/fd/0)" != ${quote(path.join(at.library, '_shared', 'build_stamp.txt'))} ] || ${KILLED}`
+		);
+		assert.equal(at.run(QUICK).status, 1);
+	});
+	check('a luv that ends its reader stops with the status of the installer', () => {
+		const at = plantFedoraCheckout(cases);
+		at.hook(
+			'luajit',
+			`case "$1" in *runtime_probe.lua) [ -z "\${LUA_CPATH:-}" ] || ${KILLED}; exit 1 ;; esac`
+		);
+		assert.equal(at.run(NO_SERVICE).status, 1);
+	});
+	check('a keyboard installer that cannot be named stops with the same status', () => {
+		const at = plantInstaller(cases, { checkout: true });
+		assert.equal(at.run(QUICK).status, 0);
+		fs.rmSync(path.join(at.programs, 'basename'));
+		assert.equal(at.run(QUICK).status, 1);
+	});
 	check('a dangling stamp of the source is not written through', () => {
 		const at = plantInstaller(cases, { checkout: true });
 		at.stub('git', `echo ${quote(at.source)}`);
