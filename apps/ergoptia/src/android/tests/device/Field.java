@@ -41,6 +41,7 @@ public class Field extends Activity {
 			new Answers.Source() {
 				public String answer(String what) {
 					if ("clear".equals(what)) field.setText("");
+					if ("height".equals(what)) return String.valueOf(field.getHeight());
 					// What a touch on the field does: an old Android forgets it while the keyboard is still starting, and
 					// the field may have lost the focus while the page was away.
 					if ("show".equals(what) && field.requestFocus()) getSystemService(InputMethodManager.class).showSoftInput(
