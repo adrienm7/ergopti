@@ -493,7 +493,7 @@ _MNU_ProfileParentRows() {
 		AssertEqual("llm_profile_parent", C.Group[2])
 		AssertTrue(C.Group[3] == Child)
 		AssertEqual("Cap", C.Group[4]["llm_profile_parent_caption"].Call())
-		AssertTrue(C.Group[4]["llm_profile_parent_ready"].Call())
+		AssertEqual(1, C.Group[4].Count, "the caption is the parent's only state")
 		AssertEqual("llm_profile_parent_frame_ahk", C.Frame[1])
 
 		Saved := C.Parent

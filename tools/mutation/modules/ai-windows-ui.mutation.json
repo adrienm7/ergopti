@@ -1956,14 +1956,6 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
-			"source": "n := _LLM_Menu[\"n_predictions\"]",
-			"original": "n := _LLM_Menu[\"n_predictions\"]",
-			"replacement": "",
-			"reason": "_LLM_Menu_DisplayRows never reads n; the menu state is built with n_predictions, so the read itself cannot throw either.",
-			"occurrence": 1
-		},
-		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
 			"source": "LLM_Menu_CommitNavModifier(Key, Raw, CommitFn := 0, ApplyFn := 0,",
 			"original": "0",

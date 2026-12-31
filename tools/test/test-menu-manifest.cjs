@@ -10097,7 +10097,6 @@ console.log(
 		id: 'llm_profile_parent',
 		i18n: 'menu.profiles.profile_label_prefix',
 		caption_getter: 'llm_profile_parent_caption',
-		disabled_when: ['llm_profile_parent_ready'],
 		platforms: ['ahk'],
 		unavailable: 'hide'
 	};
