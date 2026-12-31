@@ -15,8 +15,16 @@ public static class Film { public static List<string> Told = new List<string>() 
 namespace System.Windows.Forms { public class Screen { public static Screen PrimaryScreen { get { return new Screen(); } } public System.Drawing.Rectangle WorkingArea { get { return new System.Drawing.Rectangle(0, 0, 800, 560); } } } }
 namespace Filmed {
 	using System.Drawing;
+	// Only a frame (5 ms) and a wait make this clock go on, so a slow machine changes nothing.
+	public class Stopwatch {
+		public static long Milliseconds;
+		private long started = Milliseconds;
+		public static Stopwatch StartNew() { return new Stopwatch(); }
+		public long ElapsedMilliseconds { get { return Milliseconds - started; } }
+		public System.TimeSpan Elapsed { get { return System.TimeSpan.FromMilliseconds(ElapsedMilliseconds); } }
+	}
 	public class Bitmap { public string Of; public Bitmap(int width, int height) { Of = width + "x" + height; } public void Save(string path, Imaging.ImageCodecInfo codec, Imaging.EncoderParameters how) { System.IO.File.WriteAllText(path, "frame"); Film.Told.Add("save " + System.IO.Path.GetFileName(path) + " " + Of + " " + codec.MimeType + " " + how.Param.Length + " " + how.Param[0].Of); } }
-	public class Graphics { public static Graphics FromImage(Bitmap on) { return new Graphics(); } public void CopyFromScreen(Point from, Point to, Size size) { Film.Told.Add("copy " + from.X + "," + from.Y + " " + to.X + "," + to.Y + " " + size.Width + "x" + size.Height); } }
+	public class Graphics { public static Graphics FromImage(Bitmap on) { return new Graphics(); } public void CopyFromScreen(Point from, Point to, Size size) { Stopwatch.Milliseconds += 5; Film.Told.Add("copy " + from.X + "," + from.Y + " " + to.X + "," + to.Y + " " + size.Width + "x" + size.Height); } }
 	namespace Imaging {
 		public class ImageCodecInfo { public string MimeType; public static ImageCodecInfo[] GetImageEncoders() { return new[] { new ImageCodecInfo { MimeType = "image/png" }, new ImageCodecInfo { MimeType = "image/jpeg" } }; } }
 		public class Encoder { public string Name; public static Encoder Quality = new Encoder { Name = "quality" }; }
@@ -29,6 +37,7 @@ namespace Filmed {
 # name PowerShell is given for a type comes before any type of that name.
 $Named = [System.Management.Automation.PSObject].Assembly.GetType('System.Management.Automation.TypeAccelerators')
 foreach ($Type in 'Bitmap', 'Graphics', 'Imaging.ImageCodecInfo', 'Imaging.Encoder', 'Imaging.EncoderParameters', 'Imaging.EncoderParameter') { $Named::Add("System.Drawing.$Type", ("Filmed.$Type" -as [type])) }
+$Named::Add('System.Diagnostics.Stopwatch', [Filmed.Stopwatch])
 $Capture = Get-RepoPath 'video' 'src', 'windows', 'Capture.ps1'
 # The one native call the script declares, answered here instead of by Windows.
 function Add-Type([string[]]$AssemblyName, [Parameter(Position = 0)][string]$TypeDefinition) {
@@ -38,7 +47,7 @@ function Add-Type([string[]]$AssemblyName, [Parameter(Position = 0)][string]$Typ
 	Microsoft.PowerShell.Utility\Add-Type -IgnoreWarnings -TypeDefinition ($TypeDefinition -creplace '\[DllImport\("user32\.dll"\)\] public static extern bool (\w+)\(\);', 'public static bool Told; public static bool $1() { return Told = true; }')
 }
 $World.Declared = $false
-function Start-Sleep([int]$Milliseconds) { $World.Waits += $Milliseconds; if ($World.Waits.Count -ge $World.Frames) { Write-Fixture "$($World.Folder)/stop" '' } }
+function Start-Sleep([int]$Milliseconds) { $World.Waits += $Milliseconds; [Filmed.Stopwatch]::Milliseconds += $Milliseconds; if ($World.Waits.Count -ge $World.Frames) { Write-Fixture "$($World.Folder)/stop" '' } }
 
 <#
 .SYNOPSIS
@@ -50,7 +59,7 @@ function Get-Film([int]$Frames, [hashtable]$Arguments = @{}) {
 	if ($Frames -eq 0) { Write-Fixture "$($World.Folder)/stop" '' }
 	$Out = "$($World.Folder)/new/out"; $Said = ''
 	$ErrorActionPreference = 'Continue'; Set-StrictMode -Off
-	$Clock = [System.Diagnostics.Stopwatch]::StartNew(); $World.Before = [datetime]::Now
+	$Clock = [Filmed.Stopwatch]::StartNew(); $World.Before = [datetime]::Now
 	try { $Loose = & $Capture -OutDir $Out -StopFile "$($World.Folder)/stop" @Arguments } catch { $Said = $_.Exception.Message }
 	$World.Took = $Clock.Elapsed.TotalMilliseconds; $World.After = [datetime]::Now
 	if ($Said) { return @{ said = $Said; files = @(); list = ''; account = @{} } }
@@ -81,7 +90,8 @@ Test-Case 'the wait before the next frame makes up for the time a frame took' {
 	foreach ($Rate in @{}, @{ Fps = 1 }) {
 		[void](Get-Film 3 $Rate)
 		$Each = 1000 / $(if ($Rate.Count) { 1 } else { 24 })
-		for ($At = 0; $At -lt $World.Waits.Count; $At++) { $Most = ($At + 1) * $Each; if ($World.Waits.Count -eq 3) { Assert-Equal @(($World.Waits[$At] -le [Math]::Ceiling($Most)), ($World.Waits[$At] -ge [Math]::Floor($Most - $World.Took))) @($true, $true) "$($World.Waits[$At]) of $Most" } }
+		Assert-Equal $World.Waits.Count 3
+		for ($At = 0; $At -lt 3; $At++) { $Most = ($At + 1) * $Each; Assert-Equal @(($World.Waits[$At] -le [Math]::Ceiling($Most)), ($World.Waits[$At] -ge [Math]::Floor($Most - $World.Took))) @($true, $true) "$($World.Waits[$At]) of $Most" }
 	}
 }
 
