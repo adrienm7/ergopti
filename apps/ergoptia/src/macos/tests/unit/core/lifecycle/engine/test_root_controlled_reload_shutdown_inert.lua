@@ -385,6 +385,7 @@ local function run_isolated(options, assertions)
 			["shortcuts.engine"] = {
 				stop = function() return true end,
 				is_pause_wanted = function() return options.paused == true end,
+				pause_chords_text = function() return "chords of pause time" end,
 			},
 			["hotstrings.engine.dynamic"] = {},
 			["core.fs.adapters.toml_cache"] = { init = function() return true end },
@@ -532,8 +533,10 @@ helpers.describe("init: controlled reload owns the native shutdown handoff", fun
 			["reload while paused, then quit"] = { paused = true, quits = true, restored = false },
 		}) do
 			run_isolated({ paused = case.paused, mlx_stop_mode = "deferred" }, function(state, hs_stub)
-				local requested = 0
+				local requested, held, released = 0, nil, 0
 				local successor = {
+					hold_pause_chords = function(text) held = text; return true end,
+					release_pause_chords = function() released = released + 1 end,
 					is_paused = function() return false end,
 					pause_all = function() requested = requested + 1; return true end,
 				}
@@ -543,8 +546,11 @@ helpers.describe("init: controlled reload owns the native shutdown handoff", fun
 					helpers.assert_eq(require("core.lifecycle.engine.shutdown.termination_coordinator").request_exit("quit", 0),
 						true, label .. ": the quit takes the reload over")
 				end
-				helpers.assert_eq(require("core.lifecycle.engine.reload.pause_handoff").restore(successor), case.restored, label)
-				helpers.assert_eq(requested, case.restored and 1 or 0, label)
+				local handoff = require("core.lifecycle.engine.reload.pause_handoff")
+				helpers.assert_eq(handoff.hold_chords(successor), case.restored, label)
+				helpers.assert_eq(held, case.restored and "chords of pause time" or nil, label)
+				helpers.assert_eq(handoff.restore(successor), case.restored, label)
+				helpers.assert_eq({ requested, released }, { case.restored and 1 or 0, 1 }, label)
 			end)
 		end
 	end)

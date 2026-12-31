@@ -1377,7 +1377,7 @@ do
 			end,
 			capture_pause = shortcuts.is_pause_wanted,
 			mark_reload = function(paused)
-				pause_handoff.publish(paused)
+				pause_handoff.publish(paused, paused and shortcuts.pause_chords_text() or nil)
 				reload_guard.mark_started(TimerScheduler.now() * 1000)
 				reload_guard.mark_reload()
 				return reload_guard.is_reloading() == true
@@ -1753,6 +1753,12 @@ if monitored ~= true then
 end
 Boot.mark("Accessibility permission")
 Boot.stage("Shortcuts pre-start")
+
+-- Before the script-control tap, the menu and the Karabiner rules read any chord.
+local chords_held_ok, chords_held_err = pcall(pause_handoff.hold_chords, shortcuts)
+if not chords_held_ok then
+	Logger.error(LOG, "The script chords of the pause before the reload could not be held: %s.", tostring(chords_held_err))
+end
 
 local prestart_committed = StartupTransaction.run({
 	{

@@ -49,6 +49,7 @@ local KeyEventHealth = require("core.logger.engine.key_event_health")
 local ScriptChords = require("keyboard.engine.layers.script_chords")
 local AiActions = require("shortcuts.engine.ai_actions")
 local ChordCatalogue = require("keyboard.engine.layers.script_chord_catalogue")
+local ScriptChordState = require("shortcuts.engine.script_chord_state")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
 
@@ -137,17 +138,8 @@ local _tap_committed   = false
 local _tap_watchdog    = nil
 local _tap_watchdog_committed = false
 local _tap_generation  = 0
--- Slot id -> action and the submenu's switch, on an empty configuration's
--- values (read at first use) until the menu applies the user's
--- (set_shortcut_action, set_chords_enabled). The switch off keeps every
--- slot's action.
-local _key_actions, _chords_on = nil, nil
--- What the menu chose while the driver was paused or between pause states
--- (the maintainer's decision of 2026-11-14): saved at once, applied when the
--- resume settles, so the chord that resumes stays the one active when the
--- pause started. `_deferred_actions` maps a slot to its chosen action; a nil
--- `_deferred_chords_on` means the switch was not touched.
-local _deferred_actions, _deferred_chords_on = nil, nil
+-- The chords that answer now, and the changes that wait for the resume.
+local _chords = ScriptChordState.new(ChordCatalogue, function(action) return GestActions.is_assignable(action) end)
 -- Defined with the chord state below; the pause transaction settles first.
 local apply_deferred_chords
 local sync_karabiner_chords
@@ -1484,33 +1476,31 @@ local function call_extra(name)
 	return false
 end
 
---- The slots' actions and the switch, on an empty configuration's values
---- until the menu applies the user's.
---- @return table actions Slot id -> action (live table).
---- @return boolean chords_on
-local function chord_state()
-	if _key_actions == nil then _key_actions, _chords_on = ChordCatalogue.defaults() end
-	return _key_actions, _chords_on
-end
-
---- Whether a chord change must wait for the resume: the driver is paused, or a
---- pause or resume is still settling, so the chord that resumes must not move.
+--- Whether a chord change must wait for the resume: the driver is paused, a
+--- pause or resume is still settling, or a reload's pause is about to be
+--- restored, so the chord that resumes must not move.
 --- @return boolean
 local function chord_change_deferred()
-	return _is_paused or M.is_pause_transition_pending()
+	return _is_paused or _chords:is_held() or M.is_pause_transition_pending()
 end
 
 --- Applies the chord changes chosen while paused, once the resume has settled.
 --- Karabiner is asked for the new plan, as for a change made while active.
 apply_deferred_chords = function()
-	if _deferred_actions == nil and _deferred_chords_on == nil then return end
-	if chord_change_deferred() then return end
-	local actions = chord_state()
-	for slot_id, action in pairs(_deferred_actions or {}) do actions[slot_id] = action end
-	if _deferred_chords_on ~= nil then _chords_on = _deferred_chords_on end
-	_deferred_actions, _deferred_chords_on = nil, nil
+	if chord_change_deferred() or not _chords:settle() then return end
 	Logger.info(LOG, "Script chord changes made while paused applied on resume.")
 	sync_karabiner_chords()
+end
+
+-- What a reload while paused hands to the next driver, and takes from the last.
+function M.pause_chords_text() return _chords:text() end
+function M.hold_pause_chords(text) return _chords:hold(text) end
+
+--- Ends the hold once the carried pause is restored or refused: from here the
+--- pause itself keeps the chords, and an awake driver takes the configured ones.
+function M.release_pause_chords()
+	_chords:release()
+	apply_deferred_chords()
 end
 
 --- Captures the genuine script chord assignment and tap lifecycle without IO.
@@ -1520,11 +1510,12 @@ end
 function M.capture_action_delivery_guard(binding, action)
 	if type(binding) ~= "string" or binding:sub(1, #M.BINDING_PREFIX) ~= M.BINDING_PREFIX then return nil end
 	local slot = binding:sub(#M.BINDING_PREFIX + 1)
-	local assignments, enabled = chord_state()
+	local assignments, enabled = _chords:current()
 	local generation, pause_epoch = _tap_generation, _pause_epoch
 	if not enabled or assignments[slot] ~= action then return nil end
 	return function()
-		return _key_actions == assignments and _chords_on == true and assignments[slot] == action
+		local live, live_on = _chords:current()
+		return live == assignments and live_on == true and assignments[slot] == action
 			and not _is_paused and _tap_committed and _tap_generation == generation and _pause_epoch == pause_epoch
 	end
 end
@@ -1576,7 +1567,7 @@ end
 --- @return table actions Slot id -> action id.
 --- @return boolean chords_on The chords' switch.
 local function armed_chords()
-	local actions, chords_on = chord_state()
+	local actions, chords_on = _chords:current()
 	local armed = {}
 	for slot_id, action in pairs(actions) do
 		armed[slot_id] = AiActions.blocked(action) and "none" or action
@@ -1633,7 +1624,7 @@ local function handle_key(e)
 	local function defer_dispatch(log_format, slot_id)
 		return SyntheticInput.defer_after_callback("script control " .. slot_id,
 			function()
-				local action = chord_state()[slot_id]
+				local action = _chords:current()[slot_id]
 				-- A pause or a new assignment between the press and this run: the
 				-- chord was taken, and running its action now would be wrong.
 				if not slot_runs(slot_id) then
@@ -1962,10 +1953,7 @@ end
 --- Captures detached action intent for exact preference compensation.
 --- @return table actions Slot identifiers mapped to their configured actions.
 function M.get_shortcut_actions()
-	local actions = {}
-	for key, value in pairs((chord_state())) do actions[key] = value end
-	for key, value in pairs(_deferred_actions or {}) do actions[key] = value end
-	return actions
+	return (_chords:chosen())
 end
 
 --- Returns whether the script is currently paused.
@@ -2132,13 +2120,12 @@ function M.set_shortcut_action(slot_id, action)
 		Logger.error(LOG, "set_shortcut_action(): '%s' is not a script chord slot.", slot_id)
 		return false
 	end
-	if chord_change_deferred() then
-		_deferred_actions = _deferred_actions or {}
-		_deferred_actions[slot_id] = action
+	local deferred = chord_change_deferred()
+	_chords:set_action(slot_id, action, deferred)
+	if deferred then
 		Logger.debug(LOG, "Script chord slot '%s' → '%s', applied on resume.", slot_id, action)
 		return true
 	end
-	chord_state()[slot_id] = action
 	Logger.debug(LOG, "Script chord slot '%s' → '%s'.", slot_id, action)
 	sync_karabiner_chords()
 	return true
@@ -2153,13 +2140,12 @@ function M.set_chords_enabled(on)
 		Logger.error(LOG, "set_chords_enabled(): the switch must be a boolean.")
 		return false
 	end
-	chord_state()
-	if chord_change_deferred() then
-		_deferred_chords_on = on
+	local deferred = chord_change_deferred()
+	_chords:set_on(on, deferred)
+	if deferred then
 		Logger.debug(LOG, "Script chords switched %s, applied on resume.", on and "on" or "off")
 		return true
 	end
-	_chords_on = on
 	Logger.debug(LOG, "Script chords switched %s.", on and "on" or "off")
 	sync_karabiner_chords()
 	return true
@@ -2168,8 +2154,7 @@ end
 --- Whether the chords' switch is on.
 --- @return boolean
 function M.chords_enabled()
-	local _, chords_on = chord_state()
-	if _deferred_chords_on ~= nil then return _deferred_chords_on end
+	local _, chords_on = _chords:chosen()
 	return chords_on
 end
 
@@ -2186,7 +2171,7 @@ end
 --- @param action string The tray row's action id.
 --- @return string|nil slot_id Nil when no chord runs it.
 function M.hint_slot(action)
-	local actions, chords_on = chord_state()
+	local actions, chords_on = _chords:current()
 	return ScriptChords.hint_slot(ChordCatalogue.get(), actions, chords_on, action)
 end
 

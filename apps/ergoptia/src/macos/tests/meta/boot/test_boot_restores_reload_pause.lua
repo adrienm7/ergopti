@@ -33,6 +33,14 @@ helpers.describe("root boot: the pause a reload carried (reload-pause)", functio
 		helpers.assert_true(complete < deploy and deploy < at)
 	end)
 
+	helpers.it("holds the chords of that pause before anything reads a chord", function()
+		local held = assert(code:find("pcall(pause_handoff.hold_chords, shortcuts)", 1, true), "init.lua must hold the carried chords")
+		for _, reader in ipairs({ "shortcuts.start_script_control(", "karabiner.set_script_chords_source(", "menu.start(" }) do
+			helpers.assert_true(held < assert(code:find(reader, 1, true), reader), reader)
+		end
+		helpers.assert_true(held < at)
+	end)
+
 	helpers.it("hands script control over, and a failure never stops the boot", function()
 		local from = assert(code:sub(1, at):match("^.*()\ndo\n"), "the statement is its own block")
 		local to = assert(code:find("\nend\n", at, true))

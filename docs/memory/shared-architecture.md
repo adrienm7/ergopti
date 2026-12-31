@@ -645,9 +645,13 @@ replay.
   reload refuses the resume: read later, the next driver would stay paused.
 - Linux pauses before it captures a key. Windows and macOS pause just after the
   boot, so they are awake for a moment.
-- A script chord changed while paused: after a reload, Windows still resumes
-  with the chord of pause time (`suspend_restore.chords`), macOS and Linux with
-  the new one.
+- The script chords of pause time travel with the pause: a chord changed while
+  paused answers only from the resume, also when the driver reloads in between
+  (cases in `tests/corpus/control/paused_chord_vectors.json`). Unusable ones cost
+  neither the pause nor the start: the configured chords answer. macOS must hold
+  them before the boot reads the menu state and builds Karabiner's rules, which
+  cannot be rebuilt while paused; Linux keeps them in their own file, because an
+  older build refuses a pause record it does not know.
 
 ### project-restore-and-clear-read-two-shared-keys
 
