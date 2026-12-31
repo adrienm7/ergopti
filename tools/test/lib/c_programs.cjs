@@ -95,34 +95,52 @@ const lineHook = (name, defines) => ({
 	args: () => ['{scratch}']
 });
 
+/** A program of the update archive, and the calls its test stands before. */
+const archive = (name, doors) => ({
+	name,
+	host: 'native',
+	test: rel('updater.package', `tests/linux/unit/native/${name.replaceAll('-', '_')}_test.c`),
+	sources: [`${ARCHIVE}/archive_publication.c`],
+	includes: [CASES, ARCHIVE],
+	doors: doors.split(' '),
+	args: () => ['{scratch}']
+});
+
+/** The host of the Lua exports: a Windows build runs the cases of its Windows code. */
+const luaExport = (name, fields) => ({
+	name,
+	test: `${WINDOWS_TESTS}/lua_export_host_test.c`,
+	sources: [],
+	includes: [CASES, LUA_HEADERS, SCRIPT_NATIVE],
+	defines: ['ERGOPTI_LUA_EXPORT_FINGERPRINT=test'],
+	...fields
+});
+const LUA_EXPORT_WINDOWS = ['a path of Windows', 'the streams of Windows'];
+
+/** The two halves of the PAC worker, each test holding the source it judges. */
+const pacWindows = (half, fields) => ({
+	name: `pac-${half}-windows`,
+	host: 'wine',
+	test: `${WINDOWS_TESTS}/pac_${half}_test.c`,
+	sources: [],
+	includes: [CASES, DUKTAPE, PAC, SCRIPT_NATIVE],
+	defines: ['_WIN32_WINNT=0x0602'],
+	libraries: ['ws2_32', 'iphlpapi'],
+	...fields
+});
+
 /** @type {Program[]} */
 const PROGRAMS = [
-	{
-		name: 'archive-publication',
-		host: 'native',
-		test: rel('updater.package', 'tests/linux/unit/native/archive_publication_test.c'),
-		sources: [`${ARCHIVE}/archive_publication.c`],
-		includes: [ARCHIVE],
-		doors: [
-			'open',
-			'openat',
-			'close',
-			'fstat',
-			'fstatat',
-			'fcntl',
-			'mkdirat',
-			'linkat',
-			'unlinkat',
-			'getrandom',
-			'clock_gettime',
-			'fstatfs',
-			'fdopendir',
-			'readdir',
-			'closedir',
-			'calloc'
-		],
-		args: () => ['{scratch}']
-	},
+	archive(
+		'archive-publication',
+		'open openat close fstat fstatat fcntl mkdirat linkat unlinkat getrandom clock_gettime ' +
+			'fstatfs fdopendir readdir closedir calloc'
+	),
+	archive(
+		'archive-publication-edges',
+		'openat close fstat fstatat mkdirat unlinkat getrandom clock_gettime readdir fdopendir ' +
+			'closedir calloc strdup free snprintf'
+	),
 	{
 		name: 'replay-route',
 		host: 'native',
@@ -373,7 +391,63 @@ const PROGRAMS = [
 		sources: [],
 		includes: [CASES, NAVIGATION],
 		libraries: ['user32']
-	}
+	},
+	// The cases of the shipped navigation owner, compiled without its test seams.
+	...['decisions', 'capture', 'modifiers'].map((name) => ({
+		name: `navigation-${name}-edges`,
+		host: 'native',
+		test: `${WINDOWS_TESTS}/nav_${name}_edges_test.c`,
+		sources: [...NAVIGATION_CORE, `${PORTABLE}/runtime.c`],
+		includes: [CASES, PORTABLE, NAVIGATION],
+		defines: PORTABLE_DEFINES.filter((define) => !TESTING.includes(define))
+	})),
+	{
+		name: 'navigation-api-edges',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/nav_api_edges_test.c`,
+		// The test holds nav_event_owner.c itself: Windows answers from there.
+		sources: [...NAVIGATION_CORE, `${PORTABLE}/runtime.c`],
+		includes: [CASES, PORTABLE, NAVIGATION],
+		defines: PORTABLE_DEFINES
+	},
+	{
+		name: 'navigation-hook-thread',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/nav_hook_thread_test.c`,
+		sources: [...NAVIGATION_CORE, `${PORTABLE}/runtime.c`],
+		includes: [CASES, PORTABLE, NAVIGATION],
+		// Without its test seams: these are the branches that ship.
+		defines: PORTABLE_DEFINES.filter((name) => !TESTING.includes(name))
+	},
+	{
+		name: 'pac-limits',
+		host: 'native',
+		elsewhere: 'it needs the Duktape archive',
+		test: `${WINDOWS_TESTS}/pac_limits_test.c`,
+		sources: [`${PAC}/pac_runtime.c`, `${DUKTAPE}/duktape.c`],
+		includes: [CASES, DUKTAPE, PAC],
+		libraries: ['m'],
+		doors: [
+			'malloc',
+			'realloc',
+			'_Exit',
+			'duk_create_heap',
+			'duk_destroy_heap',
+			'duk_get_current_magic',
+			'duk_push_buffer_raw',
+			'duk_get_lstring'
+		]
+	},
+	pacWindows('worker'),
+	pacWindows('platform', { forced: ABSENT }),
+	luaExport('lua-export-host', {
+		host: 'native',
+		elsewhere: 'it needs the headers of Lua 5.4',
+		libraries: ['lua5.4', 'm'],
+		without: LUA_EXPORT_WINDOWS,
+		args: (root) => [path.join(root, rel('ergoptia.shared')), '{scratch}']
+	}),
+	luaExport('lua-export-host-windows', { host: 'wine', only: LUA_EXPORT_WINDOWS })
 ];
 
 const WINDOWS = { target: MINGW };

@@ -87,7 +87,9 @@ static void only_a_new_trace(void)
 	state.count = 3;
 	state.attempted = 3;
 	CHECK(ErgoptiTrace_Initialize(&state, OWNER) == OK);
-	CHECK(state.count == 0 && state.attempted == 0 && state.owner == OWNER && state.enabled == 0);
+	/* Nothing but its owner and its start: a dirty place leaves no trace. */
+	static const ErgoptiTrace_State wanted = {.owner = OWNER, .initialized = 1};
+	CHECK(memcmp(&state, &wanted, sizeof(wanted)) == 0);
 	/* Off until it is asked for. */
 	CHECK(ErgoptiTrace_Push(&state, OWNER, TOKEN, 1, &EVENT) == ERGOPTI_TRACE_WRONG_SESSION);
 }
@@ -204,7 +206,9 @@ static void pages(void)
 		CHECK(entries[rows[index].count].sequence == 0xAAAAAAAAAAAAAAAAull);
 	}
 	CHECK(ErgoptiTrace_Page(&g_state, OWNER, TOKEN, 1, 0, 1, entries, 1, NULL) == INVALID);
+	/* A session without an observation has no number to show, whatever its room holds. */
 	started();
+	g_state.entries[0].sequence = 9;
 	receipt = receipt_of(OK);
 	CHECK(receipt.first_sequence == 0 && receipt.last_sequence == 0 && receipt.stored == 0);
 }

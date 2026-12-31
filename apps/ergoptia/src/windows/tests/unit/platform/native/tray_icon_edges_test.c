@@ -9,6 +9,8 @@
  * FEATURES & RATIONALE:
  * 1. The worker's own thread, lock and event are the real ones. Explorer, the
  *    icons and the creation of the thread answer from here.
+ * 2. The test stands before each wait and each taking of the lock: it knows when
+ *    the worker sleeps, and can act between two of its steps without a delay.
  */
 #include <windows.h>
 #include <shellapi.h>
@@ -20,15 +22,27 @@ static HANDLE WINAPI made_thread(LPSECURITY_ATTRIBUTES security, SIZE_T stack, L
 static BOOL WINAPI closed(HANDLE handle);
 static BOOL WINAPI told(DWORD message, PNOTIFYICONDATAW data);
 static BOOL WINAPI freed(HICON icon);
+static DWORD WINAPI waiting(HANDLE handle, DWORD ms);
+static void WINAPI lock_made(LPCRITICAL_SECTION lock);
+static void WINAPI entered(LPCRITICAL_SECTION lock);
+static void WINAPI left(LPCRITICAL_SECTION lock);
 #define CreateEventW made_event
 #define CreateThread made_thread
 #define CloseHandle closed
 #define Shell_NotifyIconW told
 #define DestroyIcon freed
+#define WaitForSingleObject waiting
+#define InitializeCriticalSection lock_made
+#define EnterCriticalSection entered
+#define LeaveCriticalSection left
 #include "workers/tray_icon/tray_icon_worker.c"
 #undef CreateEventW
 #undef CreateThread
 #undef CloseHandle
+#undef WaitForSingleObject
+#undef InitializeCriticalSection
+#undef EnterCriticalSection
+#undef LeaveCriticalSection
 
 enum { ID = 0x4550, PATIENCE_MS = 5000 };
 static const HWND WINDOW = (HWND)(LONG_PTR)0x77;
@@ -36,20 +50,27 @@ static const HWND WINDOW = (HWND)(LONG_PTR)0x77;
 
 static LONG g_handles;
 static bool g_no_event, g_no_thread;
+/* The event the worker sleeps on, and the test's own view of the worker. */
+static HANDLE g_wake, g_worker;
 static HANDLE WINAPI made_event(LPSECURITY_ATTRIBUTES security, BOOL manual, BOOL set, LPCWSTR name)
 {
+	/* Set by hand, it would never let the worker sleep again; set at once, it wakes it for nothing. */
+	CHECK(security == NULL && !manual && !set && name == NULL);
 	if (g_no_event) return NULL;
 	InterlockedIncrement(&g_handles);
-	return CreateEventW(security, manual, set, name);
+	return g_wake = CreateEventW(security, manual, set, name);
 }
 static HANDLE WINAPI made_thread(LPSECURITY_ATTRIBUTES security, SIZE_T stack, LPTHREAD_START_ROUTINE run, LPVOID with, DWORD flags, LPDWORD id)
 {
+	CHECK(security == NULL && stack == 0 && with == NULL && flags == 0 && id == NULL);
 	if (g_no_thread) {
 		SetLastError(ERROR_NOT_ENOUGH_MEMORY);
 		return NULL;
 	}
 	InterlockedIncrement(&g_handles);
-	return CreateThread(security, stack, run, with, flags, id);
+	HANDLE thread = CreateThread(security, stack, run, with, flags, id);
+	CHECK(DuplicateHandle(GetCurrentProcess(), thread, GetCurrentProcess(), &g_worker, 0, FALSE, DUPLICATE_SAME_ACCESS));
+	return thread;
 }
 static BOOL WINAPI closed(HANDLE handle)
 {
@@ -57,6 +78,50 @@ static BOOL WINAPI closed(HANDLE handle)
 	InterlockedDecrement(&g_handles);
 	return TRUE;
 }
+
+/* The lock is made once, and only who holds it gives it back. */
+static LONG g_locks_made;
+static volatile DWORD g_owner;
+static void WINAPI lock_made(LPCRITICAL_SECTION lock)
+{
+	CHECK(InterlockedIncrement(&g_locks_made) == 1);
+	InitializeCriticalSection(lock);
+}
+static void WINAPI entered(LPCRITICAL_SECTION lock)
+{
+	EnterCriticalSection(lock);
+	CHECK(g_owner == 0);
+	g_owner = GetCurrentThreadId();
+}
+static void WINAPI left(LPCRITICAL_SECTION lock)
+{
+	CHECK(g_owner == GetCurrentThreadId());
+	g_owner = 0;
+	LeaveCriticalSection(lock);
+}
+
+/* One more each time the worker goes to sleep. */
+static HANDLE g_asleep;
+/* Holds the worker once, between its waking and its taking of the wish. */
+static LONG g_hold;
+static HANDLE g_woken, g_go;
+/* Runs once, when a stop has seen the worker end and before it closes anything. */
+static void (*g_meanwhile)(void);
+static DWORD WINAPI waiting(HANDLE handle, DWORD ms)
+{
+	if (handle != g_wake) {
+		const DWORD answer = WaitForSingleObject(handle, ms);
+		void (*meanwhile)(void) = g_meanwhile;
+		g_meanwhile = NULL;
+		if (meanwhile != NULL) meanwhile();
+		return answer;
+	}
+	CHECK(ms == INFINITE && ReleaseSemaphore(g_asleep, 1, NULL));
+	const DWORD answer = WaitForSingleObject(handle, ms);
+	if (InterlockedExchange(&g_hold, 0)) CHECK(SignalObjectAndWait(g_woken, g_go, PATIENCE_MS, FALSE) == WAIT_OBJECT_0);
+	return answer;
+}
+static void it_sleeps(void) { CHECK(WaitForSingleObject(g_asleep, PATIENCE_MS) == WAIT_OBJECT_0); }
 
 /* What Explorer was told, one entry per call. */
 static struct { DWORD message; NOTIFYICONDATAW data; } g_told[32];
@@ -99,7 +164,10 @@ static void begin(void)
 {
 	g_heard = CreateSemaphoreW(NULL, 0, 32, NULL);
 	g_gate = CreateEventW(NULL, TRUE, TRUE, NULL);
-	CHECK(g_heard != NULL && g_gate != NULL);
+	g_asleep = CreateSemaphoreW(NULL, 0, 64, NULL);
+	g_woken = CreateEventW(NULL, FALSE, FALSE, NULL);
+	g_go = CreateEventW(NULL, FALSE, FALSE, NULL);
+	CHECK(g_heard != NULL && g_gate != NULL && g_asleep != NULL && g_woken != NULL && g_go != NULL);
 	CHECK(ErgoptiTrayIcon_Start(WINDOW, ID) == ERGOPTI_TRAY_OK);
 }
 static ErgoptiTray_Stats stats(void)
@@ -139,6 +207,9 @@ static void the_life_of_an_icon(void)
 	data = heard(NIM_DELETE);
 	CHECK(data.uFlags == 0);
 	CHECK(g_handles == 0);
+	/* Windows keeps how the thread ended: well. */
+	DWORD code = 99;
+	CHECK(GetExitCodeThread(g_worker, &code) && code == 0);
 	for (int icon = 1; icon <= 4; ++icon) CHECK(g_freed[icon] == 1);
 	const ErgoptiTray_Stats now = stats();
 	CHECK(now.published == 5 && now.superseded == 0 && now.failures == 0 && now.last_os_error == 0);
@@ -148,7 +219,9 @@ static void the_life_of_an_icon(void)
 static void nothing_to_hide(void)
 {
 	begin();
+	it_sleeps();
 	CHECK(ErgoptiTrayIcon_Hide() == ERGOPTI_TRAY_OK);
+	it_sleeps();
 	stop();
 	CHECK(g_told_count == 0 && stats().published == 0);
 	/* It starts again as if for the first time. */
@@ -188,6 +261,38 @@ static void only_the_newest(void)
 	(void)heard(NIM_DELETE);
 	CHECK(g_freed[1] == 1 && g_freed[5] == 0 && g_handles == 0);
 	CHECK(ErgoptiTrayIcon_Stop(0) == ERGOPTI_TRAY_NOT_STARTED);
+}
+
+/* A wish changed between the waking and its reading wakes the worker once more, for nothing. */
+static void woken_for_nothing(void)
+{
+	begin();
+	it_sleeps();
+	InterlockedExchange(&g_hold, 1);
+	CHECK(ErgoptiTrayIcon_Show(ICON(1), L"1") == ERGOPTI_TRAY_OK);
+	CHECK(WaitForSingleObject(g_woken, PATIENCE_MS) == WAIT_OBJECT_0);
+	CHECK(ErgoptiTrayIcon_Show(ICON(2), L"2") == ERGOPTI_TRAY_OK);
+	CHECK(SetEvent(g_go));
+	CHECK(heard(NIM_ADD).hIcon == ICON(2));
+	it_sleeps();
+	it_sleeps();
+	CHECK(g_told_count == 1 && g_freed[1] == 1 && g_freed[2] == 0);
+	/* It is still there for the next wish. */
+	CHECK(ErgoptiTrayIcon_Show(ICON(3), L"3") == ERGOPTI_TRAY_OK);
+	CHECK(heard(NIM_MODIFY).hIcon == ICON(3));
+	CHECK(ErgoptiTrayIcon_Stop(PATIENCE_MS) == ERGOPTI_TRAY_OK);
+	(void)heard(NIM_DELETE);
+	CHECK(g_freed[2] == 1 && g_freed[3] == 1 && stats().published == 2 && g_handles == 0);
+}
+
+/* Two threads stop it at once: both see it end, one alone closes what it held. */
+static void stop_too(void) { CHECK(ErgoptiTrayIcon_Stop(PATIENCE_MS) == ERGOPTI_TRAY_OK); }
+static void stopped_twice_at_once(void)
+{
+	begin();
+	g_meanwhile = stop_too;
+	stop();
+	CHECK(g_meanwhile == NULL && ErgoptiTrayIcon_Stop(0) == ERGOPTI_TRAY_NOT_STARTED);
 }
 
 /* A refusal is counted with its reason, and the icon still freed. */
@@ -285,6 +390,8 @@ static const CCase tests[] = {
 		{"the life of an icon", the_life_of_an_icon},
 		{"nothing to hide", nothing_to_hide},
 		{"only the newest", only_the_newest},
+		{"woken for nothing", woken_for_nothing},
+		{"stopped twice at once", stopped_twice_at_once},
 		{"explorer refuses", explorer_refuses},
 		{"it cannot start", it_cannot_start},
 		{"a long tip", a_long_tip},

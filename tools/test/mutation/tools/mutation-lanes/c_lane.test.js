@@ -37,7 +37,7 @@ int item(int index) {
 }
 int alone(void) { return 1; }
 int spin(int count) {
-	while (count > 0) count -= 1;
+	while (count > 0) count &= count - 1;
 	return count;
 }
 `;
@@ -160,7 +160,8 @@ test('a red case kills, a read past an end too, an endless loop runs out of time
 		assert.deepEqual(await judge(find(2, '>', '>=')), killed('over'));
 		// items[2 * 2] is outside: only the sanitizer can tell, whatever stands there.
 		assert.equal((await judge(find(7, '%', '*'))).state, 'killed');
-		assert.equal((await judge(find(11, '-=', '+='))).state, 'timeout');
+		// It stays at 3 for ever: an overflow would be ended by the sanitizer instead.
+		assert.equal((await judge(find(11, '&=', '|='))).state, 'timeout');
 		assert.equal((await judge(find(11, 'count > 0', '0'))).state, 'killed');
 	})
 );

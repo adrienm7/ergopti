@@ -18,12 +18,16 @@ static HANDLE WINAPI made_thread(LPSECURITY_ATTRIBUTES security, SIZE_T stack, L
 static BOOL WINAPI closed(HANDLE handle);
 static BOOL WINAPI pinned(DWORD flags, LPCWSTR address, HMODULE *module);
 static ULONGLONG WINAPI now(void);
+static void WINAPI locked(PSRWLOCK lock);
+static void WINAPI unlocked(PSRWLOCK lock);
 #define LoadLibraryExW loaded
 #define GetProcAddress found
 #define CreateThread made_thread
 #define CloseHandle closed
 #define GetModuleHandleExW pinned
 #define GetTickCount64 now
+#define AcquireSRWLockExclusive locked
+#define ReleaseSRWLockExclusive unlocked
 #include "workers/wlan_probe/wlan_probe.c"
 #undef CreateThread
 #undef CloseHandle
@@ -31,6 +35,19 @@ static ULONGLONG WINAPI now(void);
 static ULONGLONG g_now = 1000;
 static ULONGLONG g_reading_takes;
 static ULONGLONG WINAPI now(void) { return g_now; }
+
+/* The lock: Windows raises an error when it is given back without being held. */
+static int g_held;
+static void WINAPI locked(PSRWLOCK lock)
+{
+	CHECK(lock == &g_wlan_lock && g_held == 0);
+	g_held = 1;
+}
+static void WINAPI unlocked(PSRWLOCK lock)
+{
+	CHECK(lock == &g_wlan_lock && g_held == 1);
+	g_held = 0;
+}
 
 /* The thread runs when the test lets it: what stands in between is the read under way. */
 static LPTHREAD_START_ROUTINE g_pending;
@@ -105,6 +122,9 @@ static DWORD WINAPI fake_list(HANDLE client, PVOID reserved, PWLAN_INTERFACE_INF
 		(*list)->InterfaceInfo[index].isState = g_cards[index].connected
 			? wlan_interface_state_connected : wlan_interface_state_disconnected;
 	}
+	/* What follows the last card is no card, however much it looks like one. */
+	(*list)->InterfaceInfo[g_card_count].InterfaceGuid.Data1 = g_card_count;
+	(*list)->InterfaceInfo[g_card_count].isState = wlan_interface_state_connected;
 	return ERROR_SUCCESS;
 }
 static DWORD WINAPI fake_query(HANDLE client, const GUID *card, WLAN_INTF_OPCODE code, PVOID reserved, PDWORD size, PVOID *data, PWLAN_OPCODE_VALUE_TYPE type)
@@ -112,7 +132,12 @@ static DWORD WINAPI fake_query(HANDLE client, const GUID *card, WLAN_INTF_OPCODE
 	CHECK(client == (HANDLE)(LONG_PTR)0x66 && code == wlan_intf_opcode_current_connection && reserved == NULL && type != NULL);
 	const Card *asked = &g_cards[card->Data1];
 	++g_asked;
-	if (asked->refusal) return asked->refusal;
+	if (asked->refusal) {
+		/* What a refusal leaves behind is neither an answer nor the caller's to free. */
+		*data = (PVOID)&asked->is;
+		*size = asked->size;
+		return asked->refusal;
+	}
 	if (asked->empty) return ERROR_SUCCESS;
 	*data = malloc(sizeof(asked->is));
 	CHECK(*data != NULL);

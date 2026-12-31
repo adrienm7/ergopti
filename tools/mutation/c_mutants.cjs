@@ -110,7 +110,7 @@ function nextToken(source, from) {
 class Lister {
 	/** @param {string} source The file, one character per byte. */
 	constructor(source, file) {
-		Object.assign(this, { source, file, current: '', found: new Map(), body: null });
+		Object.assign(this, { source, file, current: '', found: new Map(), body: null, within: null });
 	}
 
 	/** Places one printed location: its offsets when it is in the file, or null. */
@@ -158,7 +158,8 @@ class Lister {
 			original,
 			replacement,
 			operator,
-			global: this.body === null
+			// A literal given to a macro may be spelled in a « #define », where no line ever runs.
+			global: !this.within || start < this.within.start || start >= this.within.end
 		});
 	}
 
@@ -181,8 +182,9 @@ class Lister {
 			const body = node.inner?.find(({ kind }) => kind === 'CompoundStmt');
 			if (!body) return;
 			this.body = node.type.qualType.replace(/\s*\(.*$/s, '');
+			this.within = node.at;
 			this.visit(body);
-			this.body = null;
+			Object.assign(this, { body: null, within: null });
 			return;
 		}
 		this.mutate(node);
