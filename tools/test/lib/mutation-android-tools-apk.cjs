@@ -92,6 +92,10 @@ function apkSandbox() {
 		'tools.lib/platform-stages.cjs',
 		`module.exports = { stageOf: (os) => ({ shown: os === 'android' ? process.env.STAGE || '' : 'other' }) };\n`
 	);
+	plant(
+		'tools.lib/android-app.cjs',
+		`module.exports = { ENGINE_MODULES: ['dictionary.package', 'tap_hold.package'] };\n`
+	);
 	plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
 	plant(`${APP}/AndroidManifest.xml`, MANIFEST);
 	plant(`${APP}/res/values/colors.xml`, '<colors/>\n');

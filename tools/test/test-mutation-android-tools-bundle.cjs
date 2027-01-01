@@ -52,7 +52,7 @@ plant(
 	`module.exports = require(${JSON.stringify(toolSource('libraries.cjs'))});\n`
 );
 plant('tools.lib/app-logo.cjs', "module.exports = { LOGO: 'logo.svg' };\n");
-plant('tools.lib/android-app.cjs', 'module.exports = { NETWORK_EXIT: 75 };\n');
+plant('tools.lib/android-app.cjs', 'module.exports = { ENGINE_MODULES: [], NETWORK_EXIT: 75 };\n');
 plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
 plant(`${APP}/tests/device/AndroidManifest.xml`, '<probe package="{application_id}"/>\n');
 plant(`${APP}/tests/device/Probe.java`, '');
