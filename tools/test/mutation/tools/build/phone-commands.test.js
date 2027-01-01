@@ -168,7 +168,12 @@ test('each iOS command makes the resources first, and the project on a Mac only'
 		);
 });
 
-test('the tests of iOS are measured on Linux and only run on a Mac', async () => {
+test('the sources of iOS are read, then its tests are measured on Linux and only run on a Mac', async () => {
+	const sources = path.join(IOS, 'src');
+	const listed = (folder, options) => {
+		assert.deepEqual([folder, options], [sources, { recursive: true }]);
+		return ['app/HomeView.swift', 'app', 'Info.plist', 'shared/Store.swift'];
+	};
 	const unit = (args, { platform, wrong } = {}) => {
 		const asked = [];
 		const measured = async (options) => {
@@ -179,13 +184,19 @@ test('the tests of iOS are measured on Linux and only run on a Mac', async () =>
 		return {
 			...run('ios.cjs', ['unit', ...args], {
 				...(platform && { platform }),
-				fakes: { '../coverage/phones/swift.cjs': swift }
+				fakes: { fs: { readdirSync: listed }, '../coverage/phones/swift.cjs': swift }
 			}),
 			asked
 		};
 	};
 	const { calls, asked, code } = unit([]);
-	assert.deepEqual(calls, [['/bin/node', path.join(IOS, 'tools', 'make-resources.mjs')]]);
+	const files = ['app/HomeView.swift', 'shared/Store.swift'].map((name) =>
+		path.join(sources, ...name.split('/'))
+	);
+	assert.deepEqual(calls, [
+		['swiftc', '-frontend', '-parse', ...files],
+		['/bin/node', path.join(IOS, 'tools', 'make-resources.mjs')]
+	]);
 	assert.deepEqual([asked, code], [[{}], -1]);
 	assert.deepEqual(unit(['--places']).asked, [{ places: true }]);
 	assert.deepEqual(unit(['--raise']).asked, [{ raise: true }]);
