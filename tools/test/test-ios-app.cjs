@@ -24,8 +24,6 @@
  *    asked for ours or had not waited for it. The log says it (ios-openings.cjs).
  * 8. One Intel Mac took three hours for all the UI tests: they are cut in parts, which must hold each one.
  * 9. A page used a name it had lost: Linux compiles no file with a screen, and no Mac was asked before dev.
- * 10. The keyboard asked for the globe key before the application was there to answer: iOS ended it, once in 41
- *    openings, which most runs on a simulator do not see.
  * ==============================================================================
  */
 
@@ -62,6 +60,7 @@ const {
 	checkTurned,
 	checkXcode
 } = require('./lib/ios-simulator-checks.cjs');
+const { checkConnection, checkMeasured } = require('./lib/ios-source-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
 const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
@@ -404,53 +403,6 @@ function checkFigures() {
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
 }
 
-/** What the keyboard asks of the application, which iOS answers only once the keyboard is in its window. */
-const ASKED = ['textDocumentProxy', 'needsInputModeSwitchKey', 'hasFullAccess'];
-
-/** The lines that ask the application without having looked whether it is there. */
-function unguardedLines(files) {
-	const asks = new RegExp(`\\b(?:${ASKED.join('|')})\\b`);
-	return Object.entries(files).flatMap(([name, text]) =>
-		text
-			.split('\n')
-			.filter(
-				(line) => asks.test(line.replace(/\/\/.*/, '')) && !/\bisConnected (?:\?|&&) /.test(line)
-			)
-			.map((line) => `${name}: ${line.trim()}`)
-	);
-}
-
-/** Nothing is asked of the application before it is connected, wherever the call comes from. */
-function checkConnection() {
-	const folder = repoPaths.abs('ergoptia.ios', 'src', 'keyboard');
-	const files = Object.fromEntries(
-		fs.readdirSync(folder).map((name) => [name, read('src', 'keyboard', name)])
-	);
-	assert.deepEqual(unguardedLines(files), [], 'read proxy, isAllowed or needsGlobe instead');
-	const controller = files['KeyboardViewController.swift'];
-	for (const name of ASKED)
-		assert.equal(controller.split(name).length, 2, `${name} has one reader`);
-	// Connected at one place, which waits for the window or for the end of the appearance.
-	assert.equal(controller.split('(isCalled, isConnected) = (false, true)').length, 2);
-	assert.doesNotMatch(controller, /isConnected = true/);
-	const starts = controller.split('\n').filter((line) => /\bbegin\(\)/.test(line));
-	assert.deepEqual(
-		starts.map((line) => line.trim()),
-		[
-			'private func begin() {',
-			'if isCalled { begin() }',
-			'if isCalled, view.window != nil { begin() } else { followGlobe() }'
-		]
-	);
-	const planted = {
-		'A.swift': '\t\tmodel.setNeedsGlobe(needsInputModeSwitchKey)\n// textDocumentProxy, said only',
-		'B.swift': 'private var isAllowed: Bool { isConnected && hasFullAccess }'
-	};
-	assert.deepEqual(unguardedLines(planted), [
-		'A.swift: model.setNeedsGlobe(needsInputModeSwitchKey)'
-	]);
-}
-
 /** iOS backs up what was asked of each folder, or the run on the simulators fails. */
 function checkBackups() {
 	const said = (folder, is, asked = is) =>
@@ -480,44 +432,6 @@ function checkBackups() {
 		read('src', 'core', 'SystemBackup.swift'),
 		/case own\n[^}]*case group\n[^}]*case apart\n/
 	);
-}
-
-/** The keyboard says what those figures read, and the package people receive says nothing. */
-function checkMeasured() {
-	const [opening, pace, memory] = [
-		['src', 'keyboard', 'Opening.swift'],
-		['src', 'shared', 'Pace.swift'],
-		['src', 'keyboard', 'Memory.swift']
-	].map((parts) => read(...parts));
-	assert.match(opening, /"opening \\\(which, privacy: \.public\) over \\\(ground, .*\)\) ms"/);
-	assert.match(pace, /"pace of .* ms, at most .* ms, .* times"/);
-	assert.match(memory, /"memory .* KB, at most .* KB"/);
-	assert.match(
-		read('src', 'keyboard', 'KeyboardViewController.swift'),
-		/log\("two seconds later"\)/
-	);
-	for (const swift of [opening, pace, memory]) {
-		const free = swift.replace(/^\t*#if DEBUG \|\| MEASURED\n[^]*?^\t*#endif$/gm, '');
-		assert.doesNotMatch(free, /Store\.log/, 'only a build made for it writes in the log');
-	}
-	assert.match(read('tools', 'run-simulator.mjs'), /CONDITIONS=\$\(inherited\) MEASURED/);
-	// What the typing leaves is kept before its fault is thrown: it is all that says why no keyboard came.
-	const typing = read('tools', 'run-simulator.mjs').split("'figures-typing',")[1];
-	const thrown = typing.indexOf('throw fault');
-	for (const kept of [
-		"keyboardLog('figures-typed'",
-		'pictures(',
-		"diagnose('figures'",
-		'figures.json'
-	]) {
-		const at = typing.indexOf(kept);
-		assert.ok(at >= 0 && at < thrown, `${kept} is kept when the typing fails`);
-	}
-	const diagnosed = /^function diagnose\([^]*?^}$/m.exec(read('tools', 'run-simulator.mjs'))[0];
-	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost-${i + 1}.log`'])
-		assert.ok(diagnosed.includes(kept), `${kept} is kept of a keyboard that did not come`);
-	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
-		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));
 }
 
 checkFigures();
