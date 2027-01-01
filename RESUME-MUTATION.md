@@ -75,6 +75,7 @@ From repairs_powershell, to repair next (one container, with others): proxy exce
 - 25: proof_windows_gestures: join a11889da28, NOT its last commit 4437873b92 (verdict store alone); still measuring
 - 25: proof_windows_core: join 4d8a72ca8c, NOT its last commit 88611df071 (verdict store alone); still measuring
 - 25: proof_windows_menu (clipboard, rest of the tray and engine): join b2ab5ad513, NOT its last commit e33395beb9 (verdict store alone); still measuring
+- 25: proof_windows_hotstrings (first half): join 36cd0d17de, NOT its last commit e5dfde831e (verdict store alone); still measuring
 
 ## Older text, 27 December
 
