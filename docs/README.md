@@ -17,7 +17,7 @@ a task list.
   audits, kept with the app.
 - [Create an extension](https://ergopti.fr/learn/how-to-create-an-extension): a page of the site, for
   people who add their own hotstrings and menu. Its example is
-  [`apps/ergoptia/src/extensions/ergopti-demo/`](../apps/ergoptia/src/extensions/ergopti-demo/),
+  [`apps/ergoptia/src/common/extensions/ergopti-demo/`](../apps/ergoptia/src/common/extensions/ergopti-demo/),
   which no package ships.
 - [`network-connections.md`](network-connections.md): every host the app
   contacts, when and what it sends; the Configuration menu opens it.
