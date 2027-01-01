@@ -24,8 +24,7 @@ final class OwnedRuntimeProductInventoryTests: XCTestCase {
 	private let signed = [core + ".app", console + ".app", "bin/" + cli]
 
 	override func setUpWithError() throws {
-		folder = FileManager.default.temporaryDirectory.appendingPathComponent("inventory " + UUID().uuidString)
-		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		folder = try OwnedRuntimeFixtureDirectory.create()
 		signatures.leaf = { [leaf] in self.asked[$0.lastPathComponent] = $1; return leaf }
 		signatures.strictlyNamed = { self.asked[$0.lastPathComponent] == $1 }
 	}

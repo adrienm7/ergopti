@@ -27,7 +27,7 @@ enum OwnedRuntimeFixtureDirectory {
 		if rest.contains(system) { throw Failure.systemFolderLeft }
 	}
 	/// The POSIX realpath of a folder, or nil when Foundation would spell it in another way.
-	private static func physical(_ folder: URL) -> URL? {
+	static func physical(_ folder: URL) -> URL? {
 		guard let resolved = Darwin.realpath(folder.path, nil) else { return nil }
 		defer { free(resolved) }
 		let path = String(cString: resolved)

@@ -15,7 +15,7 @@ import XCTest
 @testable import ErgoptiPlus
 
 final class OwnedRuntimeInstallExtendedACLTests: XCTestCase {
-	private struct ChmodFailure: Error { let status: Int32 }
+	private struct ChmodFailure: Error { let status: Int32, words: String }
 	private let deny = "everyone deny delete"
 	private var parent: URL!, fixture: OwnedRuntimeJournalFixture!
 	private var root: URL { parent.appendingPathComponent("above/Tree") }
@@ -35,15 +35,17 @@ final class OwnedRuntimeInstallExtendedACLTests: XCTestCase {
 
 	/// Applies `chmod <arguments> <path>` with the system tool, which owns the text of an access list.
 	private func chmod(_ arguments: [String], _ url: URL, lines: String = "") throws {
-		let process = Process(), input = Pipe()
+		let process = Process(), input = Pipe(), errors = Pipe()
 		process.executableURL = URL(fileURLWithPath: "/bin/chmod")
 		process.arguments = arguments + [url.path]
 		process.standardInput = input
+		process.standardError = errors
 		try process.run()
 		try input.fileHandleForWriting.write(contentsOf: Data(lines.utf8))
 		try input.fileHandleForWriting.close()
+		let words = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
 		process.waitUntilExit()
-		guard process.terminationStatus == 0 else { throw ChmodFailure(status: process.terminationStatus) }
+		guard process.terminationStatus == 0 else { throw ChmodFailure(status: process.terminationStatus, words: words) }
 	}
 
 	func testAnyListOnAPinnedFileIsRefusedByBothChecks() throws {
@@ -58,10 +60,21 @@ final class OwnedRuntimeInstallExtendedACLTests: XCTestCase {
 		XCTAssertEqual(installCause { _ = try OwnedRuntimeInstallTree(root: root, protected: false) }, "protection-acl-entries")
 	}
 
-	/// Every entry is read, up to the most a file of this system carries.
+	/// Gives this folder the longest list of refusals the system's tool takes: it answers « Too many entries » from a
+	/// number that it does not document, at most the 128 a file carries.
+	/// - Returns: How many entries it took.
+	private func refuseAtLength(_ folder: URL) throws -> Int {
+		var count = 128
+		while true {
+			do { try chmod(["-E"], folder, lines: String(repeating: deny + "\n", count: count)); return count }
+			catch let failure as ChmodFailure where failure.words.contains("Too many entries") && count > 1 { count -= 1 }
+		}
+	}
+
+	/// Every entry is read, up to the most the system's tool gives a file.
 	func testALongListOfRefusalsAboveIsAdmittedAndOnePermissionAtItsEndIsNot() throws {
 		let above = root.deletingLastPathComponent(), held = try OwnedRuntimeInstallTree(root: root, protected: false)
-		try chmod(["-E"], above, lines: String(repeating: deny + "\n", count: 128))
+		XCTAssertGreaterThan(try refuseAtLength(above), 2)
 		XCTAssertEqual(installCause { try held.verifyAnchor() }, "accepted")
 		try chmod(["-E"], above, lines: String(repeating: deny + "\n", count: 2) + "everyone allow add_file\n")
 		XCTAssertEqual(installCause { try held.verifyAnchor() }, "protection-acl-allow-entry")

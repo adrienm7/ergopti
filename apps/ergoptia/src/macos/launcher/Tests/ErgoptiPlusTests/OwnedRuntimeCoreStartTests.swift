@@ -92,13 +92,14 @@ final class OwnedRuntimeCoreStartTests: XCTestCase {
 		XCTAssertEqual(machine.asked, whole)
 	}
 
+	/// A Mac's EALREADY is 37, which is no refusal of a kickstart: this one is an input or output error everywhere.
 	func testEachRefusalOfLaunchdIsNamedAndLeavesDebt() throws {
 		for (step, asked) in [("bootstrap", 5), ("kickstart", 6)] {
 			let machine = Machine()
-			machine.statuses[step] = 37
+			machine.statuses[step] = EIO
 			let (failure, trail) = try refusal(machine)
 			XCTAssertEqual(failure, .cleanupPending)
-			XCTAssertEqual(trail, ["core-\(step)-37"])
+			XCTAssertEqual(trail, ["core-\(step)-\(EIO)"])
 			XCTAssertEqual(machine.asked, Array(whole.prefix(asked)))
 		}
 	}
