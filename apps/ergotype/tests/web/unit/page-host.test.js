@@ -262,6 +262,10 @@ async function readersArrive(page, options = {}) {
 			};
 		}
 	};
+	// The readers of more formats join LAYOUT_FORMATS: run after it, or they have nothing to join.
+	for (const name of READERS.filter((reader) => reader.includes('/readers/')))
+		stand[name.split('/').at(-1)] = () =>
+			assert.ok(page.window.LAYOUT_FORMATS, `${name} runs once the formats are there`);
 	for (const [index, name] of READERS.entries()) {
 		assert.deepEqual(
 			page.wanted(),

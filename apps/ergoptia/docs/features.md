@@ -1164,7 +1164,7 @@ Short exercises teach any layout, installed or not. They come from real texts, a
 
 ### Make a layout of your own
 
-A window edits a layout key by key, and brings in one of almost any format. The result installs on Windows, macOS and Linux, where it is also measured on real text and compared. On a phone, a file, a copied text or a link becomes a keyboard at once: nothing is lost without a word, and the layout is tried before it is kept.
+A window edits a layout key by key, and brings in one of almost any format. The result installs on Windows, macOS and Linux, where it is also measured on real text and compared. On a phone, a file, a copied text or a link becomes a keyboard at once. Nothing is lost without a word, and the layout is tried before it is kept.
 
 <a id="layout-switch"></a>
 
