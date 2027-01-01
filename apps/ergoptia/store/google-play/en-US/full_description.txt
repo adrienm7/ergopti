@@ -55,4 +55,4 @@ PRIVATE BY DESIGN
 
 The menus of the keyboard are in French for now.
 
-This is an early version: features are missing, and others can change. Reports are welcome on GitHub.
+This is a beta: it can be used every day, with a few known gaps.

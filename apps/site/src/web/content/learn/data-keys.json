@@ -266,7 +266,7 @@
 			"status": "generated"
 		},
 		"platforms.ergoptia.android.badge": {
-			"description": "The release stage of Ergoptia on Android, declared in manifest/platforms.json: written after « Android », it shows « (alpha) », and nothing once stable; never typed by hand.",
+			"description": "The release stage of Ergoptia on Android, declared in manifest/platforms.json: written after « Android », it shows « (beta) », and nothing once stable; never typed by hand.",
 			"status": "generated"
 		},
 		"tap_hold.ergoptia.default_activation_ms": {
