@@ -92,7 +92,7 @@ const config = {
 		// The PDF text reader the Comparer reads a .pdf through: its lexer, its
 		// dictionaries and fonts, and the pen that follows the text operators,
 		// each a published stage the harness pins on its own input.
-		sharedRel('ui/layout_analysis/pdf_text.js'),
+		sharedRel('ui/layout_analysis/readers/pdf_text.js'),
 		sharedRel('ui/layout_analysis/corpus_files.js'),
 		'!**/node_modules/**'
 	],

@@ -1816,7 +1816,7 @@ it, and the message says so. A link's layouts are shown without replacing
 the visitor's saved selection until they check or uncheck one.
 
 `packages/analysis/analyzer/src/web/index.html` is the « Comparer » tab: corpus
-(built-in, pasted text, or a .txt, .md, .csv, .html, .docx, .odt or .pdf file (`pdf_text.js`: its text, no library; a locked or scanned PDF refused) read in
+(built-in, pasted text, or a .txt, .md, .csv, .html, .docx, .odt or .pdf file (`readers/pdf_text.js`: its text, no library; a locked or scanned PDF refused) read in
 the page), keyboard, layout selection, the global score chart, the sortable
 ranking, each layout's contributions, finger load and metrics, and the weights
 editor with « restore the defaults ». « Réglages du score » is split into

@@ -144,7 +144,7 @@ const STUDIO_SCRIPTS = [
 	'_generated/key_legend.js',
 	'layout_analysis/_generated/analysis_data.js',
 	'layout_analysis/analysis_engine.js',
-	'layout_analysis/pdf_text.js',
+	'layout_analysis/readers/pdf_text.js',
 	'layout_analysis/_generated/hotstring_catalogue.js',
 	'layout_analysis/shortcut_typing/forward_typing.js',
 	'layout_analysis/shortcut_typing/shortcut_typing.js',

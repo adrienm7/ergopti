@@ -42,7 +42,7 @@ module.exports = {
 	layout_formats_touch: target('readers/layout_formats_touch.js'),
 	layout_formats_firmware: target('readers/layout_formats_firmware.js'),
 	layout_text_levels: target('readers/layout_text_levels.js', 'test-layout-editor-levels.cjs'),
-	pdf_text: target('pdf_text.js', 'test-mutation-targets.cjs'),
+	pdf_text: target('readers/pdf_text.js', 'test-mutation-targets.cjs'),
 	corpus_files: target(
 		'corpus_files.js',
 		'test-mutation-targets.cjs',
