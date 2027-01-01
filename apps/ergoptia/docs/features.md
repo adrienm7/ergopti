@@ -1353,7 +1353,7 @@ Settings: Two-role keys · Short press up to · Shift for one letter, during
 
 ### Themes and colors
 
-Ready themes, light or dark, change every color at once. More than 150 themes stand by category, each shown on the keyboard itself, with favorites. A theme can also come from a color, from a photo or from another theme, and each color can then be changed. On Android, “Wallpaper colors” takes the colors of the wallpaper of the device and follows them; “Wallpaper picture” puts the picture itself behind the keys, once it is chosen among the photos. Letters stay readable over every drawing. The night can have a theme of its own, and a theme is shared as one line of text.
+Ready themes, light or dark, change every color at once. More than 150 themes stand by category, each shown on the keyboard itself, with favorites. A theme can also come from a color, from a photo or from another theme, and each color can then be changed. On Android, “Wallpaper colors” takes the colors of the wallpaper of the device and follows them. “Wallpaper picture” puts the picture itself behind the keys, once it is chosen among the photos. Letters stay readable over every drawing. The night can have a theme of its own, and a theme is shared as one line of text.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 

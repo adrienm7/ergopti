@@ -1353,7 +1353,7 @@ Réglages : Activer · Appui court jusqu’à · Majuscule pour une lettre, pend
 
 ### Thèmes et couleurs
 
-Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup. Plus de 150 thèmes sont rangés par catégorie, chacun montré sur le clavier lui-même, avec des favoris. Un thème se crée aussi à partir d’une couleur, d’une photo ou d’un autre thème, et chaque couleur se change ensuite. Sur Android, « Couleurs du fond d’écran » prend les couleurs du fond d’écran de l’appareil et les suit ; « Image du fond d’écran » met l’image elle-même derrière les touches, une fois choisie parmi les photos. Les lettres restent lisibles sur chaque dessin. La nuit peut avoir son propre thème, et un thème se partage en une ligne de texte.
+Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup. Plus de 150 thèmes sont rangés par catégorie, chacun montré sur le clavier lui-même, avec des favoris. Un thème se crée aussi à partir d’une couleur, d’une photo ou d’un autre thème, et chaque couleur se change ensuite. Sur Android, « Couleurs du fond d’écran » prend les couleurs du fond d’écran de l’appareil et les suit. « Image du fond d’écran » met l’image elle-même derrière les touches, une fois choisie parmi les photos. Les lettres restent lisibles sur chaque dessin. La nuit peut avoir son propre thème, et un thème se partage en une ligne de texte.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
