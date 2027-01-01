@@ -35,7 +35,7 @@ LiveCmdBrowserWindow(Args) {
 	Target := "ahk_id " . Hwnd, Pid := WinGetPID(Target)
 	try {
 		WinActivate(Target)
-		if !WinWaitActive(Target, , 5)
+		if !WinWaitActive(Target, , LIVE_BROWSER_WINDOW_MS / 1000)
 			throw Error("the window of " . Exe . " did not take the foreground")
 		; The page gives its field the focus once it is drawn.
 		LivePump(1500)
@@ -55,7 +55,7 @@ LiveCmdBrowserWindow(Args) {
 	} finally {
 		if WinExist(Target)
 			WinClose(Target)
-		if ProcessWaitClose(Pid, 10)
+		if ProcessWaitClose(Pid, LIVE_BROWSER_WINDOW_MS / 1000)
 			ProcessClose(Pid)
 	}
 }
