@@ -109,6 +109,7 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 	};
 	for (const [name, text] of Object.entries(java))
 		box.plant(`${APP}/tests/unit/${name}.java`, text);
+	box.plant(`${APP}/tests/_generated/RepoPaths.java`, 'class RepoPaths {}');
 	box.plant(`${APP}/tests/pictures/Scenes.java`, 'class Scenes {}');
 	for (const name of ['sdk-1.jar', 'sdk-2.jar']) box.plant(`kept/${name}`);
 	fs.mkdirSync(box.at('out'));
@@ -162,6 +163,7 @@ test('the suites run over the build, the longest first, one worker for each core
 		['t.jar', archive, 'api.jar', box.at('out', 'classes')].join(path.delimiter)
 	);
 	assert.ok(compiled.includes(path.join('tests', 'unit', 'Shared.java')));
+	assert.ok(compiled.includes(path.join('tests', '_generated', 'RepoPaths.java')));
 	assert.deepEqual(
 		compiled.slice(-3).map((file) => path.basename(file)),
 		['ReplayLearnedCases.java', 'ReplayContextCases.java', 'Measure.java']
