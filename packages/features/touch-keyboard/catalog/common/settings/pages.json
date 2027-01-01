@@ -1227,6 +1227,7 @@
 					{
 						"type": "switch",
 						"id": "frenchSpace",
+						"more": true,
 						"label": "Espace insécable avant ? ! : ;",
 						"help": "En français, même quand le signe est tapé contre le mot : « Oui? » devient « Oui ? ». Dans un SMS, un message qui en contient peut compter double",
 						"default": false
@@ -1338,7 +1339,6 @@
 					{
 						"type": "slot",
 						"slot": "forget",
-						"more": true,
 						"label": "Oublier les mots appris"
 					}
 				]
