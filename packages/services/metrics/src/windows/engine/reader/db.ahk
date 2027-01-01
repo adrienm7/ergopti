@@ -602,10 +602,10 @@ KLR_UpgradeMediaCache(LoadMedia := unset) {
 										throw Error("Semantic media cache candidate close refused: " . Status)
 						} catch as CleanupFailure {
 								UnretiredCandidate := Candidate
+								; A candidate is still held here only once something was thrown. What is no Error
+								; passes the catch above and goes on by itself, whatever Failure holds.
 								if IsObject(Failure)
 										Failure.Message .= " | " . CleanupFailure.Message
-								else
-										Failure := CleanupFailure
 						}
 				}
 		}
