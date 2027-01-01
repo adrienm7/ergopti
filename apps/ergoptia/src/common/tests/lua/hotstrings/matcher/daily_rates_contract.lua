@@ -4,7 +4,7 @@
 --- MODULE: Daily Rates Adapter Contract
 --- DESCRIPTION:
 --- Holds the request a system really sends to the promises of the privacy page: one
---- public address, the name of the program and nothing else, with a bounded answer.
+--- public address, what asks and nothing else, with a bounded answer.
 --- The setting, the offers turned off and the pause each keep it from being sent.
 --- ==============================================================================
 
@@ -49,12 +49,12 @@ function M.run(helpers, system)
 	end
 
 	helpers.describe("daily exchange rates: the request this system sends", function()
-		helpers.it("one public address, the name of the program and a bounded answer", function()
+		helpers.it("one public address, what asks and a bounded answer", function()
 			run({}, function(world)
 				world.ring()
 				helpers.assert_eq(#world.asked, 1)
 				helpers.assert_eq(world.asked[1].url, URL)
-				helpers.assert_eq(world.asked[1].headers, { ["User-Agent"] = "ErgoptiPlus-Rates/1.0" })
+				helpers.assert_eq(world.asked[1].headers, { ["User-Agent"] = "Daily-Exchange-Rates/1.0" })
 				helpers.assert_eq(world.asked[1].limits, system.limits)
 				world.asked[1].answer({ status = 0, error = "no network" })
 				helpers.assert_eq(world.saved.key, "quick_answers.rates")
