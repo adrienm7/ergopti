@@ -1158,7 +1158,7 @@
 			"ordinal": 1130,
 			"name": "words predicted, completed and corrected in context: pinned data, and every engine gives the recorded and drawn answers",
 			"cmd": "node",
-			"args": ["--part=answers", "{tools.test}/test-word-context.cjs"],
+			"args": ["{tools.test}/test-word-context.cjs", "--part=answers"],
 			"repro": "npm run test:word-context -- --part=answers",
 			"requires": ["javac"]
 		},
