@@ -279,6 +279,7 @@ assert.deepEqual(JSON.parse(asset('settings.json')), {
 			rows: [
 				{ id: 'sound', type: 'switch' },
 				{ id: 'height', type: 'slider', min: 1, max: 9, perMode: true },
+				{ id: 'wideFrom', type: 'slider', min: 3, max: 8, perMode: true },
 				choice('theme', 'dark', { id: 'dark', name: 'Dark' }),
 				choice('size', 'big', { id: 'big', name: 'Big' }),
 				choice('days', 7, { id: 7, name: 'A week' })

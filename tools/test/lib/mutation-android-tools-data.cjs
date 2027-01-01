@@ -60,6 +60,11 @@ const SHARED = {
 	caps_word: { ends: [' '] },
 	dictation: { languages: [{ language: 'fr' }] },
 	statistics: { periods: [{ days: 1, name: 'Today' }], figures: [{ id: 'keys', name: 'Keys' }] },
+	situations: {
+		...{ limit: { steady: 2 }, drawing: { high: 5 }, table: 'phone.situations', mark: '@' },
+		situations: [{ id: 'narrow', name: 'Narrow' }],
+		...{ usual: {}, pages: ['main'] }
+	},
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
 	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] },
 	'settings/config': {
@@ -87,6 +92,7 @@ const PAGES = {
 				rows: [
 					{ id: 'sound', type: 'switch' },
 					{ id: 'height', type: 'slider', min: 1, max: 9, perMode: true },
+					{ id: 'wideFrom', type: 'slider', min: 3, max: 8, perMode: true },
 					{ id: 'theme', type: 'choice', default: 'dark', choices: 'look.themes' },
 					{ id: 'size', type: 'choice', default: 'big', choices: 'choices.sizes' },
 					{ id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' }

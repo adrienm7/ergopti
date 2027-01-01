@@ -203,7 +203,7 @@ assert.deepEqual(
 );
 const TYPES = { switch: 'boolean', slider: 'number', color: 'string' };
 for (const row of rows) {
-	if (row.type === 'slot') continue;
+	if (['slot', 'link'].includes(row.type)) continue;
 	if (row.type === 'choice') {
 		const ids = [row.choices].flat().flatMap((list) => {
 			const [file, name] = list.split('.');
