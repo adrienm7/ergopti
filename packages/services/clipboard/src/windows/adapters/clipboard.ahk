@@ -569,6 +569,20 @@ _CB_DescribeClipboardWindow(Hwnd) {
 		"own", Pid != 0 && Pid == DllCall("Kernel32\GetCurrentProcessId", "UInt"))
 }
 
+; The id of a registered clipboard format.
+; @param Name {String}
+; @returns {Integer}
+_CB_FormatNamed(Name) {
+	static Ids := Map()
+	if !Ids.Has(Name) {
+		Id := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !Id
+			throw OSError(A_LastError, A_ThisFunc, Name)
+		Ids[Name] := Id
+	}
+	return Ids[Name]
+}
+
 ; Marks the payload published under the caller's open lease as transient, so the
 ; monitors listed in CB_TRANSIENT_FORMAT_NAMES skip it. Each format carries the
 ; DWORD 0 that CanIncludeInClipboardHistory and CanUploadToCloudClipboard read
@@ -1150,20 +1164,6 @@ CB_ReadForDisplay(&Reason := "") {
 	if Text == ""
 		Reason := "empty"
 	return Text
-}
-
-; The id of a registered clipboard format.
-; @param Name {String}
-; @returns {Integer}
-_CB_FormatNamed(Name) {
-	static Ids := Map()
-	if !Ids.Has(Name) {
-		Id := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
-		if !Id
-			throw OSError(A_LastError, A_ThisFunc, Name)
-		Ids[Name] := Id
-	}
-	return Ids[Name]
 }
 
 ; The bytes of one format of the clipboard this thread holds open.
