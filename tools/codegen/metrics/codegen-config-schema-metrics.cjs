@@ -35,6 +35,7 @@ const toml = require('smol-toml');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
+const RULES = path.join(SHARED, 'settings', 'data', 'value_schema', 'value_schema.json');
 const SCHEMA = path.join(SHARED, 'settings', 'data', 'config_schema', 'config.schema.json');
 
 // The block starts at the definition (two tabs deep, under $defs) and ends at
@@ -46,9 +47,12 @@ const BLOCK_END = '\n\t\t},\n';
  * JSON-Schema fragment for one manifest value type.
  * @param {string} id Entry id, for the error message.
  * @param {string} type Manifest type.
+ * @param {object} [rule] What value_schema.json lets a number be.
  * @returns {string} Inline JSON fragment.
  */
-function fragmentFor(id, type) {
+function fragmentFor(id, type, rule) {
+	if (type === 'number' && rule)
+		return `{ "type": "${rule.type === 'integer' ? 'integer' : 'number'}", "minimum": ${rule.min}, "maximum": ${rule.max} }`;
 	if (type === 'boolean') return '{ "type": "boolean" }';
 	if (type === 'number') return '{ "type": "number" }';
 	if (type === 'string') return '{ "type": "string" }';
@@ -59,9 +63,10 @@ function fragmentFor(id, type) {
 /**
  * Builds the generated definition block.
  * @param {object[]} entries The manifest's `features.metrics` entries.
+ * @param {object} [rules] The settings of value_schema.json, which bound the numbers.
  * @returns {string} The block text, ending with the closing brace line.
  */
-function buildBlock(entries) {
+function buildBlock(entries, rules = {}) {
 	const seen = new Set();
 	const lines = [];
 	for (const entry of entries) {
@@ -70,7 +75,9 @@ function buildBlock(entries) {
 		}
 		if (seen.has(entry.id)) throw new Error(`metrics.${entry.id} is declared twice`);
 		seen.add(entry.id);
-		lines.push(`\t\t\t\t"${entry.id}": ${fragmentFor(entry.id, entry.type)}`);
+		lines.push(
+			`\t\t\t\t"${entry.id}": ${fragmentFor(entry.id, entry.type, rules[`metrics.${entry.id}`])}`
+		);
 	}
 	if (lines.length === 0) throw new Error('the manifest declares no metrics entry');
 	return (
@@ -106,8 +113,9 @@ function splice(schemaText, block) {
  */
 function generate() {
 	const manifest = toml.parse(fs.readFileSync(MANIFEST, 'utf8'));
+	const rules = JSON.parse(fs.readFileSync(RULES, 'utf8')).settings;
 	const current = fs.readFileSync(SCHEMA, 'utf8');
-	const next = splice(current, buildBlock(manifest.features.metrics));
+	const next = splice(current, buildBlock(manifest.features.metrics, rules));
 	JSON.parse(next);
 	return { current, next };
 }

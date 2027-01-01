@@ -19,6 +19,7 @@ const { shared } = require('../../../lib/paths.cjs');
 
 const SCRIPT = 'metrics/codegen-config-schema-metrics.cjs';
 const MANIFEST = shared('settings', 'data', 'features', 'manifest.toml');
+const RULES = shared('settings', 'data', 'value_schema', 'value_schema.json');
 const SCHEMA = shared('settings', 'data', 'config_schema', 'config.schema.json');
 
 const { buildBlock, splice } = load(SCRIPT).exports;
@@ -62,6 +63,17 @@ test('the definition rejects undeclared keys and types each declared one', () =>
 		'label',
 		'apps'
 	]);
+});
+
+test('a number takes the kind and the bounds of its value rule', () => {
+	const rules = {
+		'metrics.retention': { type: 'integer', min: 1, max: 9 },
+		'metrics.rate': { type: 'decimal', min: 0, max: 2 }
+	};
+	const block = buildBlock([...ENTRIES, { id: 'rate', type: 'number' }], rules);
+	const { properties } = JSON.parse(splice(schema(STALE), block)).$defs.metrics;
+	assert.deepEqual(properties.retention, { type: 'integer', minimum: 1, maximum: 9 });
+	assert.deepEqual(properties.rate, { type: 'number', minimum: 0, maximum: 2 });
 });
 
 test('only the metrics definition is replaced; the rest keeps its layout', () => {
@@ -113,7 +125,7 @@ function run(schemaText, argv = [], main = true) {
 	return load(SCRIPT, {
 		main,
 		argv,
-		files: { [MANIFEST]: manifest, [SCHEMA]: schemaText }
+		files: { [MANIFEST]: manifest, [RULES]: '{"settings":{}}', [SCHEMA]: schemaText }
 	});
 }
 
