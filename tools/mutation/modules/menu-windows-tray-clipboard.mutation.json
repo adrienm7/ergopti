@@ -560,14 +560,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
-			"source": "PopupFn := 0, CloseFn := 0, EarlyOwnerFn := 0, EarlyNativeFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 4,
-			"reason": "The native early owner is only asked when HasMethod finds Call, which neither 0 nor 1 has."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
 			"source": "this.Generation := 0",
 			"original": "0",
 			"replacement": "1",
