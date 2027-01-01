@@ -4,8 +4,10 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -24,7 +26,28 @@ final class Situation {
 	private static final Set<String> ROWS = new HashSet<String>(Arrays.asList(Shared.Situations.ROWS)),
 		IDS = new HashSet<String>(Arrays.asList(Shared.Situations.SITUATIONS_ID));
 
+	/** The names of the exceptions of each setting, in the order of the situations: a key pressed reads many settings. */
+	private static final Map<String, String[]> KEYS = new HashMap<String, String[]>();
+	private static final Map<String, Boolean> USUAL = new HashMap<String, Boolean>();
+
+	static {
+		for (String setting : Shared.Situations.ROWS) {
+			String[] keys = new String[Shared.Situations.SITUATIONS_ID.length];
+			for (int i = 0; i < keys.length; i++) keys[i] = key(Shared.Situations.SITUATIONS_ID[i], setting);
+			KEYS.put(setting, keys);
+		}
+		for (int i = 0; i < Shared.Situations.USUAL_SETTING.length; i++) USUAL.put(
+			key(Shared.Situations.USUAL_SITUATION[i], Shared.Situations.USUAL_SETTING[i]),
+			Shared.Situations.USUAL_VALUE[i]
+		);
+	}
+
 	private Situation() {}
+
+	/** The names of the exceptions a setting may have, by the place of the situation, or null for one that takes none. */
+	static String[] keys(String setting) {
+		return KEYS.get(setting);
+	}
 
 	static String key(String situation, String name) {
 		return situation + MARK + name;
@@ -47,7 +70,12 @@ final class Situation {
 	}
 
 	static String name(String situation) {
-		return Shared.Situations.SITUATIONS_NAME[Arrays.asList(Shared.Situations.SITUATIONS_ID).indexOf(situation)];
+		return Shared.Situations.SITUATIONS_NAME[place(situation)];
+	}
+
+	/** The place of a situation in their list. */
+	static int place(String situation) {
+		for (int i = 0; ; i++) if (Shared.Situations.SITUATIONS_ID[i].equals(situation)) return i;
 	}
 
 	/** Whether a page has settings that may have exceptions. */
@@ -81,11 +109,8 @@ final class Situation {
 		return physical ? Arrays.asList(PHYSICAL, screen) : Collections.singletonList(screen);
 	}
 
-	/** What a situation has instead of the general value until the user chooses there, or null. */
-	static Boolean usual(String situation, String setting) {
-		for (int i = 0; i < Shared.Situations.USUAL_SETTING.length; i++) if (
-			Shared.Situations.USUAL_SETTING[i].equals(setting) && Shared.Situations.USUAL_SITUATION[i].equals(situation)
-		) return Shared.Situations.USUAL_VALUE[i];
-		return null;
+	/** What an exception is, by its name, until the user chooses there, or null for the general value. */
+	static Boolean usual(String key) {
+		return USUAL.get(key);
 	}
 }

@@ -95,7 +95,7 @@ final class ConfigFile {
 		for (String s : Shared.Situations.SITUATIONS_ID) {
 			List<String> t = new ArrayList<String>(Toml.path(Shared.Situations.TABLE));
 			t.add(s);
-			if (table.equals(t)) return own.get(last) == null ? null : Situation.key(s, own.get(last));
+			if (table.equals(t)) return Situation.takes(own.get(last)) ? Situation.key(s, own.get(last)) : null;
 		}
 		for (int i = 0; i < Shared.Config.GROUPS_BEGINS.length; i++) {
 			List<String> t = Toml.path(Shared.Config.GROUPS_TABLE[i]);
@@ -136,7 +136,7 @@ final class ConfigFile {
 	/** The value a setting has until the user chooses, or null where that depends on something else. */
 	static Object usual(String name) {
 		// An exception says something whatever its value, unless the situation has it by itself.
-		if (Situation.of(name) != null) return Situation.usual(Situation.of(name), Situation.setting(name));
+		if (Situation.of(name) != null) return Situation.usual(name);
 		if (PerApp.isKey(name)) return PerApp.SAME;
 		if (name.startsWith(Predictor.FIXES) || name.startsWith("gif_")) return true;
 		if (name.startsWith(Strikes.KEY) || Shortcuts.isKey(name)) return Gestes.NONE;
@@ -306,8 +306,8 @@ final class ConfigFile {
 	/** Whether the user changed a setting: it holds something else than what it has by itself. */
 	static boolean changed(SharedPreferences p, String name) {
 		if (p instanceof InForce && ((InForce) p).isPage()) {
-			String key = ((InForce) p).key(name);
-			return p.getAll().containsKey(key) && !p.getAll().get(key).equals(usual(key));
+			Object chosen = p.getAll().get(((InForce) p).key(name));
+			return chosen != null && !chosen.equals(usual(((InForce) p).key(name)));
 		}
 		if (!p.contains(name)) return false;
 		return !p.getAll().get(name).equals(usual(name));

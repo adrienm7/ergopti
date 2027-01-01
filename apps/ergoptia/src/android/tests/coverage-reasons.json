@@ -398,6 +398,10 @@
 		],
 		"SharedPages.java": [
 			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"settings \" + page, e);",
+				"why": "shipped"
+			},
+			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(\"settings\", e);",
 				"why": "shipped"
 			}

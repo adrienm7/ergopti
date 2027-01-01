@@ -172,7 +172,7 @@ public final class Reglages
 		page = b == null ? (wide ? LAYOUTS : MENU) : b.getInt("page");
 		if (wide && page == MENU) page = LAYOUTS;
 		// Turning the phone makes the screen anew: what is changed then still belongs to the same situation.
-		if (b != null) in(b.getString("situation"));
+		if (b != null) in(b.getString("situation")); // local-state: the page that was open, kept while the phone turns
 		mode = b == null ? Mode.now(prefs, wide) : Mode.valueOf(b.getString("mode"));
 		int all = getResources().getDisplayMetrics().widthPixels,
 			left = wide ? ui.px(MENU_DP) : all,
@@ -370,7 +370,7 @@ public final class Reglages
 		super.onSaveInstanceState(b);
 		b.putInt("page", page);
 		b.putString("mode", mode.name());
-		b.putString("situation", situation);
+		b.putString("situation", situation); // local-state: the same
 	}
 
 	/** Before Android 13; later versions ask `Back` instead. */
@@ -465,7 +465,7 @@ public final class Reglages
 	void show(int i) {
 		final boolean same = i == page && body.getChildCount() > 0;
 		final int at = scroll.getScrollY();
-		if (!Situation.onPage(IDS[Math.max(0, i)]) || i == MENU) in(null);
+		if (i == MENU || !Situation.onPage(IDS[i])) in(null);
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
 		if (i != WORKFLOWS) suite = null;

@@ -101,6 +101,84 @@ public class SituationTest extends Options {
 		Assert.assertFalse(f.contains("tipSpace"));
 	}
 
+	/** An exception that is made or given back is told with its place. */
+	@Test
+	public void told() {
+		Map<String, Object> none = new HashMap<>(),
+			one = Collections.singletonMap("wide_side@vibrate", (Object) false),
+			other = Collections.singletonMap("wide_side@vibrate", (Object) true);
+		String where = "(Écran large, couché)",
+			general = Shared.Texts.SITUATIONS_AS_USUAL;
+		String made = "" + Changes.between(none, one),
+			back = "" + Changes.between(one, none),
+			turned = "" + Changes.between(one, other);
+		Assert.assertTrue(made, made.contains(where + " : " + general + " → "));
+		Assert.assertTrue(back, back.contains(" → " + general));
+		Assert.assertTrue(turned, turned.contains(where) && !turned.contains(general));
+	}
+
+	/** A value is an exception where it stands for a situation, and a change where it is not what the situation has. */
+	@Test
+	public void changed() throws Exception {
+		Assert.assertNull(Situation.of("nowhere@hold"));
+		Assert.assertNull(Situation.of("hold"));
+		SharedPreferences f = stored(new JSONObject("{'hold':400,'wide_side@hold':250}"));
+		Assert.assertTrue(ConfigFile.changed(new InForce(f), "hold"));
+		Assert.assertTrue(ConfigFile.changed(new InForce(f, "wide_side"), "hold"));
+		Assert.assertFalse(ConfigFile.changed(new InForce(f, "narrow_side"), "hold"));
+		f.edit().putBoolean("physical@tipSpace", false).commit();
+		Assert.assertFalse("its own usual value", ConfigFile.changed(new InForce(f, Situation.PHYSICAL), "tipSpace"));
+		String unknown = "[phone.situations.wide_side]\nno_such_setting = 3\n";
+		Assert.assertTrue(new ConfigFile.Said(new Toml(unknown)).settings.isEmpty());
+	}
+
+	/** Two exceptions of one place stand under one title. */
+	@Test
+	public void oneTitle() throws Exception {
+		open(1170);
+		p.edit().putInt("wide_side@hold", 250).putBoolean("wide_side@vibrate", false).commit();
+		a.show(Reglages.SITUATIONS);
+		settle(a);
+		int titles = 0;
+		for (View w : headings(a.getWindow().getDecorView(), new ArrayList<>()))
+			if ("Écran large, couché".equals("" + ((android.widget.TextView) w).getText())) titles++;
+		Assert.assertEquals(1, titles);
+	}
+
+	private List<View> headings(View v, List<View> into) {
+		if (v.isAccessibilityHeading()) into.add(v);
+		if (v instanceof android.view.ViewGroup) for (
+			int i = 0;
+			i < ((android.view.ViewGroup) v).getChildCount();
+			i++
+		) headings(((android.view.ViewGroup) v).getChildAt(i), into);
+		return into;
+	}
+
+	/** A key of a layer that does what it always does waits with the rare lines, unless the user chose it. */
+	@Test
+	public void chosenKeyOfALayer() throws Exception {
+		open(1170);
+		p.edit().remove(Reglages.ALL).commit();
+		a = page();
+		String[] rare = null;
+		for (String[] k : Layers.KEYS) if (Layers.action(p, Layers.ALT, k[0]).equals(Gestes.NONE)) rare = k;
+		a.show(Reglages.LAYERS);
+		settle(a);
+		String name = Bottom.name(rare[0]);
+		int before = named(name);
+		p.edit().putString(Layers.key(Layers.ALT, rare[0]), Gestes.NONE).commit();
+		a.show(Reglages.LAYERS);
+		settle(a);
+		Assert.assertEquals(before + 1, named(name));
+	}
+
+	private int named(String name) throws Exception {
+		int n = 0;
+		for (View w : body()) if (words(w).startsWith(name)) n++;
+		return n;
+	}
+
 	/** The drawing says which side of the limit this screen is on, and follows the slider. */
 	@Test
 	public void picture() throws Exception {

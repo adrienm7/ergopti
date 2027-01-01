@@ -39,12 +39,13 @@ final class InForce implements SharedPreferences {
 	/** The keyboard is somewhere else: which settings have another value there. */
 	Set<String> move(List<String> to) {
 		Set<String> all = new HashSet<String>();
+		Map<String, ?> stored = file.getAll();
 		List<String> before = now;
 		if (before.equals(to)) return all;
 		for (String setting : Shared.Situations.ROWS) {
-			Object was = value(setting);
+			Object was = value(setting, stored);
 			now = to;
-			Object is = value(setting);
+			Object is = value(setting, stored);
 			now = before;
 			if (was == null ? is != null : !was.equals(is)) all.add(setting);
 		}
@@ -54,24 +55,24 @@ final class InForce implements SharedPreferences {
 
 	/** What a setting is here, or null when that is what it is until the user chooses. */
 	Object value(String setting) {
+		return value(setting, file.getAll());
+	}
+
+	private Object value(String setting, Map<String, ?> all) {
 		String at = at(setting);
-		return file.contains(at) ? file.getAll().get(at) : usual(at);
+		return all.containsKey(at) ? all.get(at) : Situation.usual(at);
 	}
 
 	/** The name of the value in force. */
 	private String at(String setting) {
-		if (!Situation.takes(setting)) return setting;
-		for (String s : now) {
-			String key = Situation.key(s, setting);
-			if (file.contains(key) || usual(key) != null) return key;
+		String[] keys = Situation.keys(setting);
+		if (keys == null) return setting;
+		List<String> in = now;
+		for (int i = 0; i < in.size(); i++) {
+			String key = keys[Situation.place(in.get(i))];
+			if (file.contains(key) || Situation.usual(key) != null) return key;
 		}
 		return setting;
-	}
-
-	/** What the situation of an exception has until the user chooses there, or null for the general value. */
-	private static Boolean usual(String key) {
-		String s = Situation.of(key);
-		return s == null ? null : Situation.usual(s, Situation.setting(key));
 	}
 
 	/** Whether these are the settings of one situation, for its page. */
@@ -91,7 +92,7 @@ final class InForce implements SharedPreferences {
 
 	public boolean getBoolean(String key, boolean or) {
 		String at = at(key);
-		Boolean usual = usual(at);
+		Boolean usual = Situation.usual(at);
 		return file.getBoolean(at, usual == null ? or : usual);
 	}
 
@@ -116,7 +117,8 @@ final class InForce implements SharedPreferences {
 	}
 
 	public boolean contains(String key) {
-		return value(key) != null;
+		String at = at(key);
+		return file.contains(at) || Situation.usual(at) != null;
 	}
 
 	/** All that is stored, under the names it is stored: what is in force is asked by name. */
