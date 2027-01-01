@@ -421,7 +421,7 @@ Réglages : Conversion de devises (25 USD en EUR =) · Mettre à jour les taux c
 
 ### Heure ailleurs
 
-Demander l’heure d’une autre ville dans son texte, finir par un signe égal, et la réponse est prête à écrire. Plus de mille villes et tous les pays qui n’ont qu’une heure, par leur nom, dans l’ordre voulu : « heure Tokyo = », « 15 h Paris à New York = », « quelle heure est-il à Sydney = ». L’heure d’été est comptée. Une heure avec une seule ville est l’heure de là-bas, et la réponse est celle d’ici. La réponse proposée nomme les villes et leurs pays, et dit quand c’est demain ou hier. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
+Demander l’heure d’une autre ville dans son texte, finir par un signe égal, et la réponse est prête à écrire. Nommer une ville, parmi plus de mille, ou un pays qui n’a qu’une heure. Tous les ordres conviennent : « heure Tokyo = », « 15 h Paris à New York = », « quelle heure est-il à Sydney = ». L’heure d’été est comptée. Une heure avec une seule ville est l’heure de là-bas, et la réponse est celle d’ici. La réponse proposée nomme les villes et leurs pays, et dit quand c’est demain ou hier. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
 
 Par exemple : 15 h Paris à New York = propose 09:00.
 
@@ -433,7 +433,7 @@ Réglages : Heure ailleurs (heure New York =)
 
 ### Dates dans une phrase
 
-Demander un jour dans son texte, « dans 3 semaines », finir par un signe égal, et la réponse est prête à écrire. Un jour dans quelque temps ou il y a quelque temps, lundi prochain, le jour de la semaine d’une date, le temps entre deux dates, le numéro d’une semaine, un âge depuis une naissance, dans l’ordre voulu : « dans 3 semaines = », « jours avant le 25/12 = », « lundi prochain = », « numéro de semaine = », « né le 12/03/1990 = ». Le jour est donné en entier avec son nom, et un nombre de jours avec les deux dates entre lesquelles il est compté : une mauvaise lecture se voit tout de suite. Une date tapée en chiffres est lue comme la langue l’écrit. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
+Demander un jour dans son texte, « dans 3 semaines », finir par un signe égal, et la réponse est prête à écrire. Un jour dans quelque temps ou il y a quelque temps, lundi prochain, le jour de la semaine d’une date. Aussi le temps entre deux dates, le numéro d’une semaine, un âge depuis une naissance. Tous les ordres conviennent : « dans 3 semaines = », « jours avant le 25/12 = », « lundi prochain = », « numéro de semaine = », « né le 12/03/1990 = ». Le jour est donné en entier avec son nom. Un nombre de jours vient avec les deux dates entre lesquelles il est compté : une mauvaise lecture se voit tout de suite. Une date tapée en chiffres est lue comme la langue l’écrit. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
 
 Par exemple : 15 jours avant Noël = propose vendredi 10 décembre 2027.
 
@@ -445,7 +445,7 @@ Réglages : Dates (dans 3 semaines =)
 
 ### Nombres dans une phrase
 
-Demander un nombre dans son texte, « 255 en hexa », « 84 € pour 3 personnes », finir par un signe égal, et la réponse est prête. Une autre base, des chiffres romains, le pourcentage entre deux nombres, une remise, la TVA ajoutée ou retirée, une addition partagée avec son pourboire, une couleur de l’hexa au rgb, des dés, une pièce, un nombre au hasard, dans l’ordre voulu : « 255 en hexa = », « 2027 en chiffres romains = », « de 80 à 100 en % = », « 20 % de remise sur 80 = », « 100 HT en TTC = », « 84 € pour 3 personnes = », « 2d6 = ». La proposition montre ce qui a été lu, le taux de la TVA et son pays aussi : une mauvaise lecture se voit tout de suite. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
+Demander un nombre dans son texte, « 255 en hexa », « 84 € pour 3 personnes », finir par un signe égal, et la réponse est prête. Une autre base, des chiffres romains, le pourcentage entre deux nombres, une remise, la TVA ajoutée ou retirée, une addition partagée avec son pourboire. Aussi une couleur de l’hexa au rgb, des dés, une pièce, un nombre au hasard. Tous les ordres conviennent : « 255 en hexa = », « 2027 en chiffres romains = », « de 80 à 100 en % = ». Les prix aussi : « 20 % de remise sur 80 = », « 100 HT en TTC = », « 84 € pour 3 personnes = », « 2d6 = ». La proposition montre ce qui a été lu, le taux de la TVA et son pays aussi : une mauvaise lecture se voit tout de suite. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
 
 Par exemple : 84 € pour 3 personnes avec 10 % de pourboire = propose 30,80 €.
 

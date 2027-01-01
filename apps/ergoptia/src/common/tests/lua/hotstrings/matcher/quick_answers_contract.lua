@@ -263,9 +263,11 @@ end
 
 --- Checks the written questions of one kind, then the drawn ones in every order of their parts.
 --- @param asked function(language, typed) -> answer, shown
---- @param name string Of the files of cases, « quick_dates ».
-local function check_cases(helpers, asked, name)
-	for index, vector in ipairs(SumData.read(FOLDER .. name .. ".cases.json").vectors) do
+--- @param name string What the cases are about, « quick_dates ».
+--- @param file string The written cases.
+--- @param drawn string The drawn ones.
+local function check_cases(helpers, asked, name, file, drawn)
+	for index, vector in ipairs(SumData.read(FOLDER .. file).vectors) do
 		helpers.it(string.format("%s %d (%s): %q", name, index, vector.language, vector.typed), function()
 			local answer, shown = asked(vector.language, vector.typed)
 			helpers.assert_eq({ answer, shown }, { vector.expected, vector.shown })
@@ -273,7 +275,7 @@ local function check_cases(helpers, asked, name)
 	end
 
 	helpers.it(name .. ": one answer in every order of the parts", function()
-		local vectors = SumData.read(FOLDER .. "_generated/" .. name .. "_random.cases.json").vectors
+		local vectors = SumData.read(FOLDER .. "_generated/" .. drawn).vectors
 		helpers.assert_true(#vectors > 0, "the file holds questions")
 		for _, vector in ipairs(vectors) do
 			for _, typed in ipairs(vector.typed) do
@@ -294,7 +296,7 @@ local function run_dates(helpers)
 			return QuickAnswers.of(typed, language == WITH_COMMA, prepared[language], clock)
 		end
 
-		check_cases(helpers, asked, "quick_dates")
+		check_cases(helpers, asked, "quick_dates", "quick_dates.cases.json", "quick_dates_random.cases.json")
 
 		helpers.it("the example of each language answers", function()
 			for _, language in ipairs(LANGUAGES) do
@@ -336,7 +338,7 @@ local function run_numbers(helpers)
 			return QuickAnswers.of(typed, language == WITH_COMMA, prepared[language], clock)
 		end
 
-		check_cases(helpers, asked, "quick_numbers")
+		check_cases(helpers, asked, "quick_numbers", "quick_numbers.cases.json", "quick_numbers_random.cases.json")
 
 		helpers.it("the example of each language answers", function()
 			for _, language in ipairs(LANGUAGES) do

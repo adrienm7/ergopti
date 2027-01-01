@@ -102,12 +102,12 @@ class _QuickCodes {
 
 	; The number a word writes in Roman numerals, 0 when it writes none.
 	static FromRoman(Word, Numerals, Largest) {
-		Word := StrUpper(Word), Number := 0, At := 1
+		Word := StrUpper(Word), Total := 0, At := 1
 		for One in Numerals {
 			while (SubStr(Word, At, StrLen(One[1])) == One[1])
-				Number += One[2], At += StrLen(One[1])
+				Total += One[2], At += StrLen(One[1])
 		}
-		return At <= StrLen(Word) || Number > Largest || this.ToRoman(Number, Numerals) !== Word ? 0 : Number
+		return At <= StrLen(Word) || Total > Largest || this.ToRoman(Total, Numerals) !== Word ? 0 : Total
 	}
 
 	; What a word without a digit may be: a Roman numeral, a number of base sixteen, or both.

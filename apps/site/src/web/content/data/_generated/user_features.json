@@ -4237,7 +4237,7 @@
 				"en": {
 					"name": "Time elsewhere",
 					"summary": "Ask for the time in another city in your text, end it with an equals sign, and the answer is ready to write.",
-					"details": "More than a thousand cities and every country that has one time, by name, in the order you like: “time in Tokyo =”, “3 pm London to Sydney =”, “what time is it in New York =”. Summer time is counted. An hour with one city is the hour there, and the answer is yours. The answer offered names the cities and their countries, and says when it is tomorrow or yesterday. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"details": "Name a city, among more than a thousand, or a country that has one time. Any order works: “time in Tokyo =”, “3 pm London to Sydney =”, “what time is it in New York =”. Summer time is counted. An hour with one city is the hour there, and the answer is yours. The answer offered names the cities and their countries, and says when it is tomorrow or yesterday. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
 					"example": "3 pm London to Sydney = offers 2:00 AM (tomorrow).",
 					"keywords": [
 						"time",
@@ -4250,7 +4250,7 @@
 				"fr": {
 					"name": "Heure ailleurs",
 					"summary": "Demander l’heure d’une autre ville dans son texte, finir par un signe égal, et la réponse est prête à écrire.",
-					"details": "Plus de mille villes et tous les pays qui n’ont qu’une heure, par leur nom, dans l’ordre voulu : « heure Tokyo = », « 15 h Paris à New York = », « quelle heure est-il à Sydney = ». L’heure d’été est comptée. Une heure avec une seule ville est l’heure de là-bas, et la réponse est celle d’ici. La réponse proposée nomme les villes et leurs pays, et dit quand c’est demain ou hier. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"details": "Nommer une ville, parmi plus de mille, ou un pays qui n’a qu’une heure. Tous les ordres conviennent : « heure Tokyo = », « 15 h Paris à New York = », « quelle heure est-il à Sydney = ». L’heure d’été est comptée. Une heure avec une seule ville est l’heure de là-bas, et la réponse est celle d’ici. La réponse proposée nomme les villes et leurs pays, et dit quand c’est demain ou hier. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
 					"example": "15 h Paris à New York = propose 09:00.",
 					"keywords": [
 						"heure",
@@ -4341,7 +4341,7 @@
 				"en": {
 					"name": "Dates in a sentence",
 					"summary": "Ask for a day in your text, “in 3 weeks”, “days until Christmas”, end it with an equals sign, and the answer is ready to write.",
-					"details": "A day some time from now or ago, the next Monday, the day of the week of a date, the time between two dates, the number of a week, an age from a birth date, in the order you like: “in 3 weeks =”, “days until 12/25 =”, “next Friday =”, “week number =”, “born March 12, 1990 =”. The day comes in full with its name, and a number of days with the two dates it was counted between, so a wrong reading shows at once. A date typed in numbers is read as your language writes it. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"details": "A day some time from now or ago, the next Monday, the day of the week of a date. Also the time between two dates, the number of a week, an age from a birth date. Any order works: “in 3 weeks =”, “days until 12/25 =”, “next Friday =”, “week number =”, “born March 12, 1990 =”. The day comes in full with its name. A number of days comes with the two dates it was counted between, so a wrong reading shows at once. A date typed in numbers is read as your language writes it. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
 					"example": "2 weeks before Christmas = offers Saturday, December 11, 2027.",
 					"keywords": [
 						"date",
@@ -4355,7 +4355,7 @@
 				"fr": {
 					"name": "Dates dans une phrase",
 					"summary": "Demander un jour dans son texte, « dans 3 semaines », finir par un signe égal, et la réponse est prête à écrire.",
-					"details": "Un jour dans quelque temps ou il y a quelque temps, lundi prochain, le jour de la semaine d’une date, le temps entre deux dates, le numéro d’une semaine, un âge depuis une naissance, dans l’ordre voulu : « dans 3 semaines = », « jours avant le 25/12 = », « lundi prochain = », « numéro de semaine = », « né le 12/03/1990 = ». Le jour est donné en entier avec son nom, et un nombre de jours avec les deux dates entre lesquelles il est compté : une mauvaise lecture se voit tout de suite. Une date tapée en chiffres est lue comme la langue l’écrit. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"details": "Un jour dans quelque temps ou il y a quelque temps, lundi prochain, le jour de la semaine d’une date. Aussi le temps entre deux dates, le numéro d’une semaine, un âge depuis une naissance. Tous les ordres conviennent : « dans 3 semaines = », « jours avant le 25/12 = », « lundi prochain = », « numéro de semaine = », « né le 12/03/1990 = ». Le jour est donné en entier avec son nom. Un nombre de jours vient avec les deux dates entre lesquelles il est compté : une mauvaise lecture se voit tout de suite. Une date tapée en chiffres est lue comme la langue l’écrit. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
 					"example": "15 jours avant Noël = propose vendredi 10 décembre 2027.",
 					"keywords": [
 						"date",
@@ -4447,7 +4447,7 @@
 				"en": {
 					"name": "Number questions in a sentence",
 					"summary": "Ask about a number in your text, “255 in hex”, “$84 for 3 people”, end it with an equals sign, and the answer is ready.",
-					"details": "Another base, Roman numerals, the percentage between two numbers, a discount, tax added or taken out, a bill shared with its tip, a color from hex to rgb, dice, a coin, a random number, in the order you like: “255 in hex =”, “2027 in roman numerals =”, “from 80 to 100 in % =”, “20% off 80 =”, “£250 plus VAT =”, “$84 for 3 people =”, “2d6 =”. The offer shows what it was read from, the rate of the tax and its country too, so a wrong reading shows at once. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"details": "Another base, Roman numerals, the percentage between two numbers, a discount, tax added or taken out, a bill shared with its tip. Also a color from hex to rgb, dice, a coin, a random number. Any order works: “255 in hex =”, “2027 in roman numerals =”, “from 80 to 100 in % =”. Prices too: “20% off 80 =”, “£250 plus VAT =”, “$84 for 3 people =”, “2d6 =”. The offer shows what it was read from, the rate of the tax and its country too, so a wrong reading shows at once. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
 					"example": "$84 for 3 people with a 15% tip = offers $32.20.",
 					"keywords": [
 						"hexadecimal",
@@ -4464,7 +4464,7 @@
 				"fr": {
 					"name": "Nombres dans une phrase",
 					"summary": "Demander un nombre dans son texte, « 255 en hexa », « 84 € pour 3 personnes », finir par un signe égal, et la réponse est prête.",
-					"details": "Une autre base, des chiffres romains, le pourcentage entre deux nombres, une remise, la TVA ajoutée ou retirée, une addition partagée avec son pourboire, une couleur de l’hexa au rgb, des dés, une pièce, un nombre au hasard, dans l’ordre voulu : « 255 en hexa = », « 2027 en chiffres romains = », « de 80 à 100 en % = », « 20 % de remise sur 80 = », « 100 HT en TTC = », « 84 € pour 3 personnes = », « 2d6 = ». La proposition montre ce qui a été lu, le taux de la TVA et son pays aussi : une mauvaise lecture se voit tout de suite. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"details": "Une autre base, des chiffres romains, le pourcentage entre deux nombres, une remise, la TVA ajoutée ou retirée, une addition partagée avec son pourboire. Aussi une couleur de l’hexa au rgb, des dés, une pièce, un nombre au hasard. Tous les ordres conviennent : « 255 en hexa = », « 2027 en chiffres romains = », « de 80 à 100 en % = ». Les prix aussi : « 20 % de remise sur 80 = », « 100 HT en TTC = », « 84 € pour 3 personnes = », « 2d6 = ». La proposition montre ce qui a été lu, le taux de la TVA et son pays aussi : une mauvaise lecture se voit tout de suite. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
 					"example": "84 € pour 3 personnes avec 10 % de pourboire = propose 30,80 €.",
 					"keywords": [
 						"hexadécimal",

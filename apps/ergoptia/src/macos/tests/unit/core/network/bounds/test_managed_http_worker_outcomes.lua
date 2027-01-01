@@ -295,7 +295,7 @@ helpers.describe("managed_http_worker: its native edges", function()
 		with_worker(function(worker)
 			local path = os.tmpname()
 			local ok, err = xpcall(function()
-				worker.MAXIMUM_OUTPUT_BYTES = 6
+				local most_bytes = 6
 				for _, case in ipairs({
 					{ "", { "", n = 1 } },
 					{ "a\r\n\0\255", { "a\r\n\0\255", n = 1 } },
@@ -305,12 +305,12 @@ helpers.describe("managed_http_worker: its native edges", function()
 					local file = assert(io.open(path, "wb"))
 					file:write(case[1])
 					file:close()
-					helpers.assert_eq(table.pack(worker._read(path)), case[2])
+					helpers.assert_eq(table.pack(worker._read(path, most_bytes)), case[2])
 				end
 			end, debug.traceback)
 			os.remove(path)
 			if not ok then error(err, 0) end
-			local bytes, reason = worker._read(path)
+			local bytes, reason = worker._read(path, 1)
 			helpers.assert_nil(bytes)
 			helpers.assert_contains(reason, path)
 		end)
@@ -323,7 +323,7 @@ helpers.describe("managed_http_worker: its native edges", function()
 				modes[#modes + 1] = mode
 				return { read = function() return nil end, close = function() closed = closed + 1; return true end }
 			end
-			local ok, bytes = pcall(worker._read, OUTPUT)
+			local ok, bytes = pcall(worker._read, OUTPUT, 1)
 			io.open = native
 			helpers.assert_eq({ ok, bytes, closed, modes }, { true, "", 1, { "rb" } })
 		end)

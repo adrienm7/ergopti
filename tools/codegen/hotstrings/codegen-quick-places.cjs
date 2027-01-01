@@ -21,7 +21,7 @@
  *     Unpack cldr-core, cldr-dates-full and cldr-localenames-full 49.1.0 from npm and
  *     cities15000 and alternateNamesV2 from download.geonames.org/export/dump, then
  *     node codegen-quick-places.cjs --core=<folder> --dates=<folder> --names=<folder> \
- *         --geonames=<folder> --zoneinfo=/usr/share/zoneinfo
+ *         --geonames=<folder> --zoneinfo=/usr/share/zoneinfo --year=<first year of the zone rules>
  * ==============================================================================
  */
 
@@ -273,6 +273,8 @@ function writeProof(zones, since) {
 
 /** The unpacked sources named on the command line. */
 function sources() {
+	const year = Number(cliOption('year'));
+	if (!Number.isInteger(year)) throw new Error('--year= is the first year the zone rules cover');
 	const folders = {};
 	for (const name of ['core', 'dates', 'names', 'geonames', 'zoneinfo']) {
 		folders[name] = cliOption(name);
@@ -282,6 +284,7 @@ function sources() {
 		readJson(path.join(folder, 'main', language, file)).main[language];
 	return {
 		...folders,
+		year,
 		supplemental: (file) => readJson(path.join(folders.core, 'supplemental', file)).supplemental,
 		datesOf: (language, file) => main(folders.dates, language, file).dates,
 		territoriesOf: (language) =>
@@ -406,7 +409,7 @@ async function main() {
 		.readdirSync(LOCALES)
 		.filter((file) => /^[a-z]{2}\.json$/.test(file))
 		.map((file) => path.basename(file, '.json'));
-	const since = Math.floor(Date.UTC(new Date().getUTCFullYear(), 0, 1) / MINUTE);
+	const since = Math.floor(Date.UTC(from.year, 0, 1) / MINUTE);
 	const read = {};
 	const zone = (id) => (read[id] ??= zoneOf(from.zoneinfo, id, since));
 

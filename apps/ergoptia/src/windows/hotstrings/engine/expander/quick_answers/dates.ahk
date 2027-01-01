@@ -476,8 +476,8 @@ class _QuickDates {
 	WeekNumber(Day) {
 		Monday := _QuickDay.InWeek(Day, 1, 0), Thursday := Monday + 3
 		_QuickDates_Civil(Thursday, &Year, &Month, &OfMonth)
-		Number := (Thursday - _HsTplDaysFromCivil(Year, 1, 1)) // _QuickDay.Week + 1
-		return { Answer: String(Number), Shown: this.WrittenPair(Monday, Monday + _QuickDay.Week - 1) }
+		Week := (Thursday - _HsTplDaysFromCivil(Year, 1, 1)) // _QuickDay.Week + 1
+		return { Answer: String(Week), Shown: this.WrittenPair(Monday, Monday + _QuickDay.Week - 1) }
 	}
 
 	; The days of two dates, each without a year found from the other.

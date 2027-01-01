@@ -31,30 +31,30 @@ class _QuickNumberParts {
 
 	; Adds a number with the sign that stands before it, its money or its percent.
 	AddNumber(Item) {
-		Number := { Kind: "number", Value: Item.Value, Code: 0, Typed: Item.Typed, Sign: "", IsSignFirst: false, IsPercent: false }
+		Amount := { Kind: "number", Value: Item.Value, Code: 0, Typed: Item.Typed, Sign: "", IsSignFirst: false, IsPercent: false }
 		Before := this.Parts.Length ? this.Parts[this.Parts.Length] : 0
 		if (Before && (Before.Kind == "money" || Before.Kind == "percent")) {
 			this.Parts.Pop()
 			if (Before.Kind == "money")
-				Number.Sign := Before.Sign, Number.IsSignFirst := true
+				Amount.Sign := Before.Sign, Amount.IsSignFirst := true
 			else
-				Number.IsPercent := true
+				Amount.IsPercent := true
 		}
-		this.Parts.Push(Number)
+		this.Parts.Push(Amount)
 	}
 
 	; Whether the number before takes the sign that follows it.
 	TakeAfter(Item, IsOfNext) {
-		Number := this.Parts.Length ? this.Parts[this.Parts.Length] : 0
-		if (!Number || Number.Kind != "number")
+		Amount := this.Parts.Length ? this.Parts[this.Parts.Length] : 0
+		if (!Amount || Amount.Kind != "number")
 			return false
-		if (Item.Kind == "money" && Number.Sign == "") {
-			Number.Sign := Item.Sign
+		if (Item.Kind == "money" && Amount.Sign == "") {
+			Amount.Sign := Item.Sign
 			return true
 		}
-		if (Item.Kind != "percent" || Number.IsPercent || IsOfNext)
+		if (Item.Kind != "percent" || Amount.IsPercent || IsOfNext)
 			return false
-		return Number.IsPercent := true
+		return Amount.IsPercent := true
 	}
 
 	KindAt(At) => At >= 1 && At <= this.Parts.Length ? this.Parts[At].Kind : ""

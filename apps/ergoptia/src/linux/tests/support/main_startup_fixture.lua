@@ -322,9 +322,13 @@ function M.run(options)
 			-- The typing path's settings are read once before the hook starts,
 			-- not on the first key (its own case: tests/e2e first-key reads).
 			return { current = function() record("typing.settings"); return {} end }
-		elseif name == "hotstrings.engine.expander.reminder" or name == "dictionary.engine.daemon_start" then
+		elseif name == "hotstrings.engine.expander.reminder"
+			or name == "hotstrings.engine.expander.daily_rates" or name == "dictionary.engine.daemon_start" then
 			-- Their work is deferred past this slice.
-			return { start = noop, before_key = noop, take_back = noop }
+			return { start = noop, stop = noop, before_key = noop, take_back = noop }
+		elseif name == "hotstrings.engine.expander.typed_sum" then
+			-- No « = » is typed during this slice (its own cases: test_daemon_typed_sum.lua).
+			return { start = noop, withdraw = noop }
 		elseif name == "clipboard.engine.history_owner" then
 			-- Its own lifecycle: tests/unit/clipboard/engine/test_history_owner.lua.
 			return { start = function() record("clipboard.history") end, stop = noop, session_left = noop }

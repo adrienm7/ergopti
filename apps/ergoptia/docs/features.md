@@ -421,7 +421,7 @@ Settings: Currency conversion (25 USD in EUR =) · Update the rates each day (Eu
 
 ### Time elsewhere
 
-Ask for the time in another city in your text, end it with an equals sign, and the answer is ready to write. More than a thousand cities and every country that has one time, by name, in the order you like: “time in Tokyo =”, “3 pm London to Sydney =”, “what time is it in New York =”. Summer time is counted. An hour with one city is the hour there, and the answer is yours. The answer offered names the cities and their countries, and says when it is tomorrow or yesterday. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
+Ask for the time in another city in your text, end it with an equals sign, and the answer is ready to write. Name a city, among more than a thousand, or a country that has one time. Any order works: “time in Tokyo =”, “3 pm London to Sydney =”, “what time is it in New York =”. Summer time is counted. An hour with one city is the hour there, and the answer is yours. The answer offered names the cities and their countries, and says when it is tomorrow or yesterday. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
 
 For example: 3 pm London to Sydney = offers 2:00 AM (tomorrow).
 
@@ -433,7 +433,7 @@ Settings: Time elsewhere (time New York =)
 
 ### Dates in a sentence
 
-Ask for a day in your text, “in 3 weeks”, “days until Christmas”, end it with an equals sign, and the answer is ready to write. A day some time from now or ago, the next Monday, the day of the week of a date, the time between two dates, the number of a week, an age from a birth date, in the order you like: “in 3 weeks =”, “days until 12/25 =”, “next Friday =”, “week number =”, “born March 12, 1990 =”. The day comes in full with its name, and a number of days with the two dates it was counted between, so a wrong reading shows at once. A date typed in numbers is read as your language writes it. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
+Ask for a day in your text, “in 3 weeks”, “days until Christmas”, end it with an equals sign, and the answer is ready to write. A day some time from now or ago, the next Monday, the day of the week of a date. Also the time between two dates, the number of a week, an age from a birth date. Any order works: “in 3 weeks =”, “days until 12/25 =”, “next Friday =”, “week number =”, “born March 12, 1990 =”. The day comes in full with its name. A number of days comes with the two dates it was counted between, so a wrong reading shows at once. A date typed in numbers is read as your language writes it. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
 
 For example: 2 weeks before Christmas = offers Saturday, December 11, 2027.
 
@@ -445,7 +445,7 @@ Settings: Dates (in 3 weeks =)
 
 ### Number questions in a sentence
 
-Ask about a number in your text, “255 in hex”, “$84 for 3 people”, end it with an equals sign, and the answer is ready. Another base, Roman numerals, the percentage between two numbers, a discount, tax added or taken out, a bill shared with its tip, a color from hex to rgb, dice, a coin, a random number, in the order you like: “255 in hex =”, “2027 in roman numerals =”, “from 80 to 100 in % =”, “20% off 80 =”, “£250 plus VAT =”, “$84 for 3 people =”, “2d6 =”. The offer shows what it was read from, the rate of the tax and its country too, so a wrong reading shows at once. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
+Ask about a number in your text, “255 in hex”, “$84 for 3 people”, end it with an equals sign, and the answer is ready. Another base, Roman numerals, the percentage between two numbers, a discount, tax added or taken out, a bill shared with its tip. Also a color from hex to rgb, dice, a coin, a random number. Any order works: “255 in hex =”, “2027 in roman numerals =”, “from 80 to 100 in % =”. Prices too: “20% off 80 =”, “£250 plus VAT =”, “$84 for 3 people =”, “2d6 =”. The offer shows what it was read from, the rate of the tax and its country too, so a wrong reading shows at once. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
 
 For example: $84 for 3 people with a 15% tip = offers $32.20.
 

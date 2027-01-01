@@ -42,7 +42,7 @@ local PORTS = {
 		set_announcements_enabled = false, set_category_glyphs_enabled = false, set_accent_color = false,
 	} },
 	synthetic = { "platform.input.synthetic_input", { current_action_epoch = false, defer_after_callback = true } },
-	expander = { "hotstrings.engine.expander.expander", { resolve_magic_action = false } },
+	expander = { "hotstrings.engine.expander.expander", { resolve_magic_action = false, sum_on_offer = false } },
 	metrics = { "metrics.engine", { log_hotstring_dismissed = false, log_hotstring_suggested = false } },
 	tone = { "ai.engine.prediction.tone_rewrite", {} },
 	screen = { "ai.engine.prediction.screen_answer", {} },
