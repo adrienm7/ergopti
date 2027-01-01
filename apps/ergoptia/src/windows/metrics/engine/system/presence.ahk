@@ -12,17 +12,14 @@
 ; 1. A_TimeIdle is the last input of the session, whatever sent it; no hook of
 ;    ours has to run for it.
 ; 2. A video is known by what players and browsers ask of Windows: the screen
-;    stays on. SystemExecutionState answers without a process or a window.
+;    stays on (metrics/adapters/display_held.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #Include ../../../_generated/metrics_presence.ahk
+#Include ../../adapters/display_held.ahk
 
 class KLPresence {
-	; POWER_INFORMATION_LEVEL SystemExecutionState and the bit of a screen held on.
-	static SYSTEM_EXECUTION_STATE := 16 ; system-api: POWER_INFORMATION_LEVEL
-	static ES_DISPLAY_REQUIRED := 0x2 ; system-api: EXECUTION_STATE
-
 	; The user's choices; placeholders until KL_Presence_LoadConfig.
 	static idle_minutes := 0
 	static goal_minutes := 0
@@ -113,20 +110,9 @@ KL_Presence_Tick(NowTick := unset, IdleMs := unset, DisplayFn := 0) {
 	Now := IsSet(NowTick) ? NowTick : A_TickCount
 	Presence_NoteInput(KLPresence.state, Now, IsSet(IdleMs) ? IdleMs : A_TimeIdle)
 	Shown := Presence_MustAsk(KLPresence.state, Now, KLPresence.idle_minutes)
-		&& (HasMethod(DisplayFn, "Call") ? DisplayFn.Call() : _KL_Presence_DisplayHeld())
+		&& (HasMethod(DisplayFn, "Call") ? DisplayFn.Call() : KL_DisplayIsHeld())
 	if !Presence_Settle(KLPresence.state, Now, KLPresence.idle_minutes, Shown)
 		return
 	KL_Hook_SetPassive("pause", KLPresence.state.Away)
 	LoggerDebug("Keystats", KLPresence.state.Away ? "Nobody uses the computer; the time stops." : "Somebody is back; the time goes on.")
-}
-
-; Whether a program asks Windows to keep the screen on, as a video does.
-_KL_Presence_DisplayHeld() {
-	Status := DllCall("powrprof\CallNtPowerInformation", "Int", KLPresence.SYSTEM_EXECUTION_STATE,
-		"Ptr", 0, "UInt", 0, "UInt*", &State := 0, "UInt", 4, "Int")
-	if Status != 0 {
-		LoggerWarn("Keystats", "Windows did not say whether the screen is kept on (status {1}).", Status)
-		return false
-	}
-	return (State & KLPresence.ES_DISPLAY_REQUIRED) != 0
 }

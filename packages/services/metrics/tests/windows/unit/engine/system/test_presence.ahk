@@ -80,8 +80,35 @@ _KPR_Choices() {
 }
 Test("presence: the two choices are read from [metrics]", _KPR_Choices)
 
+_KPR_Saves() {
+	global ConfigurationFile
+	SavedPath := ConfigurationFile, Kept := KLPresence.goal_minutes
+	Fixture := _ScopeOwnerFixture()
+	Asked := [], Answer := false
+	Writer(Path, Updates) {
+		Asked.Push(Updates[1].Section . "." . Updates[1].Key . "=" . Updates[1].Value)
+		return Answer
+	}
+	Save(Minutes) => KL_Presence_Store(ConfigKey.METRICS_GOAL_MINUTES, Minutes, Writer, (*) => 0)
+	try {
+		ConfigurationFile := Fixture.path
+		KLPresence.goal_minutes := 120
+		AssertFalse(Save(90))
+		AssertEqual("metrics.goal_minutes=90 live 120", Asked[1] . " live " . KLPresence.goal_minutes,
+			"a refused write publishes nothing")
+		Answer := true
+		AssertTrue(Save(45))
+		AssertEqual(45, KLPresence.goal_minutes, "a written choice is the live one")
+	} finally {
+		ConfigurationFile := SavedPath
+		KLPresence.goal_minutes := Kept
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("presence: a choice is live once the file holds it", _KPR_Saves)
+
 _KPR_Native() {
-	Answer := _KL_Presence_DisplayHeld()
+	Answer := KL_DisplayIsHeld()
 	AssertTrue(Answer = true || Answer = false, "Windows says whether the screen is kept on")
 }
 Test("presence: Windows is asked for the screen", _KPR_Native)

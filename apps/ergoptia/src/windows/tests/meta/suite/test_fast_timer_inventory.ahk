@@ -99,6 +99,7 @@ _FTI_Inventory() {
 		"WPMWidget_Tick",               "200",   ; only armed while the WPM widget is visible; timings [ui] wpm_widget_update_ms, the macOS rate
 		"BoundFn",                      "?",     ; generic scheduler adapter, period is the caller's
 		"LoggerTimerFn",                "?",     ; the logger's one native arming line, period is the caller's: every _LoggerArmTimer call is a site of its own
+		"KLPresence.timer",             "?",     ; statistics' look at the last input, only while they run; timings [keystats] presence_check_interval_ms (1000), one clock read
 		"_SuspendStateWatchdog",        "500",   ; lifecycle transitions and one-shot boot restore
 		"SimulateActivity",             "?",     ; randomised interval, awake mode only
 		"_RawTouchpadWatchdog",         "300",     ; only armed while a swipe shortcut waits for its touch to end; timings [gestures] incremental_handoff_ms (300), no OS call

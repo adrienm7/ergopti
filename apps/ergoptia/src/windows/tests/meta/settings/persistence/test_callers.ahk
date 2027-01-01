@@ -161,7 +161,10 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; 61: the shortcut sequence editor (_SequenceEditorWrite) returns false and
 	; reloads nothing when the commit refuses, driven for real by
 	; test_sequences_editor.ahk.
-	AssertEqual(57, Calls,
+	; 62: the two numbers of the statistics (KL_Presence_Store: the pause and the
+	; daily goal) return false and publish nothing when the commit refuses, driven
+	; for real by test_presence.ahk.
+	AssertEqual(58, Calls,
 		"the production TOML writer/transaction-gateway inventory changed; audit every added or removed caller before updating the expected census")
 }
 Test("AHK-15-persistence: every TOML writer and transaction gateway consumes its boolean",
