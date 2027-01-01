@@ -178,9 +178,21 @@ test('an input is downloaded once, then reused, gzipped or not', async (t) => {
 
 test('an input with another SHA-256 is refused and nothing is written', async (t) => {
 	const w = world(t, SETUP);
-	fs.appendFileSync(path.join(w.folder, 'input0.txt'), 'dd\n');
+	const file = path.join(w.folder, 'input0.txt');
+	// One byte replaced: the size is the pinned one, the content is not.
+	const bytes = fs.readFileSync(file);
+	bytes[0] = bytes[0] === 0x7a ? 0x79 : 0x7a;
+	fs.writeFileSync(file, bytes);
 	const before = snapshot(w);
 	await assert.rejects(w.main(['--inputs', w.folder]), /input0\.txt: SHA-256 [0-9a-f]{64}, pinned/);
+	assert.deepEqual(snapshot(w), before);
+});
+
+test('an input of another size is refused before it is hashed, and nothing is written', async (t) => {
+	const w = world(t, SETUP);
+	fs.appendFileSync(path.join(w.folder, 'input0.txt'), 'dd\n');
+	const before = snapshot(w);
+	await assert.rejects(w.main(['--inputs', w.folder]), /input0\.txt: \d+ bytes, pinned \d+$/);
 	assert.deepEqual(snapshot(w), before);
 });
 

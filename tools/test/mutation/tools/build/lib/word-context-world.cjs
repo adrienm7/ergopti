@@ -182,6 +182,7 @@ function writeInput(folder, { lines = [], text, ...record }, i) {
 	return {
 		file,
 		url: `https://inputs.invalid/${file}`,
+		bytes: bytes.length,
 		sha256: sha256(bytes),
 		weight: 1,
 		...record
