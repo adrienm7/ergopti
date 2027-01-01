@@ -27,10 +27,18 @@ Written on 1 January 2027, 01:00 (Paris); the weekly quota comes back on Tuesday
 
 Every session was told to push all its work with a file RESUME of ten lines on its branch, then to stop. Nothing else is needed to go on.
 
-- **`dev`** is b4c43c9baea; its run 53051287821 can publish v2.0.0-dev.1. One red so far that blocks: « Generators and parity » (job 164276396659, a slow
-  machine). The maintainer ALLOWED one new try of that job ALONE (POST actions/jobs/164276396659/rerun, never all the failed ones), once the run has ended, if it is the last red that blocks. The reds « iOS », « Lua coverage »,
-  « Windows lines », « Stress » do not block. After a green Release: take the signed APK, check its certificate and the seven `*-android-words-*.gz`, send it
-  to the maintainer as `ergoptia.apk` with the list to try.
+- **`dev` does not publish yet.** Run 53051287821 (b4c43c9baea, ended on 1 January) has the reds below; the next run starts by itself and will show those not repaired.
+  The maintainer allowed one new try of « Generators and parity » alone; it serves nothing while another red blocks. « iOS », « Lua coverage », « Windows lines » and
+  « Stress » do not block. After a green Release: take the signed APK, check its certificate and the seven `*-android-words-*.gz`, send it to the maintainer as
+  `ergoptia.apk` with the list to try.
+  - Generators and parity: a wall limit of 60 s on a slow machine; repaired on `unstable-tests-causes` (9688734b48).
+  - Linux fedora and alpine: « (backup-file) derives the same key where openssl knows no PBKDF2 » (`derive-failed`; `perl` absent on alpine).
+  - Windows core: `changelog_restore_lifecycle` (« This local variable has not been assigned a value », `_CLW_RestoreBackup`, changelog/init.ahk:1022), and once the
+    native picker of `action-picker-reset-owner` threw a String.
+  - Site, both installs: on /compare/apps a note leaves the screen in Chromium (right: -59.5), and WebKit shows « no name under the head ».
+  - Screen readers, one new problem each: `hotstring_palette` and `emulation_picker` (listbox not its name), `action_picker` (main: no name, no role word),
+    `clipboard_history` (contentinfo not announced); one line of `field_report` leaves baseline.json.
+  - Cuts of GitHub, not faults: « Shared ui » (artifact not sent) and « Rename drill (macOS) » (fetch cut).
 - **Order to land** (one push of `dev` at a time): `round_mutation` → A, the computers, then
   B, the phones (both on `batch-5`; Mac and emulators once on the sum) → C: `coverage-phones` (joins B first), `common_search`, `feature_guides`,
   `android-typing-rest` (joins B first), `phone-language-files` (languages), `unstable-tests-causes` then `windows_coverage_join` → `computer_widgets`,
@@ -47,7 +55,14 @@ Every session was told to push all its work with a file RESUME of ten lines on i
   emulator), `coverage-phones`, `mutation/swift-rights` (repairs of the Mac reds, never run on a Mac).
 - **`phone_accessibility` is on the branch `leftovers-rest`**; `phone_logs` is on GitHub, `phone_metrics` is half written.
 - **`batch-5` waits for one yes of the maintainer**, asked in its own session: the light APK is 3,810 bytes (0.4 %) over its budget; the limit would be 852,406 bytes.
-- **Languages of the phones** (`phone-language-files`): 242 texts in 21 languages; left: the pass that makes the phones show them, Android first.
+- **Archived on 1 January too, all on GitHub**: `android-typing-rest` 3e22b41ab7; `android-actions-rest` 947aacab7b (two tablet repairs; the double offer of a
+  screenshot not started); `phone_edit_block` 0a85715bb7, which holds `phone_modes` (left: any key opens any layer, « Changer cette touche » by long press, the
+  layer choice on the iOS page, one discreet tip, site pictures; the probe « Sous le champ de texte » decides the study); `common_search` 2f3d7c8769 and
+  `search_phones` afdaf4b307 (ten points left in the message of cdf3936a41); `phone_notifications` 952482778a; `leftovers-rest` 9d64effd99 (accessibility and
+  web fonts); `phone-language-files` e3c18717d6, whose next step exists only as `code-pass.patch` in its conversation (not built, applies on f405671652). No
+  phone branch above was built by Xcode since.
+- **`words-languages-rest`** 0605c4eab3; the Lua host with « .bin » is built (run 53055728973, artifact kept until 31 March): commit the exe with the Windows commits,
+  kept in a bundle of its session; then the phones in Java and Swift.
 - **A red « ClipTimes.java: no test runs 0 lines and 1 branches »** on an older branch, from 1 to 3 January, is the calendar: take the commit of `dev` « name the days of
   copies at fixed dates ».
 - **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
