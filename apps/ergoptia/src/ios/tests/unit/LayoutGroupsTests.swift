@@ -57,6 +57,12 @@ final class LayoutGroupsTests: XCTestCase {
 		XCTAssertEqual(list.groups("rty", .all, .recent, current: "qwerty").map(line), ["whole qwerty azerty"])
 		XCTAssertEqual(list.groups("rty", .all, .recent, current: "qwerty").map(\.title), [""])
 		XCTAssertTrue(list.groups("nothing", .all, .recent, current: "qwerty").isEmpty)
+		// Two languages that are not that of the phone follow it by their names.
+		let more = LayoutList(items + [item("neo de")], scores: try LayoutScores(tsv: ""), recent: [], language: "fr")
+			.groups("", .all, .recent, current: "azerty")
+		XCTAssertEqual(more.prefix(2).map(line), ["recent azerty", "fr bepo"])
+		XCTAssertEqual(Set(more.suffix(2).map(line)), ["de neo", "en qwerty"])
+		XCTAssertLessThan(more[2].title, more[3].title)
 		let others = LayoutList.Group(kind: .others, items: []), mine = LayoutList.Group(kind: .mine, items: [])
 		XCTAssertEqual([others.title, mine.title], [Texts.Layouts.others, Texts.OwnLayouts.mine])
 	}

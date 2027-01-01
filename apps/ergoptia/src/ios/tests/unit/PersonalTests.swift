@@ -127,6 +127,7 @@ final class PersonalTests: XCTestCase {
 		let changed = try Personal.file(own.json, changing: "KeyB", to: ["ß", nil, "€", nil])
 		let read = try Layout(id: "own-une", json: changed)
 		XCTAssertEqual(read.from, "azerty")
+		XCTAssertEqual(read.written["from"] as? String, "azerty", "the page of the Lab gives it back")
 		XCTAssertEqual(Personal.changed(read, from: azerty), ["KeyB"])
 		let back = try Personal.file(changed, changing: "KeyB", to: azerty.rows["KeyB"])
 		XCTAssertEqual(try Layout(id: "a", json: back).rows, azerty.rows)
