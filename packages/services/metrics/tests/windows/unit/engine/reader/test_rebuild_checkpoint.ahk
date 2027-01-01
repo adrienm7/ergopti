@@ -243,6 +243,30 @@ _KRC_Cadence(Home) {
 }
 Test("Rebuild: rounds and checkpoints keep their own pace (rebuild-cadence)", ReaderLedger_Rebuild.Bind(_KRC_Cadence))
 
+; The durations are written out: a name or an expectation taken from the constant
+; would follow any change of it.
+_KRC_Durations(Home) {
+	Path := _KRC_ThreeDays(Home)
+	KLRCache.disposable := true, KLRRebuild.chunk_bytes := 400
+	; The clock gains Delta at the reading numbered At: the 4th closes the first
+	; round, the 7th decides whether the next read starts another one.
+	Run(At, Delta) {
+		Readings := 0, Rounds := "", Saves := 0
+		KLRRebuild.now_fn := () => ++Readings < At ? 1000 : 1000 + Delta
+		KLRRebuild.observer := (Info) => Rounds .= Info.Has("db") ? "R" : "r"
+		Result := KLR_BuildColdSegmented(Home.Root, Home.Log, [Path])
+		SQLite_Close(Result["db"])
+		StrReplace(ReaderHome_Said(Home), "KLR rebuild checkpoint in", "", , &Saves)
+		KLR_RebuildDiscardCheckpoint(Home.Root)
+		return SubStr(Rounds, 1, 2) . " " . Saves
+	}
+	AssertEqual("Rr 0", Run(7, 14999), "the dashboard waits fifteen seconds for its next days")
+	AssertEqual("RR 0", Run(7, 15000), "then shows them")
+	AssertEqual("Rr 0", Run(4, 59999), "the work done is not stored before a minute")
+	AssertEqual("Rr 1", Run(4, 60000), "then it is")
+}
+Test("Rebuild: new days show every fifteen seconds and are stored every minute (rebuild-durations)", ReaderLedger_Rebuild.Bind(_KRC_Durations))
+
 _KRC_Stopped(Home) {
 	Path := _KRC_ThreeDays(Home)
 	KLRCache.disposable := true, KLRRebuild.chunk_bytes := 400, KLRRebuild.round_interval_ms := 0, KLRRebuild.checkpoint_interval_ms := 0
