@@ -26,7 +26,7 @@ restructuration). Les modifications se font ici, jamais dans le montage :
 
 ## API publique
 
-<!-- translates: 9f3468effba3 -->
+<!-- translates: 11836642b01f -->
 
 Le point d’entrée public est `src/common/analysis_engine.js`, un script classique qui définit la
 variable globale `LAYOUT_ANALYSIS` (sans DOM ni fetch). Il faut charger avant lui
