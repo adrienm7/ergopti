@@ -87,7 +87,8 @@ enum Store {
 		return folder
 	}()
 
-	// ======= Logs 
+	// ======= Logs =======
+
 	/// What the app asks the keyboard to hand over.
 	private static var orderFile: URL { shared.appendingPathComponent("logs-order.json") }
 
@@ -98,10 +99,6 @@ enum Store {
 
 	static func order() -> Parcel.Order? { json(orderFile, Parcel.Order.self, movesAside: false) }
 
-	static func text(_ path: String) throws -> String {
-		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
-	}
-=======
 	static func text(_ path: String) throws -> String { try carried.text(path) }
 
 	static func data(_ path: String) throws -> Data { try carried.data(path) }
