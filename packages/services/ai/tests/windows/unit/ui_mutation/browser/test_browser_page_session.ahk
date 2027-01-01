@@ -132,6 +132,22 @@ _BrowserMutFlush(Scope) {
 }
 Test("browser mutation: a flush marks the page ready and runs only its scripts", BrowserMutRun.Bind(_BrowserMutFlush))
 
+_BrowserMutLeavesNoTimer() {
+	Ran := [], Previous := Critical("On")
+	try {
+		BrowserMutRun(Body)
+		AssertEqual(1, Ran.Length, "the timer a test leaves runs before the test is over")
+		AssertEqual(500, Ran[1], "in the session of that test")
+	} finally Critical(Previous)
+	Body(Scope) {
+		global _LLM_MBW_Ready, _LLM_MBW_WebView
+		Scope.Stub(_LLM_MBW_RunScript, (Js, Epoch) => Ran.Push(_LLM_MBW_SessionEpoch))
+		_LLM_MBW_Ready := true, _LLM_MBW_WebView := {}
+		_LLM_MBW_Eval("left()")
+	}
+}
+Test("browser mutation: a test leaves no timer to the next one", _BrowserMutLeavesNoTimer)
+
 _BrowserMutSafety(Scope) {
 	global _LLM_MBW_Ready
 	Scope.Spy(_LLM_MBW_OnPageReady, "ready")

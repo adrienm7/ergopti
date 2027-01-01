@@ -86,6 +86,7 @@ graph TD
         LINUX_spotlight_overlay["SpotlightOverlay.lua"]
         LINUX_sqlite_process_worker["SqliteProcessWorker.lua"]
         LINUX_status_notifier_host["StatusNotifierHost.lua"]
+        LINUX_status_speech["StatusSpeech.lua"]
         LINUX_storage["Storage.lua"]
         LINUX_system_accessibility["SystemAccessibility.lua"]
         LINUX_system_appearance["SystemAppearance.lua"]

@@ -15,13 +15,8 @@
 
 global HIGH := Chr(0xD83D), LOW := Chr(0xDE00)
 
-; Stands in for the timers; the child's own time limit goes to the system's timer.
-SetTimer(Callback := 0, Period := 250, Priority := 0) {
-	if Period = -30000
-		DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", 30000, "Ptr", CallbackCreate((*) => ExitApp(3), , 4))
-	else
-		Called("timer", Period)
-}
+; Stands in for the timers.
+SetTimer(Callback := 0, Period := 250, Priority := 0) => Called("timer", Period)
 
 Ready() {
 	global Source := {}

@@ -131,6 +131,7 @@ end
 -- webkit_host provides HTML building and bridge name registry.
 local webkit_host = require("core.ui.ui.webkit_host")
 local SystemAppearance = require("core.ui.adapters.system_appearance")
+local StatusSpeech = require("core.ui.adapters.status_speech")
 
 -- The shared JSON codec for page messages, replies and the geometry manifest.
 -- This used dkjson, loaded optionally, which is neither shipped nor installed:
@@ -1335,6 +1336,10 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		end
 
 		attempt.signal_id = signal_id
+		StatusSpeech.attach(_lgi, ucm, app_name, webkit_host.resolve_ui_root(_driver_root()), function()
+			local live = _gtk_windows[app_name]
+			return live and live.epoch == window_epoch and not live.cancelled and live.window or nil
+		end)
 		-- ── Create the WebView ──
 		local webview = WebKit2.WebView({
 			user_content_manager = ucm,

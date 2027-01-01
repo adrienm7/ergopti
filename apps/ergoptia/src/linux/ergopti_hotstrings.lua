@@ -1110,7 +1110,7 @@ local function main()
 			if not called or current ~= true then return false end
 		end
 		return notifier.send(message, { level = "error" })
-	end)
+	end, function(callback) TimerScheduler.after(0, callback) end)
 	-- 7.9) Stages a killed or crashed Ergopti process left beside the settings
 	-- (storage.json and the TOML files) are removed before anything writes
 	-- there; a foreign file is never touched (CFD-1, core/lifecycle/engine/stage_owner.lua).

@@ -377,7 +377,7 @@ async function nativeLiveRegion(reader, ahk) {
 				});
 				child.stderr.on('data', (chunk) => (stderr += chunk));
 				child.once('error', reject);
-				child.once('exit', (exit) => {
+				child.once('close', (exit) => {
 					code = exit;
 					resolve();
 				});

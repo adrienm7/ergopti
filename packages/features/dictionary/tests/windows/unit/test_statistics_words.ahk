@@ -144,6 +144,20 @@ TestStatisticsWords_NoAnswer() {
 }
 Test("dictionary: statistics that do not answer are asked later (statistics-words)", TestStatisticsWords_NoAnswer)
 
+TestStatisticsWords_DayThatDoesNotAnswer() {
+	D := _SWT_Driver(Map("2026-01-01", Map("alpha", 3)))
+	_SWT_Turn(D)
+	Read := D.Reading.Ports.WordsFn
+	D.Reading.Ports.WordsFn := (Day) => 0
+	AssertEqual(_SWT_REFRESH_MS, _SWT_Turn(D), "a day that does not answer is asked later")
+	AssertEqual(1, D.Asked.Length, "the engine is not told an empty day")
+	D.Reading.Ports.WordsFn := Read
+	_SWT_Settle(D)
+	AssertEqual("2026-01-01", _SWT_Join(D.Read), "it is read the next time")
+}
+Test("dictionary: a day of the statistics that does not answer is asked later (statistics-words)",
+	TestStatisticsWords_DayThatDoesNotAnswer)
+
 TestStatisticsWords_HostThatStops() {
 	D := _SWT_Driver(Map("2026-01-01", Map("alpha", 3)))
 	D.Ready := false

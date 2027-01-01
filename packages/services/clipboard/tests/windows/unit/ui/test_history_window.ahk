@@ -175,7 +175,8 @@ Test("clipboard window: a paste that cannot reach its window is refused (clipboa
 
 _CHU_Pictures() {
 	Check(Service, First, Tell, Calls, Timers, Opts) {
-		Bytes := _CHC_Bytes(1200, 7)
+		; More than one turn reads: it comes after the message was answered.
+		Bytes := _CHC_Bytes(KL_TRANSFER_SLICE_BYTES + 77, 7)
 		Service.CopiedPicture("image/png", Bytes, _CHC_Place())
 		Id := Service.History.Clips[1].id
 		Service.Ports.Pass(5)
@@ -191,7 +192,7 @@ _CHU_Pictures() {
 		Tell(Map("action", "paste", "items", [Map("id", Id)], "join", "")), Service.Ports.Pass(1)
 		AssertTrue(InStr(_HUI_Join(Calls), "close") > 0, "a picture read late closes the window itself")
 		Calls.Length := 0, Timers[Timers.Length].Call()
-		AssertEqual("picture:1200|keys:^v", Calls[Calls.Length - 1] . "|" . Calls[Calls.Length])
+		AssertEqual("picture:" . Bytes.Size . "|keys:^v", Calls[Calls.Length - 1] . "|" . Calls[Calls.Length])
 	}
 	_CHU_Window(Check)
 }

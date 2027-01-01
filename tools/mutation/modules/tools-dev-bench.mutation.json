@@ -7,6 +7,7 @@
 				"{tools}/dev/measure/verify-analyser-scores.cjs",
 				"{tools}/dev/ahk/bench-ahk-reload.cjs",
 				"{tools}/dev/ahk/ahk-reload-report.cjs",
+				"{tools}/dev/ahk/ahk-reload-desktop.cjs",
 				"{tools}/bench/ai-keystroke/lib/strategies.cjs",
 				"{tools}/bench/metrics-windows.cjs",
 				"{tools}/dev/ahk/ahk-reload-trace.cjs",

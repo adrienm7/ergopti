@@ -97,3 +97,9 @@ _TBA_RowWithoutCommandBorrowsNothing() {
 }
 Test("tray bootstrap answers: a command row without its command borrows no owner",
 	_TBA_RowWithoutCommandBorrowsNothing)
+
+_TBA_UnknownLocale() {
+	AssertEqual("en", SharedStartupTrayProjection("xx")["locale"], "a language the menu does not have starts in English")
+	AssertThrows(() => SharedStartupTrayProjection(3), "a language is a name")
+}
+Test("tray bootstrap: a language without a menu starts in English (tray-bootstrap)", _TBA_UnknownLocale)

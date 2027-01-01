@@ -5,7 +5,8 @@
 # (the confirmation question is a window), a private session bus with GVfs (the
 # trash), GSettings on its keyfile backend, and a throwaway HOME. The previews'
 # accessibility settings are proven after it, on a session of their own, then the
-# windows' light or dark appearance (desktop/run_system_appearance.sh).
+# windows' light or dark appearance (desktop/run_system_appearance.sh) and their
+# status messages (desktop/run_status_speech.sh).
 #
 # Needs Xvfb, openbox, dbus-run-session, gio with GVfs, gsettings with the
 # GNOME desktop schemas, xdotool, xrandr, wmctrl, x11-utils, luajit with luv and lgi (the dialog
@@ -65,6 +66,11 @@ if [ "${1:-}" != "--inside" ]; then
 	# The pages in the desktop's light or dark appearance, on a desktop of its own.
 	if [ "${STATUS}" -eq 0 ]; then
 		bash tests/hardware/desktop/run_system_appearance.sh
+		STATUS=$?
+	fi
+	# The status messages of the pages, as a screen reader hears them.
+	if [ "${STATUS}" -eq 0 ]; then
+		bash tests/hardware/desktop/run_status_speech.sh
 		STATUS=$?
 	fi
 	exit "${STATUS}"

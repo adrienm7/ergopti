@@ -389,12 +389,6 @@ LearnedWords_WindowTeaches() {
 	return true
 }
 
-/** Forgets every state (tests). */
-LearnedWords_Shutdown() {
-	global _LearnedWords, _LearnedWordsForgotten, _LearnedWordsChosen
-	_LearnedWords := 0, _LearnedWordsForgotten := 0, _LearnedWordsChosen := { Times: 0, Hidden: Map() }
-}
-
 /**
  * The words of this computer: a sealed file in the app's local folder.
  * @param {Map} Table constants.toml [learned].

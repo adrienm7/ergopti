@@ -569,23 +569,29 @@ _CB_DescribeClipboardWindow(Hwnd) {
 		"own", Pid != 0 && Pid == DllCall("Kernel32\GetCurrentProcessId", "UInt"))
 }
 
+; The id of a registered clipboard format.
+; @param Name {String}
+; @returns {Integer}
+_CB_FormatNamed(Name) {
+	static Ids := Map()
+	if !Ids.Has(Name) {
+		Id := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !Id
+			throw OSError(A_LastError, A_ThisFunc, Name)
+		Ids[Name] := Id
+	}
+	return Ids[Name]
+}
+
 ; Marks the payload published under the caller's open lease as transient, so the
 ; monitors listed in CB_TRANSIENT_FORMAT_NAMES skip it. Each format carries the
 ; DWORD 0 that CanIncludeInClipboardHistory and CanUploadToCloudClipboard read
 ; as "no"; the exclusion format only needs to be present.
 _CB_MarkTransientPublication() {
 	global CB_TRANSIENT_FORMAT_NAMES
-	static Formats := 0
-	if !IsObject(Formats) {
-		Registered := []
-		for Name in CB_TRANSIENT_FORMAT_NAMES {
-			MarkerFormat := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
-			if !MarkerFormat
-				throw OSError(A_LastError, A_ThisFunc, Name)
-			Registered.Push(MarkerFormat)
-		}
-		Formats := Registered
-	}
+	Formats := []
+	for Name in CB_TRANSIENT_FORMAT_NAMES
+		Formats.Push(_CB_FormatNamed(Name))
 	for MarkerFormat in Formats {
 		Handle := DllCall("Kernel32\GlobalAlloc", "UInt", 0x42, "UPtr", 4, "Ptr")
 		if !Handle
@@ -1160,20 +1166,6 @@ CB_ReadForDisplay(&Reason := "") {
 	return Text
 }
 
-; The id of a registered clipboard format.
-; @param Name {String}
-; @returns {Integer}
-_CB_FormatNamed(Name) {
-	static Ids := Map()
-	if !Ids.Has(Name) {
-		Id := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
-		if !Id
-			throw OSError(A_LastError, A_ThisFunc, Name)
-		Ids[Name] := Id
-	}
-	return Ids[Name]
-}
-
 ; The bytes of one format of the clipboard this thread holds open.
 ; @param Format {Integer}
 ; @param Most {Integer} The size past which nothing is copied.
@@ -1251,13 +1243,35 @@ CB_TakeCopied(MostUnits, MostBytes) {
 	}
 }
 
+; Adds one format to the clipboard this thread holds open.
+; @param Format {Integer}
+; @param Bytes {Buffer}
+_CB_PutBytes(Format, Bytes) {
+	static GMEM_MOVEABLE := 2 ; system-api: GlobalAlloc
+	Handle := DllCall("Kernel32\GlobalAlloc", "UInt", GMEM_MOVEABLE, "UPtr", Bytes.Size, "Ptr")
+	try {
+		Pointer := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
+		if !Pointer
+			throw MemoryError("no room for the picture")
+		DllCall("RtlMoveMemory", "Ptr", Pointer, "Ptr", Bytes, "UPtr", Bytes.Size)
+		DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
+		if !DllCall("User32\SetClipboardData", "UInt", Format, "Ptr", Handle, "Ptr")
+			throw OSError(A_LastError)
+		; Once accepted, the memory is the system's.
+		Handle := 0
+	} finally {
+		if Handle
+			DllCall("Kernel32\GlobalFree", "Ptr", Handle, "Ptr")
+	}
+}
+
 ; Puts a picture on the clipboard, as a PNG and as the bitmap older applications
 ; read.
 ; @param Png {Buffer}
 ; @param Dib {Buffer} The same picture as a CF_DIB.
 ; @returns {Boolean}
 CB_WritePicture(Png, Dib) {
-	static CF_DIB := 8, GMEM_MOVEABLE := 2
+	static CF_DIB := 8 ; system-api: clipboard format
 	if !_CB_ResolveRestoreDebtBeforeMutation()
 		return false
 	PreviousCritical := Critical("On"), Opened := false, Changed := false, MutationId := 0
@@ -1269,19 +1283,8 @@ CB_WritePicture(Png, Dib) {
 		if !DllCall("User32\EmptyClipboard", "Int")
 			throw OSError(A_LastError)
 		Changed := true
-		for Row in [[_CB_FormatNamed("PNG"), Png], [CF_DIB, Dib]] {
-			Handle := DllCall("Kernel32\GlobalAlloc", "UInt", GMEM_MOVEABLE, "UPtr", Row[2].Size, "Ptr")
-			Pointer := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
-			if !Pointer
-				throw MemoryError("no room for the picture")
-			DllCall("RtlMoveMemory", "Ptr", Pointer, "Ptr", Row[2], "UPtr", Row[2].Size)
-			DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
-			; Once accepted, the memory is the system's.
-			if !DllCall("User32\SetClipboardData", "UInt", Row[1], "Ptr", Handle, "Ptr") {
-				DllCall("Kernel32\GlobalFree", "Ptr", Handle)
-				throw OSError(A_LastError)
-			}
-		}
+		_CB_PutBytes(_CB_FormatNamed("PNG"), Png)
+		_CB_PutBytes(CF_DIB, Dib)
 		return true
 	} catch as Err {
 		if MutationId && !Changed

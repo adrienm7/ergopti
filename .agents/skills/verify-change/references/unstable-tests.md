@@ -64,6 +64,10 @@ A short real budget (`LLM_REMOTE_TIMEOUT_MS := 250`) is spent by the checks that
 the deadline. `TestWholeBudget()` keeps it whole until its `Release()`, called where the
 wait for the deadline begins.
 
+A Node child is over at « close », not at « exit »: when several end together, « exit »
+often comes before the last output or message is read. Where a process left behind may
+hold the pipes, look at them once more after « exit » (`lastOutput`, `lua-lane.cjs`).
+
 A wait has one of three bounds:
 
 - An event that must come: the suite's settle bound (`TEST_NATIVE_SETTLE_TIMEOUT_MS`,

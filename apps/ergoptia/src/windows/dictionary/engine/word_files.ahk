@@ -236,9 +236,10 @@ WordFiles_Later(Fn) {
  * @param {String} Path Where its bytes are written.
  * @param {Integer} Bytes The most it may hold.
  * @param {Func} OnDone (Ok, Why, Offline, Status) → told once, when the transfer has let go of the file.
+ * @param {Func} RequestFn () → the request to send.
  */
-WordFiles_Fetch(Url, Path, Bytes, OnDone) {
-	Request := CurlAsyncRequest()
+WordFiles_Fetch(Url, Path, Bytes, OnDone, RequestFn := CurlAsyncRequest) {
+	Request := RequestFn()
 	Request.SetManagedRouting(0, () => true)
 	TimeoutMs := TimingsGet("adapters", "word_files_timeout_ms")
 	Request.SetDeadline(A_TickCount, TimeoutMs)

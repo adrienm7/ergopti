@@ -34,7 +34,7 @@ const KEYGEN_FILES = { '/exe': '', '/k/src/layout.rs': RS };
 const REFS =
 	'Reference: ONE\nfoo\ntotal: 3; scaled: 2.5\nReference: MISSING\nscaled: 9\nReference: TWO\nscaled: -4e0\n';
 
-/** A fake refine process emitting `chunks`, then exiting. */
+/** A fake refine process that ends, its `chunks` read after its end. */
 function child(chunks, { exit, error, silent } = {}) {
 	const handlers = {};
 	const process_ = {
@@ -45,8 +45,10 @@ function child(chunks, { exit, error, silent } = {}) {
 	};
 	setImmediate(() => {
 		if (error) return handlers.error(new Error('no spawn'));
+		// Node may tell the end before the last output is read, and « close » after both.
+		if (!silent) handlers.exit?.(exit ?? 0);
 		for (const chunk of chunks) handlers.data(chunk);
-		if (!silent) handlers.exit(exit ?? 0);
+		if (!silent) handlers.close(exit ?? 0);
 	});
 	return process_;
 }

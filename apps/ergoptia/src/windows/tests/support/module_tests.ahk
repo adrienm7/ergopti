@@ -605,14 +605,18 @@ IsModuleTest(Name) {
 		Names["unit/apps/test_encryptor_short_write.ahk"] := true
 		Names["unit/apps/test_launcher_native_targets.ahk"] := true
 		Names["unit/backup/engine/test_backup_job.ahk"] := true
+		Names["unit/clipboard/adapters/test_picture_refusals.ahk"] := true
 		Names["unit/clipboard/engine/test_history_custody.ahk"] := true
+		Names["unit/clipboard/engine/test_history_refusals.ahk"] := true
 		Names["unit/clipboard/engine/test_history_vectors.ahk"] := true
 		Names["unit/clipboard/engine/test_history_watcher.ahk"] := true
 		Names["unit/clipboard/ui/test_history_window.ahk"] := true
+		Names["unit/clipboard/ui/test_history_window_refusals.ahk"] := true
 		Names["unit/dictionary/test_dictionary_answer_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_gate_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
+		Names["unit/dictionary/test_dictionary_layer_refusals.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_words.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
@@ -624,6 +628,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_system_languages.ahk"] := true
 		Names["unit/dictionary/test_words.ahk"] := true
 		Names["unit/dictionary/test_words_host.ahk"] := true
+		Names["unit/dictionary/test_words_refusals.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_reader.ahk"] := true
@@ -1541,6 +1546,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal/test_sql_write_compensation.ahk"] := true
 		Names["unit/metrics/engine/journal/test_tail.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_append_edges.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_child_limit.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_clean_held.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_walk.ahk"] := true
@@ -2721,14 +2727,18 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_short_write.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_launcher_native_targets.ahk
 #Include ../../../../../../packages/services/backup/tests/windows/unit/engine/test_backup_job.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/adapters/test_picture_refusals.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_custody.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_refusals.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_vectors.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_watcher.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/ui/test_history_window.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/ui/test_history_window_refusals.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_answer_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_gate_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_refusals.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
@@ -2740,6 +2750,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_system_languages.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words_host.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words_refusals.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_reader.ahk
@@ -3657,6 +3668,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_sql_write_compensation.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_tail.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_append_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_child_limit.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_clean_held.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_walk.ahk

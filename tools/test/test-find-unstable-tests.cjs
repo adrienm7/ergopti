@@ -44,7 +44,8 @@ const SAMPLES = [
 			'	while !Done && !TickExpired64(Started, 10000)',
 			'	Deadline := A_TickCount + 5000',
 			"		. 'while !FileExist(A_Args[1]) && A_TickCount - Started < 15000`n Sleep(10)`n'",
-			'_Await(Condition, TimeoutMs := 3000) {'
+			'_Await(Condition, TimeoutMs := 3000) {',
+			'_Wait(Root, Name) => TestAwaitReceipt(Root . "\\" . Name, "It must arrive: " . Name, 3000)'
 		],
 		[
 			'	while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {',
@@ -54,6 +55,7 @@ const SAMPLES = [
 			'	WinWaitActive("ahk_id " . Target.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)',
 			'	WinWaitClose("ahk_id " . Hwnd)',
 			'	Bytes := ClipWait(0, 1)',
+			'_Wait(Root, Name) => TestAwaitReceipt(Root . "\\" . Name, "It must arrive: " . Name)',
 			'	Now := A_TickCount + 1000',
 			'	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS'
 		]

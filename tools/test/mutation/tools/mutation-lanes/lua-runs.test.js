@@ -114,6 +114,20 @@ test(
 	}
 );
 
+test('what a command printed last is known, however many end together', { skip }, async () => {
+	const said = async (worker) => {
+		const lines = [];
+		for (let turn = 0; turn < 25; turn += 1)
+			lines.push((await run('echo', [`${worker} ${turn}`], { timeoutMs: 20000 })).output);
+		return lines;
+	};
+	const workers = [0, 1, 2, 3];
+	assert.deepEqual(
+		await Promise.all(workers.map(said)),
+		workers.map((worker) => Array.from({ length: 25 }, (_, turn) => `${worker} ${turn}\n`))
+	);
+});
+
 test('a group that cannot be ended is not passed over', { skip }, () => {
 	// The refusal is raised in an event handler, so it ends a process of its own.
 	const script = `const { run } = require(${JSON.stringify(MODULE)});

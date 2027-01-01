@@ -172,6 +172,14 @@ helpers.describe("what the clipboard history refuses or forgets on macOS", funct
 	end)
 end)
 
+helpers.describe("what the clipboard history leaves behind on macOS", function()
+	require("tests.lua.clipboard_history_leftover_contract").register(helpers, function(run)
+		with_history(function(world, Owner)
+			run({ owner = function() return Owner end, settle = world.tick, restart = function() Owner = restart(world) end })
+		end)
+	end)
+end)
+
 helpers.describe("a clipboard history that cannot be read or kept on macOS", function()
 	helpers.it("stays in memory when the Keychain refuses, and leaves the file alone", function()
 		with_history(function(world)

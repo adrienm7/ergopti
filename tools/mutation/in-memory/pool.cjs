@@ -25,6 +25,7 @@ const REPLACED_BYTES = 1.2e9;
 const MIN_LIMIT_MS = 12000;
 const LIMIT_FACTOR = 4;
 
+// The end of a child is heard as « close »: « exit » may be told before its last messages.
 function start(spec) {
 	return fork(WORKER, [], {
 		cwd: spec.root,
@@ -55,7 +56,7 @@ function trace(source, test) {
 			stop(child);
 			resolve(rows);
 		});
-		child.once('exit', (code) => reject(new Error(`${test}: its trace ended with ${code}`)));
+		child.once('close', (code) => reject(new Error(`${test}: its trace ended with ${code}`)));
 	});
 }
 
@@ -74,7 +75,7 @@ class Worker {
 		this.child = start(this.spec);
 		await new Promise((resolve, reject) => {
 			this.child.once('message', resolve);
-			this.child.once('exit', (code) => reject(new Error(`a worker ended with ${code}`)));
+			this.child.once('close', (code) => reject(new Error(`a worker ended with ${code}`)));
 		});
 		this.child.removeAllListeners();
 	}
@@ -113,7 +114,7 @@ class Worker {
 				clearTimeout(timer);
 				timer = setTimeout(lost, Math.max(MIN_LIMIT_MS, this.timeOf(running) * LIMIT_FACTOR));
 			});
-			this.child.once('exit', lost);
+			this.child.once('close', lost);
 			this.child.send(question);
 		});
 	}
