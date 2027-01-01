@@ -47,7 +47,7 @@ class HotstringReadableSource {
 	 * @returns {String}
 	 */
 	static TextOf(Path, Content) {
-		if Content == "" || this.IsShipped(Path)
+		if this.IsShipped(Path)
 			return Content
 		Readable := this.Read(Content)
 		this.Tell(Path, Readable.lines)
