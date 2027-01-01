@@ -5401,7 +5401,7 @@
 			"source": "if !KLWV.windows.Has(which)",
 			"original": "!KLWV.windows.Has(which)",
 			"replacement": "(false)",
-			"occurrence": 5,
+			"occurrence": 3,
 			"reason": "The next statement is a try that reads KLWV.windows[which]: a missing window throws there and nothing is filled, as before."
 		},
 		{
@@ -5489,7 +5489,7 @@
 			"source": "entry := KLWV.windows.Get(which, 0)",
 			"original": "0",
 			"replacement": "1",
-			"occurrence": 1,
+			"occurrence": 4,
 			"reason": "The missing window is only given to _KLWV_OwnsDelivery, which first asks for a Map, and neither number is one."
 		},
 		{
@@ -5739,8 +5739,16 @@
 			"source": "if !KLWV_IsCurrent(which, Epoch)",
 			"original": "!KLWV_IsCurrent(which, Epoch)",
 			"replacement": "(false)",
-			"occurrence": 11,
+			"occurrence": 2,
 			"reason": "Every way on refuses the lost page again before any effect: KLWV_FirstPaintPush by its owner, then KLWV_ScheduleFirstPaintRetry by its opening, and both answer the same false."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/view/webview.ahk",
+			"source": "if !KLWV_IsCurrent(which, Epoch)",
+			"original": "!KLWV_IsCurrent(which, Epoch)",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "Every way on refuses the lost page again before any effect: KLWV_DeliverIncompleteFull and KLWV_ScheduleFullBuildRetry by their own look at it, KLWV_FirstPaintPush by its owner, and each answers the same false."
 		},
 		{
 			"file": "{metrics}/src/windows/engine/view/webview.ahk",

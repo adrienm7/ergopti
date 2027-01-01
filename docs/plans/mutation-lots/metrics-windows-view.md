@@ -26,6 +26,28 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
 - No bug of the shipped code was found.
 - No kill rests on `test_klr_rebuild_publication.ahk`, which is red now and then by itself.
 
+## Measured again on 1 January, after `ca405c183b`
+
+Those repairs changed six more files of the Windows metrics. Each was measured whole from an
+empty cache with the repaired tool (`111fc556f4`), every kill named and confirmed alone: 5,091
+mutants, none alive, no stale entry.
+
+| File under `{metrics}/src/windows/engine` | Mutants | Killed | Time limit | Equivalent | Invalid |
+| ----------------------------------------- | ------: | -----: | ---------: | ---------: | ------: |
+| `journal/event_id.ahk`                    |     233 |    214 |          8 |         11 |       0 |
+| `journal/sql_append.ahk`                  |     325 |    291 |          1 |         32 |       1 |
+| `constants.ahk`                           |      10 |     10 |          0 |          0 |       0 |
+| `apps/editor.ahk`                         |     550 |    529 |          0 |         21 |       0 |
+| `view/webview.ahk`                        |   2,937 |  2,815 |          1 |        121 |       0 |
+| `reader/rebuild.ahk`                      |   1,036 |  1,013 |          3 |         19 |       1 |
+
+- The first pass left five survivors in `webview.ahk`. One was a hole of the test: its global
+  `Settings` stood for the variable `settings` the driver no longer set (names ignore case).
+- Three were known equivalents whose `occurrence` the repairs had moved. The fifth is a new one, the look at the
+  page in `KLWV_OnFullBuildTerminal`: no second reader has read its reason.
+- Three kills of `sql_append.ahk` rest on « empty shutdown repairs SQL compensation ». Tried by hand, a
+  second test of the same file is red for each, and both pass on the unchanged code.
+
 ## Pitfalls
 
 - A test that interrupts the driver at a look into a watched table names no single look: the
