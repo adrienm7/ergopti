@@ -316,7 +316,7 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 ; (metrics/engine/transfer/backup.ahk describes it).
 _HsEdWeb_BackupNow(SessionEpoch) {
 	global _ConfigDir
-	Result := KL_Backup_Now(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
+	Result := KL_Backup_Now(KL_MetricsDirFor(_ConfigDir))
 	; The copy lets other threads run: the window may have closed since
 	if _HsEdWeb_SessionCurrent(SessionEpoch)
 		_HsEdWeb_Eval("if(window.metricsBackupResult)metricsBackupResult(" . KL_Backup_ResultJson(Result) . ")")

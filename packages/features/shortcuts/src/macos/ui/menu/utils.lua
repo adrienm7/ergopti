@@ -435,6 +435,23 @@ function M.ask_apple_shortcut_parameter(gestures, action, title, prior)
 	return UserActionParameter.encode("apple_shortcut", fields) or UserActionParameter.spell("apple_shortcut", fields)
 end
 
+--- Asks the user to choose one listed value by its label, the stored one first
+--- (dialog.choose preselects its first choice).
+--- @param title string The prompt's title.
+--- @param question string The question, already in the user's language.
+--- @param choices table Array of { value, label }.
+--- @param prior string|nil The stored value.
+--- @return string|nil value Nil when the user canceled.
+local function choose_by_label(title, question, choices, prior)
+	local ordered, labels = {}, {}
+	for _, choice in ipairs(choices) do
+		if choice.value == prior then table.insert(ordered, 1, choice) else ordered[#ordered + 1] = choice end
+	end
+	for index, choice in ipairs(ordered) do labels[index] = choice.label end
+	local picked = dialog.choose(title, question, labels, i18n.get("button.cancel"), i18n.get("button.save"))
+	return picked and ordered[picked].value or nil
+end
+
 --- Asks for a run_workflow value: one of the user's workflows, by name.
 --- @param gestures table The gestures facade (parameter_prompt).
 --- @param action string The action being configured.
@@ -452,15 +469,18 @@ function M.ask_workflow_parameter(gestures, action, title, prior, workflows)
 			i18n.get("button.ok"), nil, "informational")
 		return nil
 	end
-	local ordered, labels = {}, {}
-	for _, choice in ipairs(choices) do
-		if choice.value == prior then table.insert(ordered, 1, choice) else ordered[#ordered + 1] = choice end
-	end
-	for index, choice in ipairs(ordered) do labels[index] = choice.label end
-	local picked = dialog.choose(title, gestures.parameter_prompt(action), labels,
-		i18n.get("button.cancel"), i18n.get("button.save"))
-	if not picked then return nil end
-	return ordered[picked].value
+	return choose_by_label(title, gestures.parameter_prompt(action), choices, prior)
+end
+
+--- Asks for an emulated_layout_choose value: a layout of the menu, by name.
+--- @param gestures table The gestures facade (parameter_prompt).
+--- @param action string The action being configured.
+--- @param title string The prompt's title.
+--- @param prior string|nil The stored layout id.
+--- @return string|nil value The layout id; nil when canceled.
+local function ask_emulated_layout_parameter(gestures, action, title, prior)
+	return choose_by_label(title, gestures.parameter_prompt(action),
+		require("layouts.engine.emulation.switch").choices(), prior)
 end
 
 --- Asks for a menu_command parameter: a row of the published tray, listed by
@@ -523,6 +543,7 @@ function M.ask_parameter_value(gestures, action, spec, title, prior)
 	if spec == "apple_shortcut" then return M.ask_apple_shortcut_parameter(gestures, action, title, prior) end
 	if spec == "workflow" then return M.ask_workflow_parameter(gestures, action, title, prior) end
 	if spec == "menu_item" then return M.ask_menu_item_parameter(gestures, action, title, prior) end
+	if spec == "layout_choice" then return ask_emulated_layout_parameter(gestures, action, title, prior) end
 	local save_btn = i18n.get("button.save")
 	local prompt_ok, button, typed = pcall(dialog.text_prompt,
 		title, prompt, prior, save_btn, i18n.get("button.cancel"))

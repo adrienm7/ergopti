@@ -27,7 +27,7 @@ function M.with(body)
 	local target = settings .. "/extensions/" .. M.FOLDER
 	assert(os.execute("mkdir -p '" .. target .. "/hotstrings' '" .. target .. "/shortcuts'"))
 	for _, name in ipairs(FILES) do
-		local source = assert(io.open(helpers.driver_root() .. "/../extensions/ergopti-demo/" .. name, "rb"))
+		local source = assert(io.open(helpers.driver_root() .. "/../common/extensions/ergopti-demo/" .. name, "rb"))
 		local text = source:read("*a")
 		source:close()
 		if name == "manifest.toml" then

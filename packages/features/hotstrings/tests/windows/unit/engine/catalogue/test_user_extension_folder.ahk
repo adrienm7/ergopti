@@ -23,7 +23,7 @@ _UXF_WithExtension(Body) {
 	Settings := _LCT_TempDir()
 	try {
 		DirCreate(Settings . "extensions")
-		DirCopy(A_ScriptDir . "\..\..\extensions\ergopti-demo", Settings . "extensions\my-words")
+		DirCopy(A_ScriptDir . "\..\..\common\extensions\ergopti-demo", Settings . "extensions\my-words")
 		ScriptInformation["MagicKey"] := "★"
 		HSE_RegistryClear()
 		Target := ManifestBuildFeaturesMap()
