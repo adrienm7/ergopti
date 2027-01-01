@@ -1,6 +1,6 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 36 files, {"killed":14091,"equivalent":387,"timeout":53,"survived":40,"invalid":3}.
+Code measured: `d03c065f9b`. 37 files, {"killed":17483,"equivalent":403,"timeout":54,"survived":41,"invalid":3}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: conjunction -> false
@@ -40,6 +40,7 @@ A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 - `packages/services/metrics/src/linux/engine/journal/own_ledger.lua` line 89, occurrence 1: `state` -> `nil`: survived
 - `packages/services/metrics/src/linux/engine/journal/own_ledger.lua` line 91, occurrence 1: `slice` -> `nil`: survived
 - `packages/services/metrics/src/linux/engine/journal/own_ledger.lua` line 92, occurrence 1: `"failed"` -> `""`: survived
+- `packages/services/metrics/src/linux/engine/keystats.lua` line 963, occurrence 2: `not may_record()` -> `false`: survived
 - `packages/services/metrics/src/linux/engine/ledger_import.lua` line 251, occurrence 1: `+` -> `-`: survived
 - `packages/services/metrics/src/linux/engine/ledger_import.lua` line 455, occurrence 1: `"idle"` -> `nil`: survived
 - `packages/services/metrics/src/linux/engine/ledger_import.lua` line 455, occurrence 1: `"idle"` -> `""`: survived
