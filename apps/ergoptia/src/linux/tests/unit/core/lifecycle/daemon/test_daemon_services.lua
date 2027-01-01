@@ -218,7 +218,7 @@ helpers.describe("the clipboard history", function()
 	end)
 
 	helpers.it("knows no application without a window reader, and stays off in a dry run", function()
-		with_history({}, {}, function(world) helpers.assert_eq(select("#", world.history.foreground()), 2) end)
+		with_history({}, {}, function(world) helpers.assert_eq({ n = select("#", world.history.foreground()), world.history.foreground() }, { n = 3 }) end)
 		with_history({}, { args = { "--device", "/d", "--config", "/c", "--dry-run" } }, function(world)
 			helpers.assert_eq(world.history, nil)
 		end)

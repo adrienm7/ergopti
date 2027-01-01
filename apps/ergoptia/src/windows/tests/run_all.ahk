@@ -809,7 +809,7 @@ InstallSendNoOps()
 #Include ../metrics/engine/shortcuts.ahk
 #Include ../widgets/ui/window.ahk
 #Include ../metrics/ui/menu/metrics.ahk
-#Include ../widgets/ui/menu/widgets.ahk
+#Include ../widgets/ui/menu_widgets.ahk
 #Include ../metrics/ui/menu/actions.ahk
 #Include ../metrics/ui/menu/vault.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk

@@ -84,6 +84,7 @@ local function ports()
 	end))
 	local database = require("settings.engine.paths").metrics_path()
 	return Service.with_common_ports({
+		today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end,
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
 		letters = function() return select(2, require("keyboard.ui.typed_layout").now()).base end, is_shared = is_shared,
 		live = function() return _daemon.live() end,

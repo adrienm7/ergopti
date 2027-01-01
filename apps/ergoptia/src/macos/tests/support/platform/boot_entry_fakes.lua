@@ -28,6 +28,7 @@ M.REAL = {
 	["diagnostics.engine.reports.error_description"] = true,
 	["keyboard.engine.absent"] = true,
 	["layouts.ui.menu.quit_layout"] = true,
+	["onboarding.ui.asked_windows"] = true,
 }
 
 --- Dependencies whose healthy answer is plain success.

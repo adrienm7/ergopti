@@ -52,7 +52,7 @@ const PART_MODULES = new Set([
 	'layouts.ui.menu.layouts',
 	'ai.ui.menu.llm',
 	'metrics.ui.menu.metrics',
-	'widgets.ui.menu.widgets',
+	'widgets.ui.menu_widgets',
 	'menu.ui.builder.quit',
 	'menu.ui.builder.reload',
 	'shortcuts.ui.menu.shortcuts',

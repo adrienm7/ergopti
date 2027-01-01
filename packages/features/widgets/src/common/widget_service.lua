@@ -36,7 +36,6 @@ function M.with_common_ports(ports, system, I18n, owner)
 	ports.language, ports.text = I18n.get_locale, I18n.get
 	ports.is_on = function() return owner().is_on() end
 	ports.enable = function() return owner().enable() end
-	ports.today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end
 	ports.shortcut = function(stored) return require("widgets.engine.widget_desk").shortcut_label(stored, system, I18n.get) end
 	ports.application = function(stored) return stored end
 	return ports

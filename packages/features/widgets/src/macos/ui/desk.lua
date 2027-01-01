@@ -79,6 +79,7 @@ local function ports()
 		return require("menu.engine.manifest_menu"), require("widgets.ui.window")
 	end))
 	return Service.with_common_ports({
+		today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end,
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
 		letters = function() return _menu.letters() end, is_shared = is_shared,
 		live = function() return math.floor(require("metrics.engine").get_live_stats().wpm or 0) end,

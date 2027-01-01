@@ -609,10 +609,6 @@
 			"from": ["{widgets.package}/src/common"]
 		},
 		{
-			"to": "{ergoptia.shared}/widgets/data",
-			"from": ["{widgets.package}/catalog/common"]
-		},
-		{
 			"to": "{ergoptia.shared}/tests/corpus/widgets",
 			"from": ["{widgets.package}/tests/common/unit"]
 		},

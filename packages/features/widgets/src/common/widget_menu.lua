@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- What the rows of the widgets do on macOS and Linux: their entry of the application's
 --- menu, and the menu a right click on a widget opens. The rows are the shared manifest's
---- (menu/data/menu.toml); Windows gives the same commands in widgets/ui/menu/widgets.ahk.
+--- (menu/data/menu.toml); Windows gives the same commands in widgets/ui/menu_widgets.ahk.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Without a widget, the rows that show, hide or lock open the gallery: none is a dead

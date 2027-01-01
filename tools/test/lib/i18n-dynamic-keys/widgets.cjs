@@ -13,7 +13,7 @@
 
 const ctx = require('./context.cjs');
 
-const CATALOGUE = ctx.repoRel('ergoptia.shared', 'widgets/data/widgets.toml');
+const CATALOGUE = ctx.repoRel('widgets.package', 'catalog/common/widgets.toml');
 const PAGE = ctx.repoRel('ergoptia.shared', 'ui/widgets/script.js');
 
 module.exports = [

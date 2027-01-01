@@ -21,13 +21,16 @@ const SOURCE = `${repoPath('{metrics}')}/catalog/common/private_windows.json`;
 const LUA = `${repoPath('{metrics}')}/_generated/view/private_window_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/private_windows.ahk`;
 
-function plant(t, texts, tabs = ['New Incognito Tab']) {
+function plant(t, texts, tabs = ['New Incognito Tab'], limits = {}) {
 	const tree = makeTree(t, [SCRIPT]);
 	tree.write(
 		SOURCE,
 		JSON.stringify({
 			markers: texts.map((text) => ({ text })),
-			new_tabs: tabs.map((text) => ({ text }))
+			new_tabs: tabs.map((text) => ({ text })),
+			direction_marks: ['200E', '202B'],
+			max_titles: 3,
+			...limits
 		})
 	);
 	for (const output of [LUA, AHK]) tree.write(output, 'old');
@@ -45,8 +48,21 @@ test('projects the words into both languages, in their order', (t) => {
 	assert.ok(
 		ahk.includes('PrivateWindowNewTabs() {\n\tstatic Texts := [\n\t\t"New Incognito Tab"\n\t]')
 	);
+	assert.ok(ahk.includes('PrivateWindowMaxTitles() => 3\n'));
 	assert.equal(tree.run(SCRIPT, ['--check']).status, 0);
 });
+
+for (const [why, limits, message] of [
+	['a mark that is no code', { direction_marks: ['LRM'] }, 'Invalid direction mark: LRM'],
+	['no number of titles', { max_titles: 0 }, 'max_titles is no count of titles']
+])
+	test(`refuses ${why} without writing`, (t) => {
+		const tree = plant(t, ['Incognito'], ['Tab'], limits);
+		const run = tree.run(SCRIPT);
+		assert.equal(run.status, 1);
+		assert.ok(run.stderr.includes(message), run.stderr);
+		for (const output of [LUA, AHK]) assert.equal(tree.read(output), 'old');
+	});
 
 test('a blank tab whose title holds quotes is written without them', (t) => {
 	const tree = plant(t, ['Incognito'], ['صفحة "علامة"']);

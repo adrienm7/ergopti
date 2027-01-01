@@ -17,7 +17,7 @@ global SubMenus := Map()
 #Include builder/engine.ahk
 #Include ../../gestures/ui/menu/gestures.ahk
 #Include ../../metrics/ui/menu/metrics.ahk
-#Include ../../widgets/ui/menu/widgets.ahk
+#Include ../../widgets/ui/menu_widgets.ahk
 #Include ../../layouts/ui/menu/layout.ahk
 #Include ../../hotstrings/ui/menu/hotstrings.ahk
 #Include ../../metrics/ui/menu/actions.ahk

@@ -28,6 +28,7 @@ Domain specs: 1
   Created  mine/shortcuts/
   Created  mine/tap_hold/
   Created  mine/updater/
+  Created  mine/widgets/
   Created  mine/adapters/clock.lua  (Clock)
   Created  mine/adapters/keyboard_hook.lua  (KeyboardHook)
   Created  mine/README.md

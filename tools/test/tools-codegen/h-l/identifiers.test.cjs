@@ -61,6 +61,7 @@ const LUA_AND_AHK = [
 	'hotstring_template',
 	'emoji_picker',
 	'hotstring_import',
+	'desktop_widgets',
 	'clipboard_history',
 	'locales'
 ];
@@ -266,6 +267,7 @@ test('AutoHotkey gets its own groups as upper-cased statics, BOM first', (t) => 
 		'HotstringTemplate',
 		'EmojiPicker',
 		'HotstringImport',
+		'DesktopWidgets',
 		'ClipboardHistory',
 		'Locales',
 		'WindowsVendor',
@@ -284,7 +286,7 @@ test('each written file is reported and the values are counted', (t) => {
 	for (const file of Object.values(OUT))
 		assert.ok(repo.result.stdout.includes(`wrote ${file}\n`), file);
 	// One value per group and per product, and app with two.
-	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 24 value\(s\) in 7 group\(s\)\./);
+	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 25 value\(s\) in 7 group\(s\)\./);
 });
 
 // ===========================

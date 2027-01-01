@@ -283,7 +283,7 @@ end
 --- Declares the sub-menus and their engines.
 local function menus(w, mods)
 	local port = w.port
-	for _, name in ipairs({ "gestures.ui.menu.gestures", "hotstrings.ui.menu.hotstrings", "metrics.ui.menu.metrics", "widgets.ui.menu.widgets",
+	for _, name in ipairs({ "gestures.ui.menu.gestures", "hotstrings.ui.menu.hotstrings", "metrics.ui.menu.metrics", "widgets.ui.menu_widgets",
 		"menu.ui.builder.keep_awake", "updater.ui.menu_about" }) do
 		mods[name] = { module = name }
 	end

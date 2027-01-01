@@ -125,7 +125,6 @@ return {
 		{ path = "layouts/data", kind = "folder", sources = { "packages/layout/layouts/src/common/data" } },
 		{ path = "metrics/data", kind = "folder", sources = { "packages/services/metrics/catalog/common", "packages/services/metrics/schema" } },
 		{ path = "updater/data", kind = "folder", sources = { "packages/services/updater/catalog/common", "packages/services/updater/src/common/data" } },
-		{ path = "widgets/data", kind = "folder", sources = { "packages/features/widgets/catalog/common" } },
 		{ path = "ai/adapters", kind = "folder", sources = { "packages/services/ai/src/common/adapters" } },
 		{ path = "apps/engine", kind = "folder", sources = { "packages/features/apps/src/common/engine" } },
 		{ path = "ui/ergotype", kind = "folder", sources = { "packages/features/ergotype-engine/src/common/engine", "apps/ergotype/src/web" } },

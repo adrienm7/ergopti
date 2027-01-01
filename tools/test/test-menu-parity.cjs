@@ -1759,7 +1759,7 @@ function actionable(menuKey, platform) {
 // system's widgets ask the renderer for it by name.
 const WIDGET_POPUP = 'desktop_widget_menu';
 const WIDGET_POPUP_OPENERS = {
-	ahk: 'windows/widgets/ui/menu/widgets.ahk',
+	ahk: 'windows/widgets/ui/menu_widgets.ahk',
 	hs: 'common/widgets/engine/widget_menu.lua',
 	linux: 'common/widgets/engine/widget_menu.lua'
 };

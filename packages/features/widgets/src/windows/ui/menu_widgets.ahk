@@ -1,4 +1,4 @@
-﻿; widgets/ui/menu/widgets.ahk
+﻿; widgets/ui/menu_widgets.ahk
 
 ; ==============================================================================
 ; MODULE: Tray Menu / Desktop Widgets

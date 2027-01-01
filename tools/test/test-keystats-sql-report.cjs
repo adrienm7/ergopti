@@ -30,6 +30,7 @@ const FOLDERS = [
 	'macos/metrics',
 	'linux/metrics/engine',
 	'common/metrics/engine',
+	'common/widgets/engine',
 	'common/core/fs/engine/sqlite'
 ];
 
