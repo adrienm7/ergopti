@@ -4,7 +4,8 @@ Branch `mutation/proof_windows_menu_ui`, started from `mutation/integration-22` 
 `mutation/tools-maintainer-mutation-fin` (`111fc556f4`) merged. It measures again, from an empty
 cache, two finished lots whose kills had not each been proved in a fresh process:
 [menu-windows-ui](menu-windows-ui.md), whole, and `tray_readout.ahk` of
-[metrics-windows-display](metrics-windows-display.md). It changes no code and no test.
+[metrics-windows-display](metrics-windows-display.md). It changes no shipped code; two test repairs of
+`mutation/integration-23` (`f483fc36a8`) came with it, without which the Windows suite is red under Wine.
 
 ## State on 31 December, 22:50 (Paris)
 
