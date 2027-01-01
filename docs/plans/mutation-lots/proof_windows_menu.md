@@ -3,7 +3,7 @@
 Branch `mutation/proof_windows_menu`, started on 31 December from `mutation/integration-22` with the measuring tool of
 `mutation/tools-maintainer-mutation-fin`. Their lots were closed before the tool confirmed each kill in a fresh
 process, so these files were measured again from an empty cache, every listed equivalent included.
-No shipped code, no test and no equivalent changed here.
+No shipped code changed here. One equivalent left the list.
 
 ## Settled
 
@@ -12,18 +12,29 @@ No shipped code, no test and no equivalent changed here.
 | `{metrics}/src/windows/engine/capture/password.ahk`           |     500 |    474 |       0 |         26 | 100 % |
 | `{clipboard.package}/src/windows/adapters/clipboard.ahk`      |   2,039 |  1,947 |      21 |         71 | 100 % |
 | `{clipboard.package}/src/windows/adapters/editor_replace.ahk` |     423 |    411 |       0 |         12 | 100 % |
+| `{ergoptia.windows}/tray/adapters/menu_font.ahk`              |   1,017 |    977 |       0 |         40 | 100 % |
+| `{ergoptia.windows}/tray/adapters/notify_icon.ahk`            |     521 |    506 |       2 |         13 | 100 % |
+| `{ergoptia.windows}/tray/adapters/startup_click.ahk`          |     226 |    212 |       1 |         13 | 100 % |
+| `{ergoptia.windows}/tray/adapters/startup_commands.ahk`       |     148 |    144 |       0 |          4 | 100 % |
+| `{ergoptia.windows}/tray/bootstrap.ahk`                       |     178 |    163 |       0 |         15 | 100 % |
+| `{ergoptia.windows}/tray/state_tip.ahk`                       |     100 |     93 |       0 |          7 | 100 % |
 
-Every kill names its test. None rests on the two tests known to be unstable (« failed recovery preserves the image and
-retries », « empty shutdown repairs SQL compensation »). No equivalent is stale.
+Every kill names its test, but for the one of line 272 below. None rests on the two tests known to be unstable (« failed
+recovery preserves the image and retries », « empty shutdown repairs SQL compensation »). No equivalent is stale.
+
+- **One listed equivalent was none:** `startup_click.ahk`, `EarlyNativeFn := 0` -> `1`. The gate behaves the same with both, but
+  « entry boot: a first run opens its wizard beside a named icon » reads the value of that port. The entry is removed.
+- **Three mutants of `menu_font.ahk` were first « not judged »** (lines 193, 268 and 272), then killed when they were judged
+  by a run that had only them left. Each was also written by hand in a checkout of its own: each fails tests of `test_menu_font*.ahk`, and the
+  clean code passes them, in three orders. The tool names no test for line 272 (« the script raises as it loads »); by
+  hand, « the fields of a row are where Windows puts them » fails first.
+- The tool failed to confirm these three while it judged 200 mutants side by side, for a reason not found. Run the file again
+  before writing a test for such a mutant.
 
 ## Open
 
-- **Six files of `{ergoptia.windows}/tray`** (2,190 mutants): `bootstrap.ahk`, `state_tip.ahk` and, under `adapters/`,
-  `startup_click.ahk`, `startup_commands.ahk`, `notify_icon.ahk`, `menu_font.ahk`. The run was stopped for the push of
-  this page with one mutant still to judge. Its report was not written, so no score is given and its survivors are not
-  known.
-- `test_menu_font.ahk` gave unstable answers for lines 193-195, 268, 270 and 311 of `menu_font.ahk`: the tool counted
-  no kill from them. Read what the final report says of these lines.
+Nothing on this host. What needs a real Windows is listed in [menu-windows-tray-clipboard](menu-windows-tray-clipboard.md) and
+[metrics-windows-ingest](metrics-windows-ingest.md).
 
 ## Measured elsewhere
 
