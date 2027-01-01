@@ -7612,6 +7612,41 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A result exists, so at least two characters stand before « = »: the character before it is always read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/readable_source.ahk",
+			"source": "Rows := StrSplit(Text, \"`n\"), Changed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Joining the lines just split gives the same text, which is what an unchanged text is answered with."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/readable_source.ahk",
+			"source": "return { text: Text, lines: Numbers, document: Parsed.faults.Length ? 0 : Parsed.document,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Split answers only with a parse without a fault: the first one, or the one after LeaveOut, which ends only when nothing is refused."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/readable_source.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "Adding to a variable without a value starts from an empty text, tried on AutoHotkey, and there is always a line to add: a text without lines has no fault to leave out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/readable_source.ahk",
+			"source": "Records := [], Physical := [], Faults := [], Line := 1, Header := \"\", Document := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Document is asked whether it is an object, and neither number is one. A refused text has a fault, and the document of a parse with a fault is never given."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/readable_source.ahk",
+			"source": "if this.told.Get(Path, \"\") == List",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The list compared begins with a line number here: it is neither of the two texts."
 		}
 	]
 }
