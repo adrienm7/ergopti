@@ -21,7 +21,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const HOOK = path.join(__dirname, 'mutation-android-tools-hook.cjs');
 
-const QUERIES_TOOL = 'tools/codegen/metrics/codegen-keystats-queries.cjs';
+const QUERIES_TOOL = repoPaths.rel('tools', 'codegen/metrics/codegen-keystats-queries.cjs');
 
 /** Where the releases of the sandbox keep their files. */
 const RELEASES = 'https://example.org/{tag}/{asset}';

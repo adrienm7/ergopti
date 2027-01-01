@@ -28,7 +28,7 @@ import { sandbox, toolOf } from './lib/phone-tools.js';
 const require = createRequire(import.meta.url);
 const { assetsSandbox, item, BOARD } = require('../../../lib/mutation-android-tools-assets.cjs');
 const { plantSharedData, TOUCH } = require('../../../lib/mutation-android-tools-data.cjs');
-const QUERIES_TOOL = 'tools/codegen/metrics/codegen-keystats-queries.cjs';
+const QUERIES_TOOL = repoPaths.rel('tools', 'codegen/metrics/codegen-keystats-queries.cjs');
 const source = (name) => require(repoPaths.abs('ergoptia.android', 'tools', name));
 
 /** The class make-data.cjs writes, some shared files replaced; or a call that fails. */
