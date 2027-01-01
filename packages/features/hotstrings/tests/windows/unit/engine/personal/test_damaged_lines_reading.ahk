@@ -10,6 +10,9 @@
 
 #Requires AutoHotkey v2.0
 
+; The parser stops at this line: what follows is unknown until it is read apart.
+global _DLR_CUT := '"zzcut" = { outp'
+
 _DLR_Lines(Text) => _HUI_Join(HotstringReadableSource.Read(Text).lines, ",")
 
 ; How many lines each parse of a reading of Text is given.
@@ -36,12 +39,13 @@ _DLR_Parses(Text) {
 ; ==============================
 
 _DLR_Edges() {
+	global _DLR_CUT
 	AssertExact("1", _DLR_Lines("broken`n[[edge]]`n" . _DLT_Row("zz1")), "the first line")
 	AssertExact("3", _DLR_Lines("[[edge]]`n" . _DLT_Row("zz1") . "`nbroken"), "the last line")
 	AssertExact("2", _DLR_Lines('[[edge]]`n"zz1" = by the way`n' . _DLT_Row("zz2") . "`n" . _DLT_Row("zz3")),
 		"the first of several hotstrings, not the last")
 	; The repeat shows only once what is around the damaged line is read as one.
-	Repeated := HotstringReadableSource.Read("[[edge]]`n" . _DLT_Row("zz1") . "`nbroken`n" . _DLT_Row("zz1") . "`n" . _DLT_Row("zz2"))
+	Repeated := HotstringReadableSource.Read("[[edge]]`n" . _DLT_Row("zz1") . "`n" . _DLR_CUT . "`n" . _DLT_Row("zz1") . "`n" . _DLT_Row("zz2"))
 	AssertExact("3,4", _HUI_Join(Repeated.lines, ","), "a hotstring repeated after the damaged line")
 	AssertExact("[[edge]]`n" . _DLT_Row("zz1") . "`n`n`n" . _DLT_Row("zz2"), Repeated.text)
 	AssertTrue(IsObject(Repeated.document), "what is left reads as one")
@@ -72,8 +76,8 @@ Test("damaged lines: a bare section name keeps its kind (damaged-lines-reading)"
 ; read before (once as it is, once to look for the lines) and twice after.
 _DLR_ReadOnce() {
 	Row := 0, Rows := (Count) => _DLR_Rows(Count, &Row)
-	; The parser stops there: what follows is unknown until it is read apart.
-	Cut := '"zzcut" = { outp'
+	global _DLR_CUT
+	Cut := _DLR_CUT
 	AssertExact("8", _DLR_Parses("[[quick]]`n" . Rows(7)), "a healthy file is read once")
 	AssertExact("10 11 10 7 6 2 10 10", _DLR_Parses(Cut . "`n[[quick]]`n" . Rows(1) . "`n" . Cut . "`n" . Cut . "`n" . Rows(3) . "`n" . Cut . "`n" . Cut),
 		"the first line, two in a row, and the two last")
