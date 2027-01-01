@@ -36,7 +36,8 @@ class WebView2 {
 	static create(Args*) => Called("browser", Args*)
 }
 ; What the browser control hands out.
-global Page := Surface("page"), Control := Surface("control"), Settings := Surface("settings")
+; Not « Settings »: the driver would read it in place of a variable of its own it never set.
+global Page := Surface("page"), Control := Surface("control"), PageSettings := Surface("settings")
 
 FileExist(Path) => Child.answers.Get("exists", "A")
 DirCreate(Path) => Called("folder", Path)
@@ -87,11 +88,11 @@ JsonStringLiteral(Text) => '"' . Text . '"'
 ; ========================
 
 Reset() {
-	global Page := Surface("page"), Control := Surface("control"), Settings := Surface("settings")
+	global Page := Surface("page"), Control := Surface("control"), PageSettings := Surface("settings")
 	for Name in ["windows", "warm_hosts", "opening", "close_during_open", "retiring"]
 		KLWV.%Name% := Map()
 	KLWV.epoch := 0, KLWV.metrics_dir := "", KLWV.available := true
-	Child.answers["browser"] := Control, Child.answers["control.CoreWebView2"] := Page, Child.answers["page.Settings"] := Settings
+	Child.answers["browser"] := Control, Child.answers["control.CoreWebView2"] := Page, Child.answers["page.Settings"] := PageSettings
 	Child.answers["width"] := 1000, Child.answers["page.WebMessageReceived"] := "heard", Child.answers["page.NavigationCompleted"] := "loaded"
 }
 Throw_(Message) {
