@@ -76,6 +76,18 @@ class ScriptedPhone {
 		};
 	}
 
+	/** The screen as « screencap » gives it, of one color: its size, its format and its colors, then its points. */
+	raw(color) {
+		const [width, height] = this.state().screen;
+		const head = Buffer.alloc(16);
+		head.writeUInt32LE(width, 0);
+		head.writeUInt32LE(height, 4);
+		return Buffer.concat([
+			head,
+			Buffer.alloc(width * height * 4, Buffer.from(`${color}ff`, 'hex'))
+		]);
+	}
+
 	/** A finger on the screen. */
 	press(x, y) {
 		if (!this.shown) return;
@@ -97,6 +109,7 @@ class ScriptedPhone {
 			return said('');
 		}
 		if (!this.isOurs()) return 'Broadcast completed: result=0\n';
+		if (what === 'see-through') return said('refused');
 		if (what === 'state') return said(JSON.stringify(this.state()));
 		this.wants.push(what);
 		return said(what === 'keyboards' ? 'Test keyboard' : '');
@@ -131,7 +144,7 @@ class ScriptedPhone {
 		if (line.includes('ro.build.version.sdk')) return `${this.api}\n`;
 		if (line.endsWith('navigation_mode')) return this.buttons ? '0\n' : '2\n';
 		if (words[0] === 'install') this.installed.push(words.at(-1));
-		if (words[0] === 'exec-out') return 'picture';
+		if (words[0] === 'exec-out') return words.includes('-p') ? 'picture' : this.raw('101418');
 		if (words[0] === 'logcat') return this.log;
 		return line.startsWith('shell date') ? 'since\n' : '';
 	}

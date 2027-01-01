@@ -55,15 +55,17 @@ test('a keyboard that is right passes with gestures and buttons, upright and on 
 		'34-gestures-side': [],
 		'34-buttons-upright': [],
 		'34-buttons-side': [],
-		'34-remade': []
+		'34-remade': [],
+		'34-wallpaper': []
 	});
 	assert.equal(red, false);
+	assert.equal(rows.at(-1).behind, '101418');
 	assert.equal(rows[0].text, 'bonjour était la ');
 	assert.equal(rows[0].figures.navigationBars, '100');
 	assert.deepEqual(rows[0].figures.buttons, ['Retour', '?']);
 	assert.equal(rows[3].figures.navigationBars, '0 (0/50)');
 	assert.deepEqual([rows[3].reopened.covered, rows[3].chosen.covered], [0, 0]);
-	assert.equal(told.out.filter((line) => line.startsWith('ok ')).length, 5);
+	assert.equal(told.out.filter((line) => line.startsWith('ok ')).length, 6);
 	assert.deepEqual(
 		phone.installed.map((file) => file.split('/').at(-1)),
 		['test.apk', 'probe.apk']
@@ -82,7 +84,7 @@ test('an Android before the gestures is measured with its buttons alone', (t) =>
 	const { rows, red, phone } = typed(t, { api: 26 });
 	assert.deepEqual(
 		rows.map(({ name }) => name),
-		['26-buttons-upright', '26-buttons-side', '26-remade']
+		['26-buttons-upright', '26-buttons-side', '26-remade', '26-wallpaper']
 	);
 	assert.equal(red, false);
 	assert.deepEqual(JSON.parse(rows[0].figures.bars), { left: 0, top: 0, right: 0, bottom: 100 });
@@ -108,7 +110,7 @@ test('a covered key and keys that move are told, once for each way the keyboard 
 		assert.match(all, new RegExp(`under the bar of Android ${when}: `));
 	const again = side.problems.filter((problem) => /at opening \d+ of 10: /.test(problem));
 	assert.equal(again.length, 10, 'each opening on its side');
-	assert.ok(rows.at(-1).problems.some((problem) => problem.includes('at turn 5 of 5: ')));
+	assert.ok(rows.at(-2).problems.some((problem) => problem.includes('at turn 5 of 5: ')));
 });
 
 test('a keyboard that writes nothing is red, and so is one that does not come', (t) => {
@@ -191,7 +193,7 @@ const CARRIED = { env: { PHONE_DATA: 'complete' } };
 test('with its words, the keyboard must correct a mistake of French', (t) => {
 	const good = typed(t, CARRIED);
 	assert.deepEqual(good.problems['34-corrected'], []);
-	assert.equal(good.rows.at(-1).text, "j'ai mangé.");
+	assert.equal(good.rows.at(-2).text, "j'ai mangé.");
 	assert.ok(good.phone.wants.includes('write-french'));
 	assert.ok(good.phone.slept.includes(15000), 'the words of a language are read first');
 	const left = typed(t, {
@@ -208,6 +210,29 @@ test('with its words, the keyboard must correct a mistake of French', (t) => {
 	});
 	assert.match(frozen.problems['34-corrected'][0], /^adb .* failed \(1\): timeout$/);
 	assert.match(frozen.read('stacks.txt'), /\$ top -H/, 'what it was doing is kept');
+});
+
+test('a wallpaper behind the keys, or given to the keyboard, is told, and the keyboard starts anew after', (t) => {
+	const wallpaper = (api, read) =>
+		typed(t, {
+			api,
+			fault: (line, phone) => {
+				if (line.endsWith('what see-through')) return said(read);
+				return line === 'exec-out screencap' ? phone.raw('ff00ff') : undefined;
+			}
+		});
+	const given = wallpaper(34, 'a picture');
+	assert.deepEqual(given.problems['34-wallpaper'], ['behind the keys: ff00ff', 'given: a picture']);
+	assert.equal(given.red, true);
+	assert.ok(given.phone.asked.some((line) => line.startsWith('shell am force-stop ')));
+	// Before Android 14 another application could still be given the wallpaper.
+	const older = wallpaper(33, 'nothing');
+	assert.deepEqual(older.problems['33-wallpaper'], ['behind the keys: ff00ff']);
+	const mute = typed(t, {
+		fault: (line) => (line === 'exec-out screencap' ? { stderr: 'timeout' } : undefined)
+	});
+	assert.match(mute.problems['34-wallpaper'][0], /^adb .* failed \(1\): timeout$/);
+	assert.equal(mute.read('34-wallpaper-red.png'), 'picture');
 });
 
 test('a keyboard that never comes at all keeps what tells why, and stops', (t) => {
