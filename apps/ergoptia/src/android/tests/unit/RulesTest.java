@@ -130,6 +130,24 @@ public class RulesTest extends Bench {
 			Assert.assertFalse(f.keeps(clip("a", at, "")));
 	}
 
+	/** The name of a day tells its year only when it is another one, whatever the day the tests run. */
+	@Test
+	public void namesOfDays() {
+		ClipTimes.Clock real = ClipTimes.clock;
+		long first = new GregorianCalendar(2027, Calendar.JANUARY, 1, 12, 0).getTimeInMillis(),
+			later = new GregorianCalendar(2027, Calendar.JANUARY, 9, 12, 0).getTimeInMillis();
+		try {
+			ClipTimes.clock = () -> later;
+			Assert.assertEquals("Vendredi 1 janvier", ClipTimes.day(first));
+			Assert.assertEquals("Aujourd’hui", ClipTimes.day(later));
+			ClipTimes.clock = () -> first;
+			Assert.assertEquals("Hier", ClipTimes.day(ClipFilter.midnight(first, -1)));
+			Assert.assertEquals("Mercredi 30 décembre 2026", ClipTimes.day(ClipFilter.midnight(first, -2)));
+		} finally {
+			ClipTimes.clock = real;
+		}
+	}
+
 	@Test
 	public void filters() {
 		ClipFilter f = new ClipFilter();
