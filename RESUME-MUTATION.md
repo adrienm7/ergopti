@@ -74,6 +74,7 @@ From repairs_powershell, to repair next (one container, with others): proxy exce
 - 25: proof_windows_metrics_ingest is now ed75eecd86 (holds repairs_todo_leftovers ca405c183b; display.ahk 775, menu_style.ahk 261, ingest.ahk 571: all 100 %); it goes on with event_id, sql_append, constants, editor, rebuild, webview
 - 25: proof_windows_gestures: join a11889da28, NOT its last commit 4437873b92 (verdict store alone); still measuring
 - 25: proof_windows_core: join 4d8a72ca8c, NOT its last commit 88611df071 (verdict store alone); still measuring
+- 25: proof_windows_menu (clipboard, rest of the tray and engine): join b2ab5ad513, NOT its last commit e33395beb9 (verdict store alone); still measuring
 
 ## Older text, 27 December
 
