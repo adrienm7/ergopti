@@ -509,7 +509,16 @@ public class WidgetEdgesTest extends WidgetBench {
 				Assert.assertTrue(draw(o, new JSONObject().put(Figures.STATE, Figures.READY), size).spoken.contains("Essai"));
 			}
 		Assert.assertEquals("the plainest key of a letter", "KeyA", Store.layout(c).code("a"));
-		Assert.assertEquals("KeyA", shows("find_key").getString("code"));
+		java.util.Set<String> asked = new java.util.HashSet<String>();
+		Figures f = figures();
+		for (int day = 0; day < 4; day++, f.today++) asked.add(
+			Widgets.shows(c, widget("find_key"), Say.of(c), f).getString("code")
+		);
+		Assert.assertEquals(
+			"each key of one letter has its day, whatever the day of the test",
+			new java.util.HashSet<String>(java.util.Arrays.asList("KeyA", "KeyS")),
+			asked
+		);
 		String s = draw(
 			widget("keys_heat"),
 			new JSONObject("{\"state\":\"ready\",\"heat\":{\"KeyP\":1000},\"top\":[[\"KeyP\",1000]]}"),
