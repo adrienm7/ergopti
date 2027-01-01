@@ -766,7 +766,8 @@ class _QuickConversion {
 		}
 		Data := _Quick_Data(Kind . ".json")
 		if (Kind == "currencies") {
-			_QuickRates := _QuickRates || _Quick_Data("rates.json")
+			if !_QuickRates
+				_QuickRates := _Quick_Data("rates.json")
 			Data := _Quick_Priced(Data, QuickRates_Latest(_QuickRates))
 		}
 		this.Units := _QuickUnits(Lexicon, Data, Languages)
