@@ -65,8 +65,23 @@ Every session was told to push all its work with a file RESUME of ten lines on i
   conversation, beside RESUME-words.md; the hook asks for the record of check-scans and for the kind texts and the regex of word_files.ahk in the shared
   tree (adapter-only-folders). Then the phones.
 - **`mutation/swift-fin`** 479ddf329e, both parts joined, session archived (docs/plans/mutation-lots/swift-resume.md): read its run on a Mac.
-- **`phone_logs`**: never take cbfb738414, which does not compile on iOS (a merge mark left in Store.swift); its next commit is repaired.
 - **Handwriting** (`phone_handwriting`): the longer training reached 51.6 % of unseen words, no better than the model of the branch (52.0 %).
+- **Work kept ONLY in the conversation of a session, never delete these five**: each has a git bundle and a RESUME file to download.
+  - « phones: settings… »: `phone_settings.bundle`, branch `phone_settings_reading` 96d396e04c, the maintainer's remarks of the tablet (Android page tests pass, iOS
+    not compiled; left: docs/plans/phone_settings_resume.md inside). `phone_settings` 3bac1227aa is on GitHub.
+  - « phones: detailed logs… »: `phone_metrics.bundle`, dd7d1680ba (the iOS screens do not compile yet; `LogsEdgesTest` red once, cause unknown). `phone_logs`
+    288e11df27, repaired, is on GitHub.
+  - « words: next word and grammar… »: `words.bundle`, 2d3934379d, the Windows part.
+  - The languages of the phones: `code-pass.patch`.
+  - The feature guides: `guides_2.bundle`, `feature_guides` 3d66b4f8a1 and `untracked_mounts` 5f604ada02 (named `untracked_mounts_4`); GitHub holds older commits. Android and
+    rename-drill are not finished, for lack of room on that machine; the session waits for a yes to delete its own 12 GB of test leftovers.
+- **Archived too, all on GitHub**: `feature-packages` 5ba9977d36 (docs/plans/feature-packages-resume.md; start ci.yml with the scope complete; keep RulesTest.java of `dev`);
+  `ios-boards-rest` f723196154 (themes, RESUME-THEMES.md); `phone_handwriting` 191f0d6cda (docs/plans/handwriting-what-is-left.md); no Mac compiled the last two.
+  `phone_screen_time` f3350541a5; `common_features` follows from the same session (K1 not started).
+- **`round_mutation`** lands first: 77fddd43a7 was in its hook at 05:45 on 1 January.
+- **Runs to read**: emulators red on `phone_widgets_android` and `phone_modes`, green on `android-actions-rest`; iOS red on `phone_modes`, `phone_keyboards` and
+  `android-actions-rest`. Others start through the day on the phone branches: read the last run of each.
+- **Vulnerable dependencies**: GitHub announces 13 on the default branch (1 critical, 3 high). Read the Dependabot page; check what `dev` already repairs.
 - **A red « ClipTimes.java: no test runs 0 lines and 1 branches »** on an older branch, from 1 to 3 January, is the calendar: take the commit of `dev` « name the days of
   copies at fixed dates ».
 - **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
