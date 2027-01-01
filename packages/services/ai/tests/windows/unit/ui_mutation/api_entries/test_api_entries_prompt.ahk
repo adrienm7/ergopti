@@ -515,10 +515,51 @@ _APIENT_ReadyFails() {
 		Lines := _APIENT_Lines(() => AssertEqual(true, Form.Open(), "the save stands"))
 		_APIENT_AssertLine(Lines, "ERROR", "[LLM] Remote API validation dispatch failed: no transport.")
 		AssertEqual(1, Cancelled.Length, "the work it had started is canceled")
+		_APIENT_AssertToldUnchecked(Form)
 		_APIENT_AssertNoValidationOwner()
 	}
 }
 Test("api_entries mutation: a ping that cannot start is logged", _APIENT_ReadyFails)
+
+; The user reads once that the saved entry gave no answer.
+_APIENT_AssertToldUnchecked(Form) {
+	AssertEqual(1, Form.Told.Length, "the user is told once")
+	_APIENT_AssertUncheckedNotice(Form.Told[1])
+}
+
+_APIENT_AssertUncheckedNotice(Notice) {
+	AssertEqual(StrReplace(t("menu.llm.api_unreachable_body"), "%s", "openai/Qwen/independent-model"), Notice[1])
+	AssertEqual(3, Notice[2].Count)
+	AssertEqual(t("menu.llm.api_unreachable_title"), Notice[2]["title"])
+	AssertEqual("warning", Notice[2]["level"])
+	AssertEqual(true, Notice[2]["sound"])
+}
+
+_APIENT_CheckWithoutOwner() {
+	_APIENT_WithForm("openai", _Body)
+	_Body(Form) {
+		global _LLM_Menu
+		Count := _LLM_Menu["api_entries"].Length
+		LLM_AuxBegin.DefineProp("Call", {Call: (*) => _APIENT_Raise("no owner")})
+		try Lines := _APIENT_Lines(() => AssertEqual(true, Form.Open(), "the save stands"))
+		finally LLM_AuxBegin.DeleteProp("Call")
+		AssertEqual(Count + 1, _LLM_Menu["api_entries"].Length, "the entry is saved")
+		_APIENT_AssertLine(Lines, "ERROR", "[LLM] Remote API validation owner acquisition failed: no owner.")
+		AssertEqual(0, Form.ReadyArgs.Length, "nothing is sent")
+		_APIENT_AssertToldUnchecked(Form)
+		_APIENT_AssertNoValidationOwner()
+	}
+}
+Test("api_entries mutation: a saved entry whose check cannot start is told (api-check-without-owner)",
+	_APIENT_CheckWithoutOwner)
+
+_APIENT_UncheckedByDefault() {
+	Shown := _APIENT_Notices(() => _LLM_Menu_TellUncheckedApiEntry("openai/Qwen/independent-model", 0))
+	AssertEqual(1, Shown.Length, "without a port the driver's own notice tells it")
+	AssertContains(Shown[1][1], StrReplace(t("menu.llm.api_unreachable_body"), "%s", "openai/Qwen/independent-model"))
+	AssertContains(Shown[1][2], t("menu.llm.api_unreachable_title"))
+}
+Test("api_entries mutation: an unchecked entry is told by the native notice", _APIENT_UncheckedByDefault)
 
 _APIENT_OfferAnswers() {
 	for Row in [[true, 1], [1, 1], [false, 0], [2, 0], ["1", 0], [1.0, 0]]

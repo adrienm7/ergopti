@@ -14,6 +14,9 @@ Each repair has its own commit, with a test seen red first.
 - An API test whose request owner could not be acquired ended in silence. The
   user now reads the text of a request that could not be sent. macOS had the same
   silence when the send raised, in its four probes.
+- The key check that follows a save ended in silence when it could not start: the
+  user reads that the entry gave no answer, and the save stands. macOS rolls the
+  entry back and says so; Linux answers every refused send.
 - The getter `llm_profile_parent_ready`, always true, and the number of
   predictions the display rows read without using it are gone.
 - Four reasons of a menu build were logged as « other »: `managed_post_pull`,
@@ -37,11 +40,11 @@ Each repair has its own commit, with a test seen red first.
   Windows, 38 killed and 14 equivalent.
 - `api_panel.lua` whole: 1442 mutants, 1433 killed, the others equivalent. Two of
   them were in an entry the tool refused for naming three lines; it names one now.
-- The five Windows files whole: **not finished**. See `left.md` in
-  `replay/repairs_ai_menu/` of the branch `coordination`.
-
-## Seen, not repaired
-
-- `api_entries.ahk`: the key check that follows a save acquires its request owner
-  without a guard. A failure there throws after the entry was saved: the user is
-  not told that the save held and that only its check did not run.
+- The five Windows files whole, before the last repair: 8027 mutants, 7624
+  killed, 51 timeouts, 5 invalid, 347 listed equivalents, no survivor. Every kill
+  was confirmed alone, so `--prove-kept` had none left to run.
+- `api_entries.ahk` then changed once more, for the check after a save: only the
+  mutants of its changed lines were judged again.
+- One kill was false: `test_hotstring_tooltip_hold.ahk` (« typing under a preview
+  arms nothing while waiting ») is unstable. With the mutant of
+  `_LLM_Menu_ProfileHotkeyOwner := 0` in place it passes, and the entry stays.

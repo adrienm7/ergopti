@@ -398,10 +398,15 @@ _LLM_Menu_PromptApiEntry(EditId, Port := 0) {
 	; a later API publication or lifecycle transition has retired this save.
 	MenuOwner := _LLM_Menu
 	Generation := LLM_AuxGeneration()
-	ValidationOwner := LLM_AuxBegin("api_validation:" . new_entry["Id"], Map(
+	try ValidationOwner := LLM_AuxBegin("api_validation:" . new_entry["Id"], Map(
 		"backend", "api",
 		"endpoint", new_entry["BaseUrl"],
 		"identity", new_entry["Id"]))
+	catch as Err {
+		try LoggerError("LLM", "Remote API validation owner acquisition failed: {1}.", Err.Message)
+		_LLM_Menu_TellUncheckedApiEntry(_LLM_Menu_ApiEntryDisplayName(new_entry), NotifyFn)
+		return true
+	}
 	HandedOff := false
 	try {
 		if !_LLM_Menu_SavedApiEntryCurrent(ValidationOwner, MenuOwner, new_entry, Generation)
@@ -452,6 +457,7 @@ _LLM_Menu_PromptApiEntry(EditId, Port := 0) {
 				ValidationOwner), ValidationOwner)
 		catch as Err {
 			try LoggerError("LLM", "Remote API validation dispatch failed: {1}.", Err.Message)
+			_LLM_Menu_TellUncheckedApiEntry(new_name, NotifyFn)
 			return true
 		}
 		HandedOff := true
@@ -460,6 +466,13 @@ _LLM_Menu_PromptApiEntry(EditId, Port := 0) {
 		if !HandedOff
 			_LLM_AuxRetireOwner(ValidationOwner, true)
 	}
+}
+
+; Tells that a saved entry gave no answer because its check could not start.
+_LLM_Menu_TellUncheckedApiEntry(Name, NotifyFn) {
+	TellFn := HasMethod(NotifyFn, "Call") ? NotifyFn : NotifierSend
+	TellFn.Call(StrReplace(t("menu.llm.api_unreachable_body"), "%s", Name),
+		Map("title", t("menu.llm.api_unreachable_title"), "level", "warning", "sound", true))
 }
 
 _LLM_Menu_SavedApiEntryCurrent(Owner, MenuOwner, Expected, Generation) {
