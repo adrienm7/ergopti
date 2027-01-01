@@ -667,4 +667,31 @@ public class OwnLayoutsTest extends Bench {
 		);
 		Assert.assertNull(found(a.getWindow().getDecorView(), "Une"));
 	}
+
+	/** A copy of a layout without a language says where it comes from, and nothing else. */
+	@Test
+	public void withoutALanguage() throws Exception {
+		OwnLayouts.keep(app(), layout("Une", "é").put("language", "").put(Personal.FROM, "bepo"), new JSONObject(), null);
+		Reglages a = page();
+		a.show(Reglages.LAYOUTS);
+		String origin = Shared.Texts.OWN_LAYOUTS_ORIGIN.replace("{name}", Store.name(a, "bepo"));
+		Assert.assertNotNull(found(a.getWindow().getDecorView(), origin));
+	}
+
+	/** Changed in the page, a layout of the library makes one that knows it; saved in a file, it keeps its name. */
+	@Test
+	public void whatThePageMakesKnowsItsOriginal() throws Exception {
+		JSONObject saved = opened(open(LayoutPage.changes(app(), "bepo", true), null));
+		Assert.assertEquals(Store.name(app(), "bepo"), saved.getJSONObject("layout").getString("name"));
+		LayoutPage a = open(LayoutPage.changes(app(), "bepo", false), null);
+		opened(a);
+		JSONObject data = new JSONObject()
+			.put("layout", layout("Une", "é"))
+			.put("held", new JSONObject())
+			.put("id", JSONObject.NULL)
+			.put("use", false);
+		asks(a, "try", data);
+		asks(a, "add", data);
+		Assert.assertEquals("bepo", Personal.from(app(), "own-une"));
+	}
 }

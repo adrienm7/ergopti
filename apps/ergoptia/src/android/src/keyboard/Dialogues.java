@@ -169,16 +169,12 @@ final class Dialogues {
 				"Enregistrer",
 				new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface d, int w) {
-						try {
-							JSONArray a = new JSONArray();
-							for (int i = 0; i < 4; i++) {
-								String x = t[i].getText().toString();
-								a.put(!x.isEmpty() ? x : Layout.isDead(was[i]) ? was[i] : JSONObject.NULL);
-							}
-							writes(id, code, a);
-						} catch (JSONException e) {
-							throw new IllegalStateException("own key", e);
+						JSONArray a = new JSONArray();
+						for (int i = 0; i < 4; i++) {
+							String x = t[i].getText().toString();
+							a.put(!x.isEmpty() ? x : Layout.isDead(was[i]) ? was[i] : JSONObject.NULL);
 						}
+						writes(id, code, a);
 					}
 				}
 			);
@@ -186,11 +182,7 @@ final class Dialogues {
 			"D’origine",
 			new DialogInterface.OnClickListener() {
 				public void onClick(DialogInterface d, int w) {
-					try {
-						writes(id, code, null);
-					} catch (JSONException e) {
-						throw new IllegalStateException("own key", e);
-					}
+					writes(id, code, null);
 				}
 			}
 		);
@@ -198,13 +190,15 @@ final class Dialogues {
 	}
 
 	/** Changes a key of the layout in use, or of the one made from it; what a phone without room refuses is said. */
-	private void writes(String id, String code, JSONArray values) throws JSONException {
+	private void writes(String id, String code, JSONArray values) {
 		try {
 			String mine = Personal.ofUse(ui.a);
 			Personal.change(ui.a, mine, code, values);
 			Personal.tell(ui, id, mine);
 		} catch (java.io.IOException e) {
 			ui.say(Shared.Texts.APP_PAGES_FAILED.replace("{why}", String.valueOf(e.getMessage())));
+		} catch (JSONException e) {
+			throw new IllegalStateException("own key", e);
 		}
 	}
 

@@ -374,6 +374,15 @@ public class SettingsLimitsTest extends Bench {
 		Assert.assertTrue(texts(all()).contains("2 touches changées"));
 		tap(all(), "Remettre les touches d’origine");
 		Assert.assertTrue(Personal.changed(Store.layout(c, id), Store.layout(c, Shared.Defaults.LAYOUT)).isEmpty());
+		// Taken away meanwhile, by the keyboard: what cannot be put back is said.
+		Personal.change(c, id, "KeyF", new org.json.JSONArray("[\"x\",null,null,null]"));
+		a.show(Reglages.LAYOUTS);
+		View put = button(all(), "Remettre les touches d’origine");
+		OwnLayouts.remove(c, id);
+		put.performClick();
+		ShadowLooper.idleMainLooper();
+		String said = String.valueOf(org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+		Assert.assertTrue(said, said.startsWith(Shared.Texts.APP_PAGES_FAILED.replace("{why}", "")));
 	}
 
 	/** A gesture that writes a text: asked for, kept, and not lost by an empty answer. */

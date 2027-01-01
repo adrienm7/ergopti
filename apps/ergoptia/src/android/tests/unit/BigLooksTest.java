@@ -339,6 +339,21 @@ public class BigLooksTest extends BigBench {
 			: null;
 	}
 
+	/** Only a letter with a shape of its own has an outline: the other keys are drawn as usual ones. */
+	@Test
+	public void onlyAShapeHasAnOutline() {
+		for (String id : new String[] { "board-wheel", "board-nine" }) {
+			Big big = Store.layout(RuntimeEnvironment.getApplication(), id).big;
+			int shaped = 0;
+			for (Board.Key q : big.board(0, false).keys) {
+				boolean outlined = big.outline(q, new android.graphics.RectF(0, 0, 100, 100), 50, 50) != null;
+				assertTrue(id, !outlined || q.kind == Board.CHAR);
+				if (outlined) shaped++;
+			}
+			assertEquals(id, id.equals("board-wheel"), shaped > 0);
+		}
+	}
+
 	@Test(expected = org.json.JSONException.class)
 	public void anUnknownShapeIsRefused() throws Exception {
 		new Big(

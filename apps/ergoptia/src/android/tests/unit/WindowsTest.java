@@ -713,4 +713,42 @@ public class WindowsTest extends Options {
 		answer(NO);
 		Assert.assertEquals("abc123", p.getString(Web.KEY + s.key, ""));
 	}
+
+	private void failed() {
+		String said = String.valueOf(ShadowToast.getTextOfLatestToast());
+		Assert.assertTrue(said, said.startsWith(Shared.Texts.APP_PAGES_FAILED.replace("{why}", "")));
+		ShadowToast.reset();
+	}
+
+	/** A phone without room says why a key does not change, and keeps the layout as it was. */
+	@Test
+	public void aKeyWithoutRoom() throws Exception {
+		open(1170);
+		a = page();
+		String first = Shared.Defaults.LAYOUT;
+		PersonalTest.blocked(Store.name(a, first) + " (personnalisée)");
+		a.edit("KeyJ");
+		fill("Seule", "ñ");
+		answer(YES);
+		failed();
+		new HeldPage(
+			new Ui(a),
+			new Act() {
+				void run() {}
+			}
+		).ask("KeyJ");
+		answer(YES);
+		failed();
+		Assert.assertEquals(first, p.getString("layout", first));
+	}
+
+	/** The title of the list is drawn where Android has no word for a heading yet. */
+	@Test
+	@Config(sdk = 26)
+	public void theListBeforeHeadings() {
+		a = page();
+		a.list();
+		ShadowLooper.idleMainLooper();
+		Assert.assertNotNull(first(dialog().getWindow().getDecorView(), Chooser.class));
+	}
 }

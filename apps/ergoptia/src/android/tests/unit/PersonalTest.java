@@ -225,4 +225,58 @@ public class PersonalTest {
 		Assert.assertNotNull(all.remove(OwnLayouts.CHANGED));
 		return all;
 	}
+
+	/** Nothing can be written any more in the file that a layout of this name would get. */
+	static java.io.File blocked(String name) throws Exception {
+		java.io.File f = OwnLayouts.file(app(), OwnLayouts.free(app(), name));
+		Store.write(f, FilesTest.layout("Autre", "é"));
+		String id = f.getName().substring(0, f.getName().length() - ".json".length());
+		Assert.assertEquals("its name is known before it is gone", "Autre", Store.name(app(), id));
+		Assert.assertTrue(f.delete());
+		java.nio.file.Files.createSymbolicLink(f.toPath(), new java.io.File(app().getFilesDir(), "gone/file").toPath());
+		return f;
+	}
+
+	/** A phone without room loses nothing of the changes of before, and makes the layout once it has some. */
+	@Test
+	public void withoutRoomTheChangesStay() throws Exception {
+		p()
+			.edit()
+			.putString(Personal.KEYS + "bepo", "{\"KeyJ\":[\"ß\",null,null,null]}")
+			.commit();
+		java.io.File f = blocked(Store.name(app(), "bepo") + " (personnalisée)");
+		Personal.move(app());
+		Assert.assertTrue(p().contains(Personal.KEYS + "bepo"));
+		Assert.assertTrue(f.delete());
+		Personal.move(app());
+		Assert.assertFalse(p().contains(Personal.KEYS + "bepo"));
+		Assert.assertEquals("ß", Store.layout(app(), OwnLayouts.names(app()).values().iterator().next()).at("KeyJ", 0));
+		Assert.assertFalse("nobody chose a layout yet", p().contains("last"));
+	}
+
+	/** A change that was undone makes nothing, and big keys have none to change. */
+	@Test
+	public void nothingIsMadeOfNothing() {
+		p()
+			.edit()
+			.putString(Personal.KEYS + "bepo", "{}")
+			.putString(Held.KEYS + "board-twelve", "{\"KeyA\":\"à\"}")
+			.commit();
+		Personal.move(app());
+		Assert.assertTrue(OwnLayouts.names(app()).isEmpty());
+		Assert.assertFalse(p().contains(Personal.KEYS + "bepo"));
+		Assert.assertTrue(p().contains(Held.KEYS + "board-twelve"));
+	}
+
+	/** An original this version no longer has, or a file that names itself, is none. */
+	@Test
+	public void withoutItsOriginal() throws Exception {
+		JSONObject o = new JSONObject(FilesTest.layout("Une", "é"));
+		String id = OwnLayouts.keep(app(), o.put(Personal.FROM, "gone"), new JSONObject(), null);
+		Assert.assertNull(Personal.from(app(), id));
+		Assert.assertEquals(Shared.Defaults.LAYOUT, Personal.back(app(), id));
+		OwnLayouts.write(app(), id, o.put(Personal.FROM, id));
+		Assert.assertNull(Personal.from(app(), id));
+		Assert.assertThrows(IllegalStateException.class, () -> Personal.from(app(), "own-gone"));
+	}
 }

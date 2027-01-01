@@ -320,6 +320,7 @@ public final class KeyboardModel {
 		enlarge()
 		(shift, altgr) = (.off, .off)
 		show(.letters)
+		nameAims()
 		capitalize()
 	}
 

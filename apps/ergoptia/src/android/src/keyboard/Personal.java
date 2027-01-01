@@ -54,7 +54,7 @@ final class Personal {
 		if (!OwnLayouts.is(id)) return null;
 		try {
 			String from = OwnLayouts.read(c, id).optString(FROM, null);
-			return from != null && Store.has(c, from) ? from : null;
+			return from != null && !from.equals(id) && Store.has(c, from) ? from : null;
 		} catch (IOException e) {
 			throw new IllegalStateException("layout " + id, e);
 		} catch (JSONException e) {
@@ -72,9 +72,7 @@ final class Personal {
 		String from = from(c, id);
 		return back(
 			from,
-			from == null || from.equals(id)
-				? java.util.Collections.<String>emptyList()
-				: java.util.Collections.singletonList(from)
+			from == null ? java.util.Collections.<String>emptyList() : java.util.Collections.singletonList(from)
 		);
 	}
 

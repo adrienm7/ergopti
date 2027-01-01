@@ -258,6 +258,12 @@
 				"why": "shipped"
 			}
 		],
+		"HeldPage.java": [
+			{
+				"at": "} catch (org.json.JSONException e) { throw new IllegalStateException(\"own key\", e);",
+				"why": "shipped"
+			}
+		],
 		"KeyboardView.java": [
 			{
 				"at": "default void raise() {} default void value(String v) {} default void touched(String v, float x, float y) {}",
@@ -375,6 +381,13 @@
 				"why": "checked-json"
 			}
 		],
+		"OwnLayouts.java": [
+			{
+				"at": "if (!file(c, id).delete()) throw new IOException(file(c, id).getName());",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
 		"OwnList.java": [
 			{
 				"at": "return 0; void entered() {}",
@@ -391,6 +404,16 @@
 		"Pen.java": [
 			{
 				"at": "} catch (IOException e) { throw new IllegalStateException(FILE, e);",
+				"why": "shipped"
+			}
+		],
+		"Personal.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"layout \" + id, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"personal layout of \" + id, e);",
 				"why": "shipped"
 			}
 		],
@@ -417,6 +440,10 @@
 			},
 			{
 				"at": "} catch (PackageManager.NameNotFoundException x) { throw new IllegalStateException(\"own package\", x);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (org.json.JSONException e) { throw new IllegalStateException(\"layout\", e);",
 				"why": "shipped"
 			}
 		],
