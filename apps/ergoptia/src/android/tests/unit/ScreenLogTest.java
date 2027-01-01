@@ -28,6 +28,8 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.*;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /** The time in each application, from Android's notes to the tables, the page and what the user erases or hides. */
 @RunWith(RobolectricTestRunner.class)
@@ -321,6 +323,13 @@ public class ScreenLogTest {
 	}
 
 	@Test
+	public void aFileThatNoVersionHereKnowsHowToChangeIsRefused() {
+		ScreenLog log = ReflectionHelpers.callConstructor(ScreenLog.class, ClassParameter.from(Context.class, c));
+		Exception e = Assert.assertThrows(IllegalStateException.class, () -> log.onUpgrade(null, 1, 2));
+		Assert.assertEquals("screen time: version 1 to 2", e.getMessage());
+	}
+
+	@Test
 	public void theKeyboardAsksAgainAfterAWhileOnly() {
 		Assert.assertTrue(ScreenLog.due(c, noon));
 		ScreenLog.read(c, noon);
@@ -558,6 +567,38 @@ public class ScreenLogTest {
 		ScreenJob.soon(c, done::countDown);
 		Assert.assertTrue(done.await(5, java.util.concurrent.TimeUnit.SECONDS));
 		Assert.assertEquals(now - 1, ScreenLog.lastRead(c));
+	}
+
+	/** Waits for the readings under way, then for what they ask of the page. */
+	private static void readingsEnd() throws Exception {
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("screen time")) t.join(5000);
+		ShadowLooper.idleMainLooper();
+	}
+
+	@Test
+	public void nothingIsReadAfterThePermissionIsTakenBack() throws Exception {
+		stay(MAIL, System.currentTimeMillis() - 1000, 0);
+		permission(AppOpsManager.MODE_IGNORED);
+		ScreenJob.soon(c, null);
+		readingsEnd();
+		Assert.assertEquals(0, ScreenLog.lastRead(c));
+	}
+
+	@Test
+	public void aPageLeftDuringTheReadingIsNotDrawnAgain() throws Exception {
+		event(System.currentTimeMillis() - 5000, UsageEvents.Event.ACTIVITY_RESUMED, MAIL);
+		ActivityController<Reglages> a = Robolectric.buildActivity(
+			Reglages.class,
+			new Intent().putExtra(Reglages.PAGE, Reglages.STATS)
+		);
+		// The reading waits for the file until the page is gone.
+		synchronized (ScreenLog.class) {
+			a.setup().pause().stop().destroy();
+		}
+		View left = a.get().getWindow().getDecorView();
+		readingsEnd();
+		Assert.assertTrue(ScreenLog.lastRead(c) > 0);
+		Assert.assertNull(find(left, "Courrier"));
 	}
 
 	@Test

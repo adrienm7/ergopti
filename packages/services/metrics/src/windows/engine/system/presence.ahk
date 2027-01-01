@@ -91,13 +91,13 @@ KL_Presence_Start() {
 		return true
 	KLPresence.state := Presence_Here(A_TickCount)
 	KLPresence.timer := KL_Presence_Tick.Bind()
-	SetTimer(KLPresence.timer, Presence_LookMs())
+	TimerSetCallback(KLPresence.timer, Presence_LookMs())
 	return true
 }
 
 KL_Presence_Stop() {
 	if KLPresence.timer
-		SetTimer(KLPresence.timer, 0)
+		TimerSetCallback(KLPresence.timer, 0)
 	KLPresence.timer := false
 	KL_Hook_SetPassive("pause", false)
 	return true

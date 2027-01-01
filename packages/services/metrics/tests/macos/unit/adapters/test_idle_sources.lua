@@ -12,6 +12,8 @@ local helpers = require("tests.helpers")
 --- Loads the module over a Mac whose clock, silence and assertions are scripted.
 local function with_sources(body)
 	local mac = { now = 0, input = 0, assertions = {} }
+	-- Read again over this Mac, and over the usual one afterwards.
+	package.loaded["platform.system.info"] = nil
 	local sources = helpers.load_with_stubs("metrics.adapters.idle_sources", {
 		timer = { absoluteTime = function() return mac.now * 1000000 end },
 		host = { idleTime = function() return (mac.now - mac.input) / 1000 end },
@@ -21,7 +23,9 @@ local function with_sources(body)
 			return mac.assertions
 		end },
 	})
-	body(sources, mac)
+	local ok, problem = pcall(body, sources, mac)
+	package.loaded["platform.system.info"] = nil
+	if not ok then error(problem, 0) end
 end
 
 local function vectors()
