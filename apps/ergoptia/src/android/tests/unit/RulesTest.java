@@ -112,6 +112,20 @@ public class RulesTest extends Bench {
 		Assert.assertEquals("-", written(h, colon + "T"));
 	}
 
+	/** The year shows only when it is not this one, whatever the day the tests run. */
+	@Test
+	public void aDayOfAnotherYearSaysItsYear() {
+		ClipTimes.Clock real = ClipTimes.clock;
+		long noon = new java.util.GregorianCalendar(2026, 0, 10, 12, 0).getTimeInMillis();
+		ClipTimes.clock = () -> noon;
+		try {
+			Assert.assertEquals("Lundi 5 janvier", ClipTimes.day(ClipFilter.midnight(noon, -5)));
+			Assert.assertEquals("Mercredi 31 décembre 2025", ClipTimes.day(ClipFilter.midnight(noon, -10)));
+		} finally {
+			ClipTimes.clock = real;
+		}
+	}
+
 	/** Midnight belongs to the day it starts. */
 	@Test
 	public void midnights() {
