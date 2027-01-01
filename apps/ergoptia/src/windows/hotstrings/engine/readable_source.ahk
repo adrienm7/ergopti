@@ -102,7 +102,7 @@ class HotstringReadableSource {
 		global HS_TOML_SECTION_HEADER_PATTERN
 		Rows := StrSplit(Text, "`n"), Changed := false
 		for Position, Row in Rows {
-			Header := TOML_StripInlineComment(Trim(Row, " `t"))
+			Header := TOML_StripInlineComment(Row)
 			if SubStr(Header, 1, 1) != "[" || !RegExMatch(Header, HS_TOML_SECTION_HEADER_PATTERN, &Name)
 				continue
 			try TOML_ParseKeyPath(Trim(Name[1]), true)
