@@ -263,7 +263,7 @@ _QuickRates_Load() {
 ; Starts following hotstrings.quick_rates_daily, once for the driver.
 QuickRates_Start() {
 	global _QuickRatesRunning
-	if _QuickRatesRunning
+	if IsObject(_QuickRatesRunning)
 		throw Error("the daily rates are already started")
 	_QuickRatesRunning := QuickRatesRefresh(_QuickRates_Rule(), {
 		Request: _QuickRates_Request,
