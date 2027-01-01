@@ -106,17 +106,18 @@ In the maintainer tools:
 
 ## Left
 
-- `tools/mutation/modules/tools-codegen.mutation.json`: 17 sources that pattern checks now reach, 789 of
-  3,980 mutants run on 31 December, no list of survivors yet: `layouts/codegen-layout-analysis-data-js`,
-  `layouts/codegen-windows-keyboard-layout`, `touch-keyboard/*` (13 files) in `{tools.codegen}`, then
-  `kbd-dll.cjs` and `layout-source.cjs` in `{tools}`.
-- `tools/mutation/modules/tools-lib.mutation.json`: 17 sources, not measured: `host/derived-cache`,
-  `host/git-paths`, `layouts/analysis/corpus-table-pack`, `layouts/generator`, `layouts/keyboard-forms`,
-  `layouts/layout-composer`, `layouts/layout-source*` (4 files), `paths`, `product/identifiers`,
-  `product/products`, `quality/literal-ratchet`, `repo-paths`, `seeded-random`, `text/html-strip` in
-  `{tools}/lib`.
+Two other configurations hold 34 sources that pattern checks now reach. They were measured on 31 December;
+[tools-maintainer-mutation.survivors.tsv](tools-maintainer-mutation.survivors.tsv) lists what no test
+notices.
+
+- `tools/mutation/modules/tools-codegen.mutation.json`, 17 sources: 66.70 % of 4,590 mutants, 899
+  survivors and 610 no test reaches. All but three are in `{tools.codegen}/touch-keyboard`, a lot of its
+  own: `board-designs.cjs` (644), `build-boards.cjs` (258) and `arrange.cjs` (229) first.
+- `tools/mutation/modules/tools-lib.mutation.json`, 17 sources: 31 survivors of 1,133 mutants. Most change
+  an encoding `JSON.parse` does not need, or the size of a buffer: to read one by one as equivalents.
+  Three of `repo-paths.cjs` have no verdict: each meets 2,204 checks, about two hours.
 - After the join: add `powershell_lane.cjs`, `powershell_mutants.cjs`, `powershell_mutants.ps1`,
   `c_lane.cjs`, `c_mutants.cjs`, `uncovered-tests.cjs`, `wine-host.cjs`, `private-runners.cjs` and
   `run-python-tests.cjs` to the configuration and measure them, with `go-lane.cjs`, `lanes.cjs`,
-  `config.cjs` and `shell-lane.cjs` again.
+  `config.cjs` and `shell-lane.cjs` again (100 % of 589 mutants before it).
 - The score above is the one of `2e578cb220`. The files changed since were measured apart, all at 100 %.

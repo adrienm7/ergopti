@@ -1,1 +1,1544 @@
 file	line	state	operator	original	replacement
+{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs	921	survived	string	'text'	''
+{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs	944	survived	number	1	2
+{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs	944	survived	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	28	survived	number	6	7
+{tools.codegen}/touch-keyboard/arrange.cjs	29	survived	number	60000	60001
+{tools.codegen}/touch-keyboard/arrange.cjs	31	survived	number	3	4
+{tools.codegen}/touch-keyboard/arrange.cjs	32	survived	number	0.002	1.002
+{tools.codegen}/touch-keyboard/arrange.cjs	34	survived	number	3000	3001
+{tools.codegen}/touch-keyboard/arrange.cjs	36	survived	number	0.035	1.035
+{tools.codegen}/touch-keyboard/arrange.cjs	38	survived	number	3	4
+{tools.codegen}/touch-keyboard/arrange.cjs	40	survived	number	20	21
+{tools.codegen}/touch-keyboard/arrange.cjs	42	survived	sign	-	
+{tools.codegen}/touch-keyboard/arrange.cjs	42	survived	number	2	3
+{tools.codegen}/touch-keyboard/arrange.cjs	80	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/arrange.cjs	91	survived	number	60000	60001
+{tools.codegen}/touch-keyboard/arrange.cjs	96	uncovered	arithmetic	**	*
+{tools.codegen}/touch-keyboard/arrange.cjs	96	uncovered	number	3	4
+{tools.codegen}/touch-keyboard/arrange.cjs	97	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	97	uncovered	condition	a < many	false
+{tools.codegen}/touch-keyboard/arrange.cjs	97	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	97	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	97	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/arrange.cjs	98	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	98	uncovered	condition	b < many	false
+{tools.codegen}/touch-keyboard/arrange.cjs	98	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	98	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	98	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/arrange.cjs	99	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	99	uncovered	condition	c < many	false
+{tools.codegen}/touch-keyboard/arrange.cjs	99	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	99	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	99	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/arrange.cjs	100	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	100	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	100	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	100	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	101	uncovered	return	times	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	107	uncovered	statement	Object.assign(this, { slots, most, free: slots.length, count: characters.length })	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	109	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	109	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	111	uncovered	return	[character, i]	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	113	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	114	uncovered	return	[ ...[...text].map((c) => (c === SPACE ? -1 : indexOf.get(c))), share ]	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	115	uncovered	return	c === SPACE ? -1 : indexOf.get(c)	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	115	uncovered	condition	c === SPACE	true
+{tools.codegen}/touch-keyboard/arrange.cjs	115	uncovered	condition	c === SPACE	false
+{tools.codegen}/touch-keyboard/arrange.cjs	115	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	115	uncovered	sign	-	
+{tools.codegen}/touch-keyboard/arrange.cjs	115	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	118	uncovered	return	[]	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	119	uncovered	statement	this.threes.forEach((three, i) => { for (const c of new Set(three.slice(0, 3))) if (c >= 0) this.touching[c].push(i); })	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	number	3	4
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	condition	c >= 0	true
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	condition	c >= 0	false
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	comparison	>=	>
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	comparison	>=	<
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	120	uncovered	statement	this.touching[c].push(i)	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	122	uncovered	return	frequencyOf(trigrams, character)	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	124	uncovered	return	i	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	125	uncovered	return	slots[i].key	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	129	uncovered	statement	this.shuffle(random)	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	130	uncovered	return	this.cost(three)	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	135	uncovered	return	i	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	136	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/arrange.cjs	136	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	136	uncovered	condition	i > 0	false
+{tools.codegen}/touch-keyboard/arrange.cjs	136	uncovered	comparison	>	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	136	uncovered	comparison	>	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	136	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	136	uncovered	arithmetic	--	++
+{tools.codegen}/touch-keyboard/arrange.cjs	137	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	137	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	137	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	142	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	142	uncovered	condition	i < this.free	false
+{tools.codegen}/touch-keyboard/arrange.cjs	142	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	142	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	142	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/arrange.cjs	146	uncovered	condition	this.oneSpace	true
+{tools.codegen}/touch-keyboard/arrange.cjs	146	uncovered	condition	this.oneSpace	false
+{tools.codegen}/touch-keyboard/arrange.cjs	146	uncovered	return	this.free	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	147	uncovered	return	this.all[slot].left ? this.free + 1 : this.free	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	147	uncovered	condition	this.all[slot].left	true
+{tools.codegen}/touch-keyboard/arrange.cjs	147	uncovered	condition	this.all[slot].left	false
+{tools.codegen}/touch-keyboard/arrange.cjs	147	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	147	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	153	uncovered	condition	a < 0	true
+{tools.codegen}/touch-keyboard/arrange.cjs	153	uncovered	condition	a < 0	false
+{tools.codegen}/touch-keyboard/arrange.cjs	153	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	153	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	153	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	153	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	154	uncovered	condition	b < 0	true
+{tools.codegen}/touch-keyboard/arrange.cjs	154	uncovered	condition	b < 0	false
+{tools.codegen}/touch-keyboard/arrange.cjs	154	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	154	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	154	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	155	uncovered	condition	c < 0	true
+{tools.codegen}/touch-keyboard/arrange.cjs	155	uncovered	condition	c < 0	false
+{tools.codegen}/touch-keyboard/arrange.cjs	155	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	155	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	155	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	156	uncovered	return	share * times[(first * all.length + second) * all.length + third]	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	156	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	156	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	156	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	156	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	156	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	162	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	163	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	164	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	165	uncovered	statement	slides.fill(0)	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	165	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	167	uncovered	condition	held[i] >= this.count	true
+{tools.codegen}/touch-keyboard/arrange.cjs	167	uncovered	condition	held[i] >= this.count	false
+{tools.codegen}/touch-keyboard/arrange.cjs	167	uncovered	comparison	>=	>
+{tools.codegen}/touch-keyboard/arrange.cjs	167	uncovered	comparison	>=	<
+{tools.codegen}/touch-keyboard/arrange.cjs	169	uncovered	condition	direction === null	true
+{tools.codegen}/touch-keyboard/arrange.cjs	169	uncovered	condition	direction === null	false
+{tools.codegen}/touch-keyboard/arrange.cjs	169	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	172	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	173	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/arrange.cjs	176	uncovered	condition	tap >= FREQUENT	true
+{tools.codegen}/touch-keyboard/arrange.cjs	176	uncovered	condition	tap >= FREQUENT	false
+{tools.codegen}/touch-keyboard/arrange.cjs	176	uncovered	comparison	>=	>
+{tools.codegen}/touch-keyboard/arrange.cjs	176	uncovered	comparison	>=	<
+{tools.codegen}/touch-keyboard/arrange.cjs	176	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	177	uncovered	return	REPAIR * mistakes(tap, slides, used) + TOO_MANY * Math.max(0, number - limit)	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	177	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	177	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	177	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	177	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	177	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/arrange.cjs	183	uncovered	return	this.costs.reduce((sum, value) => sum + value, 0) + [...this.keyed.keys()].reduce((sum, key) => sum + this.crowd(key), 0	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	183	uncovered	return	sum + value	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	183	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	183	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	183	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	184	uncovered	return	sum + this.crowd(key)	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	184	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	184	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	197	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	condition	three[0] === aside || three[1] === aside || three[2] === aside	true
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	condition	three[0] === aside || three[1] === aside || three[2] === aside	false
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	logic	||	&&
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	logic	||	&&
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/arrange.cjs	200	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	202	uncovered	arithmetic	+=	-=
+{tools.codegen}/touch-keyboard/arrange.cjs	202	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/arrange.cjs	203	uncovered	statement	this.pending.push(i, value)	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	205	uncovered	return	change	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	212	uncovered	return	this.crowd(from) + (from === to ? 0 : this.crowd(to))	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	212	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	212	uncovered	condition	from === to	true
+{tools.codegen}/touch-keyboard/arrange.cjs	212	uncovered	condition	from === to	false
+{tools.codegen}/touch-keyboard/arrange.cjs	212	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	212	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	214	uncovered	statement	this.exchange(one, two)	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	215	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/arrange.cjs	216	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	217	uncovered	arithmetic	+=	-=
+{tools.codegen}/touch-keyboard/arrange.cjs	218	uncovered	condition	two < this.count	true
+{tools.codegen}/touch-keyboard/arrange.cjs	218	uncovered	condition	two < this.count	false
+{tools.codegen}/touch-keyboard/arrange.cjs	218	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	218	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	218	uncovered	arithmetic	+=	-=
+{tools.codegen}/touch-keyboard/arrange.cjs	219	uncovered	return	change	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	condition	i < pending.length	false
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	arithmetic	+=	-=
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	224	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	234	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	234	uncovered	condition	step < STEPS	false
+{tools.codegen}/touch-keyboard/arrange.cjs	234	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	234	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	234	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/arrange.cjs	235	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	235	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/arrange.cjs	235	uncovered	arithmetic	**	*
+{tools.codegen}/touch-keyboard/arrange.cjs	235	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/arrange.cjs	236	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	237	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	238	uncovered	condition	one === two	true
+{tools.codegen}/touch-keyboard/arrange.cjs	238	uncovered	condition	one === two	false
+{tools.codegen}/touch-keyboard/arrange.cjs	238	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	condition	change > 0 && random() >= Math.exp(-change / heat)	true
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	condition	change > 0 && random() >= Math.exp(-change / heat)	false
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	comparison	>	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	comparison	>	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	comparison	>=	>
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	comparison	>=	<
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	sign	-	
+{tools.codegen}/touch-keyboard/arrange.cjs	240	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/arrange.cjs	241	uncovered	statement	placing.exchange(one, two)	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	244	uncovered	arithmetic	+=	-=
+{tools.codegen}/touch-keyboard/arrange.cjs	245	uncovered	statement	placing.keep()	void 0
+{tools.codegen}/touch-keyboard/arrange.cjs	246	uncovered	condition	now < best.value - 1e-9	true
+{tools.codegen}/touch-keyboard/arrange.cjs	246	uncovered	condition	now < best.value - 1e-9	false
+{tools.codegen}/touch-keyboard/arrange.cjs	246	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	246	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	246	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/arrange.cjs	246	uncovered	number	1e-9	1.000000001
+{tools.codegen}/touch-keyboard/arrange.cjs	246	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	248	uncovered	return	best	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	257	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/arrange.cjs	259	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/arrange.cjs	259	uncovered	condition	i < RESTARTS	false
+{tools.codegen}/touch-keyboard/arrange.cjs	259	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	259	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	259	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/arrange.cjs	260	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/arrange.cjs	260	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/arrange.cjs	261	uncovered	condition	found.value < best.value	true
+{tools.codegen}/touch-keyboard/arrange.cjs	261	uncovered	condition	found.value < best.value	false
+{tools.codegen}/touch-keyboard/arrange.cjs	261	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/arrange.cjs	261	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/arrange.cjs	263	uncovered	return	[c, problem.slots[best.at[i]]]	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	264	uncovered	return	{ places, time: score(problem.trigrams, (c) => places.get(c), problem.spaces) }	undefined
+{tools.codegen}/touch-keyboard/arrange.cjs	266	uncovered	return	places.get(c)	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'1'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'2'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'3'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'4'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'5'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'6'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'7'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'8'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	24	survived	string	'9'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	27	survived	string	'('	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	27	survived	string	')'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	27	survived	string	'°'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	27	survived	string	'~'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	28	survived	string	'['	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	28	survived	string	']'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	28	survived	string	'^'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	28	survived	string	'|'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	29	survived	string	'{'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	29	survived	string	'}'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	29	survived	string	'`'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	29	survived	string	'\\'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	30	survived	string	'«'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	30	survived	string	'»'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	30	survived	string	'#'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	30	survived	string	'"'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	31	survived	string	'<'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	31	survived	string	'>'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	31	survived	string	'+'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	31	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	32	survived	string	'…'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	32	survived	string	':'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	32	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	32	survived	string	';'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	33	survived	string	'/'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	33	survived	string	'*'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	33	survived	string	'_'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	33	survived	string	'€'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	34	survived	string	'×'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	34	survived	string	'÷'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	34	survived	string	'='	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	34	survived	string	'0'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	35	survived	string	'%'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	35	survived	string	'&'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	35	survived	string	'$'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	35	survived	string	'£'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	41	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	48	survived	condition	numbers	true
+{tools.codegen}/touch-keyboard/board-designs.cjs	48	survived	condition	numbers	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	61	survived	string	'1'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	61	survived	string	'°'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	62	survived	string	'2'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	62	survived	string	'^'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	63	survived	string	'3'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	63	survived	string	'`'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	64	survived	string	'('	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	64	survived	string	')'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	64	survived	string	'['	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	64	survived	string	']'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	67	survived	string	'4'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	67	survived	string	'«'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	67	survived	string	'»'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	68	survived	string	'5'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	68	survived	string	'"'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	68	survived	string	"'"	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	69	survived	string	'6'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	69	survived	string	'~'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	70	survived	string	'+'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	70	survived	string	'×'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	70	survived	string	'='	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	73	survived	string	'7'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	73	survived	string	'#'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	73	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	74	survived	string	'8'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	75	survived	string	'9'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	75	survived	string	'%'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	75	survived	string	'&'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	76	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	76	survived	string	'_'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	76	survived	string	'÷'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	76	survived	string	'|'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	79	survived	string	'*'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	79	survived	string	'$'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	80	survived	string	'0'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	80	survived	string	'€'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	80	survived	string	'£'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	81	survived	string	'/'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	81	survived	string	'\\'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	81	survived	string	':'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	81	survived	string	';'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	82	survived	string	'<'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	82	survived	string	'>'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	82	survived	string	'{'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	82	survived	string	'}'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	87	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	87	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	87	survived	number	0.55	1.55
+{tools.codegen}/touch-keyboard/board-designs.cjs	88	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	88	survived	number	0.55	1.55
+{tools.codegen}/touch-keyboard/board-designs.cjs	88	survived	number	0.55	1.55
+{tools.codegen}/touch-keyboard/board-designs.cjs	89	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	89	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	89	survived	number	0.55	1.55
+{tools.codegen}/touch-keyboard/board-designs.cjs	91	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	91	survived	number	2.9	3.9
+{tools.codegen}/touch-keyboard/board-designs.cjs	91	survived	number	0.55	1.55
+{tools.codegen}/touch-keyboard/board-designs.cjs	92	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	92	survived	number	3.45	4.45
+{tools.codegen}/touch-keyboard/board-designs.cjs	92	survived	number	0.55	1.55
+{tools.codegen}/touch-keyboard/board-designs.cjs	98	survived	number	104	105
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	return	{ tap: ['.', ',', '?', "'", ':', '!', '-', '/', '@'][i] }	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	'.'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	','	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	'?'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	"'"	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	':'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	'!'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	'/'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	108	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	115	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	118	survived	boolean	true	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	119	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	119	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	119	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	120	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	120	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	120	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	121	survived	string	'undo'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	121	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	121	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	122	survived	string	'emoji'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	122	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	122	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	124	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	124	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	124	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	126	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	126	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	126	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	127	survived	string	'word'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	127	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	127	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	128	survived	string	'clips'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	128	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	128	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	129	survived	string	'left'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	129	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	129	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	131	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	131	survived	number	7	8
+{tools.codegen}/touch-keyboard/board-designs.cjs	131	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	138	survived	string	'('	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	138	survived	string	')'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	139	survived	string	'['	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	139	survived	string	']'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	140	survived	string	'{'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	140	survived	string	'}'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	141	survived	string	'«'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	141	survived	string	'»'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	142	survived	string	'<'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	142	survived	string	'>'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	145	survived	string	'1'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	145	survived	string	'2'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	146	survived	string	'3'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	146	survived	string	'4'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	147	survived	string	'5'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	147	survived	string	'6'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	148	survived	string	'7'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	148	survived	string	'8'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	149	survived	string	'9'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	149	survived	string	'0'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	152	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	152	survived	string	'#'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	153	survived	string	'€'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	153	survived	string	'%'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	154	survived	string	'+'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	154	survived	string	'='	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	155	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	155	survived	string	'_'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	156	survived	string	'/'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	156	survived	string	'*'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	161	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	163	survived	number	120	121
+{tools.codegen}/touch-keyboard/board-designs.cjs	167	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	167	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	167	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	167	survived	number	0.75	1.75
+{tools.codegen}/touch-keyboard/board-designs.cjs	168	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	168	survived	number	0.75	1.75
+{tools.codegen}/touch-keyboard/board-designs.cjs	168	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	168	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	169	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	169	survived	number	1.4	2.4
+{tools.codegen}/touch-keyboard/board-designs.cjs	169	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	169	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	171	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	171	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	171	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	171	survived	number	0.75	1.75
+{tools.codegen}/touch-keyboard/board-designs.cjs	172	survived	number	4.25	5.25
+{tools.codegen}/touch-keyboard/board-designs.cjs	172	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	172	survived	number	0.75	1.75
+{tools.codegen}/touch-keyboard/board-designs.cjs	179	survived	string	'1'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	179	survived	string	'2'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	179	survived	string	'3'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	179	survived	string	'4'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	179	survived	string	'5'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	179	survived	string	'6'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	180	survived	string	'7'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	180	survived	string	'8'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	180	survived	string	'9'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	180	survived	string	'0'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	180	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	181	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	181	survived	string	'#'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	181	survived	string	'€'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	181	survived	string	'%'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	181	survived	string	'/'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	181	survived	string	'='	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	185	survived	string	'('	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	185	survived	string	')'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	186	survived	string	'['	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	186	survived	string	']'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	187	survived	string	'{'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	187	survived	string	'}'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	188	survived	string	'<'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	188	survived	string	'>'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	189	survived	string	'«'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	189	survived	string	'»'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	190	survived	string	'…'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	190	survived	string	'°'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	193	survived	string	'*'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	193	survived	string	'+'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	194	survived	string	'"'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	194	survived	string	';'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	195	survived	string	':'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	195	survived	string	'~'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	196	survived	string	'|'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	196	survived	string	'\\'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	197	survived	string	'_'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	197	survived	string	'–'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'^'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'`'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'§'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'&'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'$'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'£'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'×'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	199	survived	string	'÷'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	203	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	205	survived	number	90	91
+{tools.codegen}/touch-keyboard/board-designs.cjs	212	survived	string	'hexagon'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	217	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	217	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	217	survived	number	2.65	3.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	217	survived	number	0.9	1.9
+{tools.codegen}/touch-keyboard/board-designs.cjs	217	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	218	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	218	survived	number	0.9	1.9
+{tools.codegen}/touch-keyboard/board-designs.cjs	218	survived	number	2.65	3.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	218	survived	number	0.8	1.8
+{tools.codegen}/touch-keyboard/board-designs.cjs	218	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	219	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	219	survived	number	1.7	2.7
+{tools.codegen}/touch-keyboard/board-designs.cjs	219	survived	number	2.65	3.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	219	survived	number	0.8	1.8
+{tools.codegen}/touch-keyboard/board-designs.cjs	219	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	221	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	221	survived	number	4.2	5.2
+{tools.codegen}/touch-keyboard/board-designs.cjs	221	survived	number	2.65	3.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	221	survived	number	0.9	1.9
+{tools.codegen}/touch-keyboard/board-designs.cjs	221	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	222	survived	number	5.1	6.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	222	survived	number	2.65	3.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	222	survived	number	0.9	1.9
+{tools.codegen}/touch-keyboard/board-designs.cjs	222	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'0'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'1'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'2'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'3'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'4'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'5'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'6'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'7'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'8'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'9'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	242	survived	string	'+'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	244	survived	string	'°'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	245	survived	string	'#'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	246	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	247	survived	string	'('	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	247	survived	string	')'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	248	survived	string	'['	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	248	survived	string	']'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	249	survived	string	'{'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	249	survived	string	'}'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	250	survived	string	'%'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	250	survived	string	'&'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	251	survived	string	'<'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	251	survived	string	'>'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	252	survived	string	'«'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	252	survived	string	'»'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	253	survived	string	'^'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	253	survived	string	'~'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	254	survived	string	'_'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	254	survived	string	'='	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	255	survived	string	'×'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	255	survived	string	'÷'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	261	survived	number	80	81
+{tools.codegen}/touch-keyboard/board-designs.cjs	269	survived	string	'/'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	269	survived	string	'\\'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	270	survived	string	'€'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	270	survived	string	'$'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	270	survived	string	'£'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	271	survived	string	'*'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	271	survived	string	'"'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	272	survived	string	':'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	272	survived	string	';'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	272	survived	string	'|'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	274	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	274	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	274	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	274	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	274	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	275	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	275	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	275	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	275	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	275	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	276	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	276	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	276	survived	number	2.2	3.2
+{tools.codegen}/touch-keyboard/board-designs.cjs	276	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	276	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	277	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	277	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	277	survived	number	3.4	4.4
+{tools.codegen}/touch-keyboard/board-designs.cjs	279	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	279	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	279	survived	number	3.3	4.3
+{tools.codegen}/touch-keyboard/board-designs.cjs	279	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	279	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	285	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	286	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	287	survived	number	64	65
+{tools.codegen}/touch-keyboard/board-designs.cjs	288	survived	number	104	105
+{tools.codegen}/touch-keyboard/board-designs.cjs	289	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	290	survived	boolean	true	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	292	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	292	survived	boolean	true	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	293	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	293	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	293	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	294	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	294	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	294	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	295	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	295	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	295	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	296	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	296	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	296	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	297	survived	string	'space'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	297	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	297	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	297	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	298	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	298	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	298	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	302	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	303	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	304	survived	number	64	65
+{tools.codegen}/touch-keyboard/board-designs.cjs	305	survived	number	104	105
+{tools.codegen}/touch-keyboard/board-designs.cjs	306	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	307	survived	boolean	true	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	309	survived	number	12	13
+{tools.codegen}/touch-keyboard/board-designs.cjs	310	survived	arithmetic	%	*
+{tools.codegen}/touch-keyboard/board-designs.cjs	310	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	310	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-designs.cjs	310	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	condition	x < 3	true
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	condition	x < 3	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	comparison	<	>=
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	string	'0'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	311	survived	string	'='	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	312	survived	return	letters(x, y, { numbers: { tap: digit, ...(x < 3 ? PAD_SIGNS[y * 3 + x] : {}) } })	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	condition	x < 3	true
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	condition	x < 3	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	comparison	<	>=
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	313	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/board-designs.cjs	316	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	321	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	321	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	321	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	322	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	322	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	322	survived	number	0.6	1.6
+{tools.codegen}/touch-keyboard/board-designs.cjs	323	survived	string	'space'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	323	survived	number	1.25	2.25
+{tools.codegen}/touch-keyboard/board-designs.cjs	323	survived	number	1.45	2.45
+{tools.codegen}/touch-keyboard/board-designs.cjs	324	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	324	survived	number	2.7	3.7
+{tools.codegen}/touch-keyboard/board-designs.cjs	324	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	325	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	325	survived	number	3.35	4.35
+{tools.codegen}/touch-keyboard/board-designs.cjs	325	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	328	survived	return	{ signal: text, x, y, w, h }	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	330	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	332	survived	number	64	65
+{tools.codegen}/touch-keyboard/board-designs.cjs	333	survived	number	104	105
+{tools.codegen}/touch-keyboard/board-designs.cjs	334	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	338	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	339	survived	string	'.'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	339	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	339	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	339	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	339	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	340	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	340	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	340	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	340	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	340	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	341	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	344	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	344	survived	string	'_'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	344	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	344	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	344	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	344	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	344	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	351	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	352	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	353	survived	number	64	65
+{tools.codegen}/touch-keyboard/board-designs.cjs	354	survived	number	130	131
+{tools.codegen}/touch-keyboard/board-designs.cjs	355	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	358	survived	string	'~'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	358	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	358	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	358	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	358	survived	number	2.3	3.3
+{tools.codegen}/touch-keyboard/board-designs.cjs	358	survived	string	'#'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	359	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	359	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	359	survived	number	2.3	3.3
+{tools.codegen}/touch-keyboard/board-designs.cjs	359	survived	number	0.8	1.8
+{tools.codegen}/touch-keyboard/board-designs.cjs	359	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'é'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'è'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'ê'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'à'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'ç'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'/'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	360	survived	string	'_'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	361	survived	string	"'"	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	361	survived	string	'"'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	361	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	361	survived	string	'('	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	361	survived	string	')'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	361	survived	string	'+'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	361	survived	string	'='	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	362	survived	string	','	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	362	survived	string	';'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	362	survived	string	':'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	362	survived	string	'%'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	362	survived	string	'€'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	362	survived	string	'#'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	363	survived	string	'.'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	363	survived	string	'?'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	363	survived	string	'!'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	363	survived	string	'…'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	363	survived	string	'&'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	363	survived	string	'*'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	364	survived	number	3.15	4.15
+{tools.codegen}/touch-keyboard/board-designs.cjs	364	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	return	key.tap ? { x: 0.8 * (i - 1), y: 2.3, w: 0.8, h: 0.85, ...key } : key	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	condition	key.tap	true
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	condition	key.tap	false
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	number	0.8	1.8
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	number	2.3	3.3
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	number	0.8	1.8
+{tools.codegen}/touch-keyboard/board-designs.cjs	365	survived	number	0.85	1.85
+{tools.codegen}/touch-keyboard/board-designs.cjs	373	survived	number	4.5	5.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	374	survived	number	4.4	5.4
+{tools.codegen}/touch-keyboard/board-designs.cjs	375	survived	number	66	67
+{tools.codegen}/touch-keyboard/board-designs.cjs	376	survived	number	80	81
+{tools.codegen}/touch-keyboard/board-designs.cjs	377	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	380	survived	string	'@'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	380	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	380	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	380	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	380	survived	number	3.4	4.4
+{tools.codegen}/touch-keyboard/board-designs.cjs	380	survived	string	'disc'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	380	survived	string	'%'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	381	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	381	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	381	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	381	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	381	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	382	survived	string	'alt'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	382	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	382	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	382	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	382	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	383	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	383	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	383	survived	number	2.2	3.2
+{tools.codegen}/touch-keyboard/board-designs.cjs	383	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	383	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	384	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	384	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	384	survived	number	3.4	4.4
+{tools.codegen}/touch-keyboard/board-designs.cjs	385	survived	string	'space'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	385	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	385	survived	number	3.4	4.4
+{tools.codegen}/touch-keyboard/board-designs.cjs	385	survived	number	2.5	3.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	386	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	386	survived	number	3.5	4.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	386	survived	number	3.3	4.3
+{tools.codegen}/touch-keyboard/board-designs.cjs	386	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	386	survived	number	1.1	2.1
+{tools.codegen}/touch-keyboard/board-designs.cjs	396	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	397	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	398	survived	number	64	65
+{tools.codegen}/touch-keyboard/board-designs.cjs	399	survived	number	130	131
+{tools.codegen}/touch-keyboard/board-designs.cjs	400	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	401	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	404	survived	string	'1'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	404	survived	string	'2'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	404	survived	string	'3'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	404	survived	return	signal(dot, 0, y, 2, 1)	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	404	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	404	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	404	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	405	survived	string	'4'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	405	survived	string	'5'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	405	survived	string	'6'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	405	survived	return	signal(dot, 2, y, 2, 1)	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	405	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	405	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	405	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	406	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	406	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	406	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	406	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	407	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	407	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	407	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	407	survived	number	0.6	1.6
+{tools.codegen}/touch-keyboard/board-designs.cjs	408	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	408	survived	number	1.25	2.25
+{tools.codegen}/touch-keyboard/board-designs.cjs	408	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	408	survived	number	0.75	1.75
+{tools.codegen}/touch-keyboard/board-designs.cjs	409	survived	string	'space'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	409	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	409	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	409	survived	number	1.35	2.35
+{tools.codegen}/touch-keyboard/board-designs.cjs	410	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	410	survived	number	3.35	4.35
+{tools.codegen}/touch-keyboard/board-designs.cjs	410	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	410	survived	number	0.65	1.65
+{tools.codegen}/touch-keyboard/board-designs.cjs	420	survived	number	8	9
+{tools.codegen}/touch-keyboard/board-designs.cjs	421	survived	number	6	7
+{tools.codegen}/touch-keyboard/board-designs.cjs	422	survived	number	46	47
+{tools.codegen}/touch-keyboard/board-designs.cjs	423	survived	number	100	101
+{tools.codegen}/touch-keyboard/board-designs.cjs	424	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	30	31
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	25	26
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	60	61
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	80	81
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-designs.cjs	426	survived	number	100	101
+{tools.codegen}/touch-keyboard/board-designs.cjs	428	survived	string	'0123456789@/:;()"+=%€&*#_<>[]{}°«»'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	433	survived	number	8	9
+{tools.codegen}/touch-keyboard/board-designs.cjs	434	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	435	survived	number	64	65
+{tools.codegen}/touch-keyboard/board-designs.cjs	436	survived	number	100	101
+{tools.codegen}/touch-keyboard/board-designs.cjs	437	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	438	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0.5	1.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0.15	1.15
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0.25	1.25
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0.25	1.25
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0.15	1.15
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	0.5	1.5
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	return	signal(String(x + 1), x, y, 1, 2.4)	undefined
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	441	survived	number	2.4	3.4
+{tools.codegen}/touch-keyboard/board-designs.cjs	442	survived	string	'shift'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	442	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-designs.cjs	442	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	443	survived	string	'star'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	443	survived	number	1	2
+{tools.codegen}/touch-keyboard/board-designs.cjs	443	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	444	survived	string	'back'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	444	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	444	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	444	survived	number	2	3
+{tools.codegen}/touch-keyboard/board-designs.cjs	445	survived	string	'space'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	445	survived	number	4	5
+{tools.codegen}/touch-keyboard/board-designs.cjs	445	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	445	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	446	survived	string	'enter'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	446	survived	number	7	8
+{tools.codegen}/touch-keyboard/board-designs.cjs	446	survived	number	3	4
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	"'"	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	','	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	'.'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	'-'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	'?'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	'!'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	':'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	';'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	'…'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	'('	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	')'	''
+{tools.codegen}/touch-keyboard/board-designs.cjs	451	survived	string	'"'	''
+{tools.codegen}/touch-keyboard/board-slots.cjs	31	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/board-slots.cjs	40	survived	condition	design.split	true
+{tools.codegen}/touch-keyboard/board-slots.cjs	40	survived	condition	design.split	false
+{tools.codegen}/touch-keyboard/board-slots.cjs	40	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-slots.cjs	40	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/board-slots.cjs	40	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-slots.cjs	40	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-slots.cjs	44	survived	comparison	>=	>
+{tools.codegen}/touch-keyboard/board-slots.cjs	50	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/board-slots.cjs	50	survived	condition	right	true
+{tools.codegen}/touch-keyboard/board-slots.cjs	50	survived	condition	right	false
+{tools.codegen}/touch-keyboard/board-slots.cjs	50	survived	number	0	1
+{tools.codegen}/touch-keyboard/board-slots.cjs	59	survived	condition	key.does	false
+{tools.codegen}/touch-keyboard/board-slots.cjs	77	survived	return	Number(b.left) - Number(a.left)	undefined
+{tools.codegen}/touch-keyboard/board-slots.cjs	77	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/board-slots.cjs	79	uncovered	return	Math.round(value * 10) / 10	undefined
+{tools.codegen}/touch-keyboard/board-slots.cjs	79	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-slots.cjs	79	uncovered	number	10	11
+{tools.codegen}/touch-keyboard/board-slots.cjs	79	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-slots.cjs	79	uncovered	number	10	11
+{tools.codegen}/touch-keyboard/board-slots.cjs	83	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/board-slots.cjs	83	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-slots.cjs	84	uncovered	return	!does && shape !== 'disc'	undefined
+{tools.codegen}/touch-keyboard/board-slots.cjs	84	uncovered	negation	!	
+{tools.codegen}/touch-keyboard/board-slots.cjs	84	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/board-slots.cjs	84	uncovered	comparison	!==	===
+{tools.codegen}/touch-keyboard/board-slots.cjs	84	uncovered	string	'disc'	''
+{tools.codegen}/touch-keyboard/board-slots.cjs	85	uncovered	condition	key.shape === 'sector'	true
+{tools.codegen}/touch-keyboard/board-slots.cjs	85	uncovered	condition	key.shape === 'sector'	false
+{tools.codegen}/touch-keyboard/board-slots.cjs	85	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/board-slots.cjs	85	uncovered	string	'sector'	''
+{tools.codegen}/touch-keyboard/board-slots.cjs	86	uncovered	return	[tenth(middle(key, column, design.row * model.MM_PER_DP).width)].flatMap((w) => [w, w])	undefined
+{tools.codegen}/touch-keyboard/board-slots.cjs	86	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-slots.cjs	86	uncovered	return	[w, w]	undefined
+{tools.codegen}/touch-keyboard/board-slots.cjs	87	uncovered	return	[tenth(key.w * column), tenth(key.h * design.row * model.MM_PER_DP)]	undefined
+{tools.codegen}/touch-keyboard/board-slots.cjs	87	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-slots.cjs	87	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/board-slots.cjs	87	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/build-boards.cjs	43	survived	number	390	391
+{tools.codegen}/touch-keyboard/build-boards.cjs	44	survived	number	700	701
+{tools.codegen}/touch-keyboard/build-boards.cjs	46	survived	string	'ç'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	46	survived	string	'z'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	46	survived	string	'q'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	46	survived	string	"'"	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	46	survived	string	'ù'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	48	survived	number	0.0015	1.0015
+{tools.codegen}/touch-keyboard/build-boards.cjs	50	survived	string	'èy'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	50	survived	string	'ow'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	50	survived	string	'bf'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	50	survived	string	'gh'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	50	survived	string	'cx'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	51	survived	string	'ai'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	51	survived	string	'eu'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	51	survived	string	'.v'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	51	survived	string	'sn'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	51	survived	string	'tr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	52	survived	string	'êé'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	52	survived	string	'àj'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	52	survived	string	',k'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	52	survived	string	'md'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	52	survived	string	'lp'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	57	survived	string	'Un pouce, français'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	58	survived	string	'Seize grandes touches : un appui, ou un glissé pour les lettres rares'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	63	survived	string	'Un pouce, français et anglais'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	64	survived	string	'Seize grandes touches, pour écrire dans les deux langues'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	69	survived	string	'Deux pouces'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	70	survived	string	'Neuf grandes touches sous chaque pouce, pour un grand écran'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	76	survived	string	'Neuf touches'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	77	survived	string	'Un appui par lettre, et le clavier trouve le mot'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	79	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	79	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	80	survived	number	9	10
+{tools.codegen}/touch-keyboard/build-boards.cjs	83	survived	string	'Douze touches'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	84	survived	string	'Un appui par lettre, et le mot est trouvé encore plus souvent'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	86	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	86	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	87	survived	number	12	13
+{tools.codegen}/touch-keyboard/build-boards.cjs	90	survived	string	'Ergopti en grand'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	91	survived	string	'La disposition Ergopti, deux lettres voisines par touche'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	97	survived	string	'Nid d’abeille'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	98	survived	string	'Dix-sept hexagones, les lettres rares en glissant'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	103	survived	string	'Morse, deux touches'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	104	survived	string	'Une touche pour le point, une pour le trait'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	106	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	106	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	109	survived	string	'Morse, une touche'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	110	survived	string	'Un appui court pour le point, long pour le trait'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	112	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	112	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	115	survived	string	'Braille, six points'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	116	survived	string	'Trois points par main, pressés ensemble : le code français'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	118	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	121	survived	string	'Écriture au doigt'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	122	survived	string	'Une lettre à la fois, dessinée en grand dans une zone'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	124	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	124	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	127	survived	string	'Boucles autour d’un cercle'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	128	survived	string	'Sortir du cercle, tourner, revenir : un mot s’écrit sans lever le doigt'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	130	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	130	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	133	survived	string	'Balayage, un seul bouton'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	134	survived	string	'Les rangées puis les touches s’allument : un appui choisit'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	136	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	136	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	139	survived	string	'Accords, huit doigts'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	140	survived	string	'Sur un écran ouvert : un ou plusieurs doigts ensemble font une lettre'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	142	survived	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	142	survived	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	146	survived	string	'Roue'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	147	survived	string	'Douze secteurs comme sur une horloge, quatre au milieu'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	170	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	171	uncovered	condition	slot.direction === null	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	171	uncovered	condition	slot.direction === null	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	171	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/build-boards.cjs	171	uncovered	string	'tap'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	172	uncovered	statement	keys.set(slot.key, key)	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	174	uncovered	return	keys	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	180	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/build-boards.cjs	180	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/build-boards.cjs	180	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	180	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/build-boards.cjs	180	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/build-boards.cjs	181	uncovered	return	frequency[character] ?? 0	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	181	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	181	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/build-boards.cjs	182	uncovered	return	new Map( rows.flat().map(([left, right], i) => { const first = often(left) >= often(right); const pair = first ? { tap: 	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	184	uncovered	comparison	>=	>
+{tools.codegen}/touch-keyboard/build-boards.cjs	184	uncovered	comparison	>=	<
+{tools.codegen}/touch-keyboard/build-boards.cjs	185	uncovered	condition	first	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	185	uncovered	condition	first	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	186	uncovered	return	[i, { ...pair, ...ERGOPTI_MORE[left], ...ERGOPTI_MORE[right] }]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	205	survived	number	0	1
+{tools.codegen}/touch-keyboard/build-boards.cjs	205	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/build-boards.cjs	215	uncovered	return	spelled[language]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	217	uncovered	return	new Map( groups.map((letters, i) => [ i, { tap: letters, s: BELOW[i] } ]) )	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	218	uncovered	return	[ i, { tap: letters, s: BELOW[i] } ]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	234	uncovered	condition	design.doing	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	234	uncovered	condition	design.doing	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	234	uncovered	return	{ file: scanned(id, board), figures: {} }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	235	uncovered	condition	design.way	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	235	uncovered	condition	design.way	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	235	uncovered	return	{ file: fileOf(id, board, new Map(), []), figures: {} }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	236	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	238	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	240	uncovered	condition	board.groups	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	240	uncovered	condition	board.groups	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	241	uncovered	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	241	uncovered	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	241	uncovered	return	[l, nine.spellings(words(l))]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	243	uncovered	return	tap	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	246	uncovered	return	[...tap].map((letter) => [ letter, slots.find((slot) => slot.key === index && slot.direction === null) ])	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	246	uncovered	return	[ letter, slots.find((slot) => slot.key === index && slot.direction === null) ]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	248	uncovered	return	slot.key === index && slot.direction === null	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	248	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/build-boards.cjs	248	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/build-boards.cjs	248	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/build-boards.cjs	252	uncovered	return	touch.get(c.normalize('NFD')[0]) ?? touch.get('l')	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	252	uncovered	string	'NFD'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	252	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/build-boards.cjs	252	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	252	uncovered	string	'l'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	255	uncovered	string	'fr'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	255	uncovered	string	'en'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	255	uncovered	return	[ l, [1, 3].map((among) => percent(nine.found(groups, spelled[l], among))) ]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	257	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/build-boards.cjs	257	uncovered	number	3	4
+{tools.codegen}/touch-keyboard/build-boards.cjs	257	uncovered	return	percent(nine.found(groups, spelled[l], among))	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	260	uncovered	condition	board.pairs	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	260	uncovered	condition	board.pairs	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	263	uncovered	return	places.get(c)	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	267	uncovered	return	places.get(c)	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	269	uncovered	condition	!board.groups	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	269	uncovered	condition	!board.groups	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	269	uncovered	negation	!	
+{tools.codegen}/touch-keyboard/build-boards.cjs	269	uncovered	statement	Object.assign(figures, slidesOf(keys, all))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	270	uncovered	return	{ file: fileOf(id, board, keys, all), figures }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	278	survived	condition	character	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	288	survived	number	10000	10001
+{tools.codegen}/touch-keyboard/build-boards.cjs	296	uncovered	return	{ tap, share: frequencyOf(all, tap) }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	297	uncovered	return	{ does, share: share ?? frequencyOf(all, SPACE) }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	299	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	301	uncovered	return	b.share - a.share	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	301	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/build-boards.cjs	302	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/build-boards.cjs	302	uncovered	return	{ x: i % columns, y: Math.floor(i / columns) }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	303	uncovered	arithmetic	%	*
+{tools.codegen}/touch-keyboard/build-boards.cjs	304	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/build-boards.cjs	305	uncovered	return	a.x + a.y - b.x - b.y || a.y - b.y	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	305	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/build-boards.cjs	305	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/build-boards.cjs	305	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/build-boards.cjs	305	uncovered	logic	||	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	305	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/build-boards.cjs	306	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/build-boards.cjs	308	uncovered	return	{ ...cells[i], w: 1, h: 1, ...(does ? { does } : { tap, slides: {}, numbers: sign < numbers.length ? { tap: numbers[sign	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	310	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/build-boards.cjs	311	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/build-boards.cjs	312	uncovered	condition	does	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	312	uncovered	condition	does	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	314	uncovered	condition	sign < numbers.length	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	314	uncovered	condition	sign < numbers.length	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	314	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/build-boards.cjs	314	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/build-boards.cjs	314	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/build-boards.cjs	316	uncovered	return	a.y - b.y || a.x - b.x	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	316	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/build-boards.cjs	316	uncovered	logic	||	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	316	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/build-boards.cjs	317	uncovered	return	{ ...fileOf(id, { ...board, design: { ...board.design, keys: [] } }, new Map(), []), keys }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	326	uncovered	return	{ _comment: 'Written by build-boards.cjs: change board-designs.cjs, then run it.', id, name, hint, languages, columns, r	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	327	uncovered	string	'Written by build-boards.cjs: change board-designs.cjs, then run it.'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	336	uncovered	condition	split === undefined	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	336	uncovered	condition	split === undefined	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	336	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/build-boards.cjs	337	uncovered	condition	guess	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	337	uncovered	condition	guess	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	338	uncovered	condition	way	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	338	uncovered	condition	way	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	341	uncovered	condition	key.does || key.signal	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	341	uncovered	condition	key.does || key.signal	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	341	uncovered	logic	||	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	341	uncovered	return	place	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	342	uncovered	condition	key.tap	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	342	uncovered	condition	key.tap	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	342	uncovered	return	key	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	343	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/build-boards.cjs	345	uncovered	return	!/[a-z]/.test(slides[side]) && frequencyOf(all, slides[side]) < SELDOM	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	345	uncovered	negation	!	
+{tools.codegen}/touch-keyboard/build-boards.cjs	345	uncovered	string	/[a-z]/	/(?!)/
+{tools.codegen}/touch-keyboard/build-boards.cjs	345	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/build-boards.cjs	345	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/build-boards.cjs	345	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/build-boards.cjs	347	uncovered	return	{ ...place, ...(tap ? { tap } : {}), slides: ordered(slides), ...(seldom.length > 0 ? { seldom } : {}), numbers }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	349	uncovered	condition	tap	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	349	uncovered	condition	tap	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	351	uncovered	condition	seldom.length > 0	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	351	uncovered	condition	seldom.length > 0	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	351	uncovered	comparison	>	>=
+{tools.codegen}/touch-keyboard/build-boards.cjs	351	uncovered	comparison	>	<=
+{tools.codegen}/touch-keyboard/build-boards.cjs	351	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/build-boards.cjs	358	uncovered	return	Object.fromEntries( Object.entries(slides).sort( ([a], [b]) => model.DIRECTIONS.indexOf(a) - model.DIRECTIONS.indexOf(b)	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	360	uncovered	return	model.DIRECTIONS.indexOf(a) - model.DIRECTIONS.indexOf(b)	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	360	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/build-boards.cjs	370	survived	string	'Written by build-boards.cjs (chords.cjs says how). The fingers go from 1, the left little one, to 8, the right one.'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	386	survived	string	'Written by build-boards.cjs (loops.cjs says how). By side, clockwise from the top; within one, from the longest turn ag	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	396	survived	string	'azerty'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	396	survived	string	'AZERTY'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	397	survived	string	'qwerty'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	397	survived	string	'QWERTY'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	398	survived	string	'bepo'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	398	survived	string	'BÉPO'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	399	survived	string	'ergopti'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	399	survived	string	'Ergopti'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	402	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/build-boards.cjs	402	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/build-boards.cjs	404	uncovered	return	speeds((c) => places.get(c), spaces)	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	404	uncovered	return	places.get(c)	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	406	uncovered	return	x	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	406	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/build-boards.cjs	406	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/build-boards.cjs	407	uncovered	return	{ size: [round((PHONE / columns) * model.MM_PER_DP), round(TODAY_ROW * model.MM_PER_DP)], one: first, two: second }	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	408	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/build-boards.cjs	408	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/build-boards.cjs	408	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/build-boards.cjs	414	uncovered	return	`${JSON.stringify(value, null, '\t')}\n`	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	414	uncovered	string	`${JSON.stringify(value, null, '\t')}\n`	``
+{tools.codegen}/touch-keyboard/build-boards.cjs	414	uncovered	string	'\t'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	422	uncovered	condition	id	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	423	uncovered	string	'--one'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	427	uncovered	statement	await Promise.all(Array.from({ length: os.availableParallelism() }, work))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	428	uncovered	statement	fs.mkdirSync(FOLDER, { recursive: true })	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	428	uncovered	boolean	true	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	430	uncovered	statement	fs.writeFileSync(path.join(FOLDER, `${id}.json`), json(results[id].file))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	430	uncovered	string	`${id}.json`	``
+{tools.codegen}/touch-keyboard/build-boards.cjs	432	uncovered	string	'Written by build-boards.cjs. Speeds are words a minute of the model.'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	433	uncovered	return	[id, results[id].figures]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	434	uncovered	return	[name, reference(id)]	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	436	uncovered	statement	fs.writeFileSync(path.join(FOLDER, FIGURES), json(figures))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	437	uncovered	statement	fs.writeFileSync(path.join(FOLDER, '..', 'chords.json'), json(chordsFile()))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	437	uncovered	string	'..'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	437	uncovered	string	'chords.json'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	438	uncovered	statement	fs.writeFileSync(path.join(FOLDER, '..', 'loops.json'), json(loopsFile()))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	438	uncovered	string	'..'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	438	uncovered	string	'loops.json'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	439	uncovered	return	figures	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	456	survived	condition	require.main === module	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	456	survived	condition	require.main === module	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	457	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/build-boards.cjs	458	uncovered	condition	flag === '--one'	true
+{tools.codegen}/touch-keyboard/build-boards.cjs	458	uncovered	condition	flag === '--one'	false
+{tools.codegen}/touch-keyboard/build-boards.cjs	458	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/build-boards.cjs	458	uncovered	string	'--one'	''
+{tools.codegen}/touch-keyboard/build-boards.cjs	458	uncovered	statement	process.stdout.write(JSON.stringify(build(id)))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	459	uncovered	statement	buildAll().then((figures) => console.log(JSON.stringify(figures, null, 1)))	void 0
+{tools.codegen}/touch-keyboard/build-boards.cjs	459	uncovered	return	console.log(JSON.stringify(figures, null, 1))	undefined
+{tools.codegen}/touch-keyboard/build-boards.cjs	459	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/chords.cjs	32	survived	comparison	<	>=
+{tools.codegen}/touch-keyboard/chords.cjs	32	survived	number	1	2
+{tools.codegen}/touch-keyboard/chords.cjs	33	survived	number	0	1
+{tools.codegen}/touch-keyboard/chords.cjs	38	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/chords.cjs	39	survived	comparison	>	>=
+{tools.codegen}/touch-keyboard/chords.cjs	50	survived	condition	fingers.length > 3 || cost(fingers) === Infinity	false
+{tools.codegen}/touch-keyboard/chords.cjs	50	survived	number	3	4
+{tools.codegen}/touch-keyboard/chords.cjs	50	survived	logic	||	&&
+{tools.codegen}/touch-keyboard/chords.cjs	55	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/chords.cjs	55	survived	number	1	2
+{tools.codegen}/touch-keyboard/chords.cjs	55	survived	number	1	2
+{tools.codegen}/touch-keyboard/chords.cjs	66	survived	condition	all.length < characters.length	false
+{tools.codegen}/touch-keyboard/chords.cjs	66	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/chords.cjs	66	uncovered	statement	throw new Error('more characters than chords');	{}
+{tools.codegen}/touch-keyboard/language-counts.cjs	24	survived	string	'french'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	24	survived	string	'english'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	33	survived	string	'utf8'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	condition	a[0] < b[0]	true
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	condition	a[0] < b[0]	false
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	number	0	1
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	comparison	<	>=
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	number	0	1
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	sign	-	
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	number	1	2
+{tools.codegen}/touch-keyboard/language-counts.cjs	58	survived	number	1	2
+{tools.codegen}/touch-keyboard/language-counts.cjs	62	uncovered	return	10 ** (score / 10)	undefined
+{tools.codegen}/touch-keyboard/language-counts.cjs	62	uncovered	number	10	11
+{tools.codegen}/touch-keyboard/language-counts.cjs	62	uncovered	arithmetic	**	*
+{tools.codegen}/touch-keyboard/language-counts.cjs	62	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/language-counts.cjs	62	uncovered	number	10	11
+{tools.codegen}/touch-keyboard/language-counts.cjs	71	uncovered	string	'dictionary.package'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	71	uncovered	string	'catalog'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	71	uncovered	string	'languages'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	71	uncovered	string	'context.txt'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	72	uncovered	string	'utf8'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	75	uncovered	string	'\n@words\n'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	75	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/language-counts.cjs	75	uncovered	string	'\n@words\n'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	76	uncovered	string	'\n@pairs'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	80	uncovered	string	'\n'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	82	uncovered	string	':'	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	83	uncovered	return	line .slice(at + 1) .split(' ') .map((word) => [word, share(Number(line.slice(0, at)))])	undefined
+{tools.codegen}/touch-keyboard/language-counts.cjs	84	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/language-counts.cjs	84	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/language-counts.cjs	85	uncovered	string	' '	''
+{tools.codegen}/touch-keyboard/language-counts.cjs	86	uncovered	return	[word, share(Number(line.slice(0, at)))]	undefined
+{tools.codegen}/touch-keyboard/language-counts.cjs	86	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/language-counts.cjs	88	uncovered	return	sum + weight	undefined
+{tools.codegen}/touch-keyboard/language-counts.cjs	88	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/language-counts.cjs	88	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/language-counts.cjs	89	uncovered	return	all.map(([word, weight]) => [word, weight / total])	undefined
+{tools.codegen}/touch-keyboard/language-counts.cjs	89	uncovered	return	[word, weight / total]	undefined
+{tools.codegen}/touch-keyboard/language-counts.cjs	89	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/loops.cjs	33	survived	number	2	3
+{tools.codegen}/touch-keyboard/loops.cjs	34	survived	string	' '	''
+{tools.codegen}/touch-keyboard/loops.cjs	36	survived	number	8	9
+{tools.codegen}/touch-keyboard/loops.cjs	37	survived	number	40000	40001
+{tools.codegen}/touch-keyboard/loops.cjs	59	survived	number	1	2
+{tools.codegen}/touch-keyboard/loops.cjs	59	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/loops.cjs	72	survived	logic	||	&&
+{tools.codegen}/touch-keyboard/loops.cjs	103	survived	condition	i < once.length	true
+{tools.codegen}/touch-keyboard/loops.cjs	103	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/loops.cjs	103	survived	number	0	1
+{tools.codegen}/touch-keyboard/loops.cjs	111	survived	number	0	1
+{tools.codegen}/touch-keyboard/loops.cjs	111	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/loops.cjs	119	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/loops.cjs	123	survived	condition	one === two	false
+{tools.codegen}/touch-keyboard/loops.cjs	127	survived	comparison	>=	>
+{tools.codegen}/touch-keyboard/loops.cjs	130	survived	number	0	1
+{tools.codegen}/touch-keyboard/loops.cjs	131	survived	number	0	1
+{tools.codegen}/touch-keyboard/loops.cjs	132	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/loops.cjs	132	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/loops.cjs	136	survived	return	sum + share * Math.abs(loops[best.at[i]].turn)	undefined
+{tools.codegen}/touch-keyboard/loops.cjs	136	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/loops.cjs	136	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/loops.cjs	136	survived	number	0	1
+{tools.codegen}/touch-keyboard/loops.cjs	141	survived	number	360	361
+{tools.codegen}/touch-keyboard/loops.cjs	142	survived	number	360	361
+{tools.codegen}/touch-keyboard/loops.cjs	143	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/loops.cjs	149	survived	number	4	5
+{tools.codegen}/touch-keyboard/loops.cjs	149	survived	number	5	6
+{tools.codegen}/touch-keyboard/loops.cjs	149	survived	number	7	8
+{tools.codegen}/touch-keyboard/loops.cjs	149	survived	number	8	9
+{tools.codegen}/touch-keyboard/loops.cjs	160	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/nine-keys.cjs	21	survived	string	'abcdefghijklmnopqrstuvwxyz'	''
+{tools.codegen}/touch-keyboard/nine-keys.cjs	22	survived	string	/['’]/g	/(?!)/
+{tools.codegen}/touch-keyboard/nine-keys.cjs	26	survived	string	/œ/g	/(?!)/
+{tools.codegen}/touch-keyboard/nine-keys.cjs	26	survived	string	'oe'	''
+{tools.codegen}/touch-keyboard/nine-keys.cjs	27	survived	string	/æ/g	/(?!)/
+{tools.codegen}/touch-keyboard/nine-keys.cjs	27	survived	string	'ae'	''
+{tools.codegen}/touch-keyboard/nine-keys.cjs	29	survived	string	''	'mutated'
+{tools.codegen}/touch-keyboard/nine-keys.cjs	30	survived	string	''	'mutated'
+{tools.codegen}/touch-keyboard/nine-keys.cjs	37	survived	condition	/^[a-z]+$/.test(text)	true
+{tools.codegen}/touch-keyboard/nine-keys.cjs	37	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	53	survived	number	65	66
+{tools.codegen}/touch-keyboard/nine-keys.cjs	53	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	57	survived	string	''	'mutated'
+{tools.codegen}/touch-keyboard/nine-keys.cjs	66	survived	return	b - a	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	66	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/nine-keys.cjs	73	survived	number	6000	6001
+{tools.codegen}/touch-keyboard/nine-keys.cjs	83	uncovered	return	words.slice(0, READ)	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	83	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/nine-keys.cjs	85	uncovered	return	[0, ...borders].map((from, i) => LETTERS.slice(from, borders[i] ?? LETTERS.length))	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	85	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/nine-keys.cjs	85	uncovered	return	LETTERS.slice(from, borders[i] ?? LETTERS.length)	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	85	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/nine-keys.cjs	87	uncovered	return	read.reduce((sum, words) => sum + found(groupsOf(borders), words, 1), 0) / read.length	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	87	uncovered	return	sum + found(groupsOf(borders), words, 1)	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	87	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	87	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/nine-keys.cjs	87	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/nine-keys.cjs	87	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	return	borders.every((border, i) => border > (borders[i - 1] ?? 0) && border < LETTERS.length)	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	return	border > (borders[i - 1] ?? 0) && border < LETTERS.length	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	comparison	>	>=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	comparison	>	<=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	89	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	90	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/nine-keys.cjs	90	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/nine-keys.cjs	91	uncovered	return	Math.round(((i + 1) * LETTERS.length) / keys)	undefined
+{tools.codegen}/touch-keyboard/nine-keys.cjs	91	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	91	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/nine-keys.cjs	91	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/nine-keys.cjs	91	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/nine-keys.cjs	94	uncovered	sign	-	
+{tools.codegen}/touch-keyboard/nine-keys.cjs	94	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/nine-keys.cjs	94	uncovered	sign	-	
+{tools.codegen}/touch-keyboard/nine-keys.cjs	94	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/nine-keys.cjs	94	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/nine-keys.cjs	94	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/nine-keys.cjs	95	uncovered	boolean	true	false
+{tools.codegen}/touch-keyboard/nine-keys.cjs	95	uncovered	condition	improved	false
+{tools.codegen}/touch-keyboard/nine-keys.cjs	96	uncovered	boolean	false	true
+{tools.codegen}/touch-keyboard/nine-keys.cjs	98	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/nine-keys.cjs	98	uncovered	condition	i < borders.length	false
+{tools.codegen}/touch-keyboard/nine-keys.cjs	98	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	98	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	98	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/nine-keys.cjs	100	uncovered	statement	tries.push(borders.with(i, borders[i] + a))	void 0
+{tools.codegen}/touch-keyboard/nine-keys.cjs	100	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	101	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	101	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/nine-keys.cjs	101	uncovered	condition	j < borders.length	false
+{tools.codegen}/touch-keyboard/nine-keys.cjs	101	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	101	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/nine-keys.cjs	101	uncovered	arithmetic	++	--
+{tools.codegen}/touch-keyboard/nine-keys.cjs	103	uncovered	statement	tries.push(borders.with(i, borders[i] + a).with(j, borders[j] + b))	void 0
+{tools.codegen}/touch-keyboard/nine-keys.cjs	103	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	103	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/nine-keys.cjs	107	uncovered	condition	value <= best	true
+{tools.codegen}/touch-keyboard/nine-keys.cjs	107	uncovered	condition	value <= best	false
+{tools.codegen}/touch-keyboard/nine-keys.cjs	107	uncovered	comparison	<=	<
+{tools.codegen}/touch-keyboard/nine-keys.cjs	107	uncovered	comparison	<=	>
+{tools.codegen}/touch-keyboard/nine-keys.cjs	108	uncovered	boolean	true	false
+{tools.codegen}/touch-keyboard/nine-keys.cjs	111	uncovered	return	groupsOf(borders)	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	24	survived	number	24	25
+{tools.codegen}/touch-keyboard/pen-net.cjs	28	survived	number	4	5
+{tools.codegen}/touch-keyboard/pen-net.cjs	38	survived	number	1e-6	1.000001
+{tools.codegen}/touch-keyboard/pen-net.cjs	50	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/pen-net.cjs	51	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/pen-net.cjs	51	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/pen-net.cjs	56	survived	number	1	2
+{tools.codegen}/touch-keyboard/pen-net.cjs	56	survived	arithmetic	-	+
+{tools.codegen}/touch-keyboard/pen-net.cjs	77	survived	number	0	1
+{tools.codegen}/touch-keyboard/pen-net.cjs	83	survived	condition	length === 0	false
+{tools.codegen}/touch-keyboard/pen-net.cjs	85	survived	number	1	2
+{tools.codegen}/touch-keyboard/pen-net.cjs	86	survived	number	1	2
+{tools.codegen}/touch-keyboard/pen-net.cjs	87	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/pen-net.cjs	88	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/pen-net.cjs	99	survived	number	0	1
+{tools.codegen}/touch-keyboard/pen-net.cjs	99	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/pen-net.cjs	105	survived	sign	-	
+{tools.codegen}/touch-keyboard/pen-net.cjs	108	survived	number	0.5	1.5
+{tools.codegen}/touch-keyboard/pen-net.cjs	121	survived	condition	input[i] === 0	false
+{tools.codegen}/touch-keyboard/pen-net.cjs	121	survived	number	0	1
+{tools.codegen}/touch-keyboard/pen-net.cjs	122	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/pen-net.cjs	134	survived	number	1	2
+{tools.codegen}/touch-keyboard/pen-net.cjs	139	uncovered	return	Float32Array.from({ length: inputs * outputs }, () => normal() / Math.sqrt(inputs))	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	139	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/pen-net.cjs	139	uncovered	return	normal() / Math.sqrt(inputs)	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	139	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/pen-net.cjs	140	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/pen-net.cjs	141	uncovered	return	new Net(letters, digits, [ layer(INPUTS, hidden), new Float32Array(hidden), layer(hidden, outputs), new Float32Array(out	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	168	survived	number	6	7
+{tools.codegen}/touch-keyboard/pen-net.cjs	169	uncovered	return	Array.from(values, (v) => Number(v.toPrecision(DIGITS_KEPT)))	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	169	uncovered	return	Number(v.toPrecision(DIGITS_KEPT))	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	175	uncovered	statement	weights.forEach((weight, i) => { scales[i % outputs] = Math.max(scales[i % outputs], Math.abs(weight) / 127); })	void 0
+{tools.codegen}/touch-keyboard/pen-net.cjs	176	uncovered	arithmetic	%	*
+{tools.codegen}/touch-keyboard/pen-net.cjs	176	uncovered	arithmetic	%	*
+{tools.codegen}/touch-keyboard/pen-net.cjs	176	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/pen-net.cjs	176	uncovered	number	127	128
+{tools.codegen}/touch-keyboard/pen-net.cjs	178	uncovered	return	Math.round(weight / scales[i % outputs])	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	178	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/pen-net.cjs	178	uncovered	arithmetic	%	*
+{tools.codegen}/touch-keyboard/pen-net.cjs	179	uncovered	return	{ scales: short(scales), bias: short(bias), weights: Buffer.from(bytes.buffer).toString('base64') }	undefined
+{tools.codegen}/touch-keyboard/pen-net.cjs	182	uncovered	string	'base64'	''
+{tools.codegen}/touch-keyboard/pen-net.cjs	191	uncovered	return	{ first: pack(first, firstBias), second: pack(second, secondBias) }	undefined
+{tools.codegen}/touch-keyboard/pen-shapes.cjs	41	survived	string	'65 35 12 65'	''
+{tools.codegen}/touch-keyboard/slide-errors.cjs	32	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/slide-errors.cjs	33	survived	number	1.330274429	2.330274429
+{tools.codegen}/touch-keyboard/slide-errors.cjs	33	survived	sign	-	
+{tools.codegen}/touch-keyboard/slide-errors.cjs	33	survived	number	1.781477937	2.781477937
+{tools.codegen}/touch-keyboard/slide-errors.cjs	33	survived	sign	-	
+{tools.codegen}/touch-keyboard/slide-errors.cjs	33	survived	number	0.31938153	1.31938153
+{tools.codegen}/touch-keyboard/slide-errors.cjs	35	survived	number	0	1
+{tools.codegen}/touch-keyboard/slide-errors.cjs	37	survived	arithmetic	/	*
+{tools.codegen}/touch-keyboard/slide-errors.cjs	37	survived	number	2	3
+{tools.codegen}/touch-keyboard/slide-errors.cjs	37	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/slide-errors.cjs	40	survived	number	360	361
+{tools.codegen}/touch-keyboard/slide-errors.cjs	42	survived	number	90	91
+{tools.codegen}/touch-keyboard/slide-errors.cjs	50	survived	number	1	2
+{tools.codegen}/touch-keyboard/slide-errors.cjs	50	survived	number	45	46
+{tools.codegen}/touch-keyboard/slide-errors.cjs	51	survived	comparison	>	>=
+{tools.codegen}/touch-keyboard/slide-errors.cjs	53	survived	comparison	>	>=
+{tools.codegen}/touch-keyboard/slide-errors.cjs	60	survived	number	2	3
+{tools.codegen}/touch-keyboard/slide-errors.cjs	63	survived	number	230	231
+{tools.codegen}/touch-keyboard/slide-errors.cjs	64	survived	number	3	4
+{tools.codegen}/touch-keyboard/slide-errors.cjs	76	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/slide-errors.cjs	76	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/slide-errors.cjs	77	survived	condition	known !== undefined	false
+{tools.codegen}/touch-keyboard/slide-errors.cjs	79	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/slide-errors.cjs	80	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/slide-errors.cjs	80	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/slide-errors.cjs	80	survived	number	8	9
+{tools.codegen}/touch-keyboard/slide-errors.cjs	84	survived	sign	-	
+{tools.codegen}/touch-keyboard/slide-errors.cjs	85	survived	statement	CHANCES.set(sides * DIRECTIONS.length + side, value)	void 0
+{tools.codegen}/touch-keyboard/slide-errors.cjs	85	survived	arithmetic	*	/
+{tools.codegen}/touch-keyboard/slide-errors.cjs	85	survived	arithmetic	+	-
+{tools.codegen}/touch-keyboard/slide-errors.cjs	99	survived	comparison	<	<=
+{tools.codegen}/touch-keyboard/slide-errors.cjs	100	survived	condition	used & (1 << side)	true
+{tools.codegen}/touch-keyboard/thumb-model.cjs	22	survived	number	160	161
+{tools.codegen}/touch-keyboard/thumb-model.cjs	46	survived	string	'ne'	''
+{tools.codegen}/touch-keyboard/thumb-model.cjs	72	survived	number	1	2
+{tools.codegen}/touch-keyboard/thumb-model.cjs	77	survived	number	1	2
+{tools.codegen}/touch-keyboard/thumb-model.cjs	136	survived	number	0	1
+{tools.codegen}/touch-keyboard/thumb-model.cjs	136	survived	number	0	1
+{tools.codegen}/touch-keyboard/thumb-model.cjs	138	survived	number	0	1
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	20	survived	string	'features/touch-keyboard/catalog/common'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	22	survived	number	54	55
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	23	survived	number	320	321
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	28	uncovered	string	'analyzer'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	28	uncovered	string	'_generated'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	28	uncovered	string	'analysis_data.js'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	29	uncovered	statement	vm.runInContext( `${fs.readFileSync(file, 'utf8')};this.all = LAYOUT_ANALYSIS_DATA.layouts;`, context )	void 0
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	30	uncovered	string	`${fs.readFileSync(file, 'utf8')};this.all = LAYOUT_ANALYSIS_DATA.layouts;`	``
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	30	uncovered	string	'utf8'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	33	uncovered	return	layout.id === id	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	33	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	35	uncovered	string	'packages'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	35	uncovered	string	'shapes.json'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	35	uncovered	string	'utf8'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	37	uncovered	return	typeof value === 'string' && /^\p{L}$/u.test(value)	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	37	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	37	uncovered	string	'string'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	37	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	37	uncovered	string	/^\p{L}$/u	/(?!)/
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	38	uncovered	return	['upper', 'home', 'lower'].flatMap((name, y) => shapes[name] .filter((code) => rows[code] && typeof rows[code][0] === 's	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	38	uncovered	string	'upper'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	38	uncovered	string	'home'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	38	uncovered	string	'lower'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	39	uncovered	return	shapes[name] .filter((code) => rows[code] && typeof rows[code][0] === 'string') .filter((code, i) => i < 10 || isLetter(	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	40	uncovered	return	rows[code] && typeof rows[code][0] === 'string'	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	40	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	40	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	40	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	40	uncovered	string	'string'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	41	uncovered	return	i < 10 || isLetter(rows[code][0])	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	41	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	41	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	41	uncovered	number	10	11
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	41	uncovered	logic	||	&&
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	41	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	42	uncovered	return	{ character: rows[code][0].replace('’', "'"), x, y }	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	42	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	42	uncovered	string	'’'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	42	uncovered	string	"'"	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	50	uncovered	return	x	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	50	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	50	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	51	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	51	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	52	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	54	uncovered	return	{ x: (x + 0.5) * column, y: (y + 0.5) * row, width, direction: null, left: thumbs === 2 && x < 5, reach: thumbs === 2 ? 	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	55	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	55	uncovered	number	0.5	1.5
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	55	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	56	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	56	uncovered	number	0.5	1.5
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	56	uncovered	arithmetic	*	/
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	59	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	59	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	59	uncovered	logic	&&	||
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	59	uncovered	comparison	<	<=
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	59	uncovered	comparison	<	>=
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	59	uncovered	number	5	6
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	condition	thumbs === 2	true
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	condition	thumbs === 2	false
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	number	1	2
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	number	0.5	1.5
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	number	0.5	1.5
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	60	uncovered	number	4	5
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	62	uncovered	return	[character, slot(x, y)]	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	64	uncovered	condition	places.has(character)	true
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	64	uncovered	condition	places.has(character)	false
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	65	uncovered	string	'NFD'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	65	uncovered	number	0	1
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	65	uncovered	logic	??	&&
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	65	uncovered	string	'l'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	67	uncovered	statement	places.set(character, { ...base, extra: HOLD + model.slideTime(model.DIRECTIONS.indexOf('ne'), base.left) })	void 0
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	69	uncovered	arithmetic	+	-
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	69	uncovered	string	'ne'	''
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	72	uncovered	arithmetic	/	*
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	72	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	72	uncovered	arithmetic	-	+
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	72	uncovered	number	0.5	1.5
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	72	uncovered	number	3	4
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	73	uncovered	condition	thumbs === 2	true
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	73	uncovered	condition	thumbs === 2	false
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	73	uncovered	comparison	===	!==
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	73	uncovered	number	2	3
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	73	uncovered	boolean	true	false
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	73	uncovered	boolean	false	true
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	73	uncovered	return	{ ...bar, left }	undefined
+{tools.codegen}/touch-keyboard/todays-keyboards.cjs	74	uncovered	return	{ places, spaces }	undefined
+{tools}/lib/host/derived-cache.cjs	30	survived	number	256	257
+{tools}/lib/host/derived-cache.cjs	58	survived	string	'utf8'	''
+{tools}/lib/host/derived-cache.cjs	61	survived	comparison	<=	<
+{tools}/lib/host/derived-cache.cjs	63	survived	number	0	1
+{tools}/lib/host/git-paths.cjs	22	survived	number	65536	65537
+{tools}/lib/host/git-paths.cjs	23	survived	number	65536	65537
+{tools}/lib/host/git-paths.cjs	60	survived	string	'utf8'	''
+{tools}/lib/layouts/analysis/corpus-table-pack.cjs	49	survived	arithmetic	-	+
+{tools}/lib/layouts/generator.cjs	51	survived	string	'utf8'	''
+{tools}/lib/layouts/keyboard-forms.cjs	37	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-composer.cjs	43	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-composer.cjs	47	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-source-klc.cjs	39	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-source-klc.cjs	41	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-source-xkb.cjs	38	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-source-xkb.cjs	40	survived	number	30000	30001
+{tools}/lib/layouts/layout-source-xkb.cjs	41	survived	number	16	17
+{tools}/lib/layouts/layout-source-xkb.cjs	41	survived	number	1024	1025
+{tools}/lib/layouts/layout-source-xkb.cjs	41	survived	number	1024	1025
+{tools}/lib/layouts/layout-source-xkb.cjs	62	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-source-xkb.cjs	63	survived	string	'utf8'	''
+{tools}/lib/layouts/layout-source.cjs	39	survived	string	'utf8'	''
+{tools}/lib/product/identifiers.cjs	29	survived	string	'utf8'	''
+{tools}/lib/product/products.cjs	28	survived	string	'utf8'	''
+{tools}/lib/product/products.cjs	133	survived	return	b.length - a.length	undefined
+{tools}/lib/product/products.cjs	133	survived	arithmetic	-	+
+{tools}/lib/quality/literal-ratchet.cjs	210	survived	string	'utf8'	''
+{tools}/lib/quality/literal-ratchet.cjs	246	survived	string	'utf8'	''
+{tools}/lib/repo-paths.cjs	62	not judged	condition	Object.hasOwn(resolved, id)	false
+{tools}/lib/repo-paths.cjs	79	not judged	string	'utf8'	''
+{tools}/lib/repo-paths.cjs	156	not judged	string	'.shared'	''
+{tools}/lib/text/html-strip.cjs	158	survived	arithmetic	+	-
+{tools}/lib/text/html-strip.cjs	161	survived	number	3	4
+{tools}/lib/text/html-strip.cjs	162	survived	arithmetic	+	-
