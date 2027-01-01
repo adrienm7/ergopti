@@ -29,11 +29,11 @@ const path = require('node:path');
 const toml = require('smol-toml');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const { FEATURES_MANIFEST_REL, shared } = require('../lib/paths.cjs');
+const { FEATURES_MANIFEST_REL, catalog } = require('../lib/paths.cjs');
 
 const SETTINGS = repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/settings');
 const DICTIONARY = path.join(repoPaths.abs('dictionary.package'), 'src');
-const MANIFEST = shared(FEATURES_MANIFEST_REL);
+const MANIFEST = catalog(FEATURES_MANIFEST_REL);
 
 /** The phone row each computer setting takes its meaning from. */
 const PHONE_ROW = {
