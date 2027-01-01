@@ -515,8 +515,8 @@ public class WidgetEdgesTest extends WidgetBench {
 			Widgets.shows(c, widget("find_key"), Say.of(c), f).getString("code")
 		);
 		Assert.assertEquals(
-			"each key of one letter has its day, whatever the day of the test",
-			new java.util.HashSet<String>(java.util.Arrays.asList("KeyA", "KeyS")),
+			"each key that writes has its day, whatever the day of the test",
+			new java.util.HashSet<String>(java.util.Arrays.asList("KeyA", "KeyS", "KeyD")),
 			asked
 		);
 		String s = draw(
