@@ -40,12 +40,16 @@ Every session was told to push all its work with a file RESUME of ten lines on i
 - **Not started, asked by the maintainer**: quick answers on phones; personal layouts on the computers under the same name; one offer for one screenshot; short
   titled paragraphs, justified on a wide screen, no technical trace; one column for every list of names (the last three: `phone_settings`).
 
-- **To go on in a new session**: read this section, then each branch's RESUME file. Every session was asked on 1 January, 00:40, to push its work through the hook
-  and to put a `git bundle` of all its commits in its own conversation (a card to download), in case the quota ends before its push. Archived with all their work on
-  GitHub: `shared-cases-rest` 48c8d26d30, `phone_feedback` a859060f7d, `local_ci` 4cdfaff12d (one red left: test_links_and_files_of_the_old_installer).
-- **`phone_accessibility` is on the branch `leftovers-rest`** (ce14c3d1f6); the fonts from the web (`phone-fonts-web`) are only in the bundle of its session.
-- **`phone-language-files`, languages** (local ee451bdac5, push refused at 00:49, being repaired; landing C; 125810372a is the commit of B): 242 texts in 21 languages; left: the pass that makes the phones show them, Android first.
-- **`phone_widgets_ios` 1a163e3349** (session archived; never compiled on a Mac since five repairs; joins `phone_widgets_android` 88549dc076 next).
+- **To go on in a new session**: read this section, then the RESUME page of each branch. Every session was asked on 1 January to push its work through the hook
+  and to put a `git bundle` of all its commits in its own conversation (a card to download), in case the quota ends before its push.
+- **Archived, all their work on GitHub**: `shared-cases-rest`, `phone_feedback`, `local_ci` (one red left: test_links_and_files_of_the_old_installer),
+  `phone_widgets_ios` (not compiled on a Mac since five repairs; joins `phone_widgets_android` next), `phone_widgets_android` (its picture test never ran on an
+  emulator), `coverage-phones`, `mutation/swift-rights` (repairs of the Mac reds, never run on a Mac).
+- **`phone_accessibility` is on the branch `leftovers-rest`**; `phone_logs` is on GitHub, `phone_metrics` is half written.
+- **`batch-5` waits for one yes of the maintainer**, asked in its own session: the light APK is 3,810 bytes (0.4 %) over its budget; the limit would be 852,406 bytes.
+- **Languages of the phones** (`phone-language-files`): 242 texts in 21 languages; left: the pass that makes the phones show them, Android first.
+- **A red « ClipTimes.java: no test runs 0 lines and 1 branches »** on an older branch, from 1 to 3 January, is the calendar: take the commit of `dev` « name the days of
+  copies at fixed dates ».
 - **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
   has a newer head than the one written. `ios` and `android` are ios-keyboard.yml and android-emulator.yml; `ci-*` is ci.yml. If the main session has stopped, start them by hand.
 
