@@ -148,6 +148,7 @@ local KEY_MAP = {
 	quick_units                          = { sec = "hotstrings"                                        },
 	quick_currencies                     = { sec = "hotstrings"                                        },
 	quick_times                          = { sec = "hotstrings"                                        },
+	quick_dates                          = { sec = "hotstrings"                                        },
 	quick_rates_daily                    = { sec = "hotstrings"                                        },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },

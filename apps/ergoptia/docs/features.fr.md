@@ -280,6 +280,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Conversion d’unités](#unit-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Conversion de devises](#currency-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Heure ailleurs](#time-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Dates dans une phrase](#date-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
@@ -426,6 +427,18 @@ Par exemple : 15 h Paris à New York = propose 09:00.
 - Android, iOS : Pas encore sur les téléphones.
 
 Réglages : Heure ailleurs (heure New York =)
+
+<a id="date-answers"></a>
+
+### Dates dans une phrase
+
+Demander un jour dans son texte, « dans 3 semaines », finir par un signe égal, et la réponse est prête à écrire. Un jour dans quelque temps ou il y a quelque temps, lundi prochain, le jour de la semaine d’une date, le temps entre deux dates, le numéro d’une semaine, un âge depuis une naissance, dans l’ordre voulu : « dans 3 semaines = », « jours avant le 25/12 = », « lundi prochain = », « numéro de semaine = », « né le 12/03/1990 = ». Le jour est donné en entier avec son nom, et un nombre de jours avec les deux dates entre lesquelles il est compté : une mauvaise lecture se voit tout de suite. Une date tapée en chiffres est lue comme la langue l’écrit. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
+
+Par exemple : 15 jours avant Noël = propose vendredi 10 décembre 2027.
+
+- Android, iOS : Pas encore sur les téléphones.
+
+Réglages : Dates (dans 3 semaines =)
 
 <a id="wrap-selection"></a>
 
@@ -1622,7 +1635,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Conversion d’unités](#unit-answers), [Conversion de devises](#currency-answers), [Heure ailleurs](#time-answers), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Conversion d’unités](#unit-answers), [Conversion de devises](#currency-answers), [Heure ailleurs](#time-answers), [Dates dans une phrase](#date-answers), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

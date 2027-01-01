@@ -3725,6 +3725,7 @@
 	"menu.hotstrings.quick_currencies": "Omregning af valuta (25 USD i EUR =)",
 	"menu.hotstrings.quick_rates_daily": "Opdater kurserne hver dag (Den Europæiske Centralbank)",
 	"menu.hotstrings.quick_times": "Klokken andre steder (klokken New York =)",
+	"menu.hotstrings.quick_dates": "Datoer (om 3 uger =)",
 	"menu.hotstrings.typed_sums": "Resultatet af en udregning (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Vis det, Tab skriver det",
 	"menu.hotstrings.typed_sums.write": "Skriv det automatisk",

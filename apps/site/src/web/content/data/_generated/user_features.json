@@ -4263,6 +4263,112 @@
 			}
 		},
 		{
+			"id": "date-answers",
+			"module": "packages/features/hotstrings",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "planned",
+					"reason": {
+						"en": "Not on phones yet.",
+						"fr": "Pas encore sur les téléphones."
+					},
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": {
+						"en": "Not on phones yet.",
+						"fr": "Pas encore sur les téléphones."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "hotstrings.quick_dates",
+					"name": {
+						"en": "Dates (in 3 weeks =)",
+						"fr": "Dates (dans 3 semaines =)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Dates in a sentence",
+					"summary": "Ask for a day in your text, “in 3 weeks”, “days until Christmas”, end it with an equals sign, and the answer is ready to write.",
+					"details": "A day some time from now or ago, the next Monday, the day of the week of a date, the time between two dates, the number of a week, an age from a birth date, in the order you like: “in 3 weeks =”, “days until 12/25 =”, “next Friday =”, “week number =”, “born March 12, 1990 =”. The day comes in full with its name, and a number of days with the two dates it was counted between, so a wrong reading shows at once. A date typed in numbers is read as your language writes it. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"example": "2 weeks before Christmas = offers Saturday, December 11, 2027.",
+					"keywords": [
+						"date",
+						"days until",
+						"countdown",
+						"week number",
+						"age",
+						"deadline"
+					]
+				},
+				"fr": {
+					"name": "Dates dans une phrase",
+					"summary": "Demander un jour dans son texte, « dans 3 semaines », finir par un signe égal, et la réponse est prête à écrire.",
+					"details": "Un jour dans quelque temps ou il y a quelque temps, lundi prochain, le jour de la semaine d’une date, le temps entre deux dates, le numéro d’une semaine, un âge depuis une naissance, dans l’ordre voulu : « dans 3 semaines = », « jours avant le 25/12 = », « lundi prochain = », « numéro de semaine = », « né le 12/03/1990 = ». Le jour est donné en entier avec son nom, et un nombre de jours avec les deux dates entre lesquelles il est compté : une mauvaise lecture se voit tout de suite. Une date tapée en chiffres est lue comme la langue l’écrit. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"example": "15 jours avant Noël = propose vendredi 10 décembre 2027.",
+					"keywords": [
+						"date",
+						"jours avant",
+						"compte à rebours",
+						"numéro de semaine",
+						"âge",
+						"échéance"
+					]
+				}
+			}
+		},
+		{
 			"id": "wrap-selection",
 			"module": "packages/features/keyboard",
 			"category": "writing",
@@ -17220,6 +17326,7 @@
 						"unit-answers",
 						"currency-answers",
 						"time-answers",
+						"date-answers",
 						"phone-sums",
 						"learned-words",
 						"sensitive-copies",

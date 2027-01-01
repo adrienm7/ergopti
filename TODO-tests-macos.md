@@ -408,6 +408,13 @@ Hands needed:
       the hour alone; it is the one a world clock shows. `15 h Paris à New York =` gives `09:00`, `23:30 Paris Tokyo =`
       an hour with « (demain) », `15 h à New York =` the hour here; `rendez-vous à 15 h =` shows nothing; nothing in a
       password field. Off: nothing, and the units still answer. The setting is kept after a restart.
+- [ ] <!-- field-point: quick_dates --> Dates after « = » (hotstrings.quick_dates, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in TextEdit and a browser field:
+      after `dans 3 semaines =` the bubble shows the day in full, VoiceOver says it and Tab writes it; it is the one a
+      calendar shows. `25/12 - aujourd'hui =` gives the days left and « today → 25 décembre » with their years,
+      `lundi prochain =` the next Monday, `numéro de semaine =` the week of a calendar; `rendez-vous dans 3 semaines =`
+      and `réunion lundi =` show nothing; nothing in a password field. Off: nothing, and the sums still answer. The
+      setting is kept after a restart.
 - [ ] <!-- field-point: tray_icon_missing --> Missing menu-bar logo (TRAY-05, 2026-11-21): in a copy of the app, move
       `img/logo/logo_simple_disabled.png` away and start it: running, the usual logo; pause: the item shows « ⚠︎ »
       instead of the logo, VoiceOver reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the

@@ -90,6 +90,10 @@ ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#settings.flag(
 android = { status = "could", reason = "The rule, its data and its cases are shared; the Java port of the keyboard is still to write. The keyboard never uses the Internet: the rates would be those of the version." }
 ios = { status = "could", reason = "The rule, its data and its cases are shared; the Swift port of the keyboard is still to write. The keyboard never uses the Internet: the rates would be those of the version." }
 
+[rules."hotstrings.quick_dates"]
+android = { status = "could", reason = "The rule, its data and its cases are shared; the Java port of the keyboard is still to write." }
+ios = { status = "could", reason = "The rule, its data and its cases are shared; the Swift port of the keyboard is still to write." }
+
 [rules."hotstrings.quick_rates_daily"]
 android = { status = "cannot", reason = "The keyboard never uses the Internet: its rates would be those of the version." }
 ios = { status = "cannot", reason = "The keyboard never uses the Internet: its rates would be those of the version." }

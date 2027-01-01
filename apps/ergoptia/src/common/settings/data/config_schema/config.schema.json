@@ -172,6 +172,7 @@
 				"quick_currencies": { "type": "string", "enum": ["offer", "write", "off"] },
 				"quick_rates_daily": { "type": "boolean" },
 				"quick_times": { "type": "string", "enum": ["offer", "write", "off"] },
+				"quick_dates": { "type": "string", "enum": ["offer", "write", "off"] },
 				"backspace_restore_enabled": { "type": "boolean" },
 				"backspace_restore_window_ms": { "type": "integer", "minimum": 50, "maximum": 10000 },
 				"idle_reset_seconds": { "type": "number", "minimum": 0, "maximum": 3600 },

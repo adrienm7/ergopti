@@ -34,12 +34,6 @@ local SETTINGS = {
 	{ "hotstrings", "magic_key_space_enabled", "magic_key_space_enabled", { ["false"] = false, ["true"] = true },
 		{ ["0"] = "the magic key space is not a boolean" } },
 	{ "hotstrings", "quick_rates_daily", "quick_rates_daily", { ["false"] = false, ["true"] = true }, { ["0"] = "the daily update is not a boolean" } },
-	{ "hotstrings", "quick_units", "quick_units", { ['"offer"'] = "offer", ['"off"'] = "off" },
-		{ ["true"] = "quick_units is none of its choices" } },
-	{ "hotstrings", "quick_currencies", "quick_currencies", { ['"offer"'] = "offer", ['"off"'] = "off" },
-		{ ["true"] = "quick_currencies is none of its choices" } },
-	{ "hotstrings", "quick_times", "quick_times", { ['"offer"'] = "offer", ['"off"'] = "off" },
-		{ ["true"] = "quick_times is none of its choices" } },
 	{ "hotstrings", "typed_sums", "typed_sums", { ['"offer"'] = "offer", ['"write"'] = "write", ['"off"'] = "off" },
 		{ ["true"] = "typed_sums is none of its choices",
 			['"on"'] = "typed_sums is none of its choices" } },
@@ -102,6 +96,11 @@ local SETTINGS = {
 	{ "ui", "menubar_icon", "menubar_icon", { ['"V2"'] = "v2" }, { ['"v9"'] = "'v9' is no longer one of its values" } },
 	{ "updater", "channel", "update_channel", { ['"dev"'] = "dev", ["5"] = 5 }, {} },
 }
+
+for _, id in ipairs({ "quick_units", "quick_currencies", "quick_times", "quick_dates" }) do
+	SETTINGS[#SETTINGS + 1] = { "hotstrings", id, id, { ['"offer"'] = "offer", ['"off"'] = "off" },
+		{ ["true"] = id .. " is none of its choices" } }
+end
 
 helpers.describe("admission of one stored setting", function()
 	for _, setting in ipairs(SETTINGS) do

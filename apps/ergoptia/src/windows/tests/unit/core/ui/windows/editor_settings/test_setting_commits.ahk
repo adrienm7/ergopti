@@ -32,6 +32,7 @@ _EDSC_Seed() {
 	_EDSC_Global("quick_units", "off")
 	_EDSC_Global("quick_currencies", "off")
 	_EDSC_Global("quick_times", "off")
+	_EDSC_Global("quick_dates", "off")
 }
 
 ; Runs one command and checks what it wrote and that no other value moved.
@@ -62,6 +63,7 @@ _EDSC_EachSetting() {
 		[() => SetHotstringsAnswerMode("quick_units", "write", _EDSC_Writer, Notify, Rebuild), "quick_units", "quick_units", "write"],
 		[() => SetHotstringsAnswerMode("quick_currencies", "write", _EDSC_Writer, Notify, Rebuild), "quick_currencies", "quick_currencies", "write"],
 		[() => SetHotstringsAnswerMode("quick_times", "write", _EDSC_Writer, Notify, Rebuild), "quick_times", "quick_times", "write"],
+		[() => SetHotstringsAnswerMode("quick_dates", "write", _EDSC_Writer, Notify, Rebuild), "quick_dates", "quick_dates", "write"],
 		[() => SetHotstringsBackspaceRestoreWindowMs(900, _EDSC_Writer, Notify, Rebuild), "backspace_restore_window_ms",
 			"HSE_BackspaceRestoreWindowMs", 900],
 		[() => ToggleHotstringsBackspaceRestore(_EDSC_Writer, Notify, Rebuild), "backspace_restore_enabled",

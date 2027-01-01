@@ -25,7 +25,7 @@ _EDSC_Writer(Path, Updates) {
 _EDSC_Globals() => ["HSE_IdleResetSeconds", "HSE_ClickResetsWord", "HSE_CascadeMaxArrows", "HSE_ArrowResetsWord",
 	"HSE_ShortcutResetsWord", "HSE_TapHoldResetsWord", "HSE_BackspaceRestoreEnabled", "HSE_BackspaceRestoreWindowMs",
 	"HSE_ReminderMode", "HSE_RepeatEnabled", "HSE_MagicKeySpaceEnabled", "HSE_QuickRatesDaily",
-	"typed_sums", "quick_units", "quick_currencies", "quick_times"]
+	"typed_sums", "quick_units", "quick_currencies", "quick_times", "quick_dates"]
 
 ; Reads (or writes) an engine global by name, or the choice of an answer by its key.
 _EDSC_Global(Name, Value := unset) {
@@ -59,7 +59,7 @@ _EDSC_With(Desired, Body) {
 		for Key in ["trigger_char", "repeat_key_enabled", "idle_reset_seconds", "cascade_max_arrows", "reminder_mode",
 				"backspace_restore_window_ms", "backspace_restore_enabled", "click_resets_word", "arrow_resets_word",
 				"shortcut_resets_word", "tap_hold_resets_word", "magic_key_space_enabled",
-				"typed_sums", "quick_units", "quick_currencies", "quick_times", "quick_rates_daily"]
+				"typed_sums", "quick_units", "quick_currencies", "quick_times", "quick_dates", "quick_rates_daily"]
 			Features["hotstrings"][Key] := "seed"
 		State["initialized"] := Desired
 		State["features"] := Map("hotstrings", _HSDeepCloneMap(Features["hotstrings"]), "shortcuts", _HSDeepCloneMap(Saved.Shortcuts))

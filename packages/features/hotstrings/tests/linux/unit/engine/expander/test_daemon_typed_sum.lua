@@ -37,7 +37,8 @@ local function with_sums(facts, body)
 		assert(require("hotstrings.engine.word_reset").adopt_configuration({
 			hotstrings = { typed_sums = facts.mode_of_sums or "off", quick_units = facts.mode_of_units or "off",
 				quick_currencies = facts.mode_of_currencies or "off",
-				quick_times = facts.mode_of_times or "off" } }))
+				quick_times = facts.mode_of_times or "off",
+				quick_dates = facts.mode_of_dates or "off" } }))
 		body(world)
 	end)
 end

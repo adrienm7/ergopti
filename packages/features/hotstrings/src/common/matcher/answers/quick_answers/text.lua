@@ -51,6 +51,17 @@ local RAISED = { ["²"] = "2", ["³"] = "3" }
 -- How many digits stand between two signs of a number.
 local THOUSANDS = 3
 
+-- What stands between the numbers of a date, « 25/12/2027 », « 25.12. », « 2027-12-25 ».
+local DATE_MARKS = { ["/"] = "/", ["."] = ".", ["-"] = "-", ["‑"] = "-" }
+local LONGEST_YEAR = 4
+-- « 25. 12. 2027 » is the longest date, and the two characters after it say that it ends.
+local LONGEST_DATE = 15
+-- « 2027-12-25 », « 25/12/2027 », « 25/12/27 », « 6. 4. 2027 », « 25/12 », « 25.12. »; « 25-12 » is a range.
+local DATES = {
+	"^(%d%d%d%d)([/.-])(%d%d?)%2(%d%d?)()", "^(%d%d?)([/.-])(%d%d?)%2(%d%d%d%d)()", "^(%d%d?)([/.-])(%d%d?)%2(%d%d?)()",
+	"^(%d%d?)(%.) (%d%d?)%. (%d%d%d%d)()", "^(%d%d?)(/)(%d%d?)()", "^(%d%d?)(%.)(%d%d?)%.?()",
+}
+
 
 
 
@@ -128,6 +139,30 @@ local function read_number(t, at, decimal)
 end
 
 
+--- The date typed in numbers at `at`.
+--- @return table|nil date The numbers in the order they are typed, { is_year_first }.
+--- @return number at Past it.
+local function read_date(t, at)
+	if not is_digit(t[at]) then return nil, at end
+	local window = {}
+	for index = at, math.min(#t, at + LONGEST_DATE) do
+		local char = t[index]
+		-- One byte a character, for the length of what is read to be theirs.
+		window[#window + 1] = SPACES[char] and " " or DATE_MARKS[char] or #char == 1 and char or "x"
+	end
+	local text = table.concat(window)
+	for _, pattern in ipairs(DATES) do
+		local first, _, second, third, past = text:match(pattern)
+		if past == nil then third, past = nil, third end
+		if past and not text:find("^[/.-]?%d", past) then
+			local is_year_first = #first == LONGEST_YEAR or nil
+			return { tonumber(first), tonumber(second), tonumber(third), is_year_first = is_year_first }, at + past - 1
+		end
+	end
+	return nil, at
+end
+
+
 
 
 
@@ -147,8 +182,10 @@ local function past(t, at, step, signs)
 end
 
 --- Whether the sentence or the line before the question ends at `at`.
-local function is_ending(t, at)
+--- @param is_pointed boolean|nil Whether a day of the month is written « 25. Dezember ».
+local function is_ending(t, at, is_pointed)
 	if t[at] == "\n" or t[at] == "\r" then return true end
+	if is_pointed and t[at] == "." and is_digit(t[at - 1]) then return false end
 	-- « 3 p.m. in Paris », « 5 ft. 10 in », « kl. 15 »: the point of a shortened word ends nothing.
 	local is_shortened = t[at] == "." and is_letter(t[at - 1])
 		and (t[at - 2] == "." or is_digit(t[at + 2]) and not (is_letter(t[at - 2]) and is_letter(t[at - 3])))
@@ -157,12 +194,12 @@ end
 
 --- The bounds of the question: after the last end of a sentence or line.
 --- @return number|nil from, number finish
-local function bounds(t)
+local function bounds(t, is_pointed)
 	local equals = past(t, #t, -1, {})
 	if t[equals] ~= "=" then return nil, 0 end
 	local finish = past(t, equals - 1, -1, CLOSING)
 	local from = finish
-	while from > 0 and not is_ending(t, from) do
+	while from > 0 and not is_ending(t, from, is_pointed) do
 		if finish - from > LONGEST then return nil, 0 end
 		from = from - 1
 	end
@@ -203,6 +240,12 @@ end
 
 function Reader:number(at)
 	local t = self.t
+	local date, past_date = nil, at
+	if self.dates then date, past_date = read_date(t, at) end
+	if date then
+		self:add({ fold = table.concat(t, "", at, past_date - 1), typed = table.concat(t, "", at, past_date - 1), number = 0, date = date })
+		return past_date
+	end
 	if FRACTIONS[t[at]] then
 		self:add_number(t[at], FRACTIONS[t[at]], true)
 		return at + 1
@@ -247,8 +290,9 @@ function Reader:word(at)
 end
 
 --- Whether the comma at `at` is one after a number, « à 15 h 30, quelle heure »: never
---- between two numbers.
+--- between two numbers, but those of a date, « December 25, 2027 ».
 function Reader:is_pause(at)
+	if self.dates and self.tight and #self.tokens > 0 and SPACES[self.t[at + 1]] then return true end
 	return self.tight and #self.tokens > 0 and SPACES[self.t[at + 1]] and not is_digit(self.t[at + 2])
 end
 
@@ -270,6 +314,9 @@ function Reader:nothing(at)
 	local char, after = self.t[at], self.t[at + 1]
 	if char == "^" then return is_digit(after) and at + 1 or nil end
 	if char == "," and self:is_pause(at) then return at + 1 end
+	-- « am 25. Dezember »
+	local previous = self.tokens[#self.tokens]
+	if self.dates and char == "." and self.tight and previous and previous.number then return at + 1 end
 	return self:touched_word() and self:past_joint(at) or nil
 end
 
@@ -289,10 +336,12 @@ function Reader:sign(at)
 end
 
 --- The tokens between two characters.
+--- @param dates table|nil As M.read.
 --- @return table|nil tokens { fold, typed, number, minus, tight }; nil when a number is unsure.
-function M.tokens(fold, t, decimal, from, finish)
+function M.tokens(fold, t, decimal, from, finish, dates)
 	local at = from or 1
-	local reader = setmetatable({ fold = fold, t = t, decimal = decimal, finish = finish or #t, tokens = {}, tight = true }, Reader)
+	local reader = setmetatable({ fold = fold, t = t, decimal = decimal, finish = finish or #t, tokens = {}, tight = true,
+		dates = dates }, Reader)
 	while at <= reader.finish do
 		if SPACES[t[at]] then
 			at, reader.tight = at + 1, false
@@ -309,14 +358,20 @@ end
 --- @param before string The text up to the cursor.
 --- @param decimal string The decimal mark of the user's language, "," or ".".
 --- @param digits table words.json's map of the digits of other scripts, « ٣ » to « 3 ».
+--- @param dates table|nil { is_pointed } where « 25/12 » is a date and no fraction.
 --- @return table|nil tokens Nil when the text ends with no question.
-function M.read(fold, before, decimal, digits)
+function M.read(fold, before, decimal, digits, dates)
 	if before:sub(-1) ~= "=" and not before:match("=[^=]*$") then return nil end
 	local t = SumText.chars_of(before)
-	local from, finish = bounds(t)
+	local from, finish = bounds(t, dates and dates.is_pointed)
 	if from == nil then return nil end
 	for index = from, finish do t[index] = digits[t[index]] or t[index] end
-	return M.tokens(fold, t, decimal, from, finish)
+	return M.tokens(fold, t, decimal, from, finish, dates)
+end
+
+--- Whether a text holds a date typed in numbers with its year, « 25/12/2027 ».
+function M.holds_date(before)
+	return before:find("%d%d?[/.]%d%d?[/.]%d%d%d%d") ~= nil or before:find("%d%d%d%d%-%d%d?%-%d%d?") ~= nil
 end
 
 -- What the other ports read in words.json; a test holds the two together.

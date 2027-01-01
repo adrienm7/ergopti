@@ -1,0 +1,4971 @@
+{
+	"description": "The answers to the questions about days (quick_answers/dates.lua), every system the same. now is the instant they are asked at and here the zone of the computer; typed is the text up to the cursor, expected what it answers (null: nothing), shown the days the offer names. Most were written by someone who had not seen the words the rule knows, with the day each asks for.",
+	"now": "2027-01-05T13:00Z",
+	"here": "Europe/Paris",
+	"vectors": [
+		{
+			"language": "fr",
+			"typed": "dans 3 semaines =",
+			"expected": "mardi 26 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "3 semaines =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "aujourd'hui + 45 jours =",
+			"expected": "vendredi 19 février 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "aujourd'hui+45 jours=",
+			"expected": "vendredi 19 février 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "25/12 - aujourd'hui =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "aujourd'hui - 25/12 =",
+			"expected": "11 jours",
+			"shown": "25 décembre 2026 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "lundi prochain =",
+			"expected": "lundi 11 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "prochain lundi =",
+			"expected": "lundi 11 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "lundi dernier =",
+			"expected": "lundi 4 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "ce vendredi =",
+			"expected": "vendredi 8 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "numéro de semaine =",
+			"expected": "1",
+			"shown": "4 janvier 2027 → 10 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "quelle semaine =",
+			"expected": "1",
+			"shown": "4 janvier 2027 → 10 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "semaine du 25 décembre =",
+			"expected": "51",
+			"shown": "20 décembre 2027 → 26 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "quel jour est le 25 décembre 2027 =",
+			"expected": "samedi 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "quel jour tombe Noël =",
+			"expected": "samedi 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de jours avant Noël =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "jours jusqu'à Noël =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "nombre de semaines avant le 14 juillet =",
+			"expected": "27 semaines 1 jour",
+			"shown": "5 janvier 2027 → 14 juillet 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "né le 12/03/1990 =",
+			"expected": "36 ans",
+			"shown": "12 mars 1990"
+		},
+		{
+			"language": "fr",
+			"typed": "âge 12 mars 1990 =",
+			"expected": "36 ans",
+			"shown": "12 mars 1990"
+		},
+		{
+			"language": "fr",
+			"typed": "il y a 6 mois =",
+			"expected": "dimanche 5 juillet 2026"
+		},
+		{
+			"language": "fr",
+			"typed": "3 jours avant Noël =",
+			"expected": "mercredi 22 décembre 2027",
+			"shown": "25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "demain =",
+			"expected": "mercredi 6 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "après-demain =",
+			"expected": "jeudi 7 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "entre le 3 mars et le 15 avril =",
+			"expected": "43 jours",
+			"shown": "3 mars 2027 → 15 avril 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "du 3 mars au 15 avril =",
+			"expected": "43 jours",
+			"shown": "3 mars 2027 → 15 avril 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de jours entre le 01/01/2027 et le 31/12/2027 =",
+			"expected": "364 jours",
+			"shown": "1er janvier 2027 → 31 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "25/12/2027 - 01/01/2027 =",
+			"expected": "358 jours",
+			"shown": "1er janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "dans deux mois =",
+			"expected": "vendredi 5 mars 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "dans une semaine =",
+			"expected": "mardi 12 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "d'ici 10 jours =",
+			"expected": "vendredi 15 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "25 décembre =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "rendez-vous dans 3 semaines =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "depuis le 3 mars 2020 =",
+			"expected": "2499 jours",
+			"shown": "3 mars 2020 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "mois depuis le 3 mars 2020 =",
+			"expected": "82 mois 2 jours",
+			"shown": "3 mars 2020 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "numéro de la semaine prochaine =",
+			"expected": "2",
+			"shown": "11 janvier 2027 → 17 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "lundi 25 décembre 2027 quel jour =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "31/02 quel jour =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "1er janvier 2028 quel jour =",
+			"expected": "samedi 1er janvier 2028"
+		},
+		{
+			"language": "fr",
+			"typed": "demain + 2 mois - 3 jours =",
+			"expected": "mercredi 3 mars 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "quel jour sommes-nous =",
+			"expected": "mardi 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "12/03/90 âge =",
+			"expected": "36 ans",
+			"shown": "12 mars 1990"
+		},
+		{
+			"language": "fr",
+			"typed": "dans combien de jours est Noël =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "2027-12-25 - aujourd'hui =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "dans 3 semanes =",
+			"expected": "mardi 26 janvier 2027"
+		},
+		{
+			"language": "en",
+			"typed": "in 3 weeks =",
+			"expected": "Tuesday, January 26, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "3 weeks from now =",
+			"expected": "Tuesday, January 26, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "3 weeks ago =",
+			"expected": "Tuesday, December 15, 2026"
+		},
+		{
+			"language": "en",
+			"typed": "today + 45 days =",
+			"expected": "Friday, February 19, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "days until Christmas =",
+			"expected": "354 days",
+			"shown": "January 5, 2027 → December 25, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how many days until December 25 =",
+			"expected": "354 days",
+			"shown": "January 5, 2027 → December 25, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "next Friday =",
+			"expected": "Friday, January 8, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what day is July 4, 2027 =",
+			"expected": "Sunday, July 4, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "week number =",
+			"expected": "1",
+			"shown": "January 4, 2027 → January 10, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "born 03/12/1990 =",
+			"expected": "36 years",
+			"shown": "March 12, 1990"
+		},
+		{
+			"language": "en",
+			"typed": "how old is someone born March 12, 1990 =",
+			"expected": "36 years",
+			"shown": "March 12, 1990"
+		},
+		{
+			"language": "en",
+			"typed": "2 weeks before Christmas =",
+			"expected": "Saturday, December 11, 2027",
+			"shown": "December 25, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "days between March 3 and April 15 =",
+			"expected": "43 days",
+			"shown": "March 3, 2027 → April 15, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "12/25 - today =",
+			"expected": "354 days",
+			"shown": "January 5, 2027 → December 25, 2027"
+		},
+		{
+			"language": "de",
+			"typed": "in 3 Wochen =",
+			"expected": "Dienstag, 26. Januar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "vor 2 Monaten =",
+			"expected": "Donnerstag, 5. November 2026"
+		},
+		{
+			"language": "de",
+			"typed": "heute + 45 Tage =",
+			"expected": "Freitag, 19. Februar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "Tage bis Weihnachten =",
+			"expected": "354 Tage",
+			"shown": "5. Januar 2027 → 25. Dezember 2027"
+		},
+		{
+			"language": "de",
+			"typed": "wie viele Tage bis zum 25. Dezember =",
+			"expected": "354 Tage",
+			"shown": "5. Januar 2027 → 25. Dezember 2027"
+		},
+		{
+			"language": "de",
+			"typed": "nächsten Montag =",
+			"expected": "Montag, 11. Januar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "Kalenderwoche =",
+			"expected": "1",
+			"shown": "4. Januar 2027 → 10. Januar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "geboren am 12.03.1990 =",
+			"expected": "36 Jahre",
+			"shown": "12. März 1990"
+		},
+		{
+			"language": "de",
+			"typed": "welcher Tag ist der 25.12.2027 =",
+			"expected": "Samstag, 25. Dezember 2027"
+		},
+		{
+			"language": "ru",
+			"typed": "через 3 недели =",
+			"expected": "вторник, 26 января 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "сколько дней до Нового года =",
+			"expected": "361 день",
+			"shown": "5 января 2027 г. → 1 января 2028 г."
+		},
+		{
+			"language": "ru",
+			"typed": "3 дня назад =",
+			"expected": "суббота, 2 января 2027 г."
+		},
+		{
+			"language": "ja",
+			"typed": "3週間後 =",
+			"expected": "2027年1月26日火曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "クリスマスまで何日 =",
+			"expected": "354 日",
+			"shown": "2027年1月5日 → 2027年12月25日"
+		},
+		{
+			"language": "ja",
+			"typed": "来週の月曜日 =",
+			"expected": "2027年1月11日月曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "2027年12月25日は何曜日 =",
+			"expected": "2027年12月25日土曜日"
+		},
+		{
+			"language": "zh",
+			"typed": "三周后 =",
+			"expected": "2027年1月26日星期二"
+		},
+		{
+			"language": "zh",
+			"typed": "距离圣诞节还有多少天 =",
+			"expected": "354天",
+			"shown": "2027年1月5日 → 2027年12月25日"
+		},
+		{
+			"language": "zh",
+			"typed": "下周一 =",
+			"expected": "2027年1月11日星期一"
+		},
+		{
+			"language": "ko",
+			"typed": "3주 후 =",
+			"expected": "2027년 1월 26일 화요일"
+		},
+		{
+			"language": "ko",
+			"typed": "크리스마스까지 며칠 =",
+			"expected": "354일",
+			"shown": "2027년 1월 5일 → 2027년 12월 25일"
+		},
+		{
+			"language": "ar",
+			"typed": "بعد 3 أسابيع =",
+			"expected": "الثلاثاء، 26 يناير 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "بعد أسبوعين =",
+			"expected": "الثلاثاء، 19 يناير 2027"
+		},
+		{
+			"language": "he",
+			"typed": "בעוד 3 שבועות =",
+			"expected": "יום שלישי, 26 בינואר 2027"
+		},
+		{
+			"language": "he",
+			"typed": "בעוד שבועיים =",
+			"expected": "יום שלישי, 19 בינואר 2027"
+		},
+		{
+			"language": "tr",
+			"typed": "3 hafta sonra =",
+			"expected": "26 Ocak 2027 Salı"
+		},
+		{
+			"language": "tr",
+			"typed": "Noel'e kaç gün kaldı =",
+			"expected": "354 gün",
+			"shown": "5 Ocak 2027 → 25 Aralık 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "za 3 tygodnie =",
+			"expected": "wtorek, 26 stycznia 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "ile dni do Bożego Narodzenia =",
+			"expected": "354 dni",
+			"shown": "5 stycznia 2027 → 25 grudnia 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "za 3 týdny =",
+			"expected": "úterý 26. ledna 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "om 3 veckor =",
+			"expected": "tisdag 26 januari 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "hur många dagar till jul =",
+			"expected": "353 dygn",
+			"shown": "5 januari 2027 → 24 december 2027"
+		},
+		{
+			"language": "no",
+			"typed": "om 3 uker =",
+			"expected": "tirsdag 26. januar 2027"
+		},
+		{
+			"language": "da",
+			"typed": "for 2 måneder siden =",
+			"expected": "torsdag den 5. november 2026"
+		},
+		{
+			"language": "nl",
+			"typed": "over 3 weken =",
+			"expected": "dinsdag 26 januari 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "hoeveel dagen tot Kerst =",
+			"expected": "354 dagen",
+			"shown": "5 januari 2027 → 25 december 2027"
+		},
+		{
+			"language": "es",
+			"typed": "dentro de 3 semanas =",
+			"expected": "martes, 26 de enero de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "cuántos días faltan para Navidad =",
+			"expected": "354 días",
+			"shown": "5 de enero de 2027 → 25 de diciembre de 2027"
+		},
+		{
+			"language": "it",
+			"typed": "tra 3 settimane =",
+			"expected": "martedì 26 gennaio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "quanti giorni mancano a Natale =",
+			"expected": "354 giorni",
+			"shown": "5 gennaio 2027 → 25 dicembre 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "daqui a 3 semanas =",
+			"expected": "terça-feira, 26 de janeiro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "quantos dias faltam para o Natal =",
+			"expected": "354 dias",
+			"shown": "5 de janeiro de 2027 → 25 de dezembro de 2027"
+		},
+		{
+			"language": "uk",
+			"typed": "через 3 тижні =",
+			"expected": "вівторок, 26 січня 2027 р."
+		},
+		{
+			"language": "hi",
+			"typed": "3 सप्ताह बाद =",
+			"expected": "मंगलवार, 26 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "क्रिसमस तक कितने दिन =",
+			"expected": "354 दिन",
+			"shown": "5 जनवरी 2027 → 25 दिसंबर 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "on sera quel jour dans 90 jours =",
+			"expected": "lundi 5 avril 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "il y a 6 semaines =",
+			"expected": "mardi 24 novembre 2026"
+		},
+		{
+			"language": "fr",
+			"typed": "auj + 60j =",
+			"expected": "samedi 6 mars 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "15 jours avant noel =",
+			"expected": "vendredi 10 décembre 2027",
+			"shown": "25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "2 mois apres le 14 fevrier =",
+			"expected": "mercredi 14 avril 2027",
+			"shown": "14 février 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "vendredi prochain =",
+			"expected": "vendredi 8 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "jeudi dernier =",
+			"expected": "jeudi 31 décembre 2026"
+		},
+		{
+			"language": "fr",
+			"typed": "c'est quel jour le 8 mai 2027 =",
+			"expected": "samedi 8 mai 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "le 1er novembre tombe quel jour =",
+			"expected": "lundi 1er novembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de jours avant noël =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "cb de jours entre le 3 mars et le 17 juin =",
+			"expected": "106 jours",
+			"shown": "3 mars 2027 → 17 juin 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "nb de semaines jusqu'au 1er juillet =",
+			"expected": "25 semaines 2 jours",
+			"shown": "5 janvier 2027 → 1er juillet 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "nombre de jours depuis le 12/09/2025 =",
+			"expected": "480 jours",
+			"shown": "12 septembre 2025 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de mois depuis le 15 août 2026 =",
+			"expected": "4 mois 21 jours",
+			"shown": "15 août 2026 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "on est quelle semaine =",
+			"expected": "1",
+			"shown": "4 janvier 2027 → 10 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "num semaine 22/09/2027 =",
+			"expected": "38",
+			"shown": "20 septembre 2027 → 26 septembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "quel age si né le 23 juin 1987 =",
+			"expected": "39 ans",
+			"shown": "23 juin 1987"
+		},
+		{
+			"language": "fr",
+			"typed": "née le 4/11/2001, âge =",
+			"expected": "25 ans",
+			"shown": "4 novembre 2001"
+		},
+		{
+			"language": "fr",
+			"typed": "après-demain + 2 semaines =",
+			"expected": "jeudi 21 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "aujourdhui - 100 jours =",
+			"expected": "dimanche 27 septembre 2026"
+		},
+		{
+			"language": "en",
+			"typed": "45 days from now =",
+			"expected": "Friday, February 19, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what's the date in 6 weeks =",
+			"expected": "Tuesday, February 16, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "today + 90d =",
+			"expected": "Monday, April 5, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "3 months ago =",
+			"expected": "Monday, October 5, 2026"
+		},
+		{
+			"language": "en",
+			"typed": "10 days after 3/15 =",
+			"expected": "Thursday, March 25, 2027",
+			"shown": "March 15, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "2 weeks before halloween =",
+			"expected": "Sunday, October 17, 2027",
+			"shown": "October 31, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "next friday =",
+			"expected": "Friday, January 8, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "last monday =",
+			"expected": "Monday, January 4, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what day is July 4 2027 =",
+			"expected": "Sunday, July 4, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what day of the week was 9/11/2001 =",
+			"expected": "Tuesday, September 11, 2001"
+		},
+		{
+			"language": "en",
+			"typed": "how many days till xmas =",
+			"expected": "354 days",
+			"shown": "January 5, 2027 → December 25, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "days between 2/10 and 5/1 =",
+			"expected": "80 days",
+			"shown": "February 10, 2027 → May 1, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how many weeks until sept 1 =",
+			"expected": "34 weeks 1 day",
+			"shown": "January 5, 2027 → September 1, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "days since nov 3 =",
+			"expected": "63 days",
+			"shown": "November 3, 2026 → January 5, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how long until june 30 in months =",
+			"expected": "5 months 25 days",
+			"shown": "January 5, 2027 → June 30, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what week is it =",
+			"expected": "1",
+			"shown": "January 4, 2027 → January 10, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "week no. for 10/12/2027 =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "born 7/21/1994 how old =",
+			"expected": "32 years",
+			"shown": "July 21, 1994"
+		},
+		{
+			"language": "en",
+			"typed": "age dob march 2 1978 =",
+			"expected": "48 years",
+			"shown": "March 2, 1978"
+		},
+		{
+			"language": "en",
+			"typed": "tommorow + 10 days =",
+			"expected": "Saturday, January 16, 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "كم يوم باقي على 1 مارس =",
+			"expected": "55 يومًا",
+			"shown": "5 يناير 2027 → 1 مارس 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "الخميس القادم =",
+			"expected": "الخميس، 7 يناير 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "أي يوم يوافق 20/5/2027 =",
+			"expected": "الخميس، 20 مايو 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "مواليد 15/6/1990 كم عمري =",
+			"expected": "36 سنة",
+			"shown": "15 يونيو 1990"
+		},
+		{
+			"language": "ar",
+			"typed": "رقم الأسبوع الحالي =",
+			"expected": "1",
+			"shown": "4 يناير 2027 → 10 يناير 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "za 14 dní =",
+			"expected": "úterý 19. ledna 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "příští čtvrtek =",
+			"expected": "čtvrtek 7. ledna 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik dni zbyva do 24.12. =",
+			"expected": "353 dnů",
+			"shown": "5. ledna 2027 → 24. prosince 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "jaký den je 28. října 2027 =",
+			"expected": "čtvrtek 28. října 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "číslo týdne 6. 4. 2027 =",
+			"expected": "14",
+			"shown": "5. dubna 2027 → 11. dubna 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "narozen 3.5.1982 věk =",
+			"expected": "44 let",
+			"shown": "3. května 1982"
+		},
+		{
+			"language": "da",
+			"typed": "om 10 dage =",
+			"expected": "fredag den 15. januar 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvilken ugedag er d. 5. juni 2027 =",
+			"expected": "lørdag den 5. juni 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvor mange dage til juleaften =",
+			"expected": "353 dage",
+			"shown": "5. januar 2027 → 24. december 2027"
+		},
+		{
+			"language": "da",
+			"typed": "uge nr i dag =",
+			"expected": "1",
+			"shown": "4. januar 2027 → 10. januar 2027"
+		},
+		{
+			"language": "da",
+			"typed": "født 30.01.1985 hvor gammel =",
+			"expected": "41 år",
+			"shown": "30. januar 1985"
+		},
+		{
+			"language": "da",
+			"typed": "sidste onsdag =",
+			"expected": "onsdag den 30. december 2026"
+		},
+		{
+			"language": "de",
+			"typed": "in 4 wochen =",
+			"expected": "Dienstag, 2. Februar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "heute minus 30 tage =",
+			"expected": "Sonntag, 6. Dezember 2026"
+		},
+		{
+			"language": "de",
+			"typed": "welcher wochentag ist der 3.10.2027 =",
+			"expected": "Sonntag, 3. Oktober 2027"
+		},
+		{
+			"language": "de",
+			"typed": "wie viele Tage noch bis Heiligabend =",
+			"expected": "353 Tage",
+			"shown": "5. Januar 2027 → 24. Dezember 2027"
+		},
+		{
+			"language": "de",
+			"typed": "KW am 17. Mai =",
+			"expected": "20",
+			"shown": "17. Mai 2027 → 23. Mai 2027"
+		},
+		{
+			"language": "de",
+			"typed": "geb. 19.04.1969 alter =",
+			"expected": "57 Jahre",
+			"shown": "19. April 1969"
+		},
+		{
+			"language": "es",
+			"typed": "dentro de 20 dias =",
+			"expected": "lunes, 25 de enero de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "hace 2 meses =",
+			"expected": "jueves, 5 de noviembre de 2026"
+		},
+		{
+			"language": "es",
+			"typed": "que dia cae el 12 de octubre =",
+			"expected": "martes, 12 de octubre de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "cuanto falta para el 1 de mayo =",
+			"expected": "116 días",
+			"shown": "5 de enero de 2027 → 1 de mayo de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "semana del 15/03/2027 =",
+			"expected": "11",
+			"shown": "15 de marzo de 2027 → 21 de marzo de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "nací el 2/2/2000 cuantos años tengo =",
+			"expected": "26 años",
+			"shown": "2 de febrero de 2000"
+		},
+		{
+			"language": "he",
+			"typed": "יום ראשון הבא =",
+			"expected": "יום ראשון, 10 בינואר 2027"
+		},
+		{
+			"language": "he",
+			"typed": "כמה ימים עד 1 באפריל =",
+			"expected": "86 ימים",
+			"shown": "5 בינואר 2027 → 1 באפריל 2027"
+		},
+		{
+			"language": "he",
+			"typed": "איזה יום יוצא 14.5.2027 =",
+			"expected": "יום שישי, 14 במאי 2027"
+		},
+		{
+			"language": "he",
+			"typed": "נולד ב-7/12/1988 גיל =",
+			"expected": "38 שנים",
+			"shown": "7 בדצמבר 1988"
+		},
+		{
+			"language": "he",
+			"typed": "לפני 50 יום =",
+			"expected": "יום שני, 16 בנובמבר 2026"
+		},
+		{
+			"language": "hi",
+			"typed": "3 हफ्ते बाद कौन सी तारीख होगी =",
+			"expected": "मंगलवार, 26 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "अगला सोमवार =",
+			"expected": "सोमवार, 11 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "15 अगस्त 2027 को कौन सा दिन है =",
+			"expected": "रविवार, 15 अगस्त 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "26 जनवरी तक कितने दिन =",
+			"expected": "21 दिन",
+			"shown": "5 जनवरी 2027 → 26 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "जन्म 14/08/1995 उम्र =",
+			"expected": "31 वर्ष",
+			"shown": "14 अगस्त 1995"
+		},
+		{
+			"language": "it",
+			"typed": "tra 5 giorni =",
+			"expected": "domenica 10 gennaio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "3 settimane fa =",
+			"expected": "martedì 15 dicembre 2026"
+		},
+		{
+			"language": "it",
+			"typed": "quanti giorni mancano a ferragosto =",
+			"expected": "222 giorni",
+			"shown": "5 gennaio 2027 → 15 agosto 2027"
+		},
+		{
+			"language": "it",
+			"typed": "che giorno della settimana è il 2 giugno 2027 =",
+			"expected": "mercoledì 2 giugno 2027"
+		},
+		{
+			"language": "it",
+			"typed": "quanti mesi dal 10 marzo 2026 =",
+			"expected": "9 mesi 26 giorni",
+			"shown": "10 marzo 2026 → 5 gennaio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "nato il 30/9/1975 quanti anni ha =",
+			"expected": "51 anni",
+			"shown": "30 settembre 1975"
+		},
+		{
+			"language": "ja",
+			"typed": "来週の金曜日 =",
+			"expected": "2027年1月15日金曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "クリスマスまであと何日 =",
+			"expected": "354 日",
+			"shown": "2027年1月5日 → 2027年12月25日"
+		},
+		{
+			"language": "ja",
+			"typed": "2027年5月3日は何曜日 =",
+			"expected": "2027年5月3日月曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "1988年4月20日生まれ 何歳 =",
+			"expected": "38 年",
+			"shown": "1988年4月20日"
+		},
+		{
+			"language": "ja",
+			"typed": "100日前 =",
+			"expected": "2026年9月27日日曜日"
+		},
+		{
+			"language": "zh",
+			"typed": "下周三 =",
+			"expected": "2027年1月13日星期三"
+		},
+		{
+			"language": "zh",
+			"typed": "30天后是几号 =",
+			"expected": "2027年2月4日星期四"
+		},
+		{
+			"language": "zh",
+			"typed": "距离国庆节还有多少天 =",
+			"expected": "269天",
+			"shown": "2027年1月5日 → 2027年10月1日"
+		},
+		{
+			"language": "zh",
+			"typed": "2027年6月1日是星期几 =",
+			"expected": "2027年6月1日星期二"
+		},
+		{
+			"language": "zh",
+			"typed": "今天是第几周 =",
+			"expected": "1",
+			"shown": "2027年1月4日 → 2027年1月10日"
+		},
+		{
+			"language": "zh",
+			"typed": "1993年10月8日出生 多大了 =",
+			"expected": "33年",
+			"shown": "1993年10月8日"
+		},
+		{
+			"language": "ko",
+			"typed": "2주 뒤 =",
+			"expected": "2027년 1월 19일 화요일"
+		},
+		{
+			"language": "ko",
+			"typed": "지난 일요일 =",
+			"expected": "2027년 1월 3일 일요일"
+		},
+		{
+			"language": "ko",
+			"typed": "크리스마스까지 며칠 남았어 =",
+			"expected": "354일",
+			"shown": "2027년 1월 5일 → 2027년 12월 25일"
+		},
+		{
+			"language": "ko",
+			"typed": "2027년 3월 1일 무슨 요일 =",
+			"expected": "2027년 3월 1일 월요일"
+		},
+		{
+			"language": "ko",
+			"typed": "1991년 5월 6일생 만 나이 =",
+			"expected": "35년",
+			"shown": "1991년 5월 6일"
+		},
+		{
+			"language": "ko",
+			"typed": "오늘부터 100일 후 =",
+			"expected": "2027년 4월 15일 목요일"
+		},
+		{
+			"language": "nl",
+			"typed": "over 6 weken =",
+			"expected": "dinsdag 16 februari 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "aanstaande zaterdag =",
+			"expected": "zaterdag 9 januari 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "op welke dag valt 27 april =",
+			"expected": "dinsdag 27 april 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "hoeveel weken tot 1 augustus =",
+			"expected": "29 weken 5 dagen",
+			"shown": "5 januari 2027 → 1 augustus 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "weeknr 12-05-2027 =",
+			"expected": "19",
+			"shown": "10 mei 2027 → 16 mei 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "geboren 11-11-1999 leeftijd =",
+			"expected": "27 jaar",
+			"shown": "11 november 1999"
+		},
+		{
+			"language": "no",
+			"typed": "3 uker siden =",
+			"expected": "tirsdag 15. desember 2026"
+		},
+		{
+			"language": "no",
+			"typed": "hvilken dag er 17. mai 2027 =",
+			"expected": "mandag 17. mai 2027"
+		},
+		{
+			"language": "no",
+			"typed": "antall dager til 1. juli =",
+			"expected": "177 døgn",
+			"shown": "5. januar 2027 → 1. juli 2027"
+		},
+		{
+			"language": "no",
+			"typed": "neste søndag =",
+			"expected": "søndag 10. januar 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvor gammel er jeg født 08.03.1983 =",
+			"expected": "43 år",
+			"shown": "8. mars 1983"
+		},
+		{
+			"language": "pl",
+			"typed": "za 2 tygodnie =",
+			"expected": "wtorek, 19 stycznia 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "10 dni temu =",
+			"expected": "sobota, 26 grudnia 2026"
+		},
+		{
+			"language": "pl",
+			"typed": "jaki dzień tygodnia wypada 11 listopada =",
+			"expected": "czwartek, 11 listopada 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "ile dni do wigilii =",
+			"expected": "353 dni",
+			"shown": "5 stycznia 2027 → 24 grudnia 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "nr tygodnia 1.06.2027 =",
+			"expected": "22",
+			"shown": "31 maja 2027 → 6 czerwca 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "ur. 25.07.1992 ile lat =",
+			"expected": "34 lata",
+			"shown": "25 lipca 1992"
+		},
+		{
+			"language": "pt",
+			"typed": "daqui a 3 dias =",
+			"expected": "sexta-feira, 8 de janeiro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "quantos dias faltam pro natal =",
+			"expected": "354 dias",
+			"shown": "5 de janeiro de 2027 → 25 de dezembro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "7 de setembro cai em que dia =",
+			"expected": "terça-feira, 7 de setembro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "sexta passada =",
+			"expected": "sexta-feira, 1 de janeiro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "quantos anos entre 20/10/1998 e 5/3/2024 =",
+			"expected": "25 anos 4 meses 14 dias",
+			"shown": "20 de outubro de 1998 → 5 de março de 2024"
+		},
+		{
+			"language": "pt",
+			"typed": "nasci em 13/05/1996 idade =",
+			"expected": "30 anos",
+			"shown": "13 de maio de 1996"
+		},
+		{
+			"language": "ru",
+			"typed": "через 40 дней =",
+			"expected": "воскресенье, 14 февраля 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "сколько дней до нового года =",
+			"expected": "361 день",
+			"shown": "5 января 2027 г. → 1 января 2028 г."
+		},
+		{
+			"language": "ru",
+			"typed": "какой день недели 9 мая 2027 =",
+			"expected": "воскресенье, 9 мая 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "прошлая пятница =",
+			"expected": "пятница, 1 января 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "какая сейчас неделя =",
+			"expected": "1",
+			"shown": "4 января 2027 г. → 10 января 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "родился 12.04.1961 сколько лет =",
+			"expected": "65 лет",
+			"shown": "12 апреля 1961 г."
+		},
+		{
+			"language": "sv",
+			"typed": "om 8 veckor =",
+			"expected": "tisdag 2 mars 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "hur många dagar är det kvar till 6 juni =",
+			"expected": "152 dygn",
+			"shown": "5 januari 2027 → 6 juni 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "vilken veckodag är 1 maj =",
+			"expected": "lördag 1 maj 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "veckonummer 20 september =",
+			"expected": "38",
+			"shown": "20 september 2027 → 26 september 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "född 1979-12-30 ålder =",
+			"expected": "47 år",
+			"shown": "30 december 1979"
+		},
+		{
+			"language": "tr",
+			"typed": "2 hafta sonra =",
+			"expected": "19 Ocak 2027 Salı"
+		},
+		{
+			"language": "tr",
+			"typed": "gelecek cuma =",
+			"expected": "8 Ocak 2027 Cuma"
+		},
+		{
+			"language": "tr",
+			"typed": "29 ekim 2027 hangi gün =",
+			"expected": "29 Ekim 2027 Cuma"
+		},
+		{
+			"language": "tr",
+			"typed": "yılbaşına kaç gün kaldı =",
+			"expected": "361 gün",
+			"shown": "5 Ocak 2027 → 1 Ocak 2028"
+		},
+		{
+			"language": "tr",
+			"typed": "doğum tarihi 05/09/1990 yaş =",
+			"expected": "36 yıl",
+			"shown": "5 Eylül 1990"
+		},
+		{
+			"language": "uk",
+			"typed": "через 5 тижнів =",
+			"expected": "вівторок, 9 лютого 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "скільки днів до 24 серпня =",
+			"expected": "231 день",
+			"shown": "5 січня 2027 р. → 24 серпня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "який день тижня 28 червня 2027 =",
+			"expected": "понеділок, 28 червня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "наступна середа =",
+			"expected": "середа, 6 січня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "народився 30.11.1986 скільки років =",
+			"expected": "40 років",
+			"shown": "30 листопада 1986 р."
+		},
+		{
+			"language": "fr",
+			"typed": "dans 3 sem on sera le combien =",
+			"expected": "mardi 26 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "c quel jour le 14 juillet =",
+			"expected": "mercredi 14 juillet 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "plus que cb de jours avant le 25 décembre =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "90 jours apres le 12/02/2027 ça donne =",
+			"expected": "jeudi 13 mai 2027",
+			"shown": "12 février 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "il y a 45 jours on etait le =",
+			"expected": "samedi 21 novembre 2026"
+		},
+		{
+			"language": "fr",
+			"typed": "le 8 mai 2027 ca tombe un quoi =",
+			"expected": "samedi 8 mai 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "cb de semaines d'ici le 1er sept =",
+			"expected": "34 semaines 1 jour",
+			"shown": "5 janvier 2027 → 1er septembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "vendredi prochain ça fait le combien =",
+			"expected": "vendredi 8 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "samedi dernier c'était quelle date =",
+			"expected": "samedi 2 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "préavis 3 mois à compter du 18/01/2027, fin le =",
+			"expected": "dimanche 18 avril 2027",
+			"shown": "18 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "num de semaine pour le 22 mars =",
+			"expected": "12",
+			"shown": "22 mars 2027 → 28 mars 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "on est en semaine combien là =",
+			"expected": "1",
+			"shown": "4 janvier 2027 → 10 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "née le 03/11/1988, elle a quel âge =",
+			"expected": "38 ans",
+			"shown": "3 novembre 1988"
+		},
+		{
+			"language": "fr",
+			"typed": "quel age ça fait si on est né le 17 aout 2009 =",
+			"expected": "17 ans",
+			"shown": "17 août 2009"
+		},
+		{
+			"language": "fr",
+			"typed": "nb de jours entre le 2 fev et le 17 avril =",
+			"expected": "74 jours",
+			"shown": "2 février 2027 → 17 avril 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "depuis le 11 novembre ça fait cb de jours =",
+			"expected": "55 jours",
+			"shown": "11 novembre 2026 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "le 30 juin 2027 moins 10 jours =",
+			"expected": "dimanche 20 juin 2027",
+			"shown": "30 juin 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "ça fait combien de mois du 15/03/2026 au 02/02/2027 =",
+			"expected": "10 mois 18 jours",
+			"shown": "15 mars 2026 → 2 février 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "reste combien de jours avt le 31 janv =",
+			"expected": "26 jours",
+			"shown": "5 janvier 2027 → 31 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "demain + 6 semaines =",
+			"expected": "mercredi 17 février 2027"
+		},
+		{
+			"language": "en",
+			"typed": "whats the date 6 wks from today =",
+			"expected": "Tuesday, February 16, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how many sleeps til dec 25 =",
+			"expected": "354 days",
+			"shown": "January 5, 2027 → December 25, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "july 4 1999 was a what day =",
+			"expected": "Sunday, July 4, 1999"
+		},
+		{
+			"language": "en",
+			"typed": "3 days b4 march 1 2028 =",
+			"expected": "Sunday, February 27, 2028",
+			"shown": "March 1, 2028"
+		},
+		{
+			"language": "en",
+			"typed": "40 weeks after 11/20/2026 =",
+			"expected": "Friday, August 27, 2027",
+			"shown": "November 20, 2026"
+		},
+		{
+			"language": "en",
+			"typed": "last thursday was the what =",
+			"expected": "Thursday, December 31, 2026"
+		},
+		{
+			"language": "en",
+			"typed": "date of this coming sunday =",
+			"expected": "Sunday, January 10, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "weeks between 2/1/2027 and 5/14/2027 =",
+			"expected": "14 weeks 4 days",
+			"shown": "February 1, 2027 → May 14, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how old is someone born 8/23/1990 =",
+			"expected": "36 years",
+			"shown": "August 23, 1990"
+		},
+		{
+			"language": "en",
+			"typed": "wk number for april 19 =",
+			"expected": "16",
+			"shown": "April 19, 2027 → April 25, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "60 days notice from jan 11 takes us to =",
+			"expected": "Friday, March 12, 2027",
+			"shown": "January 11, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "months since sept 3 =",
+			"expected": "4 months 2 days",
+			"shown": "September 3, 2026 → January 5, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "when was 90 days ago =",
+			"expected": "Wednesday, October 7, 2026"
+		},
+		{
+			"language": "en",
+			"typed": "a fortnight from tomorrow =",
+			"expected": "Wednesday, January 20, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "which week of the year are we in rn =",
+			"expected": "1",
+			"shown": "January 4, 2027 → January 10, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "dob 12/30/2009 age now =",
+			"expected": "17 years",
+			"shown": "December 30, 2009"
+		},
+		{
+			"language": "en",
+			"typed": "18 months on from 3/15/2027 =",
+			"expected": "Friday, September 15, 2028",
+			"shown": "March 15, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how long have we been together since june 10 2021 in years =",
+			"expected": "5 years 6 months 26 days",
+			"shown": "June 10, 2021 → January 5, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "does may 5 2027 land on a wendesday =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "yesterday minus 3 weeks =",
+			"expected": "Monday, December 14, 2026"
+		},
+		{
+			"language": "ar",
+			"typed": "كم يوم باقي على 20 مارس =",
+			"expected": "74 يومًا",
+			"shown": "5 يناير 2027 → 20 مارس 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "بعد 3 اسابيع كم بيكون التاريخ =",
+			"expected": "الثلاثاء، 26 يناير 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "الخميس الجاي كم تاريخه =",
+			"expected": "الخميس، 7 يناير 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "15/6/2027 يصادف اي يوم =",
+			"expected": "الثلاثاء، 15 يونيو 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "انا مواليد 12/4/1995 كم عمري =",
+			"expected": "31 سنة",
+			"shown": "12 أبريل 1995"
+		},
+		{
+			"language": "ar",
+			"typed": "قبل ٤٠ يوم كنا كم بالشهر =",
+			"expected": "الخميس، 26 نوفمبر 2026"
+		},
+		{
+			"language": "cs",
+			"typed": "kolikátého bude za 5 týdnů =",
+			"expected": "úterý 9. února 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik dni zbyva do 24. prosince =",
+			"expected": "353 dnů",
+			"shown": "5. ledna 2027 → 24. prosince 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "minulou sobotu bylo kolikátého =",
+			"expected": "sobota 2. ledna 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "na jaký den vychází 17.11.2027 =",
+			"expected": "středa 17. listopadu 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "výpověď 2 měsíce od 1.2.2027 končí =",
+			"expected": "čtvrtek 1. dubna 2027",
+			"shown": "1. února 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "v kolikátém týdnu je 10. května =",
+			"expected": "19",
+			"shown": "10. května 2027 → 16. května 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvilken dato er det om 10 dage =",
+			"expected": "fredag den 15. januar 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvor mange uger er der til 1. august =",
+			"expected": "29 uger 5 dage",
+			"shown": "5. januar 2027 → 1. august 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvad ugenr har 15. februar =",
+			"expected": "7",
+			"shown": "15. februar 2027 → 21. februar 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvilken ugedag falder 5. juni på i 2027 =",
+			"expected": "lørdag den 5. juni 2027"
+		},
+		{
+			"language": "da",
+			"typed": "født 9/7/1983 hvor gammel er man så =",
+			"expected": "43 år",
+			"shown": "9. juli 1983"
+		},
+		{
+			"language": "da",
+			"typed": "sidste fredag var den =",
+			"expected": "fredag den 1. januar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "welches datum haben wir in 6 wochen =",
+			"expected": "Dienstag, 16. Februar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "wieviele tage noch bis zum 24. dez =",
+			"expected": "353 Tage",
+			"shown": "5. Januar 2027 → 24. Dezember 2027"
+		},
+		{
+			"language": "de",
+			"typed": "auf was für nen wochentag fällt der 3. oktober 2027 =",
+			"expected": "Sonntag, 3. Oktober 2027"
+		},
+		{
+			"language": "de",
+			"typed": "4 wochen vor dem 30.06.2027 =",
+			"expected": "Mittwoch, 2. Juni 2027",
+			"shown": "30. Juni 2027"
+		},
+		{
+			"language": "de",
+			"typed": "welche kw ist der 12. april =",
+			"expected": "15",
+			"shown": "12. April 2027 → 18. April 2027"
+		},
+		{
+			"language": "de",
+			"typed": "bin am 21.05.2001 geboren, wie alt bin ich =",
+			"expected": "25 Jahre",
+			"shown": "21. Mai 2001"
+		},
+		{
+			"language": "de",
+			"typed": "letzten sonntag war der wievielte =",
+			"expected": "Sonntag, 3. Januar 2027"
+		},
+		{
+			"language": "es",
+			"typed": "q fecha sera en 2 semanas =",
+			"expected": "martes, 19 de enero de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "cuanto falta pa el 6 de junio en semanas =",
+			"expected": "21 semanas 5 días",
+			"shown": "5 de enero de 2027 → 6 de junio de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "el 12 de octubre de 2027 en que cae =",
+			"expected": "martes, 12 de octubre de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "hace 100 dias que dia era =",
+			"expected": "domingo, 27 de septiembre de 2026"
+		},
+		{
+			"language": "es",
+			"typed": "30 días naturales desde el 25/01/2027 =",
+			"expected": "miércoles, 24 de febrero de 2027",
+			"shown": "25 de enero de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "nací el 4/9/1979 cuantos años tengo =",
+			"expected": "47 años",
+			"shown": "4 de septiembre de 1979"
+		},
+		{
+			"language": "es",
+			"typed": "el prox miercoles a cuanto estamos =",
+			"expected": "miércoles, 6 de enero de 2027"
+		},
+		{
+			"language": "he",
+			"typed": "עוד כמה ימים ה-14 בפברואר =",
+			"expected": "40 ימים",
+			"shown": "5 בינואר 2027 → 14 בפברואר 2027"
+		},
+		{
+			"language": "he",
+			"typed": "מה התאריך עוד שבועיים =",
+			"expected": "יום שלישי, 19 בינואר 2027"
+		},
+		{
+			"language": "he",
+			"typed": "באיזה יום נופל 22.8.2027 =",
+			"expected": "יום ראשון, 22 באוגוסט 2027"
+		},
+		{
+			"language": "he",
+			"typed": "לפני חודש איזה תאריך היה =",
+			"expected": "יום שבת, 5 בדצמבר 2026"
+		},
+		{
+			"language": "he",
+			"typed": "נולדתי ב-7.3.1992 בן כמה אני =",
+			"expected": "34 שנים",
+			"shown": "7 במרץ 1992"
+		},
+		{
+			"language": "he",
+			"typed": "יום ראשון הקרוב זה כמה לחודש =",
+			"expected": "יום ראשון, 10 בינואר 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "15 अगस्त को कौन सा दिन पड़ेगा =",
+			"expected": "रविवार, 15 अगस्त 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "आज से 20 दिन बाद कौन सी तारीख होगी =",
+			"expected": "सोमवार, 25 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "26 जनवरी में कितने दिन बचे हैं =",
+			"expected": "21 दिन",
+			"shown": "5 जनवरी 2027 → 26 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "पिछले शुक्रवार को क्या तारीख थी =",
+			"expected": "शुक्रवार, 1 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "मेरा जन्म 2/10/1998 को हुआ, उम्र कितनी हुई =",
+			"expected": "28 वर्ष",
+			"shown": "2 अक्टूबर 1998"
+		},
+		{
+			"language": "hi",
+			"typed": "3 हफ्ते पहले क्या तारीख थी =",
+			"expected": "मंगलवार, 15 दिसंबर 2026"
+		},
+		{
+			"language": "it",
+			"typed": "tra 10 gg che giorno è =",
+			"expected": "venerdì 15 gennaio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "quanto manca al 15 agosto in giorni =",
+			"expected": "222 giorni",
+			"shown": "5 gennaio 2027 → 15 agosto 2027"
+		},
+		{
+			"language": "it",
+			"typed": "il 2 giugno 2027 di che giorno cade =",
+			"expected": "mercoledì 2 giugno 2027"
+		},
+		{
+			"language": "it",
+			"typed": "sabato scorso quanti ne avevamo =",
+			"expected": "sabato 2 gennaio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "disdetta 6 mesi prima del 30/09/2027 =",
+			"expected": "martedì 30 marzo 2027",
+			"shown": "30 settembre 2027"
+		},
+		{
+			"language": "it",
+			"typed": "in che settimana siamo il 3 maggio =",
+			"expected": "18",
+			"shown": "3 maggio 2027 → 9 maggio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "sono nata il 19/12/1985 quanti anni ho =",
+			"expected": "41 anni",
+			"shown": "19 dicembre 1985"
+		},
+		{
+			"language": "ja",
+			"typed": "来週の金曜って何日 =",
+			"expected": "2027年1月15日金曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "あと何日で3月31日 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "100日前は何月何日だっけ =",
+			"expected": "2026年9月27日日曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "2027年5月3日は何曜 =",
+			"expected": "2027年5月3日月曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "1994年6月18日生まれ 今何歳 =",
+			"expected": "32 年",
+			"shown": "1994年6月18日"
+		},
+		{
+			"language": "ja",
+			"typed": "2月10日から2週間後 =",
+			"expected": "2027年2月24日水曜日",
+			"shown": "2027年2月10日"
+		},
+		{
+			"language": "ja",
+			"typed": "4月1日まで何週間 =",
+			"expected": "12 週間 2 日",
+			"shown": "2027年1月5日 → 2027年4月1日"
+		},
+		{
+			"language": "ko",
+			"typed": "오늘부터 50일 뒤 며칠이야 =",
+			"expected": "2027년 2월 24일 수요일"
+		},
+		{
+			"language": "ko",
+			"typed": "수능 11월 18일까지 며칠 남음 =",
+			"expected": "317일",
+			"shown": "2027년 1월 5일 → 2027년 11월 18일"
+		},
+		{
+			"language": "ko",
+			"typed": "2027년 10월 9일 무슨 요일임 =",
+			"expected": "2027년 10월 9일 토요일"
+		},
+		{
+			"language": "ko",
+			"typed": "지난 일요일 며칠이었지 =",
+			"expected": "2027년 1월 3일 일요일"
+		},
+		{
+			"language": "ko",
+			"typed": "2003년 2월 27일생 만 나이 =",
+			"expected": "23년",
+			"shown": "2003년 2월 27일"
+		},
+		{
+			"language": "ko",
+			"typed": "3주 전이 며칠이었더라 =",
+			"expected": "2026년 12월 15일 화요일"
+		},
+		{
+			"language": "nl",
+			"typed": "de hoeveelste is het over 3 wkn =",
+			"expected": "dinsdag 26 januari 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "nog hoeveel nachtjes tot 5 december =",
+			"expected": "334 dagen",
+			"shown": "5 januari 2027 → 5 december 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "op wat voor dag valt 27 april 2027 =",
+			"expected": "dinsdag 27 april 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "welk weeknr is 14 juni =",
+			"expected": "24",
+			"shown": "14 juni 2027 → 20 juni 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "opzegtermijn 1 maand vanaf 15-01-2027 =",
+			"expected": "maandag 15 februari 2027",
+			"shown": "15 januari 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "afgelopen maandag was de hoeveelste =",
+			"expected": "maandag 4 januari 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvilken dato er det om 8 uker =",
+			"expected": "tirsdag 2. mars 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvor mange dager igjen til 17. mai =",
+			"expected": "132 døgn",
+			"shown": "5. januar 2027 → 17. mai 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hva slags ukedag er 24. juni 2027 =",
+			"expected": "torsdag 24. juni 2027"
+		},
+		{
+			"language": "no",
+			"typed": "forrige lørdag var hvilken dato =",
+			"expected": "lørdag 2. januar 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvilken uke er 22. februar i =",
+			"expected": "8",
+			"shown": "22. februar 2027 → 28. februar 2027"
+		},
+		{
+			"language": "no",
+			"typed": "født 30.04.1976, hvor gammal blir det =",
+			"expected": "50 år",
+			"shown": "30. april 1976"
+		},
+		{
+			"language": "pl",
+			"typed": "ktory bedzie za 2 tyg =",
+			"expected": "wtorek, 19 stycznia 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "ile dni zostało do 1 czerwca =",
+			"expected": "147 dni",
+			"shown": "5 stycznia 2027 → 1 czerwca 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "w jaki dzień wypada 3 maja 2027 =",
+			"expected": "poniedziałek, 3 maja 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "ur. 08.10.1990 ile ma lat =",
+			"expected": "36 lat",
+			"shown": "8 października 1990"
+		},
+		{
+			"language": "pl",
+			"typed": "14 dni od 20.01.2027 to będzie =",
+			"expected": "środa, 3 lutego 2027",
+			"shown": "20 stycznia 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "w zeszły piątek był który =",
+			"expected": "piątek, 1 stycznia 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "daqui a 15 dias é q dia =",
+			"expected": "quarta-feira, 20 de janeiro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "qts dias faltam pro dia 12 de junho =",
+			"expected": "158 dias",
+			"shown": "5 de janeiro de 2027 → 12 de junho de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "7 de setembro de 2027 cai em que dia da semana =",
+			"expected": "terça-feira, 7 de setembro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "sábado passado foi dia quanto =",
+			"expected": "sábado, 2 de janeiro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "nasci em 25/03/2000, tenho quantos anos =",
+			"expected": "26 anos",
+			"shown": "25 de março de 2000"
+		},
+		{
+			"language": "pt",
+			"typed": "aviso prévio de 30 dias a partir de 11/01/2027 =",
+			"expected": "quarta-feira, 10 de fevereiro de 2027",
+			"shown": "11 de janeiro de 2027"
+		},
+		{
+			"language": "ru",
+			"typed": "какое число будет через 3 недели =",
+			"expected": "вторник, 26 января 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "скок дней осталось до 8 марта =",
+			"expected": "62 дня",
+			"shown": "5 января 2027 г. → 8 марта 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "9 мая 2027 это какой день недели =",
+			"expected": "воскресенье, 9 мая 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "в прошлую пятницу какое было число =",
+			"expected": "пятница, 1 января 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "родился 14.02.1987 сколько мне лет =",
+			"expected": "39 лет",
+			"shown": "14 февраля 1987 г."
+		},
+		{
+			"language": "ru",
+			"typed": "10 дней до 01.03.2027 это какая дата =",
+			"expected": "пятница, 19 февраля 2027 г.",
+			"shown": "1 марта 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "сколько дней прошло с 1 сентября =",
+			"expected": "126 дней",
+			"shown": "1 сентября 2026 г. → 5 января 2027 г."
+		},
+		{
+			"language": "sv",
+			"typed": "vad är det för datum om 4 veckor =",
+			"expected": "tisdag 2 februari 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "hur många dar kvar till 25 juni =",
+			"expected": "171 dygn",
+			"shown": "5 januari 2027 → 25 juni 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "vilken veckodag blir 6 juni 2027 =",
+			"expected": "söndag 6 juni 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "vilken vecka är den 8 mars =",
+			"expected": "10",
+			"shown": "8 mars 2027 → 14 mars 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "född 11/5/1969 hur gammal =",
+			"expected": "57 år",
+			"shown": "11 maj 1969"
+		},
+		{
+			"language": "sv",
+			"typed": "i söndags var det den =",
+			"expected": "söndag 3 januari 2027"
+		},
+		{
+			"language": "tr",
+			"typed": "2 hafta sonra ayın kaçı =",
+			"expected": "19 Ocak 2027 Salı"
+		},
+		{
+			"language": "tr",
+			"typed": "23 nisana kaç gün var =",
+			"expected": "108 gün",
+			"shown": "5 Ocak 2027 → 23 Nisan 2027"
+		},
+		{
+			"language": "tr",
+			"typed": "29 ekim 2027 hangi güne denk geliyor =",
+			"expected": "29 Ekim 2027 Cuma"
+		},
+		{
+			"language": "tr",
+			"typed": "geçen cumartesi ayın kaçıydı =",
+			"expected": "2 Ocak 2027 Cumartesi"
+		},
+		{
+			"language": "tr",
+			"typed": "16.07.1993 doğumlu kaç yaşında olur =",
+			"expected": "33 yıl",
+			"shown": "16 Temmuz 1993"
+		},
+		{
+			"language": "tr",
+			"typed": "bugünden 45 gün öncesi =",
+			"expected": "21 Kasım 2026 Cumartesi"
+		},
+		{
+			"language": "uk",
+			"typed": "яке число буде за 10 днів =",
+			"expected": "пʼятниця, 15 січня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "скільки тижнів лишилось до 1 червня =",
+			"expected": "21 тиждень",
+			"shown": "5 січня 2027 р. → 1 червня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "24 серпня 2027 який це день тижня =",
+			"expected": "вівторок, 24 серпня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "минулої неділі яке було число =",
+			"expected": "неділя, 3 січня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "народилась 05.12.1996, скільки їй років =",
+			"expected": "30 років",
+			"shown": "5 грудня 1996 р."
+		},
+		{
+			"language": "uk",
+			"typed": "60 днів після 15.02.2027 =",
+			"expected": "пʼятниця, 16 квітня 2027 р.",
+			"shown": "15 лютого 2027 р."
+		},
+		{
+			"language": "zh",
+			"typed": "下周五是几号 =",
+			"expected": "2027年1月15日星期五"
+		},
+		{
+			"language": "zh",
+			"typed": "离5月1号还有几天 =",
+			"expected": "116天",
+			"shown": "2027年1月5日 → 2027年5月1日"
+		},
+		{
+			"language": "zh",
+			"typed": "2027年10月1日星期几啊 =",
+			"expected": "2027年10月1日星期五"
+		},
+		{
+			"language": "zh",
+			"typed": "两个礼拜后是几月几号 =",
+			"expected": "2027年1月19日星期二"
+		},
+		{
+			"language": "zh",
+			"typed": "1991年7月8日出生的现在多大 =",
+			"expected": "35年",
+			"shown": "1991年7月8日"
+		},
+		{
+			"language": "zh",
+			"typed": "3月15日是第几周 =",
+			"expected": "11",
+			"shown": "2027年3月15日 → 2027年3月21日"
+		},
+		{
+			"language": "zh",
+			"typed": "从2月1号到4月20号一共多少天 =",
+			"expected": "78天",
+			"shown": "2027年2月1日 → 2027年4月20日"
+		},
+		{
+			"language": "fr",
+			"typed": "dans 45 jours =",
+			"expected": "vendredi 19 février 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "quel jour on sera dans 3 semaines =",
+			"expected": "mardi 26 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "il y a 100 jours =",
+			"expected": "dimanche 27 septembre 2026"
+		},
+		{
+			"language": "fr",
+			"typed": "date dans 6 mois =",
+			"expected": "lundi 5 juillet 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "90 jours apres le 15 mars =",
+			"expected": "dimanche 13 juin 2027",
+			"shown": "15 mars 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "c'était quand jeudi dernier =",
+			"expected": "jeudi 31 décembre 2026"
+		},
+		{
+			"language": "fr",
+			"typed": "le 14 juillet tombe quel jour =",
+			"expected": "mercredi 14 juillet 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "quel jour de la semaine était le 21/07/1969 =",
+			"expected": "lundi 21 juillet 1969"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de jours jusqu'au 25 décembre =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "nb de jours entre le 3 fevrier et le 18 avril =",
+			"expected": "74 jours",
+			"shown": "3 février 2027 → 18 avril 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "jours depuis le 01/09/2026 =",
+			"expected": "126 jours",
+			"shown": "1er septembre 2026 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de semaines avant le 14 juillet =",
+			"expected": "27 semaines 1 jour",
+			"shown": "5 janvier 2027 → 14 juillet 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "num semaine 12 mai 2027 =",
+			"expected": "19",
+			"shown": "10 mai 2027 → 16 mai 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "age né le 23/08/1988 =",
+			"expected": "38 ans",
+			"shown": "23 août 1988"
+		},
+		{
+			"language": "fr",
+			"typed": "quel âge a quelqu'un né le 6 janvier 2000 =",
+			"expected": "26 ans",
+			"shown": "6 janvier 2000"
+		},
+		{
+			"language": "fr",
+			"typed": "ça fait combien de mois depuis le 10 mars 2026 =",
+			"expected": "9 mois 26 jours",
+			"shown": "10 mars 2026 → 5 janvier 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "10 jours avant le 1er juin =",
+			"expected": "samedi 22 mai 2027",
+			"shown": "1er juin 2027"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de jour avant noel =",
+			"expected": "354 jours",
+			"shown": "5 janvier 2027 → 25 décembre 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what date is it in 6 weeks =",
+			"expected": "Tuesday, February 16, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "90 days ago =",
+			"expected": "Wednesday, October 7, 2026"
+		},
+		{
+			"language": "en",
+			"typed": "date 3 months from today =",
+			"expected": "Monday, April 5, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "30 days after march 15 =",
+			"expected": "Wednesday, April 14, 2027",
+			"shown": "March 15, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "when was last monday =",
+			"expected": "Monday, January 4, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what day is july 4th =",
+			"expected": "Sunday, July 4, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "11/22/1963 what day of the week =",
+			"expected": "Friday, November 22, 1963"
+		},
+		{
+			"language": "en",
+			"typed": "how many days until june 20 =",
+			"expected": "166 days",
+			"shown": "January 5, 2027 → June 20, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "days between feb 3 and apr 18 =",
+			"expected": "74 days",
+			"shown": "February 3, 2027 → April 18, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "days since 9/1/2026 =",
+			"expected": "126 days",
+			"shown": "September 1, 2026 → January 5, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "weeks until august 15 =",
+			"expected": "31 weeks 5 days",
+			"shown": "January 5, 2027 → August 15, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "what week number is it =",
+			"expected": "1",
+			"shown": "January 4, 2027 → January 10, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "week number of oct 12 2027 =",
+			"expected": "41",
+			"shown": "October 11, 2027 → October 17, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how old is someone born on may 4 1992 =",
+			"expected": "34 years",
+			"shown": "May 4, 1992"
+		},
+		{
+			"language": "en",
+			"typed": "age dob 12/30/1975 =",
+			"expected": "51 years",
+			"shown": "December 30, 1975"
+		},
+		{
+			"language": "en",
+			"typed": "how many months till 11/20/2027 =",
+			"expected": "10 months 15 days",
+			"shown": "January 5, 2027 → November 20, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "2 weeks before septmber 10 =",
+			"expected": "Friday, August 27, 2027",
+			"shown": "September 10, 2027"
+		},
+		{
+			"language": "en",
+			"typed": "how long until christmas in days =",
+			"expected": "354 days",
+			"shown": "January 5, 2027 → December 25, 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "بعد 40 يوم =",
+			"expected": "الأحد، 14 فبراير 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "كم يوم باقي على 1 يونيو =",
+			"expected": "147 يومًا",
+			"shown": "5 يناير 2027 → 1 يونيو 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "الجمعة القادمة =",
+			"expected": "الجمعة، 8 يناير 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "أي يوم يوافق 20/03/2027 =",
+			"expected": "السبت، 20 مارس 2027"
+		},
+		{
+			"language": "ar",
+			"typed": "كم عمر من ولد في 15/06/1995 =",
+			"expected": "31 سنة",
+			"shown": "15 يونيو 1995"
+		},
+		{
+			"language": "ar",
+			"typed": "رقم الأسبوع ليوم 10 مايو 2027 =",
+			"expected": "19",
+			"shown": "10 مايو 2027 → 16 مايو 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik dní do 1. července =",
+			"expected": "177 dnů",
+			"shown": "5. ledna 2027 → 1. července 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "příští pátek =",
+			"expected": "pátek 8. ledna 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "jaký den byl 17.11.1989 =",
+			"expected": "pátek 17. listopadu 1989"
+		},
+		{
+			"language": "cs",
+			"typed": "kolikaty je tyden =",
+			"expected": "1",
+			"shown": "4. ledna 2027 → 10. ledna 2027"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik let narozen 12.4.1983 =",
+			"expected": "43 let",
+			"shown": "12. dubna 1983"
+		},
+		{
+			"language": "da",
+			"typed": "om 60 dage =",
+			"expected": "lørdag den 6. marts 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvor mange dage er der til 5. juni =",
+			"expected": "151 dage",
+			"shown": "5. januar 2027 → 5. juni 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvilken ugedag er 24/12/2027 =",
+			"expected": "fredag den 24. december 2027"
+		},
+		{
+			"language": "da",
+			"typed": "sidste torsdag =",
+			"expected": "torsdag den 31. december 2026"
+		},
+		{
+			"language": "da",
+			"typed": "hvilken uge er det 8. marts =",
+			"expected": "10",
+			"shown": "8. marts 2027 → 14. marts 2027"
+		},
+		{
+			"language": "da",
+			"typed": "hvor gammel er man født 02/10/1979 =",
+			"expected": "47 år",
+			"shown": "2. oktober 1979"
+		},
+		{
+			"language": "de",
+			"typed": "in 6 wochen =",
+			"expected": "Dienstag, 16. Februar 2027"
+		},
+		{
+			"language": "de",
+			"typed": "wie viele tage bis zum 3. oktober =",
+			"expected": "271 Tage",
+			"shown": "5. Januar 2027 → 3. Oktober 2027"
+		},
+		{
+			"language": "de",
+			"typed": "welcher wochentag ist der 31.12.2027 =",
+			"expected": "Freitag, 31. Dezember 2027"
+		},
+		{
+			"language": "de",
+			"typed": "vor 200 tagen =",
+			"expected": "Freitag, 19. Juni 2026"
+		},
+		{
+			"language": "de",
+			"typed": "welche KW ist am 15. märz =",
+			"expected": "11",
+			"shown": "15. März 2027 → 21. März 2027"
+		},
+		{
+			"language": "de",
+			"typed": "geboren 9.11.1989 wie alt =",
+			"expected": "37 Jahre",
+			"shown": "9. November 1989"
+		},
+		{
+			"language": "es",
+			"typed": "cuántos días faltan para el 15 de agosto =",
+			"expected": "222 días",
+			"shown": "5 de enero de 2027 → 15 de agosto de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "el proximo jueves =",
+			"expected": "jueves, 7 de enero de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "qué día de la semana cae el 12/10/2027 =",
+			"expected": "martes, 12 de octubre de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "que semana del año es =",
+			"expected": "1",
+			"shown": "4 de enero de 2027 → 10 de enero de 2027"
+		},
+		{
+			"language": "es",
+			"typed": "cuántos años tiene alguien nacido el 3 de marzo de 1998 =",
+			"expected": "28 años",
+			"shown": "3 de marzo de 1998"
+		},
+		{
+			"language": "he",
+			"typed": "בעוד 30 יום =",
+			"expected": "יום חמישי, 4 בפברואר 2027"
+		},
+		{
+			"language": "he",
+			"typed": "כמה ימים עד 14 במאי =",
+			"expected": "129 ימים",
+			"shown": "5 בינואר 2027 → 14 במאי 2027"
+		},
+		{
+			"language": "he",
+			"typed": "לפני 3 חודשים =",
+			"expected": "יום שני, 5 באוקטובר 2026"
+		},
+		{
+			"language": "he",
+			"typed": "באיזה יום יוצא 21/09/2027 =",
+			"expected": "יום שלישי, 21 בספטמבר 2027"
+		},
+		{
+			"language": "he",
+			"typed": "בן כמה מי שנולד ב-08/02/1990 =",
+			"expected": "36 שנים",
+			"shown": "8 בפברואר 1990"
+		},
+		{
+			"language": "hi",
+			"typed": "45 दिन बाद =",
+			"expected": "शुक्रवार, 19 फ़रवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "15 अगस्त तक कितने दिन =",
+			"expected": "222 दिन",
+			"shown": "5 जनवरी 2027 → 15 अगस्त 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "26 जनवरी को कौन सा दिन है =",
+			"expected": "मंगलवार, 26 जनवरी 2027"
+		},
+		{
+			"language": "hi",
+			"typed": "जन्म 10/07/1994 उम्र कितनी =",
+			"expected": "32 वर्ष",
+			"shown": "10 जुलाई 1994"
+		},
+		{
+			"language": "hi",
+			"typed": "3 हफ्ते पहले =",
+			"expected": "मंगलवार, 15 दिसंबर 2026"
+		},
+		{
+			"language": "it",
+			"typed": "tra 10 giorni =",
+			"expected": "venerdì 15 gennaio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "quanti giorni mancano al 2 giugno =",
+			"expected": "148 giorni",
+			"shown": "5 gennaio 2027 → 2 giugno 2027"
+		},
+		{
+			"language": "it",
+			"typed": "che giorno era il 09/07/2006 =",
+			"expected": "domenica 9 luglio 2006"
+		},
+		{
+			"language": "it",
+			"typed": "martedi prossimo =",
+			"expected": "martedì 12 gennaio 2027"
+		},
+		{
+			"language": "it",
+			"typed": "quanti giorni tra il 10 gennaio e il 25 aprile =",
+			"expected": "105 giorni",
+			"shown": "10 gennaio 2027 → 25 aprile 2027"
+		},
+		{
+			"language": "it",
+			"typed": "quanti anni ha chi è nato il 30/11/1985 =",
+			"expected": "41 anni",
+			"shown": "30 novembre 1985"
+		},
+		{
+			"language": "ja",
+			"typed": "100日後 =",
+			"expected": "2027年4月15日木曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "3月20日まであと何日 =",
+			"expected": "74 日",
+			"shown": "2027年1月5日 → 2027年3月20日"
+		},
+		{
+			"language": "ja",
+			"typed": "来週の水曜日 =",
+			"expected": "2027年1月13日水曜日"
+		},
+		{
+			"language": "ja",
+			"typed": "今日は第何週 =",
+			"expected": "1",
+			"shown": "2027年1月4日 → 2027年1月10日"
+		},
+		{
+			"language": "ja",
+			"typed": "1990年8月12日生まれ 何歳 =",
+			"expected": "36 年",
+			"shown": "1990年8月12日"
+		},
+		{
+			"language": "ko",
+			"typed": "50일 후 =",
+			"expected": "2027년 2월 24일 수요일"
+		},
+		{
+			"language": "ko",
+			"typed": "5월 5일까지 며칠 남았어 =",
+			"expected": "120일",
+			"shown": "2027년 1월 5일 → 2027년 5월 5일"
+		},
+		{
+			"language": "ko",
+			"typed": "다음 금요일 =",
+			"expected": "2027년 1월 8일 금요일"
+		},
+		{
+			"language": "ko",
+			"typed": "2027년 8월 15일 무슨 요일 =",
+			"expected": "2027년 8월 15일 일요일"
+		},
+		{
+			"language": "ko",
+			"typed": "2주 전 날짜 =",
+			"expected": "2026년 12월 22일 화요일"
+		},
+		{
+			"language": "ko",
+			"typed": "1987년 3월 9일생 만 나이 =",
+			"expected": "39년",
+			"shown": "1987년 3월 9일"
+		},
+		{
+			"language": "nl",
+			"typed": "over 8 weken =",
+			"expected": "dinsdag 2 maart 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "hoeveel dagen tot 27 april =",
+			"expected": "112 dagen",
+			"shown": "5 januari 2027 → 27 april 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "welke dag is 5 mei 2027 =",
+			"expected": "woensdag 5 mei 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "afgelopen zaterdag =",
+			"expected": "zaterdag 2 januari 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "weeknummer 20 september =",
+			"expected": "38",
+			"shown": "20 september 2027 → 26 september 2027"
+		},
+		{
+			"language": "nl",
+			"typed": "hoe oud geboren 14-02-1968 =",
+			"expected": "58 jaar",
+			"shown": "14 februari 1968"
+		},
+		{
+			"language": "no",
+			"typed": "om 2 måneder =",
+			"expected": "fredag 5. mars 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvor mange dager til 17. mai =",
+			"expected": "132 døgn",
+			"shown": "5. januar 2027 → 17. mai 2027"
+		},
+		{
+			"language": "no",
+			"typed": "neste onsdag =",
+			"expected": "onsdag 6. januar 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvilken dag er 24.06.2027 =",
+			"expected": "torsdag 24. juni 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvilken uke er vi i =",
+			"expected": "1",
+			"shown": "4. januar 2027 → 10. januar 2027"
+		},
+		{
+			"language": "no",
+			"typed": "hvor gammel er en født 1. april 2001 =",
+			"expected": "25 år",
+			"shown": "1. april 2001"
+		},
+		{
+			"language": "pl",
+			"typed": "za 14 dni =",
+			"expected": "wtorek, 19 stycznia 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "ile dni do 1 września =",
+			"expected": "239 dni",
+			"shown": "5 stycznia 2027 → 1 września 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "jaki dzień tygodnia był 04.06.1989 =",
+			"expected": "niedziela, 4 czerwca 1989"
+		},
+		{
+			"language": "pl",
+			"typed": "ostatni piatek =",
+			"expected": "piątek, 1 stycznia 2027"
+		},
+		{
+			"language": "pl",
+			"typed": "ile tygodni do 20 czerwca =",
+			"expected": "23 tygodnie 5 dni",
+			"shown": "5 stycznia 2027 → 20 czerwca 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "daqui a 15 dias =",
+			"expected": "quarta-feira, 20 de janeiro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "quantos dias faltam para 7 de setembro =",
+			"expected": "245 dias",
+			"shown": "5 de janeiro de 2027 → 7 de setembro de 2027"
+		},
+		{
+			"language": "pt",
+			"typed": "25/04/1974 foi que dia da semana =",
+			"expected": "quinta-feira, 25 de abril de 1974"
+		},
+		{
+			"language": "pt",
+			"typed": "idade de quem nasceu em 19/05/1991 =",
+			"expected": "35 anos",
+			"shown": "19 de maio de 1991"
+		},
+		{
+			"language": "ru",
+			"typed": "через 30 дней =",
+			"expected": "четверг, 4 февраля 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "сколько дней до 9 мая =",
+			"expected": "124 дня",
+			"shown": "5 января 2027 г. → 9 мая 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "какой день недели 12.04.1961 =",
+			"expected": "среда, 12 апреля 1961 г."
+		},
+		{
+			"language": "ru",
+			"typed": "сколько дней прошло с 1 октября 2026 =",
+			"expected": "96 дней",
+			"shown": "1 октября 2026 г. → 5 января 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "номер недели 8 марта =",
+			"expected": "10",
+			"shown": "8 марта 2027 г. → 14 марта 2027 г."
+		},
+		{
+			"language": "ru",
+			"typed": "сколько лет родился 25.12.1980 =",
+			"expected": "46 лет",
+			"shown": "25 декабря 1980 г."
+		},
+		{
+			"language": "sv",
+			"typed": "om 5 veckor =",
+			"expected": "tisdag 9 februari 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "hur många dagar är det till 25 juni =",
+			"expected": "171 dygn",
+			"shown": "5 januari 2027 → 25 juni 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "vilken veckodag är 6 juni =",
+			"expected": "söndag 6 juni 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "förra söndagen =",
+			"expected": "söndag 3 januari 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "vecka för 15 november 2027 =",
+			"expected": "46",
+			"shown": "15 november 2027 → 21 november 2027"
+		},
+		{
+			"language": "sv",
+			"typed": "hur gammal är den som är född 1972-07-08 =",
+			"expected": "54 år",
+			"shown": "8 juli 1972"
+		},
+		{
+			"language": "tr",
+			"typed": "20 gün sonra =",
+			"expected": "25 Ocak 2027 Pazartesi"
+		},
+		{
+			"language": "tr",
+			"typed": "23 nisana kaç gün kaldı =",
+			"expected": "108 gün",
+			"shown": "5 Ocak 2027 → 23 Nisan 2027"
+		},
+		{
+			"language": "tr",
+			"typed": "29 ekim hangi güne geliyor =",
+			"expected": "29 Ekim 2027 Cuma"
+		},
+		{
+			"language": "tr",
+			"typed": "gelecek pazartesi =",
+			"expected": "11 Ocak 2027 Pazartesi"
+		},
+		{
+			"language": "tr",
+			"typed": "14/03/1996 doğumlu kaç yaşında =",
+			"expected": "30 yıl",
+			"shown": "14 Mart 1996"
+		},
+		{
+			"language": "uk",
+			"typed": "через 2 тижні =",
+			"expected": "вівторок, 19 січня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "наступна субота =",
+			"expected": "субота, 9 січня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "який день тижня 28.06.2027 =",
+			"expected": "понеділок, 28 червня 2027 р."
+		},
+		{
+			"language": "uk",
+			"typed": "скільки місяців від 20 травня 2026 =",
+			"expected": "7 місяців 16 днів",
+			"shown": "20 травня 2026 р. → 5 січня 2027 р."
+		},
+		{
+			"language": "zh",
+			"typed": "距离10月1日还有多少天 =",
+			"expected": "269天",
+			"shown": "2027年1月5日 → 2027年10月1日"
+		},
+		{
+			"language": "zh",
+			"typed": "下周五 =",
+			"expected": "2027年1月15日星期五"
+		},
+		{
+			"language": "zh",
+			"typed": "2027年6月9日是星期几 =",
+			"expected": "2027年6月9日星期三"
+		},
+		{
+			"language": "zh",
+			"typed": "1993年4月20日出生 今年多大 =",
+			"expected": "33年",
+			"shown": "1993年4月20日"
+		},
+		{
+			"language": "fr",
+			"typed": "rendez-vous lundi =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "le 25 décembre =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "date_debut =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "réunion mardi à 14h =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "durée du contrat : 6 mois =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "congés du 3 au 17 août =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "bon anniversaire Julie =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "total semaine =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "livraison sous 10 jours =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "prix par jour =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "loyer janvier =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "il me reste 2 jours de RTT =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "day =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "x =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "const week =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "let dueDate =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "meeting on friday =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "see you next week =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "30 days free trial =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "total for march =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "born to run =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "Monday morning blues =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "the last day of summer was great =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "price per month =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "موعد يوم الأحد =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "3 أيام =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "مجموع شهر يناير =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "شكرا جزيلا =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "مدة العقد سنة =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "schůzka ve středu =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "14 dní =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "cena za měsíc =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "v pondělí zavřeno =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "dovolená v červenci =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "møde på torsdag =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "2 uger =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "løn for marts =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "god weekend =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "pris pr. dag =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Termin am Montag =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "3 Wochen Urlaub =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Miete Februar =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "int tag =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Summe pro Woche =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "cita el martes =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "15 días =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "total de enero =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "buenos días =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "cien años de soledad =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "פגישה ביום שלישי =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "3 שבועות =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "סכום לחודש =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "שבת שלום =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "25 בדצמבר =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "सोमवार को मीटिंग =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "2 हफ्ते =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "जनवरी का किराया =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "शुभ दिन =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "कुल खर्च =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "appuntamento giovedì =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "10 giorni =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "affitto di marzo =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "buona domenica a tutti =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "totale mese =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "月曜日に会議 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "3日間 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "1月の売上 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "良い一日を =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "合計 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "周一开会 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "三个星期 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "一月工资 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "生日快乐 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "每天的价格 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "월요일 회의 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "3주 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "1월 월급 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "좋은 하루 되세요 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "합계 =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "afspraak op woensdag =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "6 weken =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "huur april =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "fijne dag nog =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "prijs per maand =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "møte på fredag =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "14 dager =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "husleie for mai =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "ha en fin uke =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "17. mai =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "spotkanie w piątek =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "2 tygodnie =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "czynsz za luty =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "miłego dnia =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "cena za dzień =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "reunião na quinta =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "30 dias =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "salário de dezembro =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "bom dia =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "aula toda segunda =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "встреча в среду =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "5 дней =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "аренда за март =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "с днём рождения =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "итого за неделю =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "möte på tisdag =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "3 veckor =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "hyra för juni =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "trevlig helg =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "pris per dag =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "salı günü toplantı =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "10 gün =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "ocak kirası =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "iyi günler =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "toplam hafta =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "зустріч у четвер =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "2 тижні =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "оренда за травень =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "гарного дня =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "ціна за місяць =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "const nbJours =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "total jours travaillés =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "3 jours x 7h =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "taux journalier moyen =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "semaine type du stagiaire =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "loyer mensuel charges comprises =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "le délai de livraison est de 5 jours ouvrés =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "prix pour 2 nuits et 3 jours =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "Réunion de mardi reportée, merci =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "mars et avril cumulés =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "il est né un lundi =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "j'ai bossé 12 jours d'affilée =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "durée_semaines =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "chiffre d'affaires janvier =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "24h/24 et 7j/7 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "je te réponds lundi matin =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "le plat du jour à 12,50 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "40 ans d'expérience =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "let daysUntilRelease =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "total hours per week =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "2 weeks of vacation at 8h/day =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "see you next friday then =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "int week =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "SELECT * FROM orders WHERE order_date =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "the march figures =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "May I ask why x =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "revenue sunday vs monday =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "export TZ =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "5 days * 6 people =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "timeout in seconds =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "rent for 3 months =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "she is 7 months pregnant and y =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "one day at a time =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "setInterval(tick, 1000); const second =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "Q3 2026 budget =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "مجموع ساعات العمل في الأسبوع =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "اجتماع يوم الأحد الساعة 10 =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "راتب شهر يناير =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "3 أيام × 8 ساعات =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "صباح الخير، نلتقي الخميس =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "سعر الليلة الواحدة =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "celkem hodin za týden =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "schůzka v úterý v 9:30 =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "nájem za leden =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "5 dní x 8 h =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "dobrý den, ozvu se v pátek =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "průměrný věk zaměstnanců =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "timer i alt pr. uge =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "husleje for januar =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "3 dage á 400 kr =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "vi ses på torsdag =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "dagens ret =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "antal dage =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Stunden pro Woche =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Miete Januar =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "5 Tage x 8 Std =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "bis Montag, schönes Wochenende =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Umsatz im März =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "durchschnittsalter der Gruppe =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "total de horas semanales =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "nos vemos el lunes =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "3 noches x 80 euros =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "ventas de enero =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "el menú del día =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "plazo de entrega de 15 días =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "סך שעות בשבוע =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "נתראה ביום חמישי =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "שכירות לחודש ינואר =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "3 ימים × 8 שעות =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "מחיר ליום =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "יום הולדת שמח =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "कुल कार्य दिवस =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "सोमवार को मिलते हैं =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "5 दिन x 8 घंटे =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "आज का मेन्यू =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "हर हफ्ते की कमाई =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "ore totali settimana =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "ci vediamo giovedì =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "affitto gennaio =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "3 giorni x 8 ore =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "piatto del giorno =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "fatturato marzo e aprile =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "一週間の合計時間 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "月曜の会議は中止です =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "1月の家賃 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "3日×8時間 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "今日の日替わり定食 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "営業日数 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "주간 총 근무시간 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "월요일 회의 취소됐어요 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "1월 월세 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "3일 x 8시간 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "오늘의 메뉴 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "하루 평균 =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "totaal uren per week =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "tot maandag =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "huur januari =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "4 dagen x 8 uur =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "omzet maart =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "gemiddelde leeftijd =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "timer totalt per uke =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "vi snakkes på mandag =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "husleie januar =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "3 dager x 7,5 t =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "dagens rett =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "antall dager =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "suma godzin w tygodniu =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "do zobaczenia w środę =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "czynsz za styczeń =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "5 dni x 8 godz =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "danie dnia =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "średni wiek =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "total de horas por semana =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "até segunda, abraço =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "aluguel de janeiro =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "3 dias x 8h =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "prato do dia =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "vendas de março =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "итого часов в неделю =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "увидимся в понедельник =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "аренда за январь =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "5 дней х 8 часов =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "блюдо дня =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "средний возраст =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "timmar totalt per vecka =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "vi ses på onsdag =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "hyra januari =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "3 dagar x 8 tim =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "dagens lunch =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "antal dagar =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "haftalık toplam saat =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "pazartesi görüşürüz =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "5 gün x 8 saat =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "günün menüsü =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "ortalama yaş =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "усього годин на тиждень =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "побачимось у четвер =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "оренда за січень =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "5 днів х 8 годин =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "страва дня =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "середній вік =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "每周总工时 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "周一见 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "一月份房租 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "3天×8小时 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "今日特价 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "平均年龄 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "total heures mars =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "durée du contrat : 12 mois =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "réunion de 3 jours à Lyon =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "prix pour 2 semaines =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "on se voit vendredi prochain, ok =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "merci de répondre avant le 15 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "nb jours travaillés =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "heures sup semaine 12 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "je pars dans 3 jours et je te laisse les clés =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "salaire mensuel x 12 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "date de naissance =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "délai de livraison 5 jours =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "35 h par semaine =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "le train de 8h42 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "budget 2027 =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "3 jours x 8 heures =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "tarif par jour =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "const daysInMonth =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "let nextDay =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "total hours march =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "rent for january =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "price per day =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "if (month =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "start_date =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "SELECT * FROM orders WHERE day =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "timeout_seconds =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "the meeting last friday went well, total =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "3 days x 8 hours =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "invoice may 2026 =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "age =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "max_age =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "see you next week, bring 20 dollars =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "24/7 support =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "a 30 day trial costs =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "إيجار شهر يناير =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "عدد ساعات العمل =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "السعر لليوم الواحد =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "الاجتماع يوم الأحد الساعة 10 =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "مدة العقد 12 شهر =",
+			"expected": null
+		},
+		{
+			"language": "ar",
+			"typed": "راتب شهر مارس =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "cena za den =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "3 dny po 8 hodinách =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "schůzka v pátek v 10 =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "délka smlouvy 12 měsíců =",
+			"expected": null
+		},
+		{
+			"language": "cs",
+			"typed": "počet hodin týdně =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "husleje januar =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "timer i uge 12 =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "vi ses på fredag kl. 10 =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "kontrakt på 12 måneder =",
+			"expected": null
+		},
+		{
+			"language": "da",
+			"typed": "3 dage á 8 timer =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Preis pro Tag =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Stunden KW 12 =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "3 Tage à 8 Stunden =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "wir sehen uns am Freitag um 10 =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Laufzeit 24 Monate =",
+			"expected": null
+		},
+		{
+			"language": "de",
+			"typed": "Geburtsdatum =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "alquiler de enero =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "precio por día =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "total horas semana 12 =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "nos vemos el viernes a las 10 =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "contrato de 12 meses =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "3 días x 8 horas =",
+			"expected": null
+		},
+		{
+			"language": "es",
+			"typed": "hace mucho calor en agosto =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "שכר דירה ינואר =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "סה\"כ שעות בשבוע =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "נפגש ביום ראשון בשעה 10 =",
+			"expected": null
+		},
+		{
+			"language": "he",
+			"typed": "חוזה ל-12 חודשים =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "प्रति दिन कीमत =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "कुल घंटे =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "सोमवार को 10 बजे मीटिंग =",
+			"expected": null
+		},
+		{
+			"language": "hi",
+			"typed": "12 महीने का अनुबंध =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "prezzo al giorno =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "totale ore settimana =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "ci vediamo venerdì alle 10 =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "contratto di 12 mesi =",
+			"expected": null
+		},
+		{
+			"language": "it",
+			"typed": "data di nascita =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "1日あたりの料金 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "勤務時間の合計 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "金曜日の10時に会議 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "契約期間12ヶ月 =",
+			"expected": null
+		},
+		{
+			"language": "ja",
+			"typed": "日曜大工の費用 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "하루 가격 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "총 근무 시간 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "금요일 10시 회의 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "계약 기간 12개월 =",
+			"expected": null
+		},
+		{
+			"language": "ko",
+			"typed": "생년월일 =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "prijs per dag =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "totaal uren week 12 =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "tot vrijdag om 10 uur =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "contract van 12 maanden =",
+			"expected": null
+		},
+		{
+			"language": "nl",
+			"typed": "3 dagen x 8 uur =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "pris per dag =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "timer uke 12 =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "vi sees på fredag kl. 10 =",
+			"expected": null
+		},
+		{
+			"language": "no",
+			"typed": "avtale på 12 måneder =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "czynsz styczeń =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "spotkanie w piątek o 10 =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "umowa na 12 miesięcy =",
+			"expected": null
+		},
+		{
+			"language": "pl",
+			"typed": "3 dni po 8 godzin =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "preço por dia =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "total de horas da semana =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "reunião na segunda às 10h =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "contrato de 12 meses =",
+			"expected": null
+		},
+		{
+			"language": "pt",
+			"typed": "3 dias x 8 horas =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "цена за день =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "всего часов за неделю =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "встреча в пятницу в 10 =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "договор на 12 месяцев =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "3 дня по 8 часов =",
+			"expected": null
+		},
+		{
+			"language": "ru",
+			"typed": "дата рождения =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "timmar vecka 12 =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "vi ses på fredag kl 10 =",
+			"expected": null
+		},
+		{
+			"language": "sv",
+			"typed": "avtal på 12 månader =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "günlük fiyat =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "toplam çalışma saati =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "cuma saat 10 toplantı =",
+			"expected": null
+		},
+		{
+			"language": "tr",
+			"typed": "12 aylık sözleşme =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "ціна за день =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "зустріч у п'ятницю о 10 =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "договір на 12 місяців =",
+			"expected": null
+		},
+		{
+			"language": "uk",
+			"typed": "усього годин за тиждень =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "一月房租 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "总工时 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "周五10点开会 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "合同期12个月 =",
+			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "星期天餐厅的账单 =",
+			"expected": null
+		}
+	]
+}

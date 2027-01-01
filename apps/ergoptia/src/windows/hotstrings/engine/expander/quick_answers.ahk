@@ -19,6 +19,7 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\quick_times.ahk
+#Include %A_LineFile%\..\quick_dates.ahk
 #Include %A_LineFile%\..\quick_rates.ahk
 
 ; The bounds of an answer that is written.
@@ -133,7 +134,28 @@ _Quick_Number(Chars, &At, Decimal) {
 ; =========================
 ; =========================
 
-; Cuts a text into tokens { Fold, Typed, Number, Minus }. Number is "" for a word.
+; The date typed in numbers at At, « 25/12/2027 », « 25.12. », « 6. 4. 2027 », and moves At
+; past it: { Numbers, IsYearFirst }, the numbers in the order they are typed, 0 for none.
+_Quick_TypedDate(Chars, &At) {
+	static Pattern := "^(?:(\d{4})([/.\-‑])(\d{1,2})\2(\d{1,2})|(\d{1,2})([/.\-‑])(\d{1,2})\6(\d{4}|\d{1,2})"
+		. "|(\d{1,2})\. (\d{1,2})\. (\d{4})|(\d{1,2})(?:/(\d{1,2})|\.(\d{1,2})\.?))(?![/.\-‑]?\d)"
+	; The longest date is fourteen characters, and the one after it says that it ends.
+	static Window := 16
+	if !_TypedSum_IsDigit(_TypedSum_At(Chars, At))
+		return 0
+	Text := _TypedSum_Text(Chars, At, Min(Chars.Length, At + Window - 1))
+	if !RegExMatch(Text, Pattern, &Found)
+		return 0
+	Numbers := []
+	for Index in [1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14] {
+		if (Found[Index] != "")
+			Numbers.Push(Integer(Found[Index]))
+	}
+	At += StrLen(Found[0])
+	return { Numbers: Numbers, IsYearFirst: Found[1] != "" }
+}
+
+; Cuts a text into tokens { Fold, Typed, Number, Minus, Date }. Number is "" for a word.
 class _QuickReader {
 	static Fractions := Map("½", 1 / 2, "¼", 1 / 4, "¾", 3 / 4, "⅓", 1 / 3, "⅔", 2 / 3)
 	static Raised := Map("²", "2", "³", "3")
@@ -142,8 +164,9 @@ class _QuickReader {
 	static Micro := "µ"
 	static Arrow := "->"
 
-	__New(Fold, Chars, Decimal, From, Finish) {
-		this.FoldMap := Fold, this.Chars := Chars, this.Decimal := Decimal, this.Finish := Finish
+	; @param Dates {Object|Integer} { IsPointed } where « 25/12 » is a date and no fraction, or 0.
+	__New(Fold, Chars, Decimal, From, Finish, Dates := 0) {
+		this.Dates := Dates, this.FoldMap := Fold, this.Chars := Chars, this.Decimal := Decimal, this.Finish := Finish
 		this.Tokens := [], this.Tight := true, this.IsUnsure := false
 		At := From
 		while (At <= Finish) {
@@ -161,8 +184,8 @@ class _QuickReader {
 
 	Char(At) => _TypedSum_At(this.Chars, At)
 
-	Add(FoldText, Typed, Number := "", Minus := false) {
-		this.Tokens.Push({ Fold: FoldText, Typed: Typed, Number: Number, Minus: Minus, Tight: this.Tight })
+	Add(FoldText, Typed, Number := "", Minus := false, Date := 0) {
+		this.Tokens.Push({ Fold: FoldText, Typed: Typed, Number: Number, Minus: Minus, Date: Date, Tight: this.Tight })
 		this.Tight := true
 	}
 
@@ -189,7 +212,12 @@ class _QuickReader {
 	}
 
 	Numbers(At) {
-		Char := this.Char(At)
+		Char := this.Char(At), After := At
+		if (this.Dates && Date := _Quick_TypedDate(this.Chars, &After)) {
+			Typed := _TypedSum_Text(this.Chars, At, After - 1)
+			this.Add(Typed, Typed, 0, , Date)
+			return After
+		}
 		if _QuickReader.Fractions.Has(Char) {
 			this.AddNumber(Char, _QuickReader.Fractions[Char], true)
 			return At + 1
@@ -236,6 +264,13 @@ class _QuickReader {
 		; « à 15 h 30, quelle heure »: never between two numbers.
 		if (Char == "," && this.Tight && this.Tokens.Length > 0 && _TypedSum_IsSpace(After) && !_TypedSum_IsDigit(this.Char(At + 2)))
 			return At + 1
+		; « December 25, 2027 », « am 25. Dezember »
+		if (this.Dates && this.Tight && this.Tokens.Length > 0) {
+			if (Char == "," && _TypedSum_IsSpace(After))
+				return At + 1
+			if (Char == "." && this.Tokens[this.Tokens.Length].Number != "")
+				return At + 1
+		}
 		if !this.TouchedWord()
 			return 0
 		IsLast := _TypedSum_IsSpace(After) || At == this.Finish
@@ -276,10 +311,13 @@ _Quick_IsShortened(Chars, At) {
 }
 
 ; Whether the sentence or the line before the question ends at At.
-_Quick_IsEnding(Chars, At) {
+; @param IsPointed {Boolean} Whether a day of the month is written « 25. Dezember ».
+_Quick_IsEnding(Chars, At, IsPointed) {
 	static Endings := Map(".", 1, "!", 1, "?", 1, ":", 1, ";", 1, "…", 1)
 	if (Chars[At] == "`n" || Chars[At] == "`r")
 		return true
+	if (IsPointed && Chars[At] == "." && _TypedSum_IsDigit(_TypedSum_At(Chars, At - 1)))
+		return false
 	if (!Endings.Has(Chars[At]) || !_TypedSum_IsSpace(_TypedSum_At(Chars, At + 1)))
 		return false
 	return !_Quick_IsShortened(Chars, At)
@@ -293,14 +331,15 @@ _Quick_Past(Chars, At, Step, Signs := "") {
 }
 
 ; The tokens of the question a text ends with, 0 when it ends with none.
-_Quick_Question(Fold, Before, Decimal) {
+; @param Dates {Object|Integer} As _QuickReader.
+_Quick_Question(Fold, Before, Decimal, Dates := 0) {
 	Chars := _TypedSum_Chars(Before)
 	Equals := _Quick_Past(Chars, Chars.Length, -1)
 	if (_TypedSum_At(Chars, Equals) != "=")
 		return 0
 	Finish := _Quick_Past(Chars, Equals - 1, -1, "?？")
 	From := Finish
-	while (From > 0 && !_Quick_IsEnding(Chars, From)) {
+	while (From > 0 && !_Quick_IsEnding(Chars, From, Dates && Dates.IsPointed)) {
 		if (Finish - From > _Quick_Rule("longest"))
 			return 0
 		From -= 1
@@ -311,7 +350,7 @@ _Quick_Question(Fold, Before, Decimal) {
 	Digits := _Quick_Words()["digits"]
 	loop Finish - From + 1
 		Chars[From + A_Index - 1] := Digits.Get(Chars[From + A_Index - 1], Chars[From + A_Index - 1])
-	Reader := _QuickReader(Fold, Chars, Decimal, From, Finish)
+	Reader := _QuickReader(Fold, Chars, Decimal, From, Finish, Dates)
 	return Reader.IsUnsure ? 0 : Reader.Tokens
 }
 
@@ -461,9 +500,9 @@ class _QuickLexicon {
 		for Finder in this.Finders
 			Finder.Find(Tokens, At, (Length, Entry) => this.Step(Reading, At + Length, Cost, Entry))
 		if (Token.Number != "")
-			this.Step(Reading, At + 1, Cost, { Kind: "number", Value: Token.Number, Tight: Token.Tight, Typed: Token.Typed })
+			this.Step(Reading, At + 1, Cost, { Kind: "number", Value: Token.Number, Tight: Token.Tight, Typed: Token.Typed, Date: Token.Date })
 		if (Token.Minus && At < Tokens.Length)
-			this.Step(Reading, At + 2, Cost, { Kind: "number", Value: -Tokens[At + 1].Number, Tight: Token.Tight, Typed: "" })
+			this.Step(Reading, At + 2, Cost, { Kind: "number", Value: -Tokens[At + 1].Number, Tight: Token.Tight, Typed: "", Date: 0 })
 	}
 
 	Step(Reading, After, Cost, Item) {
@@ -508,7 +547,7 @@ class _QuickLexicon {
 			Letters := _TypedSum_Chars(Word)
 			if (Letters.Length < _Quick_Rule("repaired_from") || !_QuickLexicon.IsOneSlip(Typed, Letters))
 				return
-			Tokens[Unknown] := { Fold: Word, Typed: Word, Number: "", Minus: false, Tight: Token.Tight }
+			Tokens[Unknown] := { Fold: Word, Typed: Word, Number: "", Minus: false, Date: 0, Tight: Token.Tight }
 			With(Tokens)
 		}
 		for Word in this.Words
@@ -671,21 +710,20 @@ class _QuickUnits {
 ; Keeps the best of the readings: { Id, Cost, Meaning, IsTied }.
 _Quick_Weigh(Best, Meaning, Cost) {
 	Id := Meaning.Id
-	if (Best.Id == Id) {
-		Best.Cost := Min(Best.Cost, Cost)
+	IsBetter := Best.Id == "" || Cost < Best.Cost || (Cost == Best.Cost && Meaning.Rank < Best.Meaning.Rank)
+	if (Best.Id == Id && !IsBetter)
 		return
-	}
-	if (Best.Id == "" || Cost < Best.Cost || (Cost == Best.Cost && Meaning.Rank < Best.Meaning.Rank))
+	if IsBetter
 		Best.Id := Id, Best.Cost := Cost, Best.Meaning := Meaning, Best.IsTied := false
 	else if (Cost == Best.Cost && Meaning.Rank == Best.Meaning.Rank)
 		Best.IsTied := true
 }
 
 ; The best reading of the tokens; its Id is "" when none means anything.
-_Quick_Best(Prepared, Tokens) {
+_Quick_Best(Prepared, Tokens, Clock) {
 	Best := { Id: "", Cost: 0, Meaning: 0, IsTied: false }
 	Found(Items, Cost) {
-		Meaning := Prepared.Rule.Meaning(Items)
+		Meaning := Prepared.Rule.Meaning(Items, Clock)
 		if Meaning
 			_Quick_Weigh(Best, Meaning, Cost + Meaning.Cost)
 	}
@@ -695,10 +733,10 @@ _Quick_Best(Prepared, Tokens) {
 
 ; The one reading that a single repaired slip gives. One slip that two words would
 ; explain is no slip anyone can be sure of.
-_Quick_Repaired(Prepared, Tokens) {
+_Quick_Repaired(Prepared, Tokens, Clock) {
 	Seen := Map()
 	With(Question) {
-		Best := _Quick_Best(Prepared, Question)
+		Best := _Quick_Best(Prepared, Question, Clock)
 		if (Best.Id != "")
 			Seen[Best.Id] := Best
 	}
@@ -775,7 +813,7 @@ class _QuickConversion {
 
 	IsAsked(Tokens) => true
 	Lexicon() => this.Kept
-	Meaning(Items) => this.Units.Meaning(Items)
+	Meaning(Items, Clock) => this.Units.Meaning(Items)
 
 	Answer(Meaning, Decimal, Clock, &Shown) {
 		Value := _Quick_Value(Meaning, Decimal)
@@ -795,7 +833,7 @@ _Quick_Data(Name) {
 /**
  * What a kind of question needs to be read in a language, from the shipped data, once.
  * @param {String} Language The language the user writes in; English is read too.
- * @param {String} Kind "units", "currencies" or "times".
+ * @param {String} Kind "units", "currencies", "times" or "dates".
  * @returns {Object} For QuickAnswers_Of.
  */
 QuickAnswers_Prepared(Language, Kind := "units") {
@@ -814,7 +852,8 @@ QuickAnswers_Prepared(Language, Kind := "units") {
 		Languages.Push({ Code: Code, Words: Words[Code] })
 	Lexicon := _QuickLexicon(TextTargetFold())
 	return _QuickPrepared[Asked] := { Fold: Lexicon.FoldMap,
-		Rule: Kind == "times" ? _QuickTimes(Lexicon, Languages) : _QuickConversion(Kind, Lexicon, Languages) }
+		Rule: Kind == "times" ? _QuickTimes(Lexicon, Languages) : Kind == "dates" ? _QuickDates(Lexicon, Languages)
+			: _QuickConversion(Kind, Lexicon, Languages) }
 }
 
 ; Prepares a kind of question again the next time it is asked, its data having changed.
@@ -842,12 +881,12 @@ QuickAnswers_Forget(Kind) {
 QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant := "", Clock := _QuickClock) {
 	Variant := ""
 	Decimal := DecimalComma ? "," : "."
-	Tokens := _Quick_Question(Prepared.Fold, Before, Decimal)
+	Tokens := _Quick_Question(Prepared.Fold, Before, Decimal, Prepared.Rule.HasOwnProp("Dates") ? Prepared.Rule.Dates : 0)
 	if (!Tokens || !Prepared.Rule.IsAsked(Tokens))
 		return ""
-	Best := _Quick_Best(Prepared, Tokens)
+	Best := _Quick_Best(Prepared, Tokens, Clock)
 	if (Best.Id == "")
-		Best := _Quick_Repaired(Prepared, Tokens)
+		Best := _Quick_Repaired(Prepared, Tokens, Clock)
 	return Best.Id == "" || Best.IsTied ? "" : Prepared.Rule.Answer(Best.Meaning, Decimal, Clock, &Variant)
 }
 
@@ -860,3 +899,6 @@ QuickAnswers_Written(Before, DecimalComma, Prepared, &Variant := "", Clock := _Q
 	Answer := QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant, Clock)
 	return Answer == "" ? "" : _TypedSum_SpaceBefore(Before) . Answer
 }
+
+; Whether a text holds a date typed in numbers with its year, « 25/12/2027 ».
+QuickAnswers_HoldsDate(Before) => Before ~= "\d{1,2}[/.]\d{1,2}[/.]\d{4}|\d{4}-\d{1,2}-\d{1,2}"

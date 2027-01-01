@@ -255,7 +255,8 @@ from the shared catalog.
       choices, show it (at first), write it, or off; powers, functions, constants and products without their sign;
       « Prix : 19,99 × 3 = » gives nothing today because of its x.
 - [ ] **Quick answers after « = »** (`computers-joined`, after the sums): units, currencies with the day of their rate, the
-      time in another city, dates and more, each with its switch, its example, its feature and its guide.
+      time in another city and dates are there, each with its switch, its example and its feature. Left: number bases,
+      Roman numerals, percentages, a bill shared, VAT, dice and colors; a guide for each; one settings page; the phones.
 - [ ] **Themes for every window of the applications** (`ui_themes`): easy to change, import, make and share.
 - [ ] **Metrics of phones and tablets as complete as the computers'** (`phone_metrics`): where the fingers land, the most
       frequent mistakes, the most typed words, in the same format.

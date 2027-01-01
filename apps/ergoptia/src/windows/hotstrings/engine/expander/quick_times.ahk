@@ -440,7 +440,7 @@ class _QuickTimes {
 	}
 
 	; What the items ask, 0 for nothing: { Id, Rank, Cost, Hour, From, To }. "" is here.
-	Meaning(Items) {
+	Meaning(Items, Clock) {
 		Parts := _QuickTimes_Parts(Items)
 		Count := Parts ? Parts.Places.Length : 0
 		if (Count == 0 || Count > 2)

@@ -164,7 +164,7 @@ end
 
 --- Calls `found(items, cost)` for every way to read the tokens whole.
 --- @param tokens table Of quick_answers/text.lua.
---- @param found function items: array of { kind, id, value }.
+--- @param found function items: array of { kind, id, value, date }, the date of text.lua.
 function Lexicon:read(tokens, found)
 	local items, tried, silent = {}, 0, {}
 	local walk
@@ -184,7 +184,7 @@ function Lexicon:read(tokens, found)
 		for _, finder in ipairs(self.finders) do
 			finder.find(tokens, at, function(length, entry) step(at, length, cost, entry) end)
 		end
-		if token.number then step(at, 1, cost, { kind = M.KIND.NUMBER, value = token.number, tight = token.tight, typed = token.typed }) end
+		if token.number then step(at, 1, cost, { kind = M.KIND.NUMBER, value = token.number, tight = token.tight, typed = token.typed, date = token.date }) end
 		local after = tokens[at + 1]
 		if token.minus and after then
 			step(at, 2, cost, { kind = M.KIND.NUMBER, value = -after.number, tight = token.tight })

@@ -523,6 +523,20 @@
 			"data_keys": ["languages"]
 		},
 		{
+			"id": "hotstrings-quick-answers-date-words",
+			"files": ["{hotstrings.catalog}/common/quick_answers/date_words.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["languages"]
+		},
+		{
+			"id": "hotstrings-quick-answers-day-names",
+			"files": ["{hotstrings.catalog}/common/quick_answers/dates/*.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["months", "weekdays", "weekday_phrases", "days", "units", "spans"]
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,

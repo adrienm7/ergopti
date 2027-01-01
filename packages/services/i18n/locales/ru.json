@@ -3725,6 +3725,7 @@
 	"menu.hotstrings.quick_currencies": "Перевод валют (25 USD в EUR =)",
 	"menu.hotstrings.quick_rates_daily": "Обновлять курсы каждый день (Европейский центральный банк)",
 	"menu.hotstrings.quick_times": "Время в другом месте (время Нью-Йорк =)",
+	"menu.hotstrings.quick_dates": "Даты (через 3 недели =)",
 	"menu.hotstrings.typed_sums": "Результат вычисления (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Показывать, Tab его пишет",
 	"menu.hotstrings.typed_sums.write": "Писать автоматически",

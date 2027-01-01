@@ -16,6 +16,7 @@
 
 local M = {}
 
+local Dates = require("hotstrings.engine.matcher.answers.quick_answers.dates")
 local Text = require("hotstrings.engine.matcher.answers.quick_answers.text")
 local Lexicon = require("hotstrings.engine.matcher.answers.quick_answers.lexicon")
 local Rates = require("hotstrings.engine.matcher.answers.quick_answers.rates")
@@ -84,10 +85,29 @@ local function hours(lexicon, languages, read_json)
 	}
 end
 
+--- The rule of the questions about days.
+local function days(lexicon, languages, read_json)
+	local data = read_json(FOLDER .. "date_words.json")
+	for _, one in ipairs(languages) do
+		one.words, one.names = data.languages[one.code], read_json(FOLDER .. "dates/" .. one.code .. ".json")
+	end
+	local prepared = Dates.prepare(lexicon, data.rule, languages)
+	return {
+		is_asked = function() return true end,
+		lexicon = function() return lexicon end,
+		meaning = function(items, clock) return Dates.meaning(items, prepared, clock) end,
+		answer = function(meaning) return meaning.answer, meaning.shown end,
+		dates = { is_pointed = prepared.words.point },
+	}
+end
+
+-- The questions that bring their own words, by their kind.
+local RULES = { times = hours, dates = days }
+
 --- What a language needs to be read, from the data.
 --- @param read_json function (path below common/) -> decoded document.
 --- @param language string The language the user writes in.
---- @param kind string "units", "currencies" or "times".
+--- @param kind string "units", "currencies", "times" or "dates".
 --- @return table prepared For M.of.
 function M.prepare(read_json, language, kind)
 	local data = read_json(FOLDER .. "words.json")
@@ -98,10 +118,10 @@ function M.prepare(read_json, language, kind)
 	local lexicon = Lexicon.new(read_json(FOLD_PATH).fold)
 	local languages = {}
 	for index, code in ipairs(codes) do
-		if kind ~= "times" then lexicon:add_words(words[code]) end
-		languages[index] = { code = code, glued = words[code].glued, fillers = words[code].fillers }
+		if not RULES[kind] then lexicon:add_words(words[code]) end
+		languages[index] = { code = code, glued = words[code].glued, fillers = words[code].fillers, ones = words[code].ones }
 	end
-	if kind == "times" then return { fold = lexicon.fold, digits = data.digits, rule = hours(lexicon, languages, read_json) } end
+	if RULES[kind] then return { fold = lexicon.fold, digits = data.digits, rule = RULES[kind](lexicon, languages, read_json) } end
 	assert(LISTS[kind], "quick_answers: no kind is called " .. tostring(kind))
 	return { fold = lexicon.fold, digits = data.digits, rule = conversion(kind, codes[1], lexicon, languages, read_json) }
 end
@@ -109,8 +129,8 @@ end
 --- Keeps the best of the readings.
 local function weigh(best, meaning, cost)
 	local id = meaning.id
-	if best.id == id then best.cost = math.min(best.cost, cost); return end
 	local is_better = best.id == nil or cost < best.cost or (cost == best.cost and meaning.rank < best.meaning.rank)
+	if best.id == id and not is_better then return end
 	if is_better then best.id, best.cost, best.meaning, best.is_tied = id, cost, meaning, false
 	elseif cost == best.cost and meaning.rank == best.meaning.rank then best.is_tied = true end
 end
@@ -126,12 +146,13 @@ end
 function M.of(before, decimal_comma, prepared, clock)
 	local decimal = decimal_comma and "," or "."
 	local rule, best = prepared.rule, {}
-	local tokens = Text.read(prepared.fold, before, decimal, prepared.digits)
+	clock = clock or Times.SYSTEM_CLOCK
+	local tokens = Text.read(prepared.fold, before, decimal, prepared.digits, rule.dates)
 	if tokens == nil or not rule.is_asked(tokens) then return nil end
 	local lexicon = rule.lexicon()
 	local function read(question, cost_before)
 		lexicon:read(question, function(items, cost)
-			local meaning = rule.meaning(items)
+			local meaning = rule.meaning(items, clock)
 			if meaning then weigh(best, meaning, cost + cost_before + (meaning.cost or 0)) end
 		end)
 	end
@@ -151,7 +172,7 @@ function M.of(before, decimal_comma, prepared, clock)
 		best = only
 	end
 	if best.is_tied then return nil end
-	return rule.answer(best.meaning, decimal, clock or Times.SYSTEM_CLOCK)
+	return rule.answer(best.meaning, decimal, clock)
 end
 
 --- The answer after the same space as stands before « = », as typed_sum.lua's M.written.

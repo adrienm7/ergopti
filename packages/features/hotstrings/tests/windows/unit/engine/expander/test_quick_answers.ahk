@@ -99,6 +99,36 @@ TestQuickAnswer_TimeOrders() {
 	}
 }
 
+TestQuickAnswer_Dates() {
+	Data := _QuickAnswer_File("quick_dates.cases.json"), Vectors := Data["vectors"]
+	Clock := _QuickAnswer_FixedClock(Data)
+	AssertTrue(Vectors.Length > 0, "the file holds questions")
+	for Vector in Vectors {
+		Answer := QuickAnswers_Of(Vector["typed"], Vector["language"] == "fr",
+			QuickAnswers_Prepared(Vector["language"], "dates"), &Shown, Clock)
+		AssertEqual(Vector["expected"] is String ? Vector["expected"] : "", Answer, Vector["typed"])
+		AssertEqual(Vector.Get("shown", ""), Shown, Vector["typed"])
+	}
+}
+
+TestQuickAnswer_DateOrders() {
+	Clock := _QuickAnswer_FixedClock(_QuickAnswer_File("quick_dates.cases.json"))
+	Vectors := _QuickAnswer_Corpus("_generated\quick_dates_random.cases.json")
+	AssertTrue(Vectors.Length > 0, "the file holds questions")
+	for Vector in Vectors {
+		for Typed in Vector["typed"]
+			AssertEqual(Vector["expected"], QuickAnswers_Of(Typed, Vector["language"] == "fr",
+				QuickAnswers_Prepared(Vector["language"], "dates"), , Clock), Typed)
+	}
+}
+
+TestQuickAnswer_HoldsDate() {
+	for Typed in ["25/12/2027 - 01/03/2027 =", "2027-12-25 - today =", "25.12.2027 ="]
+		AssertTrue(QuickAnswers_HoldsDate(Typed), Typed)
+	for Typed in ["25/12 =", "1/2 + 1/4 =", "12,5 × 4 ="]
+		AssertFalse(QuickAnswers_HoldsDate(Typed), Typed)
+}
+
 TestQuickAnswer_Zones() {
 	Proof := _QuickAnswer_File("zone_offsets.cases.json"), Zones := _Quick_Data("places.json")["zones"]
 	AssertTrue(Proof["offsets"].Count > 0, "the file holds zones")
@@ -133,6 +163,9 @@ Test("(quick-answers) what is typed keeps the space before « = »", TestQuickAn
 Test("(quick-answers) the currencies, at fixed rates", TestQuickAnswer_Currencies)
 Test("(quick-answers) the hour somewhere else, at a fixed one", TestQuickAnswer_Times)
 Test("(quick-answers) one hour in every order of the parts", TestQuickAnswer_TimeOrders)
+Test("(quick-answers) a day, at a fixed one", TestQuickAnswer_Dates)
+Test("(quick-answers) one day in every order of the parts", TestQuickAnswer_DateOrders)
+Test("(quick-answers) a date typed with its year is asked before a sum", TestQuickAnswer_HoldsDate)
 Test("(quick-answers) the offset of each zone, year after year", TestQuickAnswer_Zones)
 Test("(quick-answers) the clock of the computer", TestQuickAnswer_Clock)
 Test("(quick-answers) an American unit is told", TestQuickAnswer_Variant)

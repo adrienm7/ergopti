@@ -25,6 +25,10 @@ local LANGUAGES = { "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", 
 -- The rows of the menu whose names hold an example between brackets.
 local SUM_ROW, UNITS_ROW = "menu.hotstrings.typed_sums", "menu.hotstrings.quick_units"
 local CURRENCIES_ROW, TIMES_ROW = "menu.hotstrings.quick_currencies", "menu.hotstrings.quick_times"
+local DATES_ROW = "menu.hotstrings.quick_dates"
+
+-- What « in 3 weeks » answers at the instant of the cases, without the day of the week.
+local THREE_WEEKS = { "26", "2027" }
 
 local PLACES_FILE = "hotstrings/data/quick_answers/places.json"
 local NAMES_FOLDER = "hotstrings/data/quick_answers/locales/"
@@ -256,6 +260,63 @@ local function run_times(helpers)
 	end)
 end
 
+--- The questions about days.
+local function run_dates(helpers)
+	helpers.describe("quick answers: the shared cases about days", function()
+		local data = SumData.read(FOLDER .. "quick_dates.cases.json")
+		local clock, prepared = fixed_clock(data), {}
+
+		local function asked(language, typed)
+			prepared[language] = prepared[language] or QuickAnswers.prepare(SumData.read, language, "dates")
+			return QuickAnswers.of(typed, language == WITH_COMMA, prepared[language], clock)
+		end
+
+		for index, vector in ipairs(data.vectors) do
+			helpers.it(string.format("day %d (%s): %q", index, vector.language, vector.typed), function()
+				local answer, shown = asked(vector.language, vector.typed)
+				helpers.assert_eq({ answer, shown }, { vector.expected, vector.shown })
+			end)
+		end
+
+		helpers.it("a question about days gives one answer in every order of its parts", function()
+			local vectors = SumData.read(FOLDER .. "_generated/quick_dates_random.cases.json").vectors
+			helpers.assert_true(#vectors > 0, "the file holds questions")
+			for _, vector in ipairs(vectors) do
+				for _, typed in ipairs(vector.typed) do
+					helpers.assert_eq((asked(vector.language, typed)), vector.expected, typed)
+				end
+			end
+		end)
+
+		helpers.it("the example of each language answers", function()
+			for _, language in ipairs(LANGUAGES) do
+				local text = SumData.read("core/i18n/data/locales/" .. language .. ".json")[DATES_ROW]
+				local answer = asked(language, text:match("（(.-=)") or text:match("%((.-=)")) or ""
+				for _, part in ipairs(THREE_WEEKS) do
+					helpers.assert_true(answer:find(part, 1, true) ~= nil, text .. " " .. answer)
+				end
+			end
+		end)
+
+		helpers.it("two dates with their years are days, and « 25/12 » stays a sum", function()
+			local Answers = require("hotstrings.engine.matcher.answers.door")
+			local function answer(typed)
+				return (Answers.after(typed, function() return "offer" end, "en", SumData.read))
+			end
+			helpers.assert_eq(answer("12/25/2027 - 12/1/2027 ="), " 24 days")
+			helpers.assert_eq(answer("2027-12-25 - 2027-12-01 ="), " 24 days")
+			helpers.assert_eq(answer("25/5 ="), " 5")
+		end)
+
+		helpers.it("the Windows port reads the limits about days of this one", function()
+			local rule = SumData.read("hotstrings/data/quick_answers/date_words.json").rule
+			for name, value in pairs(require("hotstrings.engine.matcher.answers.quick_answers.date_days").RULE) do
+				helpers.assert_eq(rule[name], value, name)
+			end
+		end)
+	end)
+end
+
 --- What the other ports and the menus share with the rule.
 local function run_shared(helpers)
 	helpers.describe("quick answers: what every port shares", function()
@@ -283,6 +344,7 @@ function M.run(helpers)
 	run_units(helpers)
 	run_currencies(helpers)
 	run_times(helpers)
+	run_dates(helpers)
 	run_shared(helpers)
 end
 
