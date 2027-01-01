@@ -112,6 +112,24 @@ public class RulesTest extends Bench {
 		Assert.assertEquals("-", written(h, colon + "T"));
 	}
 
+	/** A day is said with its year when it is not this one, whatever the day the tests run. */
+	@Test
+	public void yearOfADay() {
+		ClipTimes.Clock real = ClipTimes.clock;
+		java.util.Calendar c = java.util.Calendar.getInstance();
+		c.set(2026, java.util.Calendar.MARCH, 20, 12, 0);
+		long march = c.getTimeInMillis();
+		ClipTimes.clock = () -> march;
+		try {
+			c.set(2026, java.util.Calendar.MARCH, 2);
+			Assert.assertEquals("Lundi 2 mars", ClipTimes.day(c.getTimeInMillis()));
+			c.set(2025, java.util.Calendar.MARCH, 2);
+			Assert.assertEquals("Dimanche 2 mars 2025", ClipTimes.day(c.getTimeInMillis()));
+		} finally {
+			ClipTimes.clock = real;
+		}
+	}
+
 	/** Midnight belongs to the day it starts. */
 	@Test
 	public void midnights() {
