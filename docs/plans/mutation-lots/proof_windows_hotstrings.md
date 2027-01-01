@@ -86,12 +86,13 @@ turn it off and reload again. Windows may hold a notice back and still answer th
 
 ## To resume
 
-The verdicts are in `proof_windows_hotstrings.verdicts.xz` beside this page, in the last commit of the branch. As the
-user `runner`, before any change of a JSON, TOML or TSV file:
+The branch no longer holds the verdicts: the checks that read every file refuse one they have no record of. Those of the
+first round are in its history, in `e5dfde831e`; the files judged again after it are to measure again, 100 minutes in all.
+As the user `runner`, before any change of a JSON, TOML or TSV file:
 
 ```sh
 mkdir -p .mutation-cache
-xz -dc docs/plans/mutation-lots/proof_windows_hotstrings.verdicts.xz > .mutation-cache/3ccda32ba45ef961.jsonl
+git show e5dfde831e:docs/plans/mutation-lots/proof_windows_hotstrings.verdicts.xz | xz -dc > .mutation-cache/3ccda32ba45ef961.jsonl
 node tools/mutation/run.cjs tools/mutation/modules/hotstrings-windows.mutation.json \
 	"--file=packages/features/hotstrings/src/windows/{hotstrings,engine/readable_source,engine/import_detection,engine/magic_key_rules,engine/text_case}.ahk" \
 	--rejudge-unnamed --check-equivalents --workers=4 --report=<outside the checkout>
