@@ -83,7 +83,7 @@ function M.register(helpers, vectors_path, manifest_path, platform)
 
 		helpers.it("names no switch that lets personal code run (user-code-by-key)", function()
 			local root = read_json(manifest_path)
-			local defaults = read_json((manifest_path:gsub("menu/data/[^/]*$", "updater/data/defaults.json")))
+			local defaults = read_json((manifest_path:gsub("menu/_generated/[^/]*$", "updater/data/defaults.json")))
 			local switches = defaults.config_backup.personal_code.switches
 			helpers.assert_true(#switches > 0, "the backup rules name the switches")
 			local offered = {}
