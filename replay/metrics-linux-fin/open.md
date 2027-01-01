@@ -1,6 +1,6 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 86 files, {"killed":27232,"equivalent":590,"timeout":69,"survived":54,"invalid":3}.
+Code measured: `d03c065f9b`. 87 files, {"killed":27739,"equivalent":625,"timeout":112,"survived":57,"invalid":3}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: conjunction -> false
@@ -42,6 +42,9 @@ A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 - `packages/services/metrics/src/linux/engine/journal/own_ledger.lua` line 89, occurrence 1: `state` -> `nil`: survived
 - `packages/services/metrics/src/linux/engine/journal/own_ledger.lua` line 91, occurrence 1: `slice` -> `nil`: survived
 - `packages/services/metrics/src/linux/engine/journal/own_ledger.lua` line 92, occurrence 1: `"failed"` -> `""`: survived
+- `packages/services/metrics/src/linux/engine/journal/sqlite_child.lua` line 282, occurrence 1: `<` -> `<=`: survived
+- `packages/services/metrics/src/linux/engine/journal/sqlite_child.lua` line 282, occurrence 1: `0` -> `1`: survived
+- `packages/services/metrics/src/linux/engine/journal/sqlite_child.lua` line 322, occurrence 1: `stderr_open = false` -> `do end`: survived
 - `packages/services/metrics/src/linux/engine/journal/sqlite_writer.lua` line 159, occurrence 1: `_db_path = nil` -> `do end`: survived
 - `packages/services/metrics/src/linux/engine/journal/sqlite_writer.lua` line 181, occurrence 2: `_db_path = nil` -> `do end`: survived
 - `packages/services/metrics/src/linux/engine/journal/sqlite_writer.lua` line 218, occurrence 3: `_db_path = nil` -> `do end`: survived
