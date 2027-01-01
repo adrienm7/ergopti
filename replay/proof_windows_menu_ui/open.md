@@ -22,3 +22,6 @@
 - total apps/ergoptia/src/windows/menu/ui/builder/tray_shortcut_hint.ahk: {"killed":12}
 - total apps/ergoptia/src/windows/menu/ui/tray_menu.ahk: {"killed":44}
 - total apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk: {"killed":266,"equivalent":2}
+- total apps/ergoptia/src/windows/menu/ui/builder/menu_init.ahk: {"killed":772,"equivalent":12}
+- total apps/ergoptia/src/windows/menu/ui/builder/rebuild.ahk: {"equivalent":64,"killed":615,"timeout":15}
+- windows: apps/ergoptia/src/windows/menu/ui/builder/rebuild.ahk:769: « entry boot: a configured driver reaches ready with what its files say (entry-boot) » failed once with the mutant and passed at its replay: an unstable test, no kill
