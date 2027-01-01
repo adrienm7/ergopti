@@ -78,6 +78,7 @@ From repairs_powershell, to repair next (one container, with others): proxy exce
 - 25: proof_windows_hotstrings (first half): join 36cd0d17de, NOT its last commit e5dfde831e (verdict store alone); still measuring
 - 25: proof_windows_keyboard (keyboard + process; holds the repair of the bounce bug on layer keys): join 5572fcd826, NOT its last commit 764bbf0d61 (verdict store alone); still measuring
 - 25: proof_windows_menu_ui: join fc4c1ff770, NOT its last commit 2716e16783 (verdict store alone); still measuring
+- 25: proof_windows_metrics_ingest final dd005f9c99 (archived; recording, display, view, rebuild, editor: all 100 %, 0 survivor). TODO: unstable test_no_coauthor_in_commits.ahk « missing repository is a failure »; webview.ahk equivalent of KLWV_OnFullBuildTerminal read a second time by the orchestrator: it holds
 
 ## Older text, 27 December
 
