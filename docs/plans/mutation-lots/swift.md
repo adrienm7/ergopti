@@ -22,15 +22,19 @@ ever, with about 230 test classes never started. Eight of the nine and both wait
 wrong assumptions of the tests and are repaired, on Linux only so far. One is not
 explained: `InstalledPhysicalSourceTests` was answered 77 for 70, without a sign that
 the launcher is wrong; the test now says which step refused.
+The fourth run (53025582974, on `fdf179ef43`) passed 2,956 and failed 37; that one and
+the two waits are green there now. One more test waited for ever, in the report of the
+virtual keyboard, and hid the classes after it. All were wrong assumptions of the
+tests and are repaired, on Linux only so far; no wait of a test lasts for ever now.
 More than fifty launcher sources differ from dev, many run with administrator rights.
 Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `41b2db8f0675be9d317e0a447f645487463be23f`; the commits
+The version to try is `231fcdb9ef59b1d7a622718a6681c642723802ed`; the commits
 after it change no file of the launcher.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 41b2db8f0675be9d317e0a447f645487463be23f && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 231fcdb9ef59b1d7a622718a6681c642723802ed && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
