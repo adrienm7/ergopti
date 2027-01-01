@@ -43,6 +43,11 @@ export const SHARED = {
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
 	texts: { settings: { missing: '{name}, not on {system}' } },
+	situations: {
+		...{ limit: { steady: 2 }, drawing: { high: 5 }, table: 'phone.situations', mark: '@' },
+		situations: [{ id: 'narrow', name: 'Narrow' }],
+		...{ usual: {}, pages: ['main'] }
+	},
 	'settings/pages': {
 		menu: [{ id: 'main', title: 'One', help: 'What it holds', pages: [] }],
 		pages: {
@@ -61,6 +66,10 @@ export const SHARED = {
 						},
 						{ type: 'slot', slot: 'preview', label: 'Preview' },
 						{ id: 'phone', type: 'switch', default: false, label: 'Phone', ...GRAY },
+						{
+							...{ id: 'wideFrom', type: 'slider', label: 'Wide', default: 5 },
+							...{ min: 3, max: 8, step: 1 }
+						},
 						{ type: 'slot', slot: 'place', label: 'Place' }
 					]
 				}

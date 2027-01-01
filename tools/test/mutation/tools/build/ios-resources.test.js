@@ -42,6 +42,7 @@ const ROWS = [
 	{ id: 'sound', help: 'Heard' },
 	{ id: 'theme' },
 	{ id: 'slot:preview' },
+	{ id: 'wideFrom' },
 	{ label: LABEL, id: 'height', type: 'slider', default: 5, min: 1, max: 9, step: 1 },
 	{ label: LABEL, id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' },
 	{
@@ -65,7 +66,7 @@ const ROWS = [
 	{ label: LABEL, id: 'forget', type: 'action', forgets: 'words' },
 	{ label: LABEL, id: 'again', type: 'action', restores: ['sound', 'height'] }
 ];
-const ON_PAGES = new Set(['sound', 'theme', 'slot:preview']);
+const ON_PAGES = new Set(['sound', 'theme', 'slot:preview', 'wideFrom']);
 /** The rows of iOS alone stand where the shared pages have one place for them. */
 const fillsFor = (rows) => ({
 	'slot:place': rows
@@ -104,6 +105,7 @@ function plant(
 	for (const language of ['french', 'english'])
 		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
+	box.plant(`${TOUCH}/tests/common/unit/situations_vectors.json`, 'where');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	box.plant(
@@ -223,7 +225,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
 		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
 		...['ergopti.keylayout', 'learned_vectors.json', 'live_wpm_produced_text_vectors.json'],
-		'optimot.keylayout'
+		...['optimot.keylayout', 'situations_vectors.json']
 	]);
 	for (const name of CASES) assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);

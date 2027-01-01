@@ -29,7 +29,7 @@ final class SituationsTests: XCTestCase {
 		let files: [File]
 	}
 
-	private func cases() throws -> Cases { try JSONDecoder().decode(Cases.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/situations_vectors.json"))) }
+	private func cases() throws -> Cases { try JSONDecoder().decode(Cases.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases").appendingPathComponent("situations_vectors.json"))) }
 	private func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)) }
 
 	func testEachWindowIsSomewhere() throws {

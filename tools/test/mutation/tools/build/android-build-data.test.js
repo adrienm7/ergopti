@@ -39,8 +39,10 @@ function shared(t, files) {
 	});
 	return exports.sharedClass;
 }
+/** The width from which a screen is wide, which the situations are drawn with. */
+const WIDE = { id: 'wideFrom', type: 'slider', min: 3, max: 8, perMode: true };
 const pages = (...rows) => ({
-	'settings/pages': { ...MENU, pages: { main: [{ rows }] }, stored: [] }
+	'settings/pages': { ...MENU, pages: { main: [{ rows: [WIDE, ...rows] }] }, stored: [] }
 });
 
 test('a shared value becomes a constant of its own kind', (t) => {
@@ -94,13 +96,18 @@ test('a setting with a list that is gone, two defaults or two owners stops the b
 });
 
 test('a page no menu opens and a button that opens none stop the build', (t) => {
-	const settings = { ...MENU, pages: { main: [], lost: [] }, stored: [] };
+	const settings = { ...MENU, pages: { main: [{ rows: [WIDE] }], lost: [] }, stored: [] };
 	assert.throws(shared(t, { 'settings/pages': settings }), {
 		message: 'settings: no way to lost in the menu'
 	});
-	assert.throws(shared(t, { 'settings/pages': { ...settings, pages: {}, buttons: ['gone'] } }), {
-		message: 'settings: a button leads to no page: gone'
-	});
+	assert.throws(
+		shared(t, {
+			'settings/pages': { ...settings, pages: { main: settings.pages.main }, buttons: ['gone'] }
+		}),
+		{
+			message: 'settings: a button leads to no page: gone'
+		}
+	);
 	const text = shared(t, pages())();
 	for (const line of [
 		'static final String[] PAGES_ID = { "main" };',
