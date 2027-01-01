@@ -121,7 +121,7 @@
 		{
 			"id": "android",
 			"name": "Android",
-			"stage": "alpha",
+			"stage": "beta",
 			"published": true
 		},
 		{

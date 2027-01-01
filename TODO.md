@@ -13,10 +13,112 @@ Where the rest is written:
   [TODO-tests-windows.md](TODO-tests-windows.md), [TODO-tests-linux.md](TODO-tests-linux.md), and the phones and
   trials of [TODO-local.md](TODO-local.md), read by a session on the maintainer's own computer. That page also says
   who owns which files.
-- **Live state of the sessions:** `orchestrator-todo.md` and `conversation.md` on the branch `coordination`.
+- **The detail of each request, the queue and the decisions of the maintainer:**
+  [orchestrator_todo.md](docs/plans/orchestrator_todo.md). The exchanges with the mutation session are in `conversation.md`
+  on the branch `coordination`.
 
 Goal (maintainer, 29 December): CI green, every folder move done, every feature branch on `dev`, mutation and coverage
 at 100 %, and every item below done, so that only « After 2.0 » remains.
+
+## Start here
+
+Written on 1 January 2027, 01:00 (Paris); the weekly quota comes back on Tuesday 5 January, 15:00. A branch may have moved since:
+`git ls-remote origin` says where it is.
+
+Every session was told to push all its work with a file RESUME of ten lines on its branch, then to stop. Nothing else is needed to go on.
+
+- **`dev` does not publish yet.** Run 53051287821 (b4c43c9baea, ended on 1 January) has the reds below; the next run starts by itself and will show those not repaired.
+  The maintainer allowed one new try of « Generators and parity » alone; it serves nothing while another red blocks. « iOS », « Lua coverage », « Windows lines » and
+  « Stress » do not block. After a green Release: take the signed APK, check its certificate and the seven `*-android-words-*.gz`, send it to the maintainer as
+  `ergoptia.apk` with the list to try.
+  - Generators and parity: a wall limit of 60 s on a slow machine; repaired on `unstable-tests-causes` (9688734b48).
+  - Linux fedora and alpine: « (backup-file) derives the same key where openssl knows no PBKDF2 » (`derive-failed`; `perl` absent on alpine).
+  - Windows core: `changelog_restore_lifecycle` (« This local variable has not been assigned a value », `_CLW_RestoreBackup`, changelog/init.ahk:1022), and once the
+    native picker of `action-picker-reset-owner` threw a String.
+  - Site, both installs: on /compare/apps a note leaves the screen in Chromium (right: -59.5), and WebKit shows « no name under the head ».
+  - Screen readers, one new problem each: `hotstring_palette` and `emulation_picker` (listbox not its name), `action_picker` (main: no name, no role word),
+    `clipboard_history` (contentinfo not announced); one line of `field_report` leaves baseline.json.
+  - Cuts of GitHub, not faults: « Shared ui » (artifact not sent) and « Rename drill (macOS) » (fetch cut).
+- **Order to land** (one push of `dev` at a time): `round_mutation` → A, the computers, then
+  B, the phones (both on `batch-5`; Mac and emulators once on the sum) → C: `coverage-phones` (joins B first), `common_search`, `feature_guides`,
+  `android-typing-rest` (joins B first), `phone-language-files` (languages), `unstable-tests-causes` then `windows_coverage_join` → `computer_widgets`,
+  `words-languages-rest` (needs the Lua host executable), `feature-packages` (after a complete CI), `untracked_mounts`, the names → the other phone branches
+  (settings, screen time, accessibility, widgets, logs, layout lab, personal layouts, edit block, handwriting, notifications) → `mutation/swift-fin` once a
+  Mac says yes → `mutation/integration-25` → 2.0 (not before the mutation is at 100 %).
+- **Not started, asked by the maintainer**: quick answers on phones; personal layouts on the computers under the same name; one offer for one screenshot; short
+  titled paragraphs, justified on a wide screen, no technical trace; one column for every list of names (the last three: `phone_settings`).
+
+- **To go on in a new session**: read this section, then the RESUME page of each branch. Every session was asked on 1 January to push its work through the hook
+  and to put a `git bundle` of all its commits in its own conversation (a card to download), in case the quota ends before its push.
+- **Archived, all their work on GitHub**: `shared-cases-rest`, `phone_feedback`, `local_ci` (one red left: test_links_and_files_of_the_old_installer),
+  `phone_widgets_ios` (not compiled on a Mac since five repairs; joins `phone_widgets_android` next), `phone_widgets_android` (its picture test never ran on an
+  emulator), `coverage-phones`, `mutation/swift-rights` (repairs of the Mac reds, never run on a Mac).
+- **`phone_accessibility` is on the branch `leftovers-rest`**; `phone_logs` is on GitHub, `phone_metrics` is half written.
+- **`batch-5` waits for one yes of the maintainer**, asked in its own session: the light APK is 3,810 bytes (0.4 %) over its budget; the limit would be 852,406 bytes.
+- **Archived on 1 January too, all on GitHub**: `android-typing-rest` 3e22b41ab7; `android-actions-rest` 947aacab7b (two tablet repairs; the double offer of a
+  screenshot not started); `phone_edit_block` 0a85715bb7, which holds `phone_modes` (left: any key opens any layer, « Changer cette touche » by long press, the
+  layer choice on the iOS page, one discreet tip, site pictures; the probe « Sous le champ de texte » decides the study); `common_search` 2f3d7c8769 and
+  `search_phones` afdaf4b307 (ten points left in the message of cdf3936a41); `phone_notifications` 952482778a; `leftovers-rest` 9d64effd99 (accessibility and
+  web fonts); `phone-language-files` e3c18717d6, whose next step exists only as `code-pass.patch` in its conversation (not built, applies on f405671652). No
+  phone branch above was built by Xcode since.
+- **`words-languages-rest`** 0605c4eab3; the Lua host with « .bin » is built (run 53055728973, artifact kept until 31 March): commit the exe with the Windows commits,
+  kept in a bundle of its session; then the phones in Java and Swift.
+- **A red « ClipTimes.java: no test runs 0 lines and 1 branches »** on an older branch, from 1 to 3 January, is the calendar: take the commit of `dev` « name the days of
+  copies at fixed dates ».
+- **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
+  has a newer head than the one written. `ios` and `android` are ios-keyboard.yml and android-emulator.yml; `ci-*` is ci.yml. If the main session has stopped, start them by hand.
+
+```
+batch-5 ios,android eccbeba9ee
+common_search ci-changed -
+feature_guides ci-changed -
+feature-packages ci-complete 2542ad2b89
+unstable-tests-causes ci-windows c15fa2e3fe
+computers-joined ci-changed 337fde8edb
+words-languages-rest ci-changed 80a84793ef
+mutation/swift-fin ci-macos 6b7221081b
+computer_widgets ci-changed -
+phone_widgets_android android d4b029533f
+phone_widgets_ios ios 143ab2aa94
+phone_settings android,ios -
+phone_keyboards ios,android 9d497990a5
+phone_layout_lab android,ios -
+personal_layouts android,ios -
+phone_edit_block android,ios -
+leftovers-rest android,ios -
+phone_logs android,ios a75cd541ff
+phone_metrics android,ios -
+phone_screen_time android,ios 39f94f6b53
+phone_notifications android,ios 55179b9df5
+phone_handwriting android,ios -
+android-actions-rest android 3d846360b1
+ios-boards-rest ios,android -
+coverage-phones ios d271843784
+android-typing-rest android,ios -
+search_phones android,ios -
+```
+
+### What each session left (branches without a RESUME file)
+
+- **Linux bundle guard** (the red « Generators and parity »): commit 9688734b48 of `unstable-tests-causes` (local on b4c43c9bae, comes with its push); then
+  `record:check-scans`. Same shape elsewhere: wall limits under 120 s judged as failures in tools/build and tools/test; its session has the list.
+- **`words-languages-rest`, Windows**: the Lua host with « .bin » is built by run 53055728973 (branch `build/windows-lua-hosts`, 93ded89f07); its artifact
+  `windows-lua-export-…` holds the exe and its identity. Expected sha256 of the changed `lua_host.c`: e7d04e0b85a25ae716684d5f44571204cb9c8a5e88d088903d136c31d98f4e9c.
+- **`coverage-phones`**: read the Mac run 53031421576 (iphone green); repair the hosted screen tests, never run on a Mac, then measure (1,721 of 5,154 lines unrun):
+  menus of RowView, move and delete in lists, pickers, context menus, held press of EmojiPage. After landing B: join it, carry its behaviors into Store.files,
+  ClipFiles, EmojiShelf, with `offeredUntil`/`close` and the step offer-capture; then KeyboardView, sounds, vibration, speech; reasons in
+  coverage-reasons.json for what only a phone reaches. In check-scans.json join both sides, never take one whole.
+
+### Rules of the maintainer a new session keeps
+
+- Answer them in French, in simple words; times in Paris time; each decision as a multiple choice, the advised answer first. Privacy texts need no approval.
+- Never push `main`. `dev` takes one push at a time, never by force, never around a hook, and no test, limit or budget is weakened to pass; only the size budget of
+  the APK follows the measured size + 10 %. Commits carry the maintainer's identity and no trailer.
+- A started run of `dev` is canceled only when a red already keeps it from publishing and the repair is ready. No failed job is tried again without their yes, but one
+  retry of a Mac job whose last red is a failed download from GitHub.
+- One child session for each goal, on its own branch, at most 30 containers; each is archived once `git ls-remote` shows its work. Every new request is written in this
+  file at once, and leaves it once done.
+- The four network files of the launcher, its rename and the reading seals wait for the maintainer. Their files (logs, screenshots) never enter this repository.
 
 ## In progress, already assigned
 
@@ -176,6 +278,10 @@ from the shared catalog.
 - [ ] **Two themes from the wallpaper** (`ios-boards-rest`): « Couleurs du fond d'écran », explained and shown in its real
       colors, and « Image du fond d'écran », the picture itself behind the keys, chosen with the photo picker where the
       system does not let a keyboard read it.
+- [ ] **One screenshot gives one offer in the bar** (`android-actions-rest`): Samsung saves the capture and copies it, and the
+      keyboard offers both; recognize the same picture by its moment, its size and a small fingerprint.
+- [ ] **Quick answers on phones** too (`phone_quick_answers`, to start): sums, units, currencies and time, in Java and in
+      Swift, from the shared cases of the computers.
 
 ## Remaining code work
 

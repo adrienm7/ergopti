@@ -80,7 +80,7 @@ _QuickRates_Question() {
 	AssertEqual(1, World.Asked.Length)
 	AssertEqual("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", World.Asked[1].Url)
 	AssertEqual(1, World.Asked[1].Headers.Count, "one header")
-	AssertEqual("ErgoptiPlus-Rates/1.0", World.Asked[1].Headers["User-Agent"])
+	AssertEqual("Daily-Exchange-Rates/1.0", World.Asked[1].Headers["User-Agent"])
 	World.Asked[1].Answer.Call(200, _QuickRates_GoodFile(), "")
 	AssertEqual("1.06 USD (EUR, ECB 2099-01-04)", _QuickRates_Dollars())
 	; Once a day, whatever the number of looks.
@@ -135,7 +135,7 @@ TestQuickRates_Request() {
 	_QuickRates_Request(Rule["url"], Map("User-Agent", Rule["user_agent"]), Rule,
 		(Args*) => Answers.Push(Args), _CRB_Transport(Request, []))
 	AssertEqual("open GET https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml 1"
-		. "|header User-Agent=ErgoptiPlus-Rates/1.0|proxy proxy:1|timeouts 0 20000 0 0|bound 65536|send",
+		. "|header User-Agent=Daily-Exchange-Rates/1.0|proxy proxy:1|timeouts 0 20000 0 0|bound 65536|send",
 		ArrayJoin(Request.Calls, "|"), "nothing of the user leaves")
 	AssertEqual(1, Answers.Length)
 	AssertEqual(200, Answers[1][1])

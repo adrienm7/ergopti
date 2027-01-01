@@ -89363,7 +89363,7 @@
 			"unit": "%"
 		},
 		"platforms.ergoptia.android.badge": {
-			"value": "alpha",
+			"value": "beta",
 			"unit": null
 		},
 		"platforms.ergoptia.android.gaps.count": {

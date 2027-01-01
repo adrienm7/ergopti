@@ -14,12 +14,9 @@ local RatesRefresh = require("hotstrings.engine.matcher.answers.quick_answers.ra
 local WordReset = require("hotstrings.engine.word_reset")
 local LEAF = require("settings.engine.keys").LEAF
 
--- The owner of the one request the client keeps for this module.
-local REQUEST_OWNER = "daily_rates"
-
 local function request(url, headers, rule, callback)
 	require("core.network.adapters.http_client").get(url, headers, {
-		timeout_ms = rule.timeout_ms, max_body_bytes = rule.most_bytes, owner = REQUEST_OWNER,
+		timeout_ms = rule.timeout_ms, max_body_bytes = rule.most_bytes, owner = "daily_rates",
 		https_only = true, follow_redirects = false, failure_log_level = "info",
 	}, function(result) callback(result.status, result.body, result.error) end)
 end

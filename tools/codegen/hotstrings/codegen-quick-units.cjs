@@ -83,7 +83,7 @@ function namesOf(units, key) {
 
 /**
  * A name that spells the Windows verb of elevation, « korunas »: the gate of what an antivirus
- * reads in Ergoptia.exe (windows-exe-av-surface.json) admits it nowhere in the bundle.
+ * reads in the Windows executable (windows-exe-av-surface.json) admits it nowhere in the bundle.
  */
 const ELEVATION_VERB = /runas/i;
 
