@@ -21,3 +21,21 @@ _DLR_Emptied() {
 	_DLT_Told(Body)
 }
 Test("damaged lines: a file damaged again after it was emptied is told again (damaged-lines-emptied)", _DLR_Emptied)
+
+; A notice the system refuses told the user nothing: the next load tries again, and stops
+; once it is shown.
+_DLR_NoticeRefused() {
+	Answers := [false, false, true], Sent := []
+	Body(Told, Logged) {
+		Send(Message, Options) => (Sent.Push(Message), Answers.RemoveAt(1))
+		Loads() {
+			for Expected in [1, 2, 3, 3] {
+				HotstringReadableSource.TextOf("C:\mine\words.toml", _DLT_Text())
+				AssertEqual(Expected, Sent.Length, "load " . A_Index)
+			}
+		}
+		_HUI_With([[NotifierSend, Send]], Loads)
+	}
+	_DLT_Told(Body)
+}
+Test("damaged lines: a notice the system refuses is sent again at the next load (damaged-notice-refused)", _DLR_NoticeRefused)

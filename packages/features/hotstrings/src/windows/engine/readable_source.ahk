@@ -209,10 +209,11 @@ class HotstringReadableSource {
 		}
 		if this.told.Get(Path, "") == List
 			return
-		this.told[Path] := List
 		LoggerError("PersonalHotstrings", PersonalFileDamagedLinesLog(), List)
 		SplitPath Path, &Name
-		NotifierSend(StrReplace(StrReplace(t("dialog.hotstrings.lines_left_out"), "{1}", Name), "{2}", List),
-			Map("level", "warning"))
+		; A notice the system refuses told the user nothing: the next load sends it again.
+		if NotifierSend(StrReplace(StrReplace(t("dialog.hotstrings.lines_left_out"), "{1}", Name), "{2}", List),
+				Map("level", "warning"))
+			this.told[Path] := List
 	}
 }
