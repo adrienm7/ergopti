@@ -1,4 +1,4 @@
-// packages/analysis/analyzer/src/common/pdf_text.js
+// packages/analysis/analyzer/src/common/readers/pdf_text.js
 
 /**
  * ==============================================================================

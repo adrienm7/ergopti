@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: PDF Text Reader Gate
  * DESCRIPTION:
- * common/ui/layout_analysis/pdf_text.js reads a PDF's text in the page so the
+ * common/ui/layout_analysis/readers/pdf_text.js reads a PDF's text in the page so the
  * Comparer can analyse a layout on it. This gate holds it to the real PDFs
  * the repository already ships, two browser prints, and to a page written the
  * way Google Docs exports one.
@@ -32,7 +32,7 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const context = vm.createContext({ Blob, Response, DecompressionStream });
 vm.runInContext(
-	`${fs.readFileSync(shared('ui', 'layout_analysis', 'pdf_text.js'), 'utf8')}\nthis.PDF = LAYOUT_ANALYSIS_PDF;`,
+	`${fs.readFileSync(shared('ui', 'layout_analysis', 'readers', 'pdf_text.js'), 'utf8')}\nthis.PDF = LAYOUT_ANALYSIS_PDF;`,
 	context
 );
 const PDF = context.PDF;

@@ -64,6 +64,7 @@ const SHARED = {
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
+	app_pages: { version: 1, files: [{ ending: 'html', mime: 'text/html' }] },
 	'settings/pages': {
 		pages: {
 			main: [
@@ -142,6 +143,7 @@ function assets(box) {
 	];
 	box.plant(`${out}/assets/layouts/o.txt`, `${lines.join('\n')}\n`);
 	box.plant(`${out}/assets/hotstrings/dates.tsv`, 'a\tb');
+	box.plant(`${out}/assets/pages/layout/index.html`, '<p>Lab</p>');
 	box.plant(`${out}/assets/index.json`, [
 		['big', 'Big'],
 		['one', 'One'],
@@ -184,13 +186,29 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.equal(error, undefined);
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
-		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
+		...[
+			'app_pages.json',
+			'boards.json',
+			'braille',
+			'clipboard.json',
+			'emoji-license.txt',
+			'emoji-list.txt'
+		],
 		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json'],
 		...['keyboards.json', 'layouts'],
-		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
+		...[
+			'magic_key_space.json',
+			'mail.json',
+			'pages',
+			'scores.tsv',
+			'settings.json',
+			'statistics.json'
+		],
 		...['typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
+	assert.equal(box.read(`${CARRIED}/pages/layout/index.html`), '<p>Lab</p>', 'the page of the Lab');
+	assert.equal(box.json(`${CARRIED}/app_pages.json`).version, 1, 'and what it may do');
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]

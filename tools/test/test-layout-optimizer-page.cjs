@@ -63,7 +63,7 @@ const SCRIPTS = [
 	'../_generated/key_legend.js',
 	'../layout_analysis/_generated/analysis_data.js',
 	'../layout_analysis/analysis_engine.js',
-	'../layout_analysis/pdf_text.js',
+	'../layout_analysis/readers/pdf_text.js',
 	// « Typed with the Ergopti+ shortcuts »: the hotstring sections, the
 	// transform and the option the Comparer shares.
 	'../layout_analysis/_generated/hotstring_catalogue.js',
@@ -391,7 +391,7 @@ check(
 	const needed = [
 		'../_generated/key_legend.js',
 		'../layout_analysis/analysis_engine.js',
-		'../layout_analysis/pdf_text.js',
+		'../layout_analysis/readers/pdf_text.js',
 		'../layout_analysis/corpus_files.js',
 		'../layout_analysis/comparer/tabs_markup.js',
 		'../layout_analysis/comparer/shared_view.js',

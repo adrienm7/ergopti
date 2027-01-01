@@ -34,7 +34,7 @@ test('the toolbar is two named groups of commands and the state of the layout', 
 		'    button type=button id=le-new aria-expanded=false "New"',
 		'    button type=button id=le-open "Open…"',
 		'    button type=button id=le-save class=primary "Save"',
-		'    input type=file id=le-open-file aria-label=Open… accept=.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb hidden',
+		'    input type=file id=le-open-file aria-label=Open… accept=.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb,.kmn,.kcm,.ini,.xml,.c,.keymap,.kbd hidden',
 		'    input type=file id=le-nav-file aria-label=Import a navigation layer… accept=.toml hidden',
 		'  li class=le-toolbar-group',
 		'    button type=button id=le-undo disabled title=Undo (Ctrl+Z, ⌘Z) aria-label=Undo (Ctrl+Z, ⌘Z) aria-keyshortcuts=Control+Z Meta+Z "Undo"',
@@ -75,7 +75,7 @@ test('each open layout is a list item, and only the current one is marked', asyn
 		'  button type=button id=le-tabs-export "Export all"',
 		'  button type=button id=le-tabs-import "Import…"',
 		'  button type=button id=le-tabs-paste aria-haspopup=dialog "Paste a layout…"',
-		'  input type=file id=le-tabs-import-file aria-label=Import… accept=.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb,.zip multiple hidden'
+		'  input type=file id=le-tabs-import-file aria-label=Import… accept=.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb,.kmn,.kcm,.ini,.xml,.c,.keymap,.kbd,.zip multiple hidden'
 	]);
 	page.click('.le-layout-tab-duplicate');
 	await page.settle();

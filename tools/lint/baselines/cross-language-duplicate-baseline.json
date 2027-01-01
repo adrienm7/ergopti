@@ -25,10 +25,6 @@
 			"sample": "near=0.4",
 			"systems": ["android", "ios"]
 		},
-		"constant:480bac5a6d4e8696": {
-			"sample": "least=20",
-			"systems": ["android", "ios"]
-		},
 		"constant:599fbab9e80031db": {
 			"sample": "shortest=2",
 			"systems": ["android", "ios"]

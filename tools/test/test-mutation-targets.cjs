@@ -7127,7 +7127,11 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 
 suite('27/ PDF Text Reader', () => {
 	const zlib = require('zlib');
-	const source = path.resolve(__dirname, '../..', sharedRel('ui/layout_analysis/pdf_text.js'));
+	const source = path.resolve(
+		__dirname,
+		'../..',
+		sharedRel('ui/layout_analysis/readers/pdf_text.js')
+	);
 
 	/** The reader as the page loads it, with the browser's stream API. */
 	const loadReader = (overrides) => {
@@ -7138,7 +7142,7 @@ suite('27/ PDF Text Reader', () => {
 		return sandbox.LAYOUT_ANALYSIS_PDF;
 	};
 	// The reader in this realm, so its maps and arrays compare by value.
-	const PDF = load_commonjs_module(sharedRel('ui/layout_analysis/pdf_text.js'));
+	const PDF = load_commonjs_module(sharedRel('ui/layout_analysis/readers/pdf_text.js'));
 
 	/** Bytes from numbers, or from a latin1 string. */
 	const bytes = (value) =>
@@ -9614,7 +9618,7 @@ suite('29/ Stryker Configuration', () => {
 		sharedRel('settings/data/value_schema/value_check.js'),
 		sharedRel('ui/layout_analysis/shortcut_typing/forward_typing.js'),
 		sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js'),
-		sharedRel('ui/layout_analysis/pdf_text.js'),
+		sharedRel('ui/layout_analysis/readers/pdf_text.js'),
 		sharedRel('ui/layout_analysis/corpus_files.js')
 	];
 

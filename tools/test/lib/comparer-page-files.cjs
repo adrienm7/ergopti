@@ -52,7 +52,7 @@ const SCRIPTS = [
 	'readers/layout_formats_touch.js',
 	'readers/layout_formats_firmware.js',
 	// The PDF text reader corpus_files.js calls.
-	'pdf_text.js',
+	'readers/pdf_text.js',
 	// The hotstring sections and the transform of the shortcut option,
 	// which corpus_files.js and the Comparer read.
 	'_generated/hotstring_catalogue.js',

@@ -296,7 +296,7 @@ test('« Import… » takes every format and the archives, several at once', asy
 	const input = page.get('#le-tabs-import-file');
 	assert.equal(
 		input.getAttribute('accept'),
-		'.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb,.zip'
+		'.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb,.kmn,.kcm,.ini,.xml,.c,.keymap,.kbd,.zip'
 	);
 	assert.equal(input.multiple, true);
 	assert.equal(input.getAttribute('aria-label'), 'Import…');

@@ -171,7 +171,7 @@ test('the picker takes every format and forgets the chosen file, so it can be pi
 	assert.equal(page.pickers[page.pickers.length - 1], input);
 	assert.equal(
 		input.getAttribute('accept'),
-		'.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb'
+		'.toml,.keylayout,.json,.klc,.kbe,.xkb,.xkb_symbols,.yaml,.dof,.txt,.kb,.kmn,.kcm,.ini,.xml,.c,.keymap,.kbd'
 	);
 	assert.equal(input.getAttribute('aria-label'), 'Open…');
 	assert.equal(input.hidden, true);

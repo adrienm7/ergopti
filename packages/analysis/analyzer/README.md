@@ -79,7 +79,7 @@ defines the global `LAYOUT_ANALYSIS` (no DOM, no fetch). Load
 `_generated/analysis_data.js` first: it defines `LAYOUT_ANALYSIS_DATA`, the
 fingers, keyboards, default weights and layout library the engine reads.
 `src/common/` also holds the other pure scripts (`analyser_scores.js`,
-`layout_formats.js`, `pdf_text.js`, `shortcut_typing/shortcut_typing.js`);
+`layout_formats.js`, `readers/pdf_text.js`, `shortcut_typing/shortcut_typing.js`);
 `src/web/` holds the comparer page and the panels the Lab window embeds.
 On npm, the engine and
 its data without the layout library are one ES module, `dist/index.mjs`, whose

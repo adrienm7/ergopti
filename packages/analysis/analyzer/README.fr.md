@@ -26,13 +26,13 @@ restructuration). Les modifications se font ici, jamais dans le montage :
 
 ## API publique
 
-<!-- translates: 9f3468effba3 -->
+<!-- translates: 11836642b01f -->
 
 Le point d’entrée public est `src/common/analysis_engine.js`, un script classique qui définit la
 variable globale `LAYOUT_ANALYSIS` (sans DOM ni fetch). Il faut charger avant lui
 `_generated/analysis_data.js`, qui définit `LAYOUT_ANALYSIS_DATA` : les doigts, les claviers, les
 poids par défaut et la bibliothèque de dispositions que lit le moteur. Le dossier `src/common/`
-contient aussi les autres scripts purs (`analyser_scores.js`, `layout_formats.js`, `pdf_text.js`,
+contient aussi les autres scripts purs (`analyser_scores.js`, `layout_formats.js`, `readers/pdf_text.js`,
 `shortcut_typing/shortcut_typing.js`), et `src/web/`, la page du comparateur et les panneaux
 intégrés à la fenêtre Lab. Leurs liens relatifs vers les fonctions d’interface partagées de
 l’application (`../i18n.js`, `../theme.css`) ne fonctionnent que depuis le montage.
