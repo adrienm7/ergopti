@@ -111,6 +111,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let follows: String?
 		let followsMode: Bool?
 
+		/// Whether it has more than one value: one for each mode, or for each screen.
+		var isSplit: Bool { perMode == true || perScreen == true }
+
 		/// Whether it is a setting, whose value is kept.
 		public var holdsValue: Bool {
 			switch type {
@@ -303,8 +306,13 @@ public struct Settings: Equatable, Sendable {
 	public init(_ catalog: SettingsCatalog, json: Data? = nil) throws {
 		var rows: [String: SettingsCatalog.Row] = [:]
 		var followed: [String: String] = [:]
-		for row in catalog.pages.flatMap(\.rows) where row.holdsValue {
-			for name in Set(Mode.allCases.map { Settings.name(row, $0) }) { rows[name] = row }
+		let all = catalog.pages.flatMap(\.rows)
+		rows.reserveCapacity(all.count * 2)
+		for row in all where row.holdsValue {
+			// Most rows have one value for every mode, and this is read before the keyboard shows.
+			rows[Settings.name(row, .narrow)] = row
+			guard row.isSplit || row.follows != nil else { continue }
+			for mode in Mode.allCases where row.isSplit { rows[Settings.name(row, mode)] = row }
 			// The margin at the sides follows the space between two keys, which every mode shares.
 			for mode in Mode.allCases {
 				guard let other = row.follows else { continue }
@@ -313,22 +321,14 @@ public struct Settings: Equatable, Sendable {
 			if row.asNarrow == true { for mode in Mode.allCases where mode.isWide { followed[Settings.name(row, mode)] = Settings.name(row, .narrow) } }
 			if row.perScreen == true { followed[Settings.name(row, .split)] = Settings.name(row, .narrow) }
 		}
-		// An exception is a value of the same row, and follows the general one.
 		situations = catalog.situations
 		excepted = Set(situations.rows)
-		for setting in situations.rows {
-			for place in situations.situations {
-				let key = situations.key(place.id, setting)
-				(rows[key], followed[key]) = (rows[setting], setting)
-			}
-		}
 		usualThere = Dictionary(uniqueKeysWithValues: situations.usual.map { [situations] in (situations.key($0.situation, $0.setting), $0.value) })
 		(self.rows, self.followed) = (rows, followed)
 		ready = Dictionary(uniqueKeysWithValues: catalog.readyThemes.map { ($0.id, $0) })
 		letterAccents = catalog.letterAccents
-		var saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
-		saved.values = saved.values.filter { rows[$0.key]?.accepts($0.value) ?? false }
-		self.saved = saved
+		saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
+		for (id, value) in saved.values where !accepts(value, for: id) { saved.values[id] = nil }
 	}
 
 	public func encoded() throws -> Data {
@@ -344,17 +344,17 @@ public struct Settings: Equatable, Sendable {
 	/// A setting by its name in the catalog; a name the catalog lacks is a mistake of the code.
 	public subscript(_ id: String) -> SettingsCatalog.Value {
 		get {
-			guard let row = rows[id], let usual = row.default else { preconditionFailure("no setting \(id)") }
+			guard let row = row(id), let usual = row.default else { preconditionFailure("no setting \(id)") }
 			let id = there(id)
 			if let own = saved.values[id] ?? usualThere[id] { return own }
-			guard let other = followed[id] else { return usual }
+			guard let other = followed(id) else { return usual }
 			if let wide = row.wideDefault, !isChosen(other) { return wide }
 			return self[other]
 		}
 		set {
-			guard let row = rows[id], row.accepts(newValue) else { preconditionFailure("setting \(id): \(newValue)") }
+			guard let row = row(id), row.accepts(newValue) else { preconditionFailure("setting \(id): \(newValue)") }
 			// One that follows another is kept even at its default: it no longer follows.
-			saved.values[id] = newValue == row.default && followed[id] == nil ? nil : newValue
+			saved.values[id] = newValue == row.default && followed(id) == nil ? nil : newValue
 			turned(id)
 		}
 	}
@@ -367,7 +367,7 @@ public struct Settings: Equatable, Sendable {
 	// ======= Choices made over the keys =======
 
 	private mutating func turned(_ id: String) {
-		if id == Settings.layoutName || rows[id]?.byKeys == true { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
+		if id == Settings.layoutName || row(id)?.byKeys == true { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
 	}
 
 	/// What the user chose over the keys. iOS lets a keyboard without full access write nowhere but in its own folder: the
@@ -389,6 +389,19 @@ public struct Settings: Equatable, Sendable {
 		for (id, choice) in choices.made where choice.turn == saved.turns?[id] ?? 0 { write(choice.value, to: id) }
 	}
 
+	/// The setting a stored exception is a value of. Nothing holds their names: made for each opening of the keyboard, the
+	/// hundreds of them slowed it.
+	private func general(_ id: String) -> String? {
+		guard let (place, setting) = situations.parts(id), excepted.contains(setting) else { return nil }
+		return situations.situations.contains { $0.id == place } ? setting : nil
+	}
+
+	/// The row of a value; an exception is a value of the same row.
+	private func row(_ id: String) -> SettingsCatalog.Row? { rows[id] ?? general(id).flatMap { rows[$0] } }
+
+	/// The setting whose value this one has until the user changes it.
+	private func followed(_ id: String) -> String? { rows[id] == nil ? general(id) : followed[id] }
+
 	/// The name of the value in force where the keyboard is: that of its exception, when there is one.
 	private func there(_ id: String) -> String {
 		guard !now.isEmpty, excepted.contains(id) else { return id }
@@ -403,35 +416,35 @@ public struct Settings: Equatable, Sendable {
 	}
 
 	private mutating func write(_ value: SettingsCatalog.Value, to id: String) {
-		if id == Settings.layoutName, case .text(let layout) = value { use(layout) } else if rows[id]?.accepts(value) == true {
+		if id == Settings.layoutName, case .text(let layout) = value { use(layout) } else if row(id)?.accepts(value) == true {
 			saved.values[id] = value
 		}
 	}
 
 	/// Every setting, by the name it is saved under.
-	var ids: [String] { Array(rows.keys) }
+	var ids: [String] { rows.keys + situations.situations.flatMap { place in situations.rows.map { situations.key(place.id, $0) } } }
 
 	/// A text before the user changes it; nil for what is no text.
 	func usualText(_ id: String) -> String? {
-		guard case .text(let text) = rows[id]?.default else { return nil }
+		guard case .text(let text) = row(id)?.default else { return nil }
 		return text
 	}
 
 	/// Ends what was chosen over the keys for each setting that has another value than before.
 	mutating func noteTurns(since before: Settings) {
 		if layout != before.layout { turned(Settings.layoutName) }
-		for id in rows.keys where saved.values[id] != before.saved.values[id] { turned(id) }
+		for id in ids where saved.values[id] != before.saved.values[id] { turned(id) }
 	}
 
 	/// Whether there is a setting of this name.
-	func has(_ id: String) -> Bool { rows[id] != nil }
+	func has(_ id: String) -> Bool { row(id) != nil }
 
 	/// Whether a setting of this name may have this value.
-	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { rows[id]?.accepts(value) ?? false }
+	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { row(id)?.accepts(value) ?? false }
 
 	/// A number before the user changes it.
 	func usual(_ id: String) -> Int {
-		guard case .number(let number) = rows[id]?.default else { preconditionFailure("\(id) is no number") }
+		guard case .number(let number) = row(id)?.default else { preconditionFailure("\(id) is no number") }
 		return number
 	}
 
@@ -444,7 +457,7 @@ public struct Settings: Equatable, Sendable {
 	/// Puts a setting back as it was at first.
 	/// - Parameter mode: The one whose value goes, when each has its own.
 	public mutating func restore(_ id: String, _ mode: Mode = .narrow) {
-		let names = [id, id + mode.rawValue, id + mode.screen.rawValue].filter { rows[$0] != nil }
+		let names = [id, id + mode.rawValue, id + mode.screen.rawValue].filter(has)
 		precondition(!names.isEmpty, "no setting \(id)")
 		for name in names { saved.values[name] = nil }
 	}
@@ -612,7 +625,7 @@ public struct Settings: Equatable, Sendable {
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
 		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
 		(saved.turns, saved.config) = (now.turns, now.config)
-		for id in [Settings.layoutName] + rows.keys { turned(id) }
+		for id in [Settings.layoutName] + ids { turned(id) }
 	}
 
 	/// Everything as it was at first; what was forgotten stays so.
@@ -620,6 +633,6 @@ public struct Settings: Equatable, Sendable {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
 			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns, config: saved.config)
-		for id in [Settings.layoutName] + rows.keys { turned(id) }
+		for id in [Settings.layoutName] + ids { turned(id) }
 	}
 }

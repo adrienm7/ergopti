@@ -65,6 +65,34 @@ final class SituationsTests: XCTestCase {
 		XCTAssertEqual(read, settings)
 	}
 
+	/// A value that is an exception nowhere is none, and an exception without a value is the general one.
+	func testWhatIsNoException() throws {
+		let catalog = try catalog()
+		var settings = try Settings(catalog)
+		XCTAssertNil(catalog.situations.parts("nowhere@hold"))
+		XCTAssertFalse(settings.has("nowhere@hold"))
+		XCTAssertFalse(settings.has("physical@tipSpace"), "iOS tells its keyboard nothing of a physical one")
+		XCTAssertTrue(Backup.isUsual(.flag(false), "physical@tipSpace", settings, []))
+		settings["hold"] = .number(400)
+		XCTAssertEqual(settings["wide_side@hold"], .number(400))
+		let usual = try XCTUnwrap(catalog.row("hold")?.default)
+		settings["wide_side@hold"] = usual
+		XCTAssertTrue(settings.isChosen("wide_side@hold"), "the usual value is an exception to another general one")
+	}
+
+	/// The keyboard takes the values of where it goes, and knows a wide screen from a narrow one.
+	func testTheKeyboardMoves() throws {
+		let field = Field()
+		let model = try Fixtures.model(field, nil) { $0["wide_side@vibrate"] = .flag(!$0.flag("vibrate")) }
+		XCTAssertFalse(model.isWideScreen)
+		let before = model.settings.flag("vibrate")
+		XCTAssertFalse(model.move(to: "narrow_upright"))
+		XCTAssertFalse(model.isWideScreen)
+		XCTAssertTrue(model.move(to: "wide_side"))
+		XCTAssertTrue(model.isWideScreen)
+		XCTAssertNotEqual(model.settings.flag("vibrate"), before)
+	}
+
 	/// Moving says whether something changed; the exception is listed where it was made, and goes alone.
 	func testAMoveChangesWhatIsExcepted() throws {
 		let catalog = try catalog()

@@ -19,6 +19,7 @@
 .item
 .keyboardKey
 .leftAnchor
+.onAppear
 .paragraphStyle
 .removeFromSuperview
 .rightAnchor
@@ -68,6 +69,7 @@ CTFontCreateWithName
 CTFontGetGlyphsForCharacters
 CTLineCreateWithAttributedString
 CTLineGetGlyphCount
+Canvas
 ChaChaPoly
 Circle
 Color
@@ -95,6 +97,7 @@ NSMutableParagraphStyle
 NavigationLink
 NavigationStack
 ObservableObject
+Path
 PhotosPicker
 PhotosPickerItem
 Picker
@@ -110,6 +113,7 @@ ShareLink
 Slider
 Spacer
 State
+StrokeStyle
 SymmetricKey
 SymmetricKeySize
 Text

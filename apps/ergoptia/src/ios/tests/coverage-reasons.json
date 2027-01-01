@@ -41,12 +41,12 @@
 		],
 		"Settings.swift": [
 			{
-				"at": "guard let row = rows[id], let usual = row.default else { preconditionFailure(\"no setting \\(id)\") }",
+				"at": "guard let row = row(id), let usual = row.default else { preconditionFailure(\"no setting \\(id)\") }",
 				"missed": 1,
 				"why": "caller"
 			},
 			{
-				"at": "guard let row = rows[id], row.accepts(newValue) else { preconditionFailure(\"setting \\(id): \\(newValue)\") }",
+				"at": "guard let row = row(id), row.accepts(newValue) else { preconditionFailure(\"setting \\(id): \\(newValue)\") }",
 				"missed": 1,
 				"why": "caller"
 			},
@@ -76,7 +76,7 @@
 				"why": "caller"
 			},
 			{
-				"at": "guard case .number(let number) = rows[id]?.default else { preconditionFailure(\"\\(id) is no number\") }",
+				"at": "guard case .number(let number) = row(id)?.default else { preconditionFailure(\"\\(id) is no number\") }",
 				"missed": 1,
 				"why": "caller"
 			}
