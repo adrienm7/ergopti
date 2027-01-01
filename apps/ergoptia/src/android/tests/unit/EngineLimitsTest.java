@@ -206,5 +206,6 @@ public class EngineLimitsTest {
 		// A word in capitals, or none at all, is no half of another.
 		Assert.assertNull(e.join(new Context("", "bon", "JOUR"), "tout", NORMAL));
 		Assert.assertNull(e.join(new Context("", "bon", ""), "tout", NORMAL));
+		Assert.assertNull("a digit is no letter", e.join(new Context("", "bon", "j0ur"), "tout", NORMAL));
 	}
 }
