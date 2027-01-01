@@ -1643,8 +1643,6 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 		AssertTrue(InStr(Tap, "ok 1 - " . SelectedName . "`r`n")
 			|| InStr(Tap, "ok 1 - " . SelectedName . "`n"))
 		AssertTrue(RegExMatch(Tap, "m)^# 1 passed, 0 failed\.\r?$"))
-		; Kept only when the child failed: it says why.
-		DirDelete(ReceiptRoot, true)
 	} finally {
 		EnvSet("ERGOPTI_NATIVE_RETIREMENT_CHILD_KIND", SavedKind)
 		EnvSet("ERGOPTI_GENUINE_NEGATIVE_CASE", SavedCase)
