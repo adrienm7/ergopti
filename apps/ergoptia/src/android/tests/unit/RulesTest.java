@@ -130,6 +130,22 @@ public class RulesTest extends Bench {
 			Assert.assertFalse(f.keeps(clip("a", at, "")));
 	}
 
+	/** At a moment of its own: on the first of January no earlier day is of the same year. */
+	@Test
+	public void namedDays() {
+		ClipTimes.Clock real = ClipTimes.clock;
+		long now = new java.util.GregorianCalendar(2026, 6, 15, 12, 0).getTimeInMillis();
+		ClipTimes.clock = () -> now;
+		try {
+			Assert.assertEquals("Aujourd’hui", ClipTimes.day(now));
+			Assert.assertEquals("Hier", ClipTimes.day(ClipFilter.midnight(now, -1)));
+			Assert.assertEquals("Dimanche 12 juillet", ClipTimes.day(ClipFilter.midnight(now, -3)));
+			Assert.assertEquals("Mardi 15 juillet 2025", ClipTimes.day(ClipFilter.midnight(now, -365)));
+		} finally {
+			ClipTimes.clock = real;
+		}
+	}
+
 	@Test
 	public void filters() {
 		ClipFilter f = new ClipFilter();
