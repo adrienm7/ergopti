@@ -94,8 +94,6 @@ from the shared catalog.
       (`android-typing-rest`).
 - [ ] **The demonstration extension ships in no application** and becomes the example of a page « Create an extension »,
       in French and English (`leftovers-rest`).
-- [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
-      by one command before a release (`words-languages-rest`).
 - [ ] **V3: the application becomes a launcher too**, as Raycast or Alfred: files, applications, bookmarks, calendar and
       settings found from one bar on the three computers. It builds on the common search package and the Rust engine;
       it goes to `TODO_v3.md` as soon as that file is on `dev`.

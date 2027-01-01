@@ -711,6 +711,7 @@
 		"hotstrings:tag-conflicts": "node ./tools/build/tag-hotstring-conflicts.cjs",
 		"dictionaries:build": "node ./tools/build/build-dictionaries.cjs",
 		"word-context:build": "node ./tools/build/build-word-context.cjs",
+		"word-context:refresh-inputs": "node ./tools/build/refresh-word-inputs.cjs",
 		"codegen:layout-editor-export-assets:js": "node ./tools/codegen/layouts/codegen-layout-editor-export-assets-js.cjs",
 		"codegen:layout-editor-klc:js": "node ./tools/codegen/layouts/codegen-layout-editor-klc-js.cjs",
 		"codegen:key-legend:js": "node ./tools/codegen/layouts/codegen-key-legend-js.cjs",

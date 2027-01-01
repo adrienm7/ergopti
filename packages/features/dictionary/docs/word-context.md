@@ -274,7 +274,11 @@ mich brauchen solltet »). In the past, « ihr könnte » may be « könnt » wi
 German « die » and « ein » and Dutch « de » ask the noun after them since 2026-12-31: « die schönen Frau » is « die
 schöne Frau », « ein schönes Abend » is « ein schöner Abend », « in de ziekenhuis » is « in het ziekenhuis ». The gender
 comes from lists of nouns (`word-nouns.cjs`): german-nouns, compiled from the German Wiktionary, and the English
-Wiktionary as kaikki.org extracts it, both CC BY-SA 4.0, credited in `NOTICE.txt`. A wrong agreement is worse than
+Wiktionary as kaikki.org extracts it, both CC BY-SA 4.0, credited in `NOTICE.txt`. The first comes from a branch that
+moves and the second is replaced each week, so the build reads our copy of them, kept unchanged in a release of this
+repository with its origin and its license: before a release, `npm run word-context:refresh-inputs -- --into <folder> --day <YYYY-MM-DD>`
+copies every such origin again, pins the copies that changed in `context_sources.json` and prints the command that
+publishes them. A wrong agreement is worse than
 none, so a form has a class only where every reading of it agrees: a noun of two genders (« Teil »), a form that is a
 plural too (« Lehrer » after « die »), a word the source lists as another part of speech (« werk ») or that the texts
 write in lower case (« essen ») has none, and neither has a noun the vocabulary lacks. An adjective is a word of all
