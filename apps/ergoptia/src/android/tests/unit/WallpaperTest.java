@@ -21,6 +21,7 @@ import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Test;
 import org.robolectric.Shadows;
+import org.robolectric.shadows.ShadowLog;
 
 /** The picture of the wallpaper behind the keys: chosen once, laid as the wallpaper is, and left with its theme. */
 public class WallpaperTest extends Options {
@@ -174,6 +175,14 @@ public class WallpaperTest extends Options {
 		choose(photo(1, ExifInterface.ORIENTATION_NORMAL));
 		Assert.assertTrue(Fond.file(k).delete());
 		Assert.assertThrows(java.io.IOException.class, () -> Wallpaper.behind(k, new Point(100, 100), 100, 100));
+		ShadowLog.clear();
+		Fond ground = new Fond(k, new KeyboardView(k, null));
+		ground.layout(0, 0, 100, 100);
+		for (int i = 0; i < 50 && ShadowLog.getLogsForTag("Clavier").isEmpty(); i++) {
+			if (i == 0) ground.refresh(Palette.of(k));
+			Thread.sleep(100);
+		}
+		Assert.assertEquals("the picture of the wallpaper", ShadowLog.getLogsForTag("Clavier").get(0).msg);
 	}
 
 	/** Before Android 9 the photo is read at a whole share of its size, and what is no picture is refused as well. */
