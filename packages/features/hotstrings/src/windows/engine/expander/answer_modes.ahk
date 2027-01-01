@@ -16,7 +16,7 @@
 ; @returns {Array}
 HSE_AnswerModeKeys() {
 	return [ConfigLeaf.TYPED_SUMS, ConfigLeaf.QUICK_UNITS, ConfigLeaf.QUICK_CURRENCIES,
-		ConfigLeaf.QUICK_TIMES]
+		ConfigLeaf.QUICK_TIMES, ConfigLeaf.QUICK_DATES]
 }
 
 ; The choices as the loader and the menu publish them. A key absent from the Map,

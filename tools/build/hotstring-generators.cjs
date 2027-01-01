@@ -62,6 +62,10 @@ const HOTSTRING_GENERATORS = [
 		script: 'codegen/hotstrings/codegen-quick-times.cjs',
 		outputs: ['{hotstrings}/tests/common/unit/_generated/quick_times_random.cases.json']
 	},
+	{
+		script: 'codegen/hotstrings/codegen-quick-date-cases.cjs',
+		outputs: ['{hotstrings}/tests/common/unit/_generated/quick_dates_random.cases.json']
+	},
 	// The words the user types, learned by the engine of the dictionary package.
 	{
 		script: 'codegen/dictionary/codegen-learned.cjs',

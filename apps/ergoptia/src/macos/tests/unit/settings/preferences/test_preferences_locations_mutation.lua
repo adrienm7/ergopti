@@ -139,6 +139,7 @@ local SCALARS = {
 	quick_units = "hotstrings.quick_units",
 	quick_currencies = "hotstrings.quick_currencies",
 	quick_times = "hotstrings.quick_times",
+	quick_dates = "hotstrings.quick_dates",
 	typography_active = "hotstrings.typography.active",
 	typography_apostrophe = "hotstrings.typography.apostrophe",
 	typography_dashes = "hotstrings.typography.dashes",

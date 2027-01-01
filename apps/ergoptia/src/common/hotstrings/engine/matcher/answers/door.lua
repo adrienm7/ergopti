@@ -4,7 +4,7 @@
 --- MODULE: Answers After « = »
 --- DESCRIPTION:
 --- The one door « = » opens on a computer: what each answerer makes of the text
---- before it, a sum (typed_sum.lua) or a question about units, currencies or hours
+--- before it, a sum (typed_sum.lua) or a question about units, currencies, hours or days
 --- (quick_answers.lua).
 --- The macOS expander and the Linux daemon call it; quick_answers.ahk holds the
 --- same order.
@@ -20,6 +20,7 @@ local M = {}
 
 local QuickAnswers = require("hotstrings.engine.matcher.answers.quick_answers")
 local Rates = require("hotstrings.engine.matcher.answers.quick_answers.rates")
+local Text = require("hotstrings.engine.matcher.answers.quick_answers.text")
 local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
 
 -- What each kind of question needs, kept for the language it was last asked in and the
@@ -49,7 +50,12 @@ local ANSWERERS = {
 	{ leaf = "quick_units", after = conversion("units") },
 	{ leaf = "quick_currencies", after = conversion("currencies") },
 	{ leaf = "quick_times", after = conversion("times") },
+	{ leaf = "quick_dates", after = conversion("dates") },
 }
+
+-- « 25/12/2027 - 01/03/2027 » is a sum to a calculator and two days to anyone.
+local DATED = { ANSWERERS[#ANSWERERS] }
+for index = 1, #ANSWERERS - 1 do DATED[index + 1] = ANSWERERS[index] end
 
 -- The leaves of [hotstrings] that hold their choices, in the order of the menu.
 M.LEAVES = {}
@@ -66,7 +72,7 @@ M.is_mode = TypedSum.is_mode
 --- @return string|nil written, string|nil mode, string|nil variant Nil when nothing answers;
 ---   the choice of the answerer that does; whose unit it read (quick_answers.lua).
 function M.after(before, mode_of, language, read_json)
-	for _, answerer in ipairs(ANSWERERS) do
+	for _, answerer in ipairs(Text.holds_date(before) and DATED or ANSWERERS) do
 		local mode = mode_of(answerer.leaf)
 		if mode ~= M.MODE.OFF then
 			local written, variant = answerer.after(before, language, read_json)

@@ -423,6 +423,12 @@
 			"not_testable": "A field run types no text: a person asks hours in a real editor and a browser, and reads the hour, the places and what Tab writes."
 		},
 		{
+			"id": "quick_dates",
+			"title": "Dates after « = »: a day in full, or days between two named ones, typed by Tab or by itself, by its own setting",
+			"checks": [],
+			"not_testable": "A field run types no text: a person asks days in a real editor and a browser, and reads the day, the two days it was counted between and what Tab writes."
+		},
+		{
 			"id": "one_shot_modifiers",
 			"title": "One-shot modifiers",
 			"checks": [],

@@ -49,6 +49,7 @@ two disagree in either direction.
 | `hotstrings.quick_currencies`                                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.quick_rates_daily`                                | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.quick_times`                                      | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.quick_dates`                                      | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.backspace_restore_enabled`                        | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.backspace_restore_window_ms`                      | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.idle_reset_seconds`                               | —               | `evdev`, `uinput`                      | —                    |

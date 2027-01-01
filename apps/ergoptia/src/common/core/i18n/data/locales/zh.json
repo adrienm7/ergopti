@@ -3725,6 +3725,7 @@
 	"menu.hotstrings.quick_currencies": "货币换算（25美元换欧元 =）",
 	"menu.hotstrings.quick_rates_daily": "每天更新汇率（欧洲中央银行）",
 	"menu.hotstrings.quick_times": "其他地方的时间（纽约时间 =）",
+	"menu.hotstrings.quick_dates": "日期（3周后 =）",
 	"menu.hotstrings.typed_sums": "计算结果（12.5 × 4 =）",
 	"menu.hotstrings.typed_sums.offer": "显示，按 Tab 写入",
 	"menu.hotstrings.typed_sums.write": "自动写入",

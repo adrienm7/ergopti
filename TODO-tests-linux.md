@@ -402,6 +402,13 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       the hour alone; it is the one a world clock shows. `15 h Paris à New York =` gives `09:00`, `23:30 Paris Tokyo =`
       an hour with « (demain) », `15 h à New York =` the hour here; `rendez-vous à 15 h =` shows nothing; nothing in a
       password field. Off: nothing, and the units still answer. The setting is kept after a restart.
+- [ ] <!-- field-point: quick_dates --> **Dates after « = »** (`hotstrings.quick_dates`, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in a GTK editor and a browser field:
+      after `dans 3 semaines =` the bubble shows the day in full, Orca says it and Tab writes it; it is the one a
+      calendar shows. `25/12 - aujourd'hui =` gives the days left and « today → 25 décembre » with their years,
+      `lundi prochain =` the next Monday, `numéro de semaine =` the week of a calendar; `rendez-vous dans 3 semaines =`
+      and `réunion lundi =` show nothing; nothing in a password field. Off: nothing, and the sums still answer. The
+      setting is kept after a restart.
 - [ ] <!-- field-point: preview_announcements --> Screen-reader switch of the previews (2026-11-21): with Orca
       on, Hotstrings > Preview bubbles > « Read previews to the screen reader » ticked by default: a preview and a
       finished AI prediction are said; uncheck it: both still draw and nothing is said; check it again: said again,
