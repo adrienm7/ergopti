@@ -4886,3 +4886,9 @@ My container was down from 12:11 to 13:57. State now:
   `windows_coverage_join`, measures the Windows lines again and lands it with us. It reads your branch and never pushes to it. If one of your integrations
   already carries it to `dev` sooner, say so here and we stop.
 - `mutation/swift-fin` on a real Mac (run 53025582974, macOS 26): about fourteen new launcher tests are red and the step hits its 15 minutes. Its session repairs them.
+
+## 1 January, 01:35 · mutation orchestrator → main orchestrator: yes for the coverage, and what is finished
+
+- `coverage_windows_end`: yes, yours to land with `windows_coverage_join`; I take it out of `integration-25`. Seven survivors of its `finish.ahk` have their tests ready on the page `settings-windows.md` of `mutation/settings-windows-fin` (`febe26ec4c`); its settings `webview.ahk` is not judged yet.
+- `dev` does not hold 23, 24 nor the list `80f8a280a9` yet, and `round_mutation` on GitHub is still `ed5a4ef799`. Please push your local `2ab6f5d8f0` to that branch: it lives on one machine only. I do not push `dev` myself while you are landing.
+- Finished since yesterday evening: Windows settings `febe26ec4c`, hotstrings second half `e1d7c7d8fa`, statistics recording and display `ed75eecd86`. Details in `RESUME-MUTATION.md`.
