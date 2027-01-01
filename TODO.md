@@ -13,10 +13,93 @@ Where the rest is written:
   [TODO-tests-windows.md](TODO-tests-windows.md), [TODO-tests-linux.md](TODO-tests-linux.md), and the phones and
   trials of [TODO-local.md](TODO-local.md), read by a session on the maintainer's own computer. That page also says
   who owns which files.
-- **Live state of the sessions:** `orchestrator-todo.md` and `conversation.md` on the branch `coordination`.
+- **The detail of each request, the queue and the decisions of the maintainer:**
+  [orchestrator_todo.md](docs/plans/orchestrator_todo.md). The exchanges with the mutation session are in `conversation.md`
+  on the branch `coordination`.
 
 Goal (maintainer, 29 December): CI green, every folder move done, every feature branch on `dev`, mutation and coverage
 at 100 %, and every item below done, so that only « After 2.0 » remains.
+
+## Start here
+
+Written on 1 January 2027, 01:00 (Paris); the weekly quota comes back on Tuesday 5 January, 15:00. A branch may have moved since:
+`git ls-remote origin` says where it is.
+
+Every session was told to push all its work with a file RESUME of ten lines on its branch, then to stop. Nothing else is needed to go on.
+
+- **`dev`** is b4c43c9baea; its run 53051287821 can publish v2.0.0-dev.1. One red so far that blocks: « Generators and parity » (job 164276396659, a slow
+  machine). The maintainer ALLOWED one new try of that job ALONE (POST actions/jobs/164276396659/rerun, never all the failed ones), once the run has ended, if it is the last red that blocks. The reds « iOS », « Lua coverage »,
+  « Windows lines », « Stress » do not block. After a green Release: take the signed APK, check its certificate and the seven `*-android-words-*.gz`, send it
+  to the maintainer as `ergoptia.apk` with the list to try.
+- **Order to land** (one push of `dev` at a time): `round_mutation` → A, the computers, then
+  B, the phones (both on `batch-5`; Mac and emulators once on the sum) → C: `coverage-phones` (joins B first), `common_search`, `feature_guides`,
+  `android-typing-rest` (joins B first), `phone-language-files` (languages), `unstable-tests-causes` then `windows_coverage_join` → `computer_widgets`,
+  `words-languages-rest` (needs the Lua host executable), `feature-packages` (after a complete CI), `untracked_mounts`, the names → the other phone branches
+  (settings, screen time, accessibility, widgets, logs, layout lab, personal layouts, edit block, handwriting, notifications) → `mutation/swift-fin` once a
+  Mac says yes → `mutation/integration-25` → 2.0 (not before the mutation is at 100 %).
+- **Not started, asked by the maintainer**: quick answers on phones; personal layouts on the computers under the same name; one offer for one screenshot; short
+  titled paragraphs, justified on a wide screen, no technical trace; one column for every list of names (the last three: `phone_settings`).
+
+- **To go on in a new session**: read this section, then each branch's RESUME file. Every session was asked on 1 January, 00:40, to push its work through the hook
+  and to put a `git bundle` of all its commits in its own conversation (a card to download), in case the quota ends before its push. Archived with all their work on
+  GitHub: `shared-cases-rest` 48c8d26d30, `phone_feedback` a859060f7d, `local_ci` 4cdfaff12d (one red left: test_links_and_files_of_the_old_installer).
+- **`phone_accessibility` is on the branch `leftovers-rest`** (ce14c3d1f6); the fonts from the web (`phone-fonts-web`) are only in the bundle of its session.
+- **`phone-language-files`, languages** (local ee451bdac5, push refused at 00:49, being repaired; landing C; 125810372a is the commit of B): 242 texts in 21 languages; left: the pass that makes the phones show them, Android first.
+- **`phone_widgets_ios` 1a163e3349** (session archived; never compiled on a Mac since five repairs; joins `phone_widgets_android` 88549dc076 next).
+- **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
+  has a newer head than the one written. `ios` and `android` are ios-keyboard.yml and android-emulator.yml; `ci-*` is ci.yml. If the main session has stopped, start them by hand.
+
+```
+batch-5 ios,android eccbeba9ee
+common_search ci-changed -
+feature_guides ci-changed -
+feature-packages ci-complete 2542ad2b89
+unstable-tests-causes ci-windows c15fa2e3fe
+computers-joined ci-changed 337fde8edb
+words-languages-rest ci-changed 80a84793ef
+mutation/swift-fin ci-macos 6b7221081b
+computer_widgets ci-changed -
+phone_widgets_android android d4b029533f
+phone_widgets_ios ios 143ab2aa94
+phone_settings android,ios -
+phone_keyboards ios,android 9d497990a5
+phone_layout_lab android,ios -
+personal_layouts android,ios -
+phone_edit_block android,ios -
+leftovers-rest android,ios -
+phone_logs android,ios a75cd541ff
+phone_metrics android,ios -
+phone_screen_time android,ios 39f94f6b53
+phone_notifications android,ios 55179b9df5
+phone_handwriting android,ios -
+android-actions-rest android 3d846360b1
+ios-boards-rest ios,android -
+coverage-phones ios d271843784
+android-typing-rest android,ios -
+search_phones android,ios -
+```
+
+### What each session left (branches without a RESUME file)
+
+- **Linux bundle guard** (the red « Generators and parity »): commit 9688734b48 of `unstable-tests-causes` (local on b4c43c9bae, comes with its push); then
+  `record:check-scans`. Same shape elsewhere: wall limits under 120 s judged as failures in tools/build and tools/test; its session has the list.
+- **`words-languages-rest`, Windows**: the Lua host with « .bin » is built by run 53055728973 (branch `build/windows-lua-hosts`, 93ded89f07); its artifact
+  `windows-lua-export-…` holds the exe and its identity. Expected sha256 of the changed `lua_host.c`: e7d04e0b85a25ae716684d5f44571204cb9c8a5e88d088903d136c31d98f4e9c.
+- **`coverage-phones`**: read the Mac run 53031421576 (iphone green); repair the hosted screen tests, never run on a Mac, then measure (1,721 of 5,154 lines unrun):
+  menus of RowView, move and delete in lists, pickers, context menus, held press of EmojiPage. After landing B: join it, carry its behaviors into Store.files,
+  ClipFiles, EmojiShelf, with `offeredUntil`/`close` and the step offer-capture; then KeyboardView, sounds, vibration, speech; reasons in
+  coverage-reasons.json for what only a phone reaches. In check-scans.json join both sides, never take one whole.
+
+### Rules of the maintainer a new session keeps
+
+- Answer them in French, in simple words; times in Paris time; each decision as a multiple choice, the advised answer first. Privacy texts need no approval.
+- Never push `main`. `dev` takes one push at a time, never by force, never around a hook, and no test, limit or budget is weakened to pass; only the size budget of
+  the APK follows the measured size + 10 %. Commits carry the maintainer's identity and no trailer.
+- A started run of `dev` is canceled only when a red already keeps it from publishing and the repair is ready. No failed job is tried again without their yes, but one
+  retry of a Mac job whose last red is a failed download from GitHub.
+- One child session for each goal, on its own branch, at most 30 containers; each is archived once `git ls-remote` shows its work. Every new request is written in this
+  file at once, and leaves it once done.
+- The four network files of the launcher, its rename and the reading seals wait for the maintainer. Their files (logs, screenshots) never enter this repository.
 
 ## In progress, already assigned
 
@@ -175,6 +258,10 @@ from the shared catalog.
 - [ ] **Two themes from the wallpaper** (`ios-boards-rest`): « Couleurs du fond d'écran », explained and shown in its real
       colors, and « Image du fond d'écran », the picture itself behind the keys, chosen with the photo picker where the
       system does not let a keyboard read it.
+- [ ] **One screenshot gives one offer in the bar** (`android-actions-rest`): Samsung saves the capture and copies it, and the
+      keyboard offers both; recognize the same picture by its moment, its size and a small fingerprint.
+- [ ] **Quick answers on phones** too (`phone_quick_answers`, to start): sums, units, currencies and time, in Java and in
+      Swift, from the shared cases of the computers.
 
 ## Remaining code work
 
