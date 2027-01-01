@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/expander/quick_dates.ahk
+﻿; hotstrings/engine/expander/quick_answers/dates.ahk
 
 ; ==============================================================================
 ; MODULE: Questions About Days (AutoHotkey port)
@@ -377,7 +377,7 @@ class _QuickDates {
 			Lexicon.AddFillers(Silent)
 		}
 		this.Words := Languages[1].Words, this.Names := Languages[1].Names
-		this.Dates := { IsPointed: this.Words["point"] }
+		this.Reads := { Dates: true, IsPointed: this.Words["point"], Codes: false }
 	}
 
 	static Entry(Kind, Value := "") {

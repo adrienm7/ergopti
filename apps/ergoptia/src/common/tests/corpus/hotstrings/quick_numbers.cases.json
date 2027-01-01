@@ -1,0 +1,1898 @@
+{
+	"description": "The answers to the questions about numbers (quick_answers/numbers.lua), every system the same: another base, Roman numerals, percentages, a discount, a tax, a shared bill, a color and draws. typed is the text up to the cursor, expected what it answers (null: nothing), shown what the offer says it read. Each draw gives the largest number it may. Most were written by someone who had not seen the words the rule knows, with the value each asks for.",
+	"vectors": [
+		{ "language": "fr", "typed": "255 en hexa =", "expected": "0xFF" },
+		{ "language": "fr", "typed": "0xFF =", "expected": "255", "shown": "FF₁₆" },
+		{ "language": "fr", "typed": "0xff en décimal =", "expected": "255", "shown": "FF₁₆" },
+		{ "language": "fr", "typed": "FF hexa en décimal =", "expected": "255", "shown": "FF₁₆" },
+		{ "language": "fr", "typed": "FF en décimal =", "expected": "255", "shown": "FF₁₆" },
+		{ "language": "fr", "typed": "1F en décimal =", "expected": "31", "shown": "1F₁₆" },
+		{ "language": "fr", "typed": "1010 binaire en décimal =", "expected": "10", "shown": "1010₂" },
+		{ "language": "fr", "typed": "1010 en binaire =", "expected": "0b1111110010" },
+		{ "language": "fr", "typed": "1010 binaire =", "expected": "10", "shown": "1010₂" },
+		{ "language": "fr", "typed": "convertir 255 en base 2 =", "expected": "0b11111111" },
+		{ "language": "fr", "typed": "0b1010 en hexa =", "expected": "0xA", "shown": "1010₂" },
+		{ "language": "fr", "typed": "2027 en chiffres romains =", "expected": "MMXXVII" },
+		{ "language": "fr", "typed": "XIV en chiffres =", "expected": "14" },
+		{ "language": "fr", "typed": "MMXXVII =", "expected": null },
+		{ "language": "fr", "typed": "MMXXVII en chiffres arabes =", "expected": "2027" },
+		{ "language": "fr", "typed": "XIV chiffre romain =", "expected": "14" },
+		{ "language": "fr", "typed": "#ff8800 en rgb =", "expected": "rgb(255, 136, 0)" },
+		{ "language": "fr", "typed": "#ff8800 en hsl =", "expected": "hsl(32, 100%, 50%)" },
+		{ "language": "fr", "typed": "#123456 =", "expected": null },
+		{ "language": "fr", "typed": "rgb(255, 136, 0) en hexa =", "expected": "#FF8800" },
+		{ "language": "fr", "typed": "de 80 à 100 en % =", "expected": "+25 %", "shown": "80 → 100" },
+		{
+			"language": "fr",
+			"typed": "évolution de 80 à 100 =",
+			"expected": "+25 %",
+			"shown": "80 → 100"
+		},
+		{
+			"language": "fr",
+			"typed": "augmentation de 100 à 80 en % =",
+			"expected": "−20 %",
+			"shown": "100 → 80"
+		},
+		{ "language": "fr", "typed": "18 sur 24 en % =", "expected": "75 %", "shown": "18 / 24" },
+		{ "language": "fr", "typed": "quel % de 24 est 18 =", "expected": "75 %", "shown": "18 / 24" },
+		{ "language": "fr", "typed": "18/24 en % =", "expected": "75 %" },
+		{
+			"language": "fr",
+			"typed": "18 est quel pourcentage de 24 =",
+			"expected": "75 %",
+			"shown": "18 / 24"
+		},
+		{
+			"language": "fr",
+			"typed": "15 % de remise sur 80 € =",
+			"expected": "68 €",
+			"shown": "80 − 15 %"
+		},
+		{
+			"language": "fr",
+			"typed": "80 € avec 15 % de réduction =",
+			"expected": "68 €",
+			"shown": "80 − 15 %"
+		},
+		{ "language": "fr", "typed": "100 HT en TTC =", "expected": "120", "shown": "20 %, France" },
+		{
+			"language": "fr",
+			"typed": "120 € TTC en HT =",
+			"expected": "100 €",
+			"shown": "20 %, France"
+		},
+		{ "language": "fr", "typed": "TVA de 100 =", "expected": "20", "shown": "20 %, France" },
+		{ "language": "fr", "typed": "100 HT TVA 5,5 % =", "expected": "105,50", "shown": "5,5 %" },
+		{ "language": "fr", "typed": "84 pour 3 personnes =", "expected": "28", "shown": "84 / 3" },
+		{ "language": "fr", "typed": "84/3 personnes =", "expected": "28" },
+		{
+			"language": "fr",
+			"typed": "addition 84 € pour 3 personnes avec 10 % de pourboire =",
+			"expected": "30,80 €",
+			"shown": "92,40 / 3"
+		},
+		{ "language": "fr", "typed": "partager 100 en 3 =", "expected": "33,33", "shown": "100 / 3" },
+		{ "language": "fr", "typed": "2d6 =", "expected": "12", "shown": "6 + 6" },
+		{ "language": "fr", "typed": "dé =", "expected": "6" },
+		{ "language": "fr", "typed": "lancer 2 dés =", "expected": "12", "shown": "6 + 6" },
+		{ "language": "fr", "typed": "pile ou face =", "expected": "face" },
+		{
+			"language": "fr",
+			"typed": "nombre au hasard entre 1 et 10 =",
+			"expected": "10",
+			"shown": "1 → 10"
+		},
+		{
+			"language": "en",
+			"typed": "random number 1 to 100 =",
+			"expected": "100",
+			"shown": "1 → 100"
+		},
+		{ "language": "en", "typed": "255 in hex =", "expected": "0xFF" },
+		{ "language": "en", "typed": "hex of 255 =", "expected": "0xFF" },
+		{ "language": "en", "typed": "20% off 80 =", "expected": "64", "shown": "80 − 20%" },
+		{ "language": "en", "typed": "from 80 to 100 in % =", "expected": "+25%", "shown": "80 → 100" },
+		{
+			"language": "en",
+			"typed": "what percent of 250 is 40 =",
+			"expected": "16%",
+			"shown": "40 / 250"
+		},
+		{ "language": "en", "typed": "$100 plus VAT =", "expected": "$120", "shown": "20%, UK" },
+		{
+			"language": "en",
+			"typed": "split $84 by 3 people with 15% tip =",
+			"expected": "$32.20",
+			"shown": "96.60 / 3"
+		},
+		{ "language": "fr", "typed": "prix TTC =", "expected": null },
+		{ "language": "fr", "typed": "3 personnes =", "expected": null },
+		{ "language": "fr", "typed": "le dé =", "expected": "6" },
+		{ "language": "fr", "typed": "12 % =", "expected": null },
+		{ "language": "fr", "typed": "x =", "expected": null },
+		{ "language": "fr", "typed": "213 en binaire =", "expected": "0b11010101" },
+		{
+			"language": "fr",
+			"typed": "convertir 0x3E8 en décimal =",
+			"expected": "1000",
+			"shown": "3E8₁₆"
+		},
+		{ "language": "fr", "typed": "hexa de 750 =", "expected": "0x2EE" },
+		{ "language": "fr", "typed": "1994 en chiffres romains =", "expected": "MCMXCIV" },
+		{ "language": "fr", "typed": "que vaut XLVII en chiffres normaux =", "expected": "47" },
+		{ "language": "fr", "typed": "MDCCLXXXIX en chiffre arabe =", "expected": "1789" },
+		{
+			"language": "fr",
+			"typed": "évolution de 80 à 92 =",
+			"expected": "+15 %",
+			"shown": "80 → 92"
+		},
+		{
+			"language": "fr",
+			"typed": "mon loyer passe de 640 à 672 €, ça fait combien en % =",
+			"expected": "+5 %",
+			"shown": "640 → 672"
+		},
+		{
+			"language": "fr",
+			"typed": "baisse en pourcentage de 250 à 210 =",
+			"expected": "−16 %",
+			"shown": "250 → 210"
+		},
+		{
+			"language": "fr",
+			"typed": "18 sur 24 en pourcentage =",
+			"expected": "75 %",
+			"shown": "18 / 24"
+		},
+		{
+			"language": "fr",
+			"typed": "45 représente quel % de 360 =",
+			"expected": "12,5 %",
+			"shown": "45 / 360"
+		},
+		{
+			"language": "fr",
+			"typed": "quel pourcentage de 1200 font 300 =",
+			"expected": "25 %",
+			"shown": "300 / 1200"
+		},
+		{
+			"language": "fr",
+			"typed": "59,90 € moins 30% =",
+			"expected": "41,93 €",
+			"shown": "59,9 − 30 %"
+		},
+		{
+			"language": "fr",
+			"typed": "prix apres 15% de remise sur 240 =",
+			"expected": "204",
+			"shown": "240 − 15 %"
+		},
+		{
+			"language": "fr",
+			"typed": "solde -40% sur 85 euros =",
+			"expected": "51 €",
+			"shown": "85 − 40 %"
+		},
+		{ "language": "fr", "typed": "1250 HT en TTC =", "expected": "1500", "shown": "20 %, France" },
+		{
+			"language": "fr",
+			"typed": "combien de tva sur 340 € ht =",
+			"expected": "68 €",
+			"shown": "20 %, France"
+		},
+		{ "language": "fr", "typed": "96 ttc en ht tva 5,5 =", "expected": "91", "shown": "5,5 %" },
+		{ "language": "fr", "typed": "addition de 84 € à 4 =", "expected": "21 €", "shown": "84 / 4" },
+		{
+			"language": "fr",
+			"typed": "partager 137,50 entre 5 personnes =",
+			"expected": "27,50",
+			"shown": "137,50 / 5"
+		},
+		{ "language": "fr", "typed": "#1E90FF en rgb =", "expected": "rgb(30, 144, 255)" },
+		{ "language": "fr", "typed": "rgb(34, 139, 34) en hexa =", "expected": "#228B22" },
+		{ "language": "fr", "typed": "lance un dé =", "expected": "6" },
+		{
+			"language": "fr",
+			"typed": "nombre au hasard entre 1 et 50 =",
+			"expected": "50",
+			"shown": "1 → 50"
+		},
+		{ "language": "en", "typed": "hex for 48879 =", "expected": "0xBEEF" },
+		{
+			"language": "en",
+			"typed": "what's 0b110101 in decimal =",
+			"expected": "53",
+			"shown": "110101₂"
+		},
+		{ "language": "en", "typed": "493 to octal =", "expected": "0o755" },
+		{ "language": "en", "typed": "2026 in roman numerals =", "expected": "MMXXVI" },
+		{ "language": "en", "typed": "what number is CDXLIV =", "expected": "444" },
+		{ "language": "en", "typed": "MCMLXXXIV as a number =", "expected": "1984" },
+		{
+			"language": "en",
+			"typed": "percent change from 40 to 55 =",
+			"expected": "+37.5%",
+			"shown": "40 → 55"
+		},
+		{
+			"language": "en",
+			"typed": "went from 1500 down to 1275, what % is that =",
+			"expected": "−15%",
+			"shown": "1500 → 1275"
+		},
+		{ "language": "en", "typed": "% increase 64 to 80 =", "expected": "+25%", "shown": "64 → 80" },
+		{
+			"language": "en",
+			"typed": "what percent of 80 is 12 =",
+			"expected": "15%",
+			"shown": "12 / 80"
+		},
+		{
+			"language": "en",
+			"typed": "37 out of 50 as a percentage =",
+			"expected": "74%",
+			"shown": "37 / 50"
+		},
+		{ "language": "en", "typed": "9 is what % of 72 =", "expected": "12.5%", "shown": "9 / 72" },
+		{ "language": "en", "typed": "20% off 85 =", "expected": "68", "shown": "85 − 20%" },
+		{
+			"language": "en",
+			"typed": "how much is a $129.99 jacket with 25% off =",
+			"expected": "$97.49",
+			"shown": "129.99 − 25%"
+		},
+		{ "language": "en", "typed": "£60 less 15% =", "expected": "£51", "shown": "60 − 15%" },
+		{ "language": "en", "typed": "£250 plus vat =", "expected": "£300", "shown": "20%, UK" },
+		{ "language": "en", "typed": "price without VAT if it's 90 inc vat =", "expected": null },
+		{ "language": "en", "typed": "how much vat on 1,450 =", "expected": "290", "shown": "20%, UK" },
+		{ "language": "en", "typed": "split 96 between 4 =", "expected": "24", "shown": "96 / 4" },
+		{
+			"language": "en",
+			"typed": "$150 bill 20% tip 5 people =",
+			"expected": "$36",
+			"shown": "180 / 5"
+		},
+		{ "language": "en", "typed": "#4B0082 to rgb =", "expected": "rgb(75, 0, 130)" },
+		{ "language": "en", "typed": "hex code for rgb(255, 99, 71) =", "expected": "#FF6347" },
+		{ "language": "en", "typed": "flip a coin =", "expected": "tails" },
+		{ "language": "en", "typed": "roll 2d6 =", "expected": "12", "shown": "6 + 6" },
+		{ "language": "ar", "typed": "حول 90 إلى ست عشري =", "expected": "0x5A" },
+		{ "language": "ar", "typed": "14 بالأرقام الرومانية =", "expected": "XIV" },
+		{
+			"language": "ar",
+			"typed": "نسبة التغير من 50 إلى 65 =",
+			"expected": "+30%",
+			"shown": "50 → 65"
+		},
+		{ "language": "ar", "typed": "كم نسبة 15 من 60 =", "expected": "25%", "shown": "15 / 60" },
+		{ "language": "ar", "typed": "سعر 200 بعد خصم 15% =", "expected": "170", "shown": "200 − 15%" },
+		{ "language": "ar", "typed": "300 مع ضريبة 15% =", "expected": "345", "shown": "15%" },
+		{
+			"language": "ar",
+			"typed": "تقسيم فاتورة 240 على 6 اشخاص =",
+			"expected": "40",
+			"shown": "240 / 6"
+		},
+		{ "language": "ar", "typed": "#00FF7F إلى rgb =", "expected": "rgb(0, 255, 127)" },
+		{ "language": "cs", "typed": "49 římskými číslicemi =", "expected": "XLIX" },
+		{
+			"language": "cs",
+			"typed": "o kolik procent vzrostlo ze 120 na 150 =",
+			"expected": "+25 %",
+			"shown": "120 → 150"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik procent je 30 z 48 =",
+			"expected": "62.5 %",
+			"shown": "30 / 48"
+		},
+		{
+			"language": "cs",
+			"typed": "890 Kč sleva 20 % =",
+			"expected": "712 Kč",
+			"shown": "890 − 20 %"
+		},
+		{
+			"language": "cs",
+			"typed": "1500 bez dph kolik je s dph =",
+			"expected": "1815",
+			"shown": "21 %, Česko"
+		},
+		{ "language": "cs", "typed": "účet 1260 na 4 lidi =", "expected": "315", "shown": "1260 / 4" },
+		{ "language": "cs", "typed": "rgb(128, 0, 128) na hex =", "expected": "#800080" },
+		{ "language": "cs", "typed": "hod kostkou =", "expected": "6" },
+		{ "language": "da", "typed": "37 i binær =", "expected": "0b100101" },
+		{
+			"language": "da",
+			"typed": "procentvis ændring fra 200 til 170 =",
+			"expected": "−15 %",
+			"shown": "200 → 170"
+		},
+		{
+			"language": "da",
+			"typed": "hvor mange procent er 24 af 96 =",
+			"expected": "25 %",
+			"shown": "24 / 96"
+		},
+		{
+			"language": "da",
+			"typed": "399 kr minus 25% =",
+			"expected": "299.25 kr",
+			"shown": "399 − 25 %"
+		},
+		{ "language": "da", "typed": "800 kr inkl moms =", "expected": null },
+		{
+			"language": "da",
+			"typed": "del regningen 675 kr på 5 personer =",
+			"expected": "135 kr",
+			"shown": "675 / 5"
+		},
+		{ "language": "da", "typed": "#FFD700 til rgb =", "expected": "rgb(255, 215, 0)" },
+		{ "language": "da", "typed": "slå plat eller krone =", "expected": "krone" },
+		{
+			"language": "de",
+			"typed": "binär 101101 in dezimal =",
+			"expected": "45",
+			"shown": "101101₂"
+		},
+		{ "language": "de", "typed": "was ist XCIX als Zahl =", "expected": "99" },
+		{
+			"language": "de",
+			"typed": "wieviel prozent sind 42 von 120 =",
+			"expected": "35 %",
+			"shown": "42 / 120"
+		},
+		{
+			"language": "de",
+			"typed": "79,90 € abzüglich 20% Rabatt =",
+			"expected": "63.92 €",
+			"shown": "79.9 − 20 %"
+		},
+		{
+			"language": "de",
+			"typed": "Netto von 238 Euro brutto =",
+			"expected": "200 €",
+			"shown": "19 %, Deutschland"
+		},
+		{
+			"language": "de",
+			"typed": "Rechnung 86,40 durch 3 Personen mit 10% Trinkgeld =",
+			"expected": "31.68",
+			"shown": "95.04 / 3"
+		},
+		{ "language": "de", "typed": "rgb(70,130,180) als Hex =", "expected": "#4682B4" },
+		{
+			"language": "de",
+			"typed": "Zufallszahl zwischen 1 und 100 =",
+			"expected": "100",
+			"shown": "1 → 100"
+		},
+		{ "language": "es", "typed": "0x7B a decimal =", "expected": "123", "shown": "7B₁₆" },
+		{ "language": "es", "typed": "1492 en numeros romanos =", "expected": "MCDXCII" },
+		{
+			"language": "es",
+			"typed": "variación porcentual de 75 a 60 =",
+			"expected": "−20 %",
+			"shown": "75 → 60"
+		},
+		{
+			"language": "es",
+			"typed": "cuanto queda 45 € con un 30% de descuento =",
+			"expected": "31.50 €",
+			"shown": "45 − 30 %"
+		},
+		{ "language": "es", "typed": "iva de 560 =", "expected": "117.60", "shown": "21 %, España" },
+		{
+			"language": "es",
+			"typed": "cuenta de 92 entre 4 con 10% de propina =",
+			"expected": "25.30",
+			"shown": "101.20 / 4"
+		},
+		{ "language": "es", "typed": "pasar #DC143C a rgb =", "expected": "rgb(220, 20, 60)" },
+		{ "language": "es", "typed": "tira un dado =", "expected": "6" },
+		{ "language": "he", "typed": "200 בבינארי =", "expected": "0b11001000" },
+		{ "language": "he", "typed": "כמה זה LXXVI במספרים רגילים =", "expected": "76" },
+		{
+			"language": "he",
+			"typed": "אחוז שינוי מ 90 ל 117 =",
+			"expected": "+30%",
+			"shown": "90 → 117"
+		},
+		{ "language": "he", "typed": "כמה אחוז זה 7 מתוך 28 =", "expected": "25%", "shown": "7 / 28" },
+		{ "language": "he", "typed": "450 כולל מע\"מ =", "expected": null },
+		{
+			"language": "he",
+			"typed": "לחלק חשבון של 320 ל 4 אנשים עם 12% טיפ =",
+			"expected": "89.60",
+			"shown": "358.40 / 4"
+		},
+		{ "language": "he", "typed": "rgb(255, 165, 0) ל hex =", "expected": "#FFA500" },
+		{ "language": "he", "typed": "הטל מטבע =", "expected": "פלי" },
+		{ "language": "hi", "typed": "64 को ऑक्टल में =", "expected": "0o100" },
+		{ "language": "hi", "typed": "58 रोमन अंकों में =", "expected": "LVIII" },
+		{
+			"language": "hi",
+			"typed": "400 से 460 कितने प्रतिशत बढ़ा =",
+			"expected": "+15%",
+			"shown": "400 → 460"
+		},
+		{
+			"language": "hi",
+			"typed": "500 में से 350 कितना प्रतिशत है =",
+			"expected": "70%",
+			"shown": "350 / 500"
+		},
+		{
+			"language": "hi",
+			"typed": "1299 पर 10% छूट के बाद कीमत =",
+			"expected": "1169.10",
+			"shown": "1299 − 10%"
+		},
+		{
+			"language": "hi",
+			"typed": "1840 का बिल 8 लोगों में बांटो =",
+			"expected": "230",
+			"shown": "1840 / 8"
+		},
+		{ "language": "hi", "typed": "#800080 को rgb में बदलो =", "expected": "rgb(128, 0, 128)" },
+		{ "language": "hi", "typed": "सिक्का उछालो =", "expected": "पट" },
+		{ "language": "it", "typed": "quanto fa 1000 in esadecimale =", "expected": "0x3E8" },
+		{ "language": "it", "typed": "DCCLIII in numeri arabi =", "expected": "753" },
+		{
+			"language": "it",
+			"typed": "variazione percentuale da 32 a 40 =",
+			"expected": "+25%",
+			"shown": "32 → 40"
+		},
+		{
+			"language": "it",
+			"typed": "che percentuale è 27 su 90 =",
+			"expected": "30%",
+			"shown": "27 / 90"
+		},
+		{
+			"language": "it",
+			"typed": "sconto 35% su 120 euro =",
+			"expected": "78 €",
+			"shown": "120 − 35%"
+		},
+		{
+			"language": "it",
+			"typed": "scorporo iva da 183 =",
+			"expected": "150",
+			"shown": "22%, Italia"
+		},
+		{ "language": "it", "typed": "#2E8B57 in rgb =", "expected": "rgb(46, 139, 87)" },
+		{ "language": "it", "typed": "testa o croce =", "expected": "croce" },
+		{ "language": "ja", "typed": "255を2進数に =", "expected": "0b11111111" },
+		{ "language": "ja", "typed": "2024をローマ数字で =", "expected": "MMXXIV" },
+		{
+			"language": "ja",
+			"typed": "120から150への増加率 =",
+			"expected": "+25%",
+			"shown": "120 → 150"
+		},
+		{ "language": "ja", "typed": "80の20は何パーセント =", "expected": "25%", "shown": "20 / 80" },
+		{ "language": "ja", "typed": "4980円の3割引 =", "expected": "3486", "shown": "4980 − 30%" },
+		{ "language": "ja", "typed": "3500円の税込価格 =", "expected": null },
+		{
+			"language": "ja",
+			"typed": "12800円を4人で割り勘 =",
+			"expected": "3200 円",
+			"shown": "12800 / 4"
+		},
+		{ "language": "ja", "typed": "サイコロを振る =", "expected": "6" },
+		{ "language": "ko", "typed": "0x1F4 10진수로 =", "expected": "500", "shown": "1F4₁₆" },
+		{ "language": "ko", "typed": "89 로마 숫자로 =", "expected": "LXXXIX" },
+		{
+			"language": "ko",
+			"typed": "5000에서 4200으로 몇 퍼센트 감소 =",
+			"expected": "−16%",
+			"shown": "5000 → 4200"
+		},
+		{ "language": "ko", "typed": "60은 150의 몇 퍼센트 =", "expected": "40%", "shown": "60 / 150" },
+		{
+			"language": "ko",
+			"typed": "35000원 20% 할인 =",
+			"expected": "28000 원",
+			"shown": "35000 − 20%"
+		},
+		{ "language": "ko", "typed": "44000원 부가세 제외 금액 =", "expected": null },
+		{
+			"language": "ko",
+			"typed": "78000원 3명이서 나누면 =",
+			"expected": "26000 원",
+			"shown": "78000 / 3"
+		},
+		{ "language": "ko", "typed": "rgb(0, 128, 128) 헥스로 =", "expected": "#008080" },
+		{ "language": "nl", "typed": "wat is MMXIX in gewone cijfers =", "expected": "2019" },
+		{
+			"language": "nl",
+			"typed": "van 125 naar 140 hoeveel procent stijging =",
+			"expected": "+12%",
+			"shown": "125 → 140"
+		},
+		{
+			"language": "nl",
+			"typed": "hoeveel procent is 16 van 64 =",
+			"expected": "25%",
+			"shown": "16 / 64"
+		},
+		{
+			"language": "nl",
+			"typed": "89,95 met 20% korting =",
+			"expected": "71.96",
+			"shown": "89.95 − 20%"
+		},
+		{
+			"language": "nl",
+			"typed": "hoeveel btw zit er op 650 excl =",
+			"expected": "136.50",
+			"shown": "21%, Nederland"
+		},
+		{
+			"language": "nl",
+			"typed": "rekening van 112 euro delen door 4 =",
+			"expected": "28 €",
+			"shown": "112 / 4"
+		},
+		{ "language": "nl", "typed": "#FF6347 naar rgb =", "expected": "rgb(255, 99, 71)" },
+		{
+			"language": "nl",
+			"typed": "willekeurig getal tussen 1 en 20 =",
+			"expected": "20",
+			"shown": "1 → 20"
+		},
+		{ "language": "no", "typed": "hva er 0xC8 i desimal =", "expected": "200", "shown": "C8₁₆" },
+		{
+			"language": "no",
+			"typed": "prosentvis endring fra 60 til 75 =",
+			"expected": "+25 %",
+			"shown": "60 → 75"
+		},
+		{
+			"language": "no",
+			"typed": "hvor mange prosent er 9 av 45 =",
+			"expected": "20 %",
+			"shown": "9 / 45"
+		},
+		{
+			"language": "no",
+			"typed": "1290 kr med 30 % rabatt =",
+			"expected": "903 kr",
+			"shown": "1290 − 30 %"
+		},
+		{
+			"language": "no",
+			"typed": "500 eks mva hva blir det med mva =",
+			"expected": "625",
+			"shown": "25 %, Norge"
+		},
+		{
+			"language": "no",
+			"typed": "regning 940 delt på 4 personer =",
+			"expected": "235",
+			"shown": "940 / 4"
+		},
+		{ "language": "no", "typed": "rgb(25, 25, 112) til hex =", "expected": "#191970" },
+		{ "language": "no", "typed": "kast mynt =", "expected": "mynt" },
+		{ "language": "pl", "typed": "156 na binarny =", "expected": "0b10011100" },
+		{ "language": "pl", "typed": "1944 rzymskimi =", "expected": "MCMXLIV" },
+		{
+			"language": "pl",
+			"typed": "ile procent z 250 to 35 =",
+			"expected": "14%",
+			"shown": "35 / 250"
+		},
+		{
+			"language": "pl",
+			"typed": "199,99 zł po rabacie 15% =",
+			"expected": "169.99 zł",
+			"shown": "199.99 − 15%"
+		},
+		{
+			"language": "pl",
+			"typed": "cena netto z 615 brutto =",
+			"expected": "500",
+			"shown": "23%, Polska"
+		},
+		{
+			"language": "pl",
+			"typed": "rachunek 186 zl na 6 osob =",
+			"expected": "31 zł",
+			"shown": "186 / 6"
+		},
+		{ "language": "pl", "typed": "#FA8072 na rgb =", "expected": "rgb(250, 128, 114)" },
+		{ "language": "pl", "typed": "rzuć kostką =", "expected": "6" },
+		{
+			"language": "pt",
+			"typed": "converter 11110000 binário para decimal =",
+			"expected": "240",
+			"shown": "11110000₂"
+		},
+		{ "language": "pt", "typed": "66 em algarismos romanos =", "expected": "LXVI" },
+		{
+			"language": "pt",
+			"typed": "passou de 850 para 1020, quantos por cento aumentou =",
+			"expected": "+20%",
+			"shown": "850 → 1020"
+		},
+		{
+			"language": "pt",
+			"typed": "75 € com 20% de desconto =",
+			"expected": "60 €",
+			"shown": "75 − 20%"
+		},
+		{ "language": "pt", "typed": "320 mais iva =", "expected": "393.60", "shown": "23%, Portugal" },
+		{
+			"language": "pt",
+			"typed": "dividir conta de 73,50 por 3 =",
+			"expected": "24.50",
+			"shown": "73.50 / 3"
+		},
+		{ "language": "pt", "typed": "rgb(220, 20, 60) em hex =", "expected": "#DC143C" },
+		{ "language": "pt", "typed": "cara ou coroa =", "expected": "coroa" },
+		{ "language": "ru", "typed": "77 в двоичной =", "expected": "0b1001101" },
+		{ "language": "ru", "typed": "XVIII арабскими цифрами =", "expected": "18" },
+		{
+			"language": "ru",
+			"typed": "на сколько процентов выросло с 320 до 400 =",
+			"expected": "+25 %",
+			"shown": "320 → 400"
+		},
+		{
+			"language": "ru",
+			"typed": "сколько процентов составляет 18 от 150 =",
+			"expected": "12 %",
+			"shown": "18 / 150"
+		},
+		{ "language": "ru", "typed": "ндс с 5000 =", "expected": "1100", "shown": "22 %, Россия" },
+		{
+			"language": "ru",
+			"typed": "счет 3600 на троих чаевые 10% =",
+			"expected": "1320",
+			"shown": "3960 / 3"
+		},
+		{ "language": "ru", "typed": "#8B4513 в rgb =", "expected": "rgb(139, 69, 19)" },
+		{ "language": "ru", "typed": "подбрось монетку =", "expected": "решка" },
+		{ "language": "sv", "typed": "4095 till hex =", "expected": "0xFFF" },
+		{ "language": "sv", "typed": "XXXIV i vanliga siffror =", "expected": "34" },
+		{
+			"language": "sv",
+			"typed": "ökning från 48 till 60 i procent =",
+			"expected": "+25 %",
+			"shown": "48 → 60"
+		},
+		{
+			"language": "sv",
+			"typed": "hur många procent är 13 av 52 =",
+			"expected": "25 %",
+			"shown": "13 / 52"
+		},
+		{
+			"language": "sv",
+			"typed": "rea 40% på 699 kr =",
+			"expected": "419.40 kr",
+			"shown": "699 − 40 %"
+		},
+		{
+			"language": "sv",
+			"typed": "dela notan 1150 kr på 5 =",
+			"expected": "230 kr",
+			"shown": "1150 / 5"
+		},
+		{ "language": "sv", "typed": "rgb(189, 183, 107) till hex =", "expected": "#BDB76B" },
+		{
+			"language": "sv",
+			"typed": "slumptal mellan 1 och 10 =",
+			"expected": "10",
+			"shown": "1 → 10"
+		},
+		{ "language": "tr", "typed": "85 ikilik sistemde =", "expected": "0b1010101" },
+		{ "language": "tr", "typed": "1453 roma rakamıyla =", "expected": "MCDLIII" },
+		{
+			"language": "tr",
+			"typed": "250 den 300 e yüzde kaç arttı =",
+			"expected": "+%20",
+			"shown": "250 → 300"
+		},
+		{
+			"language": "tr",
+			"typed": "40 sayısı 160'ın yüzde kaçı =",
+			"expected": "%25",
+			"shown": "40 / 160"
+		},
+		{
+			"language": "tr",
+			"typed": "750 TL yüzde 20 indirimli =",
+			"expected": "600 TL",
+			"shown": "750 − %20"
+		},
+		{ "language": "tr", "typed": "1200 tl kdv dahil ne kadar =", "expected": null },
+		{ "language": "tr", "typed": "#40E0D0 rgb karşılığı =", "expected": "rgb(64, 224, 208)" },
+		{ "language": "tr", "typed": "yazı tura at =", "expected": "tura" },
+		{ "language": "uk", "typed": "0xAB у десяткову =", "expected": "171", "shown": "AB₁₆" },
+		{ "language": "uk", "typed": "1991 римськими цифрами =", "expected": "MCMXCI" },
+		{
+			"language": "uk",
+			"typed": "зміна у відсотках з 140 до 119 =",
+			"expected": "−15 %",
+			"shown": "140 → 119"
+		},
+		{
+			"language": "uk",
+			"typed": "скільки відсотків 21 від 84 =",
+			"expected": "25 %",
+			"shown": "21 / 84"
+		},
+		{
+			"language": "uk",
+			"typed": "ціна 1600 зі знижкою 25% =",
+			"expected": "1200",
+			"shown": "1600 − 25 %"
+		},
+		{
+			"language": "uk",
+			"typed": "720 з пдв скільки без пдв =",
+			"expected": "600",
+			"shown": "20 %, Україна"
+		},
+		{
+			"language": "uk",
+			"typed": "поділити рахунок 980 грн на 4 =",
+			"expected": "245 ₴",
+			"shown": "980 / 4"
+		},
+		{ "language": "uk", "typed": "кинь кубик =", "expected": "6" },
+		{ "language": "zh", "typed": "100转十六进制 =", "expected": "0x64" },
+		{ "language": "zh", "typed": "CXX是多少 =", "expected": null },
+		{
+			"language": "zh",
+			"typed": "从80涨到100涨了百分之多少 =",
+			"expected": "+25%",
+			"shown": "80 → 100"
+		},
+		{ "language": "zh", "typed": "36占90的百分比 =", "expected": "40%", "shown": "36 / 90" },
+		{ "language": "zh", "typed": "299打八折 =", "expected": "239.20", "shown": "299 − 20%" },
+		{ "language": "zh", "typed": "2000元含税价 =", "expected": null },
+		{ "language": "zh", "typed": "368块4个人平分 =", "expected": "92 元", "shown": "368 / 4" },
+		{ "language": "zh", "typed": "#FF69B4转rgb =", "expected": "rgb(255, 105, 180)" },
+		{ "language": "fr", "typed": "0x3E8 en decimal =", "expected": "1000", "shown": "3E8₁₆" },
+		{ "language": "fr", "typed": "c'est quoi 500 en hexa =", "expected": "0x1F4" },
+		{ "language": "fr", "typed": "1789 en chiffres romains =", "expected": "MDCCLXXXIX" },
+		{ "language": "fr", "typed": "MCMXCVIII en chiffres arabes =", "expected": "1998" },
+		{ "language": "fr", "typed": "en romain 49 =", "expected": "XLIX" },
+		{
+			"language": "fr",
+			"typed": "passer de 1250 à 1000 ça fait combien en pourcentage =",
+			"expected": "−20 %",
+			"shown": "1250 → 1000"
+		},
+		{
+			"language": "fr",
+			"typed": "variation en % entre 3,2 et 4 =",
+			"expected": "+25 %",
+			"shown": "3,2 → 4"
+		},
+		{
+			"language": "fr",
+			"typed": "quel pourcentage de 350 représente 42 =",
+			"expected": "12 %",
+			"shown": "42 / 350"
+		},
+		{
+			"language": "fr",
+			"typed": "12 c'est combien de % de 60 =",
+			"expected": "20 %",
+			"shown": "12 / 60"
+		},
+		{
+			"language": "fr",
+			"typed": "89,90 € moins 30% =",
+			"expected": "62,93 €",
+			"shown": "89,9 − 30 %"
+		},
+		{
+			"language": "fr",
+			"typed": "prix après 15 % de remise sur 240 =",
+			"expected": "204",
+			"shown": "240 − 15 %"
+		},
+		{
+			"language": "fr",
+			"typed": "solde -40% sur 65 euros =",
+			"expected": "39 €",
+			"shown": "65 − 40 %"
+		},
+		{ "language": "fr", "typed": "350 HT en TTC =", "expected": "420", "shown": "20 %, France" },
+		{
+			"language": "fr",
+			"typed": "combien fait 96 ttc en ht =",
+			"expected": "80",
+			"shown": "20 %, France"
+		},
+		{
+			"language": "fr",
+			"typed": "tva sur 1450 € ht =",
+			"expected": "290 €",
+			"shown": "20 %, France"
+		},
+		{
+			"language": "fr",
+			"typed": "addition de 126 € à 4 =",
+			"expected": "31,50 €",
+			"shown": "126 / 4"
+		},
+		{
+			"language": "fr",
+			"typed": "87,50 a partager entre 5 personnes =",
+			"expected": "17,50",
+			"shown": "87,50 / 5"
+		},
+		{ "language": "fr", "typed": "code hexa de rgb(46, 204, 113) =", "expected": "#2ECC71" },
+		{ "language": "en", "typed": "77 in binary =", "expected": "0b1001101" },
+		{
+			"language": "en",
+			"typed": "convert 0b110110 to decimal =",
+			"expected": "54",
+			"shown": "110110₂"
+		},
+		{ "language": "en", "typed": "what's 4095 in hex =", "expected": "0xFFF" },
+		{ "language": "en", "typed": "what number is MDCLXVI in roman numerals =", "expected": "1666" },
+		{ "language": "en", "typed": "roman numeral for 94 =", "expected": "XCIV" },
+		{
+			"language": "en",
+			"typed": "went from 320 to 272, what % is that =",
+			"expected": "−15%",
+			"shown": "320 → 272"
+		},
+		{
+			"language": "en",
+			"typed": "what percent of 90 is 27 =",
+			"expected": "30%",
+			"shown": "27 / 90"
+		},
+		{
+			"language": "en",
+			"typed": "45 out of 120 as a percentage =",
+			"expected": "37.5%",
+			"shown": "45 / 120"
+		},
+		{ "language": "en", "typed": "7 is what % of 8 =", "expected": "87.5%", "shown": "7 / 8" },
+		{
+			"language": "en",
+			"typed": "$59.99 with 20% off =",
+			"expected": "$47.99",
+			"shown": "59.99 − 20%"
+		},
+		{ "language": "en", "typed": "35% off 140 =", "expected": "91", "shown": "140 − 35%" },
+		{
+			"language": "en",
+			"typed": "how much is a £75 jacket after a 10% discount =",
+			"expected": "£67.50",
+			"shown": "75 − 10%"
+		},
+		{
+			"language": "en",
+			"typed": "£240 inc vat to ex vat =",
+			"expected": "£200",
+			"shown": "20%, UK"
+		},
+		{ "language": "en", "typed": "85 plus VAT =", "expected": "102", "shown": "20%, UK" },
+		{
+			"language": "en",
+			"typed": "vat on 1,200 before tax =",
+			"expected": "240",
+			"shown": "20%, UK"
+		},
+		{
+			"language": "en",
+			"typed": "split $96 between 3 with 15% tip =",
+			"expected": "$36.80",
+			"shown": "110.40 / 3"
+		},
+		{
+			"language": "en",
+			"typed": "bill of 142.80 split 6 ways =",
+			"expected": "23.80",
+			"shown": "142.80 / 6"
+		},
+		{ "language": "en", "typed": "#FFD700 to rgb =", "expected": "rgb(255, 215, 0)" },
+		{ "language": "en", "typed": "rgb(75, 0, 130) as hex =", "expected": "#4B0082" },
+		{
+			"language": "en",
+			"typed": "pick a random number from 1 to 20 =",
+			"expected": "20",
+			"shown": "1 → 20"
+		},
+		{ "language": "ar", "typed": "45 بالنظام الثنائي =", "expected": "0b101101" },
+		{ "language": "ar", "typed": "2024 بالأرقام الرومانية =", "expected": "MMXXIV" },
+		{
+			"language": "ar",
+			"typed": "نسبة التغير من 200 إلى 250 =",
+			"expected": "+25%",
+			"shown": "200 → 250"
+		},
+		{ "language": "ar", "typed": "كم نسبة 30 من 120 =", "expected": "25%", "shown": "30 / 120" },
+		{ "language": "ar", "typed": "سعر 180 بعد خصم 25% =", "expected": "135", "shown": "180 − 25%" },
+		{
+			"language": "ar",
+			"typed": "400 بدون ضريبة إلى شامل الضريبة 15% =",
+			"expected": "460",
+			"shown": "15%"
+		},
+		{ "language": "ar", "typed": "فاتورة 270 على 6 أشخاص =", "expected": "45", "shown": "270 / 6" },
+		{ "language": "ar", "typed": "ارمي النرد =", "expected": "6" },
+		{
+			"language": "cs",
+			"typed": "0xA5 do desítkové soustavy =",
+			"expected": "165",
+			"shown": "A5₁₆"
+		},
+		{ "language": "cs", "typed": "římskými číslicemi 1968 =", "expected": "MCMLXVIII" },
+		{
+			"language": "cs",
+			"typed": "změna v procentech z 500 na 430 =",
+			"expected": "−14 %",
+			"shown": "500 → 430"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik procent je 36 z 80 =",
+			"expected": "45 %",
+			"shown": "36 / 80"
+		},
+		{
+			"language": "cs",
+			"typed": "1290 Kč po slevě 20 % =",
+			"expected": "1032 Kč",
+			"shown": "1290 − 20 %"
+		},
+		{
+			"language": "cs",
+			"typed": "2500 bez DPH na cenu s DPH =",
+			"expected": "3025",
+			"shown": "21 %, Česko"
+		},
+		{ "language": "cs", "typed": "#8B4513 na rgb =", "expected": "rgb(139, 69, 19)" },
+		{ "language": "cs", "typed": "hoď kostkou =", "expected": "6" },
+		{ "language": "da", "typed": "200 i hex =", "expected": "0xC8" },
+		{ "language": "da", "typed": "XLVII fra romertal til almindelige tal =", "expected": "47" },
+		{
+			"language": "da",
+			"typed": "procentvis ændring fra 75 til 90 =",
+			"expected": "+20 %",
+			"shown": "75 → 90"
+		},
+		{
+			"language": "da",
+			"typed": "hvor mange procent er 14 af 56 =",
+			"expected": "25 %",
+			"shown": "14 / 56"
+		},
+		{
+			"language": "da",
+			"typed": "349 kr minus 30% rabat =",
+			"expected": "244.30 kr",
+			"shown": "349 − 30 %"
+		},
+		{
+			"language": "da",
+			"typed": "800 uden moms til med moms =",
+			"expected": "1000",
+			"shown": "25 %, Danmark"
+		},
+		{
+			"language": "da",
+			"typed": "regning på 645 kr delt med 5 personer =",
+			"expected": "129 kr",
+			"shown": "645 / 5"
+		},
+		{ "language": "da", "typed": "rgb(255, 99, 71) til hex =", "expected": "#FF6347" },
+		{
+			"language": "de",
+			"typed": "0b11110000 in dezimal =",
+			"expected": "240",
+			"shown": "11110000₂"
+		},
+		{ "language": "de", "typed": "1871 in römischen Zahlen =", "expected": "MDCCCLXXI" },
+		{
+			"language": "de",
+			"typed": "prozentuale Veränderung von 160 auf 200 =",
+			"expected": "+25 %",
+			"shown": "160 → 200"
+		},
+		{
+			"language": "de",
+			"typed": "wieviel Prozent sind 33 von 150 =",
+			"expected": "22 %",
+			"shown": "33 / 150"
+		},
+		{
+			"language": "de",
+			"typed": "119,90 brutto in netto =",
+			"expected": "100.76",
+			"shown": "19 %, Deutschland"
+		},
+		{
+			"language": "de",
+			"typed": "Rechnung 84 € durch 4 mit 10% Trinkgeld =",
+			"expected": "23.10 €",
+			"shown": "92.40 / 4"
+		},
+		{ "language": "de", "typed": "#708090 als RGB =", "expected": "rgb(112, 128, 144)" },
+		{ "language": "de", "typed": "Münze werfen =", "expected": "Zahl" },
+		{ "language": "es", "typed": "pasa 96 a binario =", "expected": "0b1100000" },
+		{ "language": "es", "typed": "número romano de 1492 =", "expected": "MCDXCII" },
+		{
+			"language": "es",
+			"typed": "de 90 a 72 cuanto es en porcentaje =",
+			"expected": "−20 %",
+			"shown": "90 → 72"
+		},
+		{
+			"language": "es",
+			"typed": "49,95 € con un 20% de descuento =",
+			"expected": "39.96 €",
+			"shown": "49.95 − 20 %"
+		},
+		{
+			"language": "es",
+			"typed": "150 sin iva a con iva =",
+			"expected": "181.50",
+			"shown": "21 %, España"
+		},
+		{ "language": "es", "typed": "cuenta de 112 entre 7 =", "expected": "16", "shown": "112 / 7" },
+		{ "language": "es", "typed": "rgb(128, 0, 32) en hexadecimal =", "expected": "#800020" },
+		{ "language": "he", "typed": "150 לבינארי =", "expected": "0b10010110" },
+		{ "language": "he", "typed": "המספר 59 בספרות רומיות =", "expected": "LIX" },
+		{
+			"language": "he",
+			"typed": "כמה אחוז זה 45 מתוך 60 =",
+			"expected": "75%",
+			"shown": "45 / 60"
+		},
+		{
+			"language": "he",
+			"typed": "מחיר 320 אחרי הנחה של 15% =",
+			"expected": "272",
+			"shown": "320 − 15%"
+		},
+		{
+			"language": "he",
+			"typed": "500 לפני מע\"מ לכולל מע\"מ =",
+			"expected": "590",
+			"shown": "18%, ישראל"
+		},
+		{
+			"language": "he",
+			"typed": "חשבון של 360 ש\"ח ל-5 אנשים עם 12% טיפ =",
+			"expected": "80.64 ₪",
+			"shown": "403.20 / 5"
+		},
+		{ "language": "he", "typed": "#40E0D0 ל-rgb =", "expected": "rgb(64, 224, 208)" },
+		{ "language": "hi", "typed": "100 को बाइनरी में =", "expected": "0b1100100" },
+		{
+			"language": "hi",
+			"typed": "400 से 500 कितने प्रतिशत बदलाव =",
+			"expected": "+25%",
+			"shown": "400 → 500"
+		},
+		{
+			"language": "hi",
+			"typed": "65 कितना प्रतिशत है 260 का =",
+			"expected": "25%",
+			"shown": "65 / 260"
+		},
+		{
+			"language": "hi",
+			"typed": "₹1500 पर 30% छूट के बाद कीमत =",
+			"expected": "₹1050",
+			"shown": "1500 − 30%"
+		},
+		{
+			"language": "hi",
+			"typed": "2000 बिना जीएसटी से जीएसटी सहित =",
+			"expected": "2360",
+			"shown": "18%, भारत"
+		},
+		{
+			"language": "hi",
+			"typed": "840 का बिल 4 लोगों में बांटो =",
+			"expected": "210",
+			"shown": "840 / 4"
+		},
+		{ "language": "hi", "typed": "rgb(255, 153, 51) को hex में =", "expected": "#FF9933" },
+		{ "language": "it", "typed": "0o755 in decimale =", "expected": "493", "shown": "755₈" },
+		{ "language": "it", "typed": "in numeri romani 753 =", "expected": "DCCLIII" },
+		{
+			"language": "it",
+			"typed": "variazione percentuale da 1200 a 1500 =",
+			"expected": "+25%",
+			"shown": "1200 → 1500"
+		},
+		{
+			"language": "it",
+			"typed": "che percentuale è 9 su 36 =",
+			"expected": "25%",
+			"shown": "9 / 36"
+		},
+		{
+			"language": "it",
+			"typed": "sconto del 25% su 79 € =",
+			"expected": "59.25 €",
+			"shown": "79 − 25%"
+		},
+		{
+			"language": "it",
+			"typed": "244 ivato a senza iva =",
+			"expected": "200",
+			"shown": "22%, Italia"
+		},
+		{
+			"language": "it",
+			"typed": "conto da 93 euro diviso in 6 =",
+			"expected": "15.50 €",
+			"shown": "93 / 6"
+		},
+		{
+			"language": "it",
+			"typed": "numero casuale tra 1 e 90 =",
+			"expected": "90",
+			"shown": "1 → 90"
+		},
+		{ "language": "ja", "typed": "255を2進数で =", "expected": "0b11111111" },
+		{ "language": "ja", "typed": "ローマ数字で2025 =", "expected": "MMXXV" },
+		{
+			"language": "ja",
+			"typed": "800から1000は何%増 =",
+			"expected": "+25%",
+			"shown": "800 → 1000"
+		},
+		{
+			"language": "ja",
+			"typed": "40人中26人は何パーセント =",
+			"expected": "65%",
+			"shown": "26 / 40"
+		},
+		{ "language": "ja", "typed": "3980円の30%オフ =", "expected": "2786", "shown": "3980 − 30%" },
+		{
+			"language": "ja",
+			"typed": "税抜2480円は税込いくら =",
+			"expected": "2728 円",
+			"shown": "10%, 日本"
+		},
+		{
+			"language": "ja",
+			"typed": "12600円を4人で割り勘 =",
+			"expected": "3150 円",
+			"shown": "12600 / 4"
+		},
+		{ "language": "ja", "typed": "#E60033をrgbに =", "expected": "rgb(230, 0, 51)" },
+		{ "language": "ko", "typed": "64를 16진수로 =", "expected": "0x40" },
+		{ "language": "ko", "typed": "로마 숫자 XXIV를 숫자로 =", "expected": "24" },
+		{
+			"language": "ko",
+			"typed": "5000에서 4200으로 변화율 =",
+			"expected": "−16%",
+			"shown": "5000 → 4200"
+		},
+		{ "language": "ko", "typed": "80 중 52는 몇 퍼센트 =", "expected": "65%", "shown": "52 / 80" },
+		{
+			"language": "ko",
+			"typed": "45000원 20% 할인하면 얼마 =",
+			"expected": "36000 원",
+			"shown": "45000 − 20%"
+		},
+		{
+			"language": "ko",
+			"typed": "부가세 별도 30000원을 부가세 포함으로 =",
+			"expected": "33000 원",
+			"shown": "10%, 대한민국"
+		},
+		{ "language": "ko", "typed": "rgb(0, 71, 160)을 헥스로 =", "expected": "#0047A0" },
+		{ "language": "ko", "typed": "주사위 굴리기 =", "expected": "6" },
+		{ "language": "nl", "typed": "1023 naar hexadecimaal =", "expected": "0x3FF" },
+		{ "language": "nl", "typed": "romeinse cijfers 1648 =", "expected": "MDCXLVIII" },
+		{
+			"language": "nl",
+			"typed": "procentuele stijging van 25 naar 32 =",
+			"expected": "+28%",
+			"shown": "25 → 32"
+		},
+		{
+			"language": "nl",
+			"typed": "hoeveel procent is 11 van 55 =",
+			"expected": "20%",
+			"shown": "11 / 55"
+		},
+		{
+			"language": "nl",
+			"typed": "129 euro met 15% korting =",
+			"expected": "109.65 €",
+			"shown": "129 − 15%"
+		},
+		{
+			"language": "nl",
+			"typed": "btw over 640 euro excl =",
+			"expected": "134.40 €",
+			"shown": "21%, Nederland"
+		},
+		{
+			"language": "nl",
+			"typed": "rekening 74,40 met zijn vieren =",
+			"expected": "18.60",
+			"shown": "74.40 / 4"
+		},
+		{ "language": "nl", "typed": "kop of munt =", "expected": "munt" },
+		{ "language": "no", "typed": "88 til binært =", "expected": "0b1011000" },
+		{ "language": "no", "typed": "romertall for 1814 =", "expected": "MDCCCXIV" },
+		{
+			"language": "no",
+			"typed": "fra 250 til 300 i prosent =",
+			"expected": "+20 %",
+			"shown": "250 → 300"
+		},
+		{
+			"language": "no",
+			"typed": "hvor mange prosent er 21 av 84 =",
+			"expected": "25 %",
+			"shown": "21 / 84"
+		},
+		{
+			"language": "no",
+			"typed": "599 kr med 40 % avslag =",
+			"expected": "359.40 kr",
+			"shown": "599 − 40 %"
+		},
+		{
+			"language": "no",
+			"typed": "del regningen på 920 kr på 4 =",
+			"expected": "230 kr",
+			"shown": "920 / 4"
+		},
+		{ "language": "no", "typed": "#228B22 til rgb =", "expected": "rgb(34, 139, 34)" },
+		{ "language": "no", "typed": "kast en terning =", "expected": "6" },
+		{ "language": "pl", "typed": "0xC8 na dziesiętny =", "expected": "200", "shown": "C8₁₆" },
+		{ "language": "pl", "typed": "1410 rzymskimi =", "expected": "MCDX" },
+		{
+			"language": "pl",
+			"typed": "o ile procent wzrosło z 48 do 60 =",
+			"expected": "+25%",
+			"shown": "48 → 60"
+		},
+		{
+			"language": "pl",
+			"typed": "jaki procent z 300 to 51 =",
+			"expected": "17%",
+			"shown": "51 / 300"
+		},
+		{
+			"language": "pl",
+			"typed": "1000 netto na brutto =",
+			"expected": "1230",
+			"shown": "23%, Polska"
+		},
+		{
+			"language": "pl",
+			"typed": "rachunek 236 zł na 4 osoby plus 10% napiwku =",
+			"expected": "64.90 zł",
+			"shown": "259.60 / 4"
+		},
+		{ "language": "pl", "typed": "rgb(220, 20, 60) na hex =", "expected": "#DC143C" },
+		{ "language": "pl", "typed": "rzut monetą =", "expected": "reszka" },
+		{ "language": "pt", "typed": "quanto é 37 em binário =", "expected": "0b100101" },
+		{
+			"language": "pt",
+			"typed": "MDCCCXXII em algarismos romanos pra numero normal =",
+			"expected": "1822"
+		},
+		{
+			"language": "pt",
+			"typed": "16 de 64 em porcentagem =",
+			"expected": "25%",
+			"shown": "16 / 64"
+		},
+		{
+			"language": "pt",
+			"typed": "199,90 com desconto de 10% =",
+			"expected": "179.91",
+			"shown": "199.9 − 10%"
+		},
+		{
+			"language": "pt",
+			"typed": "80 sem iva para com iva =",
+			"expected": "98.40",
+			"shown": "23%, Portugal"
+		},
+		{
+			"language": "pt",
+			"typed": "dividir conta de 156 por 8 pessoas =",
+			"expected": "19.50",
+			"shown": "156 / 8"
+		},
+		{ "language": "pt", "typed": "#4B0082 para rgb =", "expected": "rgb(75, 0, 130)" },
+		{
+			"language": "pt",
+			"typed": "sortear um número de 1 a 60 =",
+			"expected": "60",
+			"shown": "1 → 60"
+		},
+		{ "language": "ru", "typed": "512 в восьмеричной =", "expected": "0o1000" },
+		{ "language": "ru", "typed": "1945 римскими цифрами =", "expected": "MCMXLV" },
+		{
+			"language": "ru",
+			"typed": "изменение с 70 до 91 в процентах =",
+			"expected": "+30 %",
+			"shown": "70 → 91"
+		},
+		{
+			"language": "ru",
+			"typed": "сколько процентов 24 от 160 =",
+			"expected": "15 %",
+			"shown": "24 / 160"
+		},
+		{
+			"language": "ru",
+			"typed": "2490 руб со скидкой 30% =",
+			"expected": "1743 ₽",
+			"shown": "2490 − 30 %"
+		},
+		{
+			"language": "ru",
+			"typed": "6100 с ндс без ндс =",
+			"expected": "5000",
+			"shown": "22 %, Россия"
+		},
+		{ "language": "ru", "typed": "счет 3600 на троих =", "expected": "1200", "shown": "3600 / 3" },
+		{
+			"language": "ru",
+			"typed": "случайное число от 1 до 100 =",
+			"expected": "100",
+			"shown": "1 → 100"
+		},
+		{
+			"language": "sv",
+			"typed": "0b10011001 till decimalt =",
+			"expected": "153",
+			"shown": "10011001₂"
+		},
+		{ "language": "sv", "typed": "1523 med romerska siffror =", "expected": "MDXXIII" },
+		{
+			"language": "sv",
+			"typed": "hur många procent ökning från 140 till 161 =",
+			"expected": "+15 %",
+			"shown": "140 → 161"
+		},
+		{
+			"language": "sv",
+			"typed": "hur stor andel i procent är 6 av 48 =",
+			"expected": "12.5 %",
+			"shown": "6 / 48"
+		},
+		{
+			"language": "sv",
+			"typed": "20% rabatt på 449 kr =",
+			"expected": "359.20 kr",
+			"shown": "449 − 20 %"
+		},
+		{
+			"language": "sv",
+			"typed": "1000 inkl moms till exkl moms =",
+			"expected": "800",
+			"shown": "25 %, Sverige"
+		},
+		{
+			"language": "sv",
+			"typed": "nota 780 kr delat på 6 personer =",
+			"expected": "130 kr",
+			"shown": "780 / 6"
+		},
+		{ "language": "sv", "typed": "rgb(0, 106, 167) till hex =", "expected": "#006AA7" },
+		{ "language": "tr", "typed": "170 ikilik tabanda =", "expected": "0b10101010" },
+		{
+			"language": "tr",
+			"typed": "120'den 150'ye yüzde kaç artış =",
+			"expected": "+%25",
+			"shown": "120 → 150"
+		},
+		{
+			"language": "tr",
+			"typed": "40'ın 200'e oranı yüzde kaç =",
+			"expected": "%20",
+			"shown": "40 / 200"
+		},
+		{
+			"language": "tr",
+			"typed": "750 TL yüzde 20 indirimli fiyatı =",
+			"expected": "600 TL",
+			"shown": "750 − %20"
+		},
+		{
+			"language": "tr",
+			"typed": "kdv hariç 900 kdv dahil kaç =",
+			"expected": "1080",
+			"shown": "%20, Türkiye"
+		},
+		{
+			"language": "tr",
+			"typed": "hesap 1260 lira 7 kişi kişi başı =",
+			"expected": "180 TL",
+			"shown": "1260 / 7"
+		},
+		{ "language": "tr", "typed": "#E30A17 rgb olarak =", "expected": "rgb(227, 10, 23)" },
+		{ "language": "uk", "typed": "250 у шістнадцятковій =", "expected": "0xFA" },
+		{
+			"language": "uk",
+			"typed": "зміна у відсотках з 360 до 270 =",
+			"expected": "−25 %",
+			"shown": "360 → 270"
+		},
+		{
+			"language": "uk",
+			"typed": "скільки відсотків становить 15 від 75 =",
+			"expected": "20 %",
+			"shown": "15 / 75"
+		},
+		{
+			"language": "uk",
+			"typed": "1200 грн мінус 15% знижки =",
+			"expected": "1020 ₴",
+			"shown": "1200 − 15 %"
+		},
+		{
+			"language": "uk",
+			"typed": "720 з пдв у без пдв =",
+			"expected": "600",
+			"shown": "20 %, Україна"
+		},
+		{ "language": "uk", "typed": "rgb(0, 87, 183) у hex =", "expected": "#0057B7" },
+		{ "language": "uk", "typed": "підкинь монетку =", "expected": "решка" },
+		{ "language": "zh", "typed": "把1000转成十六进制 =", "expected": "0x3E8" },
+		{ "language": "zh", "typed": "罗马数字MMVIII是多少 =", "expected": "2008" },
+		{
+			"language": "zh",
+			"typed": "从60涨到75涨了百分之几 =",
+			"expected": "+25%",
+			"shown": "60 → 75"
+		},
+		{ "language": "zh", "typed": "18占72的百分比 =", "expected": "25%", "shown": "18 / 72" },
+		{ "language": "zh", "typed": "原价299打八折 =", "expected": "239.20", "shown": "299 − 20%" },
+		{
+			"language": "zh",
+			"typed": "不含税5000元含税多少 =",
+			"expected": "5650 元",
+			"shown": "13%, 中国大陆"
+		},
+		{
+			"language": "zh",
+			"typed": "388元4个人AA每人多少 =",
+			"expected": "97 元",
+			"shown": "388 / 4"
+		},
+		{ "language": "zh", "typed": "抛硬币 =", "expected": "反面" },
+		{ "language": "fr", "typed": "TVA 20 % =", "expected": null },
+		{ "language": "fr", "typed": "Total TTC =", "expected": null },
+		{ "language": "fr", "typed": "Facture n° 2024-118, montant =", "expected": null },
+		{ "language": "fr", "typed": "remise fidélité 10% =", "expected": null },
+		{ "language": "fr", "typed": "on sera 6 personnes samedi, budget =", "expected": null },
+		{ "language": "fr", "typed": "farine 250 g, sucre 120 g, total =", "expected": null },
+		{ "language": "fr", "typed": "couleur de fond: #F5F5F5 =", "expected": null },
+		{ "language": "fr", "typed": "chapitre XIV, page 212 =", "expected": null },
+		{ "language": "fr", "typed": "Louis XVI =", "expected": null },
+		{ "language": "fr", "typed": "le mix final du morceau 3 =", "expected": null },
+		{ "language": "fr", "typed": "réunion de 14h à 16h, salle =", "expected": null },
+		{ "language": "fr", "typed": "table de 8 réservée au nom de =", "expected": null },
+		{ "language": "fr", "typed": "batterie à 45% =", "expected": null },
+		{ "language": "fr", "typed": "le rouge et le noir, 1830 =", "expected": null },
+		{ "language": "fr", "typed": "les prix ont augmenté de 12% depuis 2020 =", "expected": null },
+		{ "language": "fr", "typed": "code promo NOEL25 =", "expected": null },
+		{ "language": "fr", "typed": "article 293 B du CGI, TVA non applicable =", "expected": null },
+		{ "language": "fr", "typed": "dé de 20 perdu par le MJ, PV restants =", "expected": null },
+		{ "language": "fr", "typed": "loyer 750 + charges 60 =", "expected": null },
+		{ "language": "fr", "typed": "const taux_tva =", "expected": null },
+		{ "language": "fr", "typed": "20 élèves sur 25 ont répondu, moyenne =", "expected": null },
+		{ "language": "fr", "typed": "acompte de 30% à la commande =", "expected": null },
+		{ "language": "fr", "typed": "CD de 12 titres, durée =", "expected": null },
+		{ "language": "fr", "typed": "de Paris à Lyon 465 km =", "expected": null },
+		{ "language": "en", "typed": "DC 15 save, damage =", "expected": null },
+		{ "language": "en", "typed": "total incl. VAT =", "expected": null },
+		{ "language": "en", "typed": "color: #333 =", "expected": null },
+		{ "language": "en", "typed": "let maxUsers =", "expected": null },
+		{ "language": "en", "typed": "50% cotton 50% wool, weight =", "expected": null },
+		{ "language": "en", "typed": "team of 5, budget =", "expected": null },
+		{ "language": "en", "typed": "invoice #4021 due 30 days =", "expected": null },
+		{ "language": "en", "typed": "Super Bowl LVIII score =", "expected": null },
+		{ "language": "en", "typed": "MIX 2 cups flour and 1 tsp salt =", "expected": null },
+		{ "language": "en", "typed": "battery at 80% =", "expected": null },
+		{ "language": "en", "typed": "open from 9 to 17 =", "expected": null },
+		{ "language": "en", "typed": "John owes me 20 =", "expected": null },
+		{ "language": "en", "typed": "service charge 12.5% included =", "expected": null },
+		{ "language": "en", "typed": "background: rgb(0, 0, 0); margin =", "expected": null },
+		{ "language": "en", "typed": "if (count =", "expected": null },
+		{ "language": "en", "typed": "VAT number GB 123 4567 89 =", "expected": null },
+		{ "language": "en", "typed": "Henry VIII wives =", "expected": null },
+		{ "language": "en", "typed": "3 of 10 tasks done, next =", "expected": null },
+		{ "language": "en", "typed": "the blue one, size 42, price =", "expected": null },
+		{ "language": "en", "typed": "pages 10 to 25 =", "expected": null },
+		{ "language": "en", "typed": "coin collection 1965, value =", "expected": null },
+		{
+			"language": "en",
+			"typed": "sale ends in 3 days, 50% off everything, code =",
+			"expected": null
+		},
+		{ "language": "en", "typed": "HP 24/30, AC 16, DC =", "expected": null },
+		{ "language": "en", "typed": "flight AA 100 to Denver, gate =", "expected": null },
+		{ "language": "ar", "typed": "الفاتورة رقم 1254 =", "expected": null },
+		{ "language": "ar", "typed": "ضريبة القيمة المضافة =", "expected": null },
+		{ "language": "ar", "typed": "خصم نهاية السنة 30% =", "expected": null },
+		{ "language": "ar", "typed": "الاجتماع من 10 إلى 12 =", "expected": null },
+		{ "language": "ar", "typed": "عدد الضيوف 8 اشخاص =", "expected": null },
+		{ "language": "ar", "typed": "اللون الأحمر مقاس 40 =", "expected": null },
+		{ "language": "ar", "typed": "كوبان دقيق و 3 بيضات =", "expected": null },
+		{ "language": "ar", "typed": "شحن البطارية 60% =", "expected": null },
+		{ "language": "cs", "typed": "faktura č. 20240017 =", "expected": null },
+		{ "language": "cs", "typed": "DPH 21 % =", "expected": null },
+		{ "language": "cs", "typed": "Karel IV. a jeho 4 manželky =", "expected": null },
+		{ "language": "cs", "typed": "otevřeno od 8 do 18 =", "expected": null },
+		{ "language": "cs", "typed": "mouka 300 g, cukr 100 g =", "expected": null },
+		{ "language": "cs", "typed": "rezervace pro 6 osob, jméno =", "expected": null },
+		{ "language": "cs", "typed": "modrá barva, velikost 38 =", "expected": null },
+		{ "language": "cs", "typed": "sleva 10 % pro členy =", "expected": null },
+		{ "language": "da", "typed": "faktura nr. 5512 =", "expected": null },
+		{ "language": "da", "typed": "i alt inkl. moms =", "expected": null },
+		{ "language": "da", "typed": "Christian IX og dronningen =", "expected": null },
+		{ "language": "da", "typed": "åbent fra 10 til 17 =", "expected": null },
+		{ "language": "da", "typed": "bord til 4 personer kl. 19 =", "expected": null },
+		{ "language": "da", "typed": "3 æg og 200 g mel =", "expected": null },
+		{ "language": "da", "typed": "rød jakke str. 42 =", "expected": null },
+		{ "language": "da", "typed": "rabat til medlemmer 15% =", "expected": null },
+		{ "language": "de", "typed": "Rechnungsnr. 2024-88 =", "expected": null },
+		{ "language": "de", "typed": "zzgl. 19% MwSt. =", "expected": null },
+		{ "language": "de", "typed": "Ludwig XIV. regierte 72 Jahre =", "expected": null },
+		{ "language": "de", "typed": "geöffnet von 9 bis 18 Uhr =", "expected": null },
+		{ "language": "de", "typed": "Tisch für 5 Personen, Name =", "expected": null },
+		{ "language": "de", "typed": "200 g Mehl, 3 Eier, Backzeit =", "expected": null },
+		{ "language": "de", "typed": "Akku bei 35% =", "expected": null },
+		{ "language": "de", "typed": "CD 2, Titel 7 =", "expected": null },
+		{ "language": "es", "typed": "factura nº 778 =", "expected": null },
+		{ "language": "es", "typed": "IVA incluido =", "expected": null },
+		{ "language": "es", "typed": "Alfonso XIII, rey de España =", "expected": null },
+		{ "language": "es", "typed": "horario de 9 a 14 =", "expected": null },
+		{ "language": "es", "typed": "mesa para 7 personas a las 21 =", "expected": null },
+		{ "language": "es", "typed": "camiseta azul talla 40 =", "expected": null },
+		{ "language": "es", "typed": "descuento del 10% para socios =", "expected": null },
+		{ "language": "es", "typed": "arroz 400 g, caldo 1 litro =", "expected": null },
+		{ "language": "he", "typed": "חשבונית מספר 4410 =", "expected": null },
+		{ "language": "he", "typed": "המחיר כולל מע\"מ =", "expected": null },
+		{ "language": "he", "typed": "פתוח מ 9 עד 17 =", "expected": null },
+		{ "language": "he", "typed": "הנחה לחברי מועדון 10% =", "expected": null },
+		{ "language": "he", "typed": "שולחן ל 6 אנשים בשעה 20 =", "expected": null },
+		{ "language": "he", "typed": "2 כוסות קמח ו 3 ביצים =", "expected": null },
+		{ "language": "he", "typed": "חולצה כחולה מידה 38 =", "expected": null },
+		{ "language": "he", "typed": "סוללה 75% =", "expected": null },
+		{ "language": "hi", "typed": "बिल नंबर 3321 =", "expected": null },
+		{ "language": "hi", "typed": "GST सहित कुल =", "expected": null },
+		{ "language": "hi", "typed": "दुकान 10 से 8 बजे तक =", "expected": null },
+		{ "language": "hi", "typed": "सदस्यों को 10% छूट =", "expected": null },
+		{ "language": "hi", "typed": "6 लोगों के लिए खाना =", "expected": null },
+		{ "language": "hi", "typed": "2 कप आटा और 1 चम्मच नमक =", "expected": null },
+		{ "language": "hi", "typed": "लाल कमीज साइज 40 =", "expected": null },
+		{ "language": "hi", "typed": "बैटरी 20% बची है =", "expected": null },
+		{ "language": "it", "typed": "fattura n. 332 =", "expected": null },
+		{ "language": "it", "typed": "IVA inclusa =", "expected": null },
+		{ "language": "it", "typed": "Papa Giovanni XXIII =", "expected": null },
+		{ "language": "it", "typed": "aperto dalle 9 alle 13 =", "expected": null },
+		{ "language": "it", "typed": "tavolo per 4 persone ore 20 =", "expected": null },
+		{ "language": "it", "typed": "farina 500 g, acqua 320 ml =", "expected": null },
+		{ "language": "it", "typed": "maglia rossa taglia 44 =", "expected": null },
+		{ "language": "it", "typed": "sconto soci 15% =", "expected": null },
+		{ "language": "ja", "typed": "請求書番号 2024-031 =", "expected": null },
+		{ "language": "ja", "typed": "税込合計 =", "expected": null },
+		{ "language": "ja", "typed": "ルイ14世 =", "expected": null },
+		{ "language": "ja", "typed": "営業時間 10時から18時 =", "expected": null },
+		{ "language": "ja", "typed": "4人で予約、名前 =", "expected": null },
+		{ "language": "ja", "typed": "小麦粉200g、卵3個 =", "expected": null },
+		{ "language": "ja", "typed": "赤いシャツ Lサイズ 2枚 =", "expected": null },
+		{ "language": "ja", "typed": "バッテリー残量 40% =", "expected": null },
+		{ "language": "ko", "typed": "청구서 번호 1182 =", "expected": null },
+		{ "language": "ko", "typed": "부가세 포함 =", "expected": null },
+		{ "language": "ko", "typed": "영업시간 9시부터 18시 =", "expected": null },
+		{ "language": "ko", "typed": "4명 예약, 이름 =", "expected": null },
+		{ "language": "ko", "typed": "밀가루 200g, 계란 3개 =", "expected": null },
+		{ "language": "ko", "typed": "파란색 셔츠 100 사이즈 =", "expected": null },
+		{ "language": "ko", "typed": "회원 할인 10% =", "expected": null },
+		{ "language": "ko", "typed": "배터리 15% 남음 =", "expected": null },
+		{ "language": "nl", "typed": "factuur 2024-0456 =", "expected": null },
+		{ "language": "nl", "typed": "totaal incl. btw =", "expected": null },
+		{ "language": "nl", "typed": "Willem III, koning =", "expected": null },
+		{ "language": "nl", "typed": "open van 9 tot 17 uur =", "expected": null },
+		{ "language": "nl", "typed": "tafel voor 6 personen om 19 uur =", "expected": null },
+		{ "language": "nl", "typed": "250 g bloem, 2 eieren =", "expected": null },
+		{ "language": "nl", "typed": "blauwe trui maat 52 =", "expected": null },
+		{ "language": "nl", "typed": "accu op 30% =", "expected": null },
+		{ "language": "no", "typed": "faktura nr. 9087 =", "expected": null },
+		{ "language": "no", "typed": "sum inkl. mva =", "expected": null },
+		{ "language": "no", "typed": "Olav V var konge til 1991 =", "expected": null },
+		{ "language": "no", "typed": "åpent fra 10 til 20 =", "expected": null },
+		{ "language": "no", "typed": "bord til 8 personer kl. 18 =", "expected": null },
+		{ "language": "no", "typed": "3 egg og 2 dl melk =", "expected": null },
+		{ "language": "no", "typed": "rød lue str. 56 =", "expected": null },
+		{ "language": "no", "typed": "medlemsrabatt 10 % =", "expected": null },
+		{ "language": "pl", "typed": "faktura nr 12/2024 =", "expected": null },
+		{ "language": "pl", "typed": "razem brutto =", "expected": null },
+		{ "language": "pl", "typed": "Jan III Sobieski, 1683 =", "expected": null },
+		{ "language": "pl", "typed": "czynne od 8 do 16 =", "expected": null },
+		{ "language": "pl", "typed": "stolik dla 5 osób na 19 =", "expected": null },
+		{ "language": "pl", "typed": "mąka 300 g, 2 jajka =", "expected": null },
+		{ "language": "pl", "typed": "zielona kurtka rozmiar 40 =", "expected": null },
+		{ "language": "pl", "typed": "bateria 55% =", "expected": null },
+		{ "language": "pt", "typed": "fatura n.º 1045 =", "expected": null },
+		{ "language": "pt", "typed": "total com IVA =", "expected": null },
+		{ "language": "pt", "typed": "D. João VI, rei de Portugal =", "expected": null },
+		{ "language": "pt", "typed": "aberto das 9 às 18 =", "expected": null },
+		{ "language": "pt", "typed": "mesa para 4 pessoas às 20h =", "expected": null },
+		{ "language": "pt", "typed": "farinha 250 g, 3 ovos =", "expected": null },
+		{ "language": "pt", "typed": "camisola verde tamanho 38 =", "expected": null },
+		{ "language": "pt", "typed": "desconto de sócio 10% =", "expected": null },
+		{ "language": "ru", "typed": "счет № 457 =", "expected": null },
+		{ "language": "ru", "typed": "итого с НДС =", "expected": null },
+		{ "language": "ru", "typed": "Пётр I и Карл XII =", "expected": null },
+		{ "language": "ru", "typed": "работаем с 9 до 18 =", "expected": null },
+		{ "language": "ru", "typed": "стол на 6 человек в 19:00 =", "expected": null },
+		{ "language": "ru", "typed": "мука 300 г, 2 яйца =", "expected": null },
+		{ "language": "ru", "typed": "синяя куртка размер 48 =", "expected": null },
+		{ "language": "ru", "typed": "зарядка 25% =", "expected": null },
+		{ "language": "sv", "typed": "faktura nr 3390 =", "expected": null },
+		{ "language": "sv", "typed": "summa inkl. moms =", "expected": null },
+		{ "language": "sv", "typed": "Karl XII dog 1718 =", "expected": null },
+		{ "language": "sv", "typed": "öppet från 10 till 18 =", "expected": null },
+		{ "language": "sv", "typed": "bord för 6 personer kl 19 =", "expected": null },
+		{ "language": "sv", "typed": "3 ägg och 5 dl mjölk =", "expected": null },
+		{ "language": "sv", "typed": "grön tröja storlek 40 =", "expected": null },
+		{ "language": "sv", "typed": "batteri 65 % =", "expected": null },
+		{ "language": "tr", "typed": "fatura no 2207 =", "expected": null },
+		{ "language": "tr", "typed": "KDV dahil toplam =", "expected": null },
+		{ "language": "tr", "typed": "XIV. Louis dönemi =", "expected": null },
+		{ "language": "tr", "typed": "açılış 09:00 kapanış 18:00 =", "expected": null },
+		{ "language": "tr", "typed": "4 kişilik masa, isim =", "expected": null },
+		{ "language": "tr", "typed": "2 su bardağı un, 3 yumurta =", "expected": null },
+		{ "language": "tr", "typed": "mavi gömlek 42 beden =", "expected": null },
+		{ "language": "tr", "typed": "üyelere yüzde 10 indirim =", "expected": null },
+		{ "language": "uk", "typed": "рахунок № 618 =", "expected": null },
+		{ "language": "uk", "typed": "разом з ПДВ =", "expected": null },
+		{ "language": "uk", "typed": "Карл XII під Полтавою 1709 =", "expected": null },
+		{ "language": "uk", "typed": "працюємо з 9 до 18 =", "expected": null },
+		{ "language": "uk", "typed": "столик на 4 особи о 19:00 =", "expected": null },
+		{ "language": "uk", "typed": "борошно 300 г, 2 яйця =", "expected": null },
+		{ "language": "uk", "typed": "червона сукня розмір 44 =", "expected": null },
+		{ "language": "uk", "typed": "знижка для членів клубу 10% =", "expected": null },
+		{ "language": "zh", "typed": "发票号码 20240088 =", "expected": null },
+		{ "language": "zh", "typed": "含税总价 =", "expected": null },
+		{ "language": "zh", "typed": "路易十四 1715年 =", "expected": null },
+		{ "language": "zh", "typed": "营业时间9点到18点 =", "expected": null },
+		{ "language": "zh", "typed": "预订4个人的桌子 =", "expected": null },
+		{ "language": "zh", "typed": "面粉200克，鸡蛋3个 =", "expected": null },
+		{ "language": "zh", "typed": "红色衬衫 L码 2件 =", "expected": null },
+		{ "language": "zh", "typed": "电量剩余30% =", "expected": null },
+		{ "language": "fr", "typed": "Facture n° 2026-014, total TTC =", "expected": null },
+		{
+			"language": "fr",
+			"typed": "Il reste 3 places sur 12 pour samedi, prix par personne =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "Remise de 10 % accordée, nouveau montant à valider =",
+			"expected": null
+		},
+		{ "language": "fr", "typed": "Nombre de personnes : 6, farine =", "expected": null },
+		{ "language": "fr", "typed": "Courant 12 V DC, intensité =", "expected": null },
+		{ "language": "fr", "typed": "Louis XIV, roi en 1643, mort =", "expected": null },
+		{ "language": "fr", "typed": "const taux = 0.2; let total =", "expected": null },
+		{ "language": "fr", "typed": "Peinture rouge RAL 3020, quantité =", "expected": null },
+		{ "language": "fr", "typed": "#12 corrigé, #13 =", "expected": null },
+		{
+			"language": "fr",
+			"typed": "Le train de 18 h 42 a 25 min de retard, arrivée =",
+			"expected": null
+		},
+		{ "language": "fr", "typed": "Joueur 2 : 340 points, 4 vies, bonus =", "expected": null },
+		{ "language": "fr", "typed": "La réunion passe de 14 h à 15 h, salle =", "expected": null },
+		{ "language": "fr", "typed": "Loyer 780 € + charges 65 €, caution =", "expected": null },
+		{ "language": "fr", "typed": "Batterie à 80 %, autonomie =", "expected": null },
+		{ "language": "fr", "typed": "Chapitre IV, page 127, exercice 3 =", "expected": null },
+		{ "language": "fr", "typed": "=SI(B2>100;\"oui\";\"non\") et C2 =", "expected": null },
+		{ "language": "fr", "typed": "Cuire 25 min à 180 °C, four =", "expected": null },
+		{ "language": "fr", "typed": "On était 8 au resto hier, addition =", "expected": null },
+		{ "language": "fr", "typed": "Siret 412 556 789 00012, code APE =", "expected": null },
+		{ "language": "fr", "typed": "Taux de réussite 87 %, objectif =", "expected": null },
+		{ "language": "fr", "typed": "Entre 20 et 30 invités, nappes =", "expected": null },
+		{ "language": "fr", "typed": "Acompte de 30 % à la commande, solde =", "expected": null },
+		{ "language": "fr", "typed": "Version 2.4.1, binaire x64, taille =", "expected": null },
+		{ "language": "en", "typed": "Invoice #4471, amount due incl. VAT =", "expected": null },
+		{ "language": "en", "typed": "We have 12 people coming on Friday, tables =", "expected": null },
+		{ "language": "en", "typed": "Battery went from 80% last night, now =", "expected": null },
+		{ "language": "en", "typed": "background: #ff8800; color =", "expected": null },
+		{ "language": "en", "typed": "MIX 2 cups flour, 1 tsp salt, sugar =", "expected": null },
+		{ "language": "en", "typed": "DC 12V 2A adapter, order qty =", "expected": null },
+		{ "language": "en", "typed": "int mask = 0xFF; int shift =", "expected": null },
+		{ "language": "en", "typed": "Super Bowl LVIII, final score =", "expected": null },
+		{ "language": "en", "typed": "Room 204, 2nd floor, wifi password =", "expected": null },
+		{ "language": "en", "typed": "20% of users never log in, reason =", "expected": null },
+		{ "language": "en", "typed": "Roll call at 9, 23 kids, absent =", "expected": null },
+		{ "language": "en", "typed": "Level 42, 1300 XP, gold =", "expected": null },
+		{ "language": "en", "typed": "Lunch was $14 each, drinks =", "expected": null },
+		{
+			"language": "en",
+			"typed": "SELECT * FROM orders WHERE total > 100 AND vat =",
+			"expected": null
+		},
+		{ "language": "en", "typed": "Meeting moved from 3 to 4, room =", "expected": null },
+		{ "language": "en", "typed": "Tip: save 50 a month, goal =", "expected": null },
+		{ "language": "en", "typed": "Out of 30 emails, 4 unanswered, owner =", "expected": null },
+		{ "language": "en", "typed": "The binary is 48 MB, checksum =", "expected": null },
+		{ "language": "en", "typed": "Navy blue, size 10, price =", "expected": null },
+		{ "language": "en", "typed": "Sale ends 31 Jan, up to 50% off, code =", "expected": null },
+		{ "language": "en", "typed": "VAT number GB 123 4567 89, company =", "expected": null },
+		{ "language": "en", "typed": "Chapter XII, 340 pages, author =", "expected": null },
+		{ "language": "en", "typed": "chmod 755 build.sh && export PORT =", "expected": null },
+		{ "language": "en", "typed": "HP 120/150, MP 35, CD =", "expected": null },
+		{ "language": "ar", "typed": "الفاتورة رقم 1203، المجموع =", "expected": null },
+		{ "language": "ar", "typed": "عدد الضيوف 15، الطاولات =", "expected": null },
+		{ "language": "ar", "typed": "البطارية 60%، الوقت المتبقي =", "expected": null },
+		{ "language": "ar", "typed": "كوبان من الدقيق و3 بيضات، السكر =", "expected": null },
+		{ "language": "ar", "typed": "خصم 20% حتى نهاية الشهر، الكود =", "expected": null },
+		{ "language": "ar", "typed": "اللون أحمر، المقاس 42، السعر =", "expected": null },
+		{ "language": "ar", "typed": "الاجتماع من 10 إلى 11، القاعة =", "expected": null },
+		{ "language": "ar", "typed": "الرقم الضريبي 300123456، الشركة =", "expected": null },
+		{ "language": "cs", "typed": "Faktura č. 20260118, celkem s DPH =", "expected": null },
+		{ "language": "cs", "typed": "Sleva 15 % platí do neděle, kód =", "expected": null },
+		{ "language": "cs", "typed": "Mouka 250 g, 2 vejce, cukr =", "expected": null },
+		{ "language": "cs", "typed": "Karel IV., narozen 1316, zemřel =", "expected": null },
+		{ "language": "cs", "typed": "Schůzka od 9 do 10, místnost =", "expected": null },
+		{ "language": "cs", "typed": "Přijde 14 lidí, židle =", "expected": null },
+		{ "language": "cs", "typed": "Modrá barva, 5 litrů, cena =", "expected": null },
+		{ "language": "cs", "typed": "Baterie 45 %, teplota =", "expected": null },
+		{ "language": "da", "typed": "Faktura 3321, moms =", "expected": null },
+		{ "language": "da", "typed": "Vi bliver 9 personer på lørdag, mad =", "expected": null },
+		{ "language": "da", "typed": "20 % er betalt, resten =", "expected": null },
+		{ "language": "da", "typed": "Christian IV, født 1577, død =", "expected": null },
+		{ "language": "da", "typed": "Mødet flyttes fra kl. 13 til 14, lokale =", "expected": null },
+		{ "language": "da", "typed": "Mel 300 g, smør 125 g, sukker =", "expected": null },
+		{ "language": "da", "typed": "Rød maling, 2 spande, pris =", "expected": null },
+		{ "language": "da", "typed": "Bane 3, 1500 point, liv =", "expected": null },
+		{ "language": "de", "typed": "Rechnung Nr. 2026-88, Gesamtbetrag brutto =", "expected": null },
+		{ "language": "de", "typed": "MwSt. 19 % =", "expected": null },
+		{ "language": "de", "typed": "Mehl 500 g, 3 Eier, Zucker =", "expected": null },
+		{ "language": "de", "typed": "Ludwig XIV., 72 Jahre König, Nachfolger =", "expected": null },
+		{ "language": "de", "typed": "Akku bei 35 %, Restzeit =", "expected": null },
+		{ "language": "de", "typed": "Wir sind 7 Personen, Tisch =", "expected": null },
+		{ "language": "de", "typed": "3 % Skonto bei Zahlung in 14 Tagen, Konto =", "expected": null },
+		{ "language": "de", "typed": "Zug von 8 bis 10 Uhr, Gleis =", "expected": null },
+		{ "language": "es", "typed": "Factura 1029, total con IVA =", "expected": null },
+		{ "language": "es", "typed": "Seremos 11 personas el domingo, sillas =", "expected": null },
+		{ "language": "es", "typed": "Harina 400 g, 2 huevos, azucar =", "expected": null },
+		{ "language": "es", "typed": "Descuento del 10% para socios, código =", "expected": null },
+		{ "language": "es", "typed": "Siglo XVIII, año 1789, autor =", "expected": null },
+		{ "language": "es", "typed": "La reunión pasa de las 10 a las 11, sala =", "expected": null },
+		{ "language": "es", "typed": "Camisa azul talla 40, precio =", "expected": null },
+		{ "language": "es", "typed": "Nivel 7, 2300 puntos, vidas =", "expected": null },
+		{ "language": "he", "typed": "חשבונית מס 2041, סה\"כ =", "expected": null },
+		{ "language": "he", "typed": "נהיה 10 אנשים בשבת, כיסאות =", "expected": null },
+		{ "language": "he", "typed": "הנחה 20% עד יום שישי, קוד =", "expected": null },
+		{ "language": "he", "typed": "3 כוסות קמח, 2 ביצים, סוכר =", "expected": null },
+		{ "language": "he", "typed": "סוללה 55%, זמן =", "expected": null },
+		{ "language": "he", "typed": "חולצה כחולה מידה 42, מחיר =", "expected": null },
+		{ "language": "he", "typed": "הפגישה עברה מ-9 ל-10, חדר =", "expected": null },
+		{ "language": "he", "typed": "ח.פ. 514123456, חברה =", "expected": null },
+		{ "language": "hi", "typed": "बिल नंबर 5521, कुल राशि =", "expected": null },
+		{ "language": "hi", "typed": "शादी में 200 लोग आएंगे, कुर्सियाँ =", "expected": null },
+		{ "language": "hi", "typed": "बैटरी 70%, समय =", "expected": null },
+		{ "language": "hi", "typed": "2 कप आटा, 1 चम्मच नमक, चीनी =", "expected": null },
+		{ "language": "hi", "typed": "लाल रंग, साइज 8, दाम =", "expected": null },
+		{ "language": "hi", "typed": "जीएसटी नंबर 27AAPFU0939F, कंपनी =", "expected": null },
+		{ "language": "hi", "typed": "मीटिंग 3 से 4 बजे, कमरा =", "expected": null },
+		{ "language": "hi", "typed": "20% काम बाकी है, तारीख =", "expected": null },
+		{ "language": "it", "typed": "Fattura n. 77, totale IVA inclusa =", "expected": null },
+		{ "language": "it", "typed": "Siamo in 9 a cena, tavolo =", "expected": null },
+		{ "language": "it", "typed": "Farina 300 g, 2 uova, zucchero =", "expected": null },
+		{ "language": "it", "typed": "Papa Giovanni XXIII, eletto nel 1958, nato =", "expected": null },
+		{ "language": "it", "typed": "Sconti fino al 50%, codice =", "expected": null },
+		{ "language": "it", "typed": "Vernice verde, 3 litri, prezzo =", "expected": null },
+		{ "language": "it", "typed": "Riunione dalle 15 alle 16, sala =", "expected": null },
+		{ "language": "it", "typed": "Partita IVA 01234567890, ditta =", "expected": null },
+		{ "language": "ja", "typed": "請求書番号2026-31、合計（税込） =", "expected": null },
+		{ "language": "ja", "typed": "参加者は15人、会場 =", "expected": null },
+		{ "language": "ja", "typed": "小麦粉200g、卵2個、砂糖 =", "expected": null },
+		{ "language": "ja", "typed": "電池残量30%、時間 =", "expected": null },
+		{ "language": "ja", "typed": "赤いシャツ、サイズ40、値段 =", "expected": null },
+		{ "language": "ja", "typed": "会議は10時から11時、部屋 =", "expected": null },
+		{ "language": "ja", "typed": "レベル25、HP 180、攻撃力 =", "expected": null },
+		{ "language": "ja", "typed": "最大50%オフ、クーポンコード =", "expected": null },
+		{ "language": "ko", "typed": "청구서 1182, 합계 =", "expected": null },
+		{ "language": "ko", "typed": "참석자 12명, 장소 =", "expected": null },
+		{ "language": "ko", "typed": "밀가루 250g, 계란 2개, 설탕 =", "expected": null },
+		{ "language": "ko", "typed": "배터리 40%, 시간 =", "expected": null },
+		{ "language": "ko", "typed": "회의 2시에서 3시, 회의실 =", "expected": null },
+		{ "language": "ko", "typed": "파란색 셔츠 100 사이즈, 가격 =", "expected": null },
+		{ "language": "ko", "typed": "최대 30% 할인, 쿠폰 코드 =", "expected": null },
+		{ "language": "ko", "typed": "사업자번호 123-45-67890, 상호 =", "expected": null },
+		{ "language": "nl", "typed": "Factuur 2026-045, totaal incl. btw =", "expected": null },
+		{ "language": "nl", "typed": "We zijn met 8 personen, tafel =", "expected": null },
+		{ "language": "nl", "typed": "Bloem 250 g, 2 eieren, suiker =", "expected": null },
+		{ "language": "nl", "typed": "Willem III, koning in 1849, overleden =", "expected": null },
+		{ "language": "nl", "typed": "Accu 65%, resterende tijd =", "expected": null },
+		{ "language": "nl", "typed": "Korting 10% voor leden, code =", "expected": null },
+		{ "language": "nl", "typed": "Vergadering van 9 tot 10, zaal =", "expected": null },
+		{ "language": "nl", "typed": "Groene verf 5 liter, prijs =", "expected": null },
+		{ "language": "no", "typed": "Faktura 9081, sum inkl. mva =", "expected": null },
+		{ "language": "no", "typed": "Vi blir 10 personer, bord =", "expected": null },
+		{ "language": "no", "typed": "Mel 400 g, 3 egg, sukker =", "expected": null },
+		{ "language": "no", "typed": "Batteri 50 %, tid =", "expected": null },
+		{ "language": "no", "typed": "Haakon VII, konge i 1905, død =", "expected": null },
+		{ "language": "no", "typed": "Møtet er fra 12 til 13, rom =", "expected": null },
+		{ "language": "no", "typed": "Blå jakke str 52, pris =", "expected": null },
+		{ "language": "no", "typed": "Inntil 60 % på utvalgte varer, kode =", "expected": null },
+		{ "language": "pl", "typed": "Faktura VAT 12/2026, razem brutto =", "expected": null },
+		{ "language": "pl", "typed": "Będzie nas 16 osób, stoły =", "expected": null },
+		{ "language": "pl", "typed": "Mąka 500 g, 4 jajka, cukier =", "expected": null },
+		{ "language": "pl", "typed": "Jan III Sobieski, 1683, Wiedeń =", "expected": null },
+		{ "language": "pl", "typed": "Bateria 20%, czas =", "expected": null },
+		{ "language": "pl", "typed": "Rabat 5% dla stałych klientów, kod =", "expected": null },
+		{ "language": "pl", "typed": "Spotkanie od 11 do 12, sala =", "expected": null },
+		{ "language": "pl", "typed": "Czerwona farba 10 l, cena =", "expected": null },
+		{ "language": "pt", "typed": "Fatura 556, total com IVA =", "expected": null },
+		{ "language": "pt", "typed": "Somos 13 pessoas no churrasco, carne =", "expected": null },
+		{ "language": "pt", "typed": "Farinha 2 xícaras, 3 ovos, açúcar =", "expected": null },
+		{ "language": "pt", "typed": "D. João VI, chegou em 1808, morreu =", "expected": null },
+		{ "language": "pt", "typed": "Bateria 90%, tempo =", "expected": null },
+		{ "language": "pt", "typed": "Desconto de 15% no pix, chave =", "expected": null },
+		{ "language": "pt", "typed": "Reunião das 14 às 15, sala =", "expected": null },
+		{ "language": "pt", "typed": "Tinta azul 18 litros, preço =", "expected": null },
+		{ "language": "ru", "typed": "Счёт № 145, итого с НДС =", "expected": null },
+		{ "language": "ru", "typed": "Нас будет 8 человек, стол =", "expected": null },
+		{ "language": "ru", "typed": "Мука 300 г, 2 яйца, сахар =", "expected": null },
+		{ "language": "ru", "typed": "Пётр I, родился в 1672, умер =", "expected": null },
+		{ "language": "ru", "typed": "Заряд 15%, время =", "expected": null },
+		{ "language": "ru", "typed": "Скидка 10% по карте, код =", "expected": null },
+		{ "language": "ru", "typed": "Встреча с 10 до 11, кабинет =", "expected": null },
+		{ "language": "ru", "typed": "ИНН 7701234567, компания =", "expected": null },
+		{ "language": "sv", "typed": "Faktura 7710, summa inkl. moms =", "expected": null },
+		{ "language": "sv", "typed": "Vi blir 12 personer, stolar =", "expected": null },
+		{ "language": "sv", "typed": "Mjöl 3 dl, 2 ägg, socker =", "expected": null },
+		{ "language": "sv", "typed": "Karl XII, född 1682, död =", "expected": null },
+		{ "language": "sv", "typed": "Batteri 75 %, tid =", "expected": null },
+		{ "language": "sv", "typed": "Upp till 50 % rabatt, kod =", "expected": null },
+		{ "language": "sv", "typed": "Mötet flyttas från 9 till 10, rum =", "expected": null },
+		{ "language": "sv", "typed": "Gul färg 4 liter, pris =", "expected": null },
+		{ "language": "tr", "typed": "Fatura no 3345, KDV dahil toplam =", "expected": null },
+		{ "language": "tr", "typed": "Düğüne 150 kişi geliyor, masa =", "expected": null },
+		{ "language": "tr", "typed": "2 bardak un, 3 yumurta, şeker =", "expected": null },
+		{ "language": "tr", "typed": "Pil yüzde 25, süre =", "expected": null },
+		{ "language": "tr", "typed": "Kırmızı gömlek 42 beden, fiyat =", "expected": null },
+		{ "language": "tr", "typed": "Toplantı 14'ten 15'e alındı, oda =", "expected": null },
+		{ "language": "tr", "typed": "Üyelere %10 indirim, kod =", "expected": null },
+		{ "language": "tr", "typed": "Vergi no 1234567890, şirket =", "expected": null },
+		{ "language": "uk", "typed": "Рахунок № 88, разом з ПДВ =", "expected": null },
+		{ "language": "uk", "typed": "Нас буде 9 осіб, стільці =", "expected": null },
+		{ "language": "uk", "typed": "Борошно 250 г, 2 яйця, цукор =", "expected": null },
+		{ "language": "uk", "typed": "Заряд 35%, час =", "expected": null },
+		{ "language": "uk", "typed": "Знижка 20% до п'ятниці, код =", "expected": null },
+		{ "language": "uk", "typed": "Зустріч з 15 до 16, кабінет =", "expected": null },
+		{ "language": "uk", "typed": "Синя фарба 3 л, ціна =", "expected": null },
+		{ "language": "uk", "typed": "ЄДРПОУ 12345678, компанія =", "expected": null },
+		{ "language": "zh", "typed": "发票号码20260088，价税合计 =", "expected": null },
+		{ "language": "zh", "typed": "周六一共10个人，地点 =", "expected": null },
+		{ "language": "zh", "typed": "面粉300克，鸡蛋2个，糖 =", "expected": null },
+		{ "language": "zh", "typed": "电量45%，剩余时间 =", "expected": null },
+		{ "language": "zh", "typed": "红色衬衫40码，价格 =", "expected": null },
+		{ "language": "zh", "typed": "会议从9点到10点，会议室 =", "expected": null },
+		{ "language": "zh", "typed": "会员9折，优惠码 =", "expected": null },
+		{ "language": "zh", "typed": "税号91310000123456789X，公司 =", "expected": null }
+	]
+}

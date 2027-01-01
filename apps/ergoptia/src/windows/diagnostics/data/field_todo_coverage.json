@@ -429,6 +429,12 @@
 			"not_testable": "A field run types no text: a person asks days in a real editor and a browser, and reads the day, the two days it was counted between and what Tab writes."
 		},
 		{
+			"id": "quick_numbers",
+			"title": "Numbers after « = »: another base, a tax with its rate, a shared bill and a draw, typed by Tab or by itself, by its own setting",
+			"checks": [],
+			"not_testable": "A field run types no text: a person asks about numbers in a real editor and a browser, and reads the answer, what it was read from and what Tab writes."
+		},
+		{
 			"id": "one_shot_modifiers",
 			"title": "One-shot modifiers",
 			"checks": [],

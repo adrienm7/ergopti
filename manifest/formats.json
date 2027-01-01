@@ -537,6 +537,13 @@
 			"data_keys": ["months", "weekdays", "weekday_phrases", "days", "units", "spans"]
 		},
 		{
+			"id": "hotstrings-quick-answers-number-words",
+			"files": ["{hotstrings.catalog}/common/quick_answers/number_words.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["languages"]
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,

@@ -50,7 +50,7 @@ helpers.describe("typed sums, refused (macOS)", function()
 
 	helpers.it("refuses a setting that is none of the three and keeps the one before", function()
 		local keymap, state = {}, {}
-		TypedSums.install(keymap, state, { typed_sums = "write", quick_units = "off", quick_currencies = "off", quick_times = "off", quick_dates = "off" })
+		TypedSums.install(keymap, state, { typed_sums = "write", quick_units = "off", quick_currencies = "off", quick_times = "off", quick_dates = "off", quick_numbers = "off" })
 		helpers.assert_eq(keymap.get_typed_sums(), "write")
 		for _, value in ipairs({ "false", true, 0, {} }) do
 			helpers.assert_eq(keymap.set_typed_sums(value), false)

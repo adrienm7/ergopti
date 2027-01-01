@@ -930,7 +930,8 @@ Answers_After(Before, &Mode, &Variant) {
 		ConfigLeaf.QUICK_UNITS, Converted.Bind("units"),
 		ConfigLeaf.QUICK_CURRENCIES, Converted.Bind("currencies"),
 		ConfigLeaf.QUICK_TIMES, Converted.Bind("times"),
-		ConfigLeaf.QUICK_DATES, Converted.Bind("dates"))
+		ConfigLeaf.QUICK_DATES, Converted.Bind("dates"),
+		ConfigLeaf.QUICK_NUMBERS, Converted.Bind("numbers"))
 	Converted(Kind, Text, &Whose) {
 		Language := _TypographyLayer_Setting(ConfigKey.HOTSTRINGS_TYPOGRAPHY_LANGUAGE)
 		return QuickAnswers_Written(Text, TypedSum_DecimalComma(), QuickAnswers_Prepared(Language, Kind), &Whose)
@@ -939,7 +940,7 @@ Answers_After(Before, &Mode, &Variant) {
 	Keys := HSE_AnswerModeKeys()
 	; « 25/12/2027 - 01/03/2027 » is a sum to a calculator and two days to anyone.
 	if QuickAnswers_HoldsDate(Before)
-		Keys.InsertAt(1, Keys.Pop())
+		Keys.InsertAt(1, ConfigLeaf.QUICK_DATES)
 	for Key in Keys {
 		Mode := HSE_AnswerModeCurrent(Key)
 		if (Mode == "off")

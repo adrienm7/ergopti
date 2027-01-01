@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Оновлювати курси щодня (Європейський центральний банк)",
 	"menu.hotstrings.quick_times": "Час в іншому місці (час Нью-Йорк =)",
 	"menu.hotstrings.quick_dates": "Дати (через 3 тижні =)",
+	"menu.hotstrings.quick_numbers": "Числа (255 в hex =)",
 	"menu.hotstrings.typed_sums": "Результат обчислення (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Показувати, Tab його пише",
 	"menu.hotstrings.typed_sums.write": "Писати автоматично",

@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Koersen elke dag bijwerken (Europese Centrale Bank)",
 	"menu.hotstrings.quick_times": "Tijd elders (tijd New York =)",
 	"menu.hotstrings.quick_dates": "Datums (over 3 weken =)",
+	"menu.hotstrings.quick_numbers": "Getallen (255 in hex =)",
 	"menu.hotstrings.typed_sums": "Resultaat van een berekening (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Tonen, Tab schrijft het",
 	"menu.hotstrings.typed_sums.write": "Automatisch schrijven",

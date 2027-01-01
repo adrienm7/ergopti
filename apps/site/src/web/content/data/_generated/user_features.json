@@ -4369,6 +4369,118 @@
 			}
 		},
 		{
+			"id": "number-answers",
+			"module": "packages/features/hotstrings",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "planned",
+					"reason": {
+						"en": "Not on phones yet.",
+						"fr": "Pas encore sur les téléphones."
+					},
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": {
+						"en": "Not on phones yet.",
+						"fr": "Pas encore sur les téléphones."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "hotstrings.quick_numbers",
+					"name": {
+						"en": "Numbers (255 in hex =)",
+						"fr": "Nombres (255 en hexa =)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Number questions in a sentence",
+					"summary": "Ask about a number in your text, “255 in hex”, “$84 for 3 people”, end it with an equals sign, and the answer is ready.",
+					"details": "Another base, Roman numerals, the percentage between two numbers, a discount, tax added or taken out, a bill shared with its tip, a color from hex to rgb, dice, a coin, a random number, in the order you like: “255 in hex =”, “2027 in roman numerals =”, “from 80 to 100 in % =”, “20% off 80 =”, “£250 plus VAT =”, “$84 for 3 people =”, “2d6 =”. The offer shows what it was read from, the rate of the tax and its country too, so a wrong reading shows at once. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"example": "$84 for 3 people with a 15% tip = offers $32.20.",
+					"keywords": [
+						"hexadecimal",
+						"binary",
+						"roman numerals",
+						"percentage",
+						"discount",
+						"VAT",
+						"split the bill",
+						"dice",
+						"color"
+					]
+				},
+				"fr": {
+					"name": "Nombres dans une phrase",
+					"summary": "Demander un nombre dans son texte, « 255 en hexa », « 84 € pour 3 personnes », finir par un signe égal, et la réponse est prête.",
+					"details": "Une autre base, des chiffres romains, le pourcentage entre deux nombres, une remise, la TVA ajoutée ou retirée, une addition partagée avec son pourboire, une couleur de l’hexa au rgb, des dés, une pièce, un nombre au hasard, dans l’ordre voulu : « 255 en hexa = », « 2027 en chiffres romains = », « de 80 à 100 en % = », « 20 % de remise sur 80 = », « 100 HT en TTC = », « 84 € pour 3 personnes = », « 2d6 = ». La proposition montre ce qui a été lu, le taux de la TVA et son pays aussi : une mauvaise lecture se voit tout de suite. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"example": "84 € pour 3 personnes avec 10 % de pourboire = propose 30,80 €.",
+					"keywords": [
+						"hexadécimal",
+						"binaire",
+						"chiffres romains",
+						"pourcentage",
+						"remise",
+						"TVA",
+						"partager l’addition",
+						"dé",
+						"couleur"
+					]
+				}
+			}
+		},
+		{
 			"id": "wrap-selection",
 			"module": "packages/features/keyboard",
 			"category": "writing",
@@ -17327,6 +17439,7 @@
 						"currency-answers",
 						"time-answers",
 						"date-answers",
+						"number-answers",
 						"phone-sums",
 						"learned-words",
 						"sensitive-copies",

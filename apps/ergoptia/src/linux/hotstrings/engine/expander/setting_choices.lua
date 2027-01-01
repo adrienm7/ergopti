@@ -28,6 +28,7 @@ local CHOICES = {
 	{ key = LEAF.QUICK_CURRENCIES, path = KEY.HOTSTRINGS_QUICK_CURRENCIES, accepts = Answers.is_mode },
 	{ key = LEAF.QUICK_TIMES, path = KEY.HOTSTRINGS_QUICK_TIMES, accepts = Answers.is_mode },
 	{ key = LEAF.QUICK_DATES, path = KEY.HOTSTRINGS_QUICK_DATES, accepts = Answers.is_mode },
+	{ key = LEAF.QUICK_NUMBERS, path = KEY.HOTSTRINGS_QUICK_NUMBERS, accepts = Answers.is_mode },
 }
 
 --- Resolves the choices into `settings`. A value of another shape is an outdated

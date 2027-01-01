@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Kurları her gün güncelle (Avrupa Merkez Bankası)",
 	"menu.hotstrings.quick_times": "Başka yerde saat (saat New York =)",
 	"menu.hotstrings.quick_dates": "Tarihler (3 hafta sonra =)",
+	"menu.hotstrings.quick_numbers": "Sayılar (255 onaltılık =)",
 	"menu.hotstrings.typed_sums": "Hesaplama sonucu (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Göster, Tab yazar",
 	"menu.hotstrings.typed_sums.write": "Kendiliğinden yaz",

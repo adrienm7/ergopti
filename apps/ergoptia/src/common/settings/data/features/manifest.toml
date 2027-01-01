@@ -684,6 +684,19 @@ enum_values = ["offer", "write", "off"]
 platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.quick_dates"
 
+# The same for a question about a number, « 255 en hexa = », « 100 HT en TTC = », « 84 pour
+# 3 personnes = », « 2d6 = »; an offer shows what it was read from.
+[[features.hotstrings]]
+id = "quick_numbers"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "offer"
+recommended = "offer"
+family = "setting"
+type = "enum"
+enum_values = ["offer", "write", "off"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.quick_numbers"
+
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it
 # included: « adn » then Space types « ADN » and a Space, and Backspace leaves

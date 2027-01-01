@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Aktualizovat kurzy každý den (Evropská centrální banka)",
 	"menu.hotstrings.quick_times": "Čas jinde (čas New York =)",
 	"menu.hotstrings.quick_dates": "Data (za 3 týdny =)",
+	"menu.hotstrings.quick_numbers": "Čísla (255 v hex =)",
 	"menu.hotstrings.typed_sums": "Výsledek výpočtu (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Zobrazit, Tab ho napíše",
 	"menu.hotstrings.typed_sums.write": "Psát automaticky",

@@ -22,7 +22,7 @@ local SumText = require("hotstrings.engine.matcher.answers.typed_sum.text")
 local Text = require("hotstrings.engine.matcher.answers.quick_answers.text")
 
 -- What an item of a reading is.
-M.KIND = { NUMBER = "number", LINK = "link", ONE = "one", TIMES = "times" }
+M.KIND = { NUMBER = "number", LINK = "link", ONE = "one", TIMES = "times", CODE = "code" }
 local FILLER = "filler"
 
 -- What a reading costs: a word before what is asked for that is read as saying nothing,
@@ -184,6 +184,7 @@ function Lexicon:read(tokens, found)
 		for _, finder in ipairs(self.finders) do
 			finder.find(tokens, at, function(length, entry) step(at, length, cost, entry) end)
 		end
+		if token.code then step(at, 1, cost, { kind = M.KIND.CODE, code = token.code }) end
 		if token.number then step(at, 1, cost, { kind = M.KIND.NUMBER, value = token.number, tight = token.tight, typed = token.typed, date = token.date }) end
 		local after = tokens[at + 1]
 		if token.minus and after then
@@ -231,7 +232,7 @@ end
 function Lexicon:repairs(tokens, with)
 	local unknown = nil
 	for index, token in ipairs(tokens) do
-		if not token.number and not token.minus and not self:knows(token.fold) then
+		if not token.number and not token.minus and not token.code and not self:knows(token.fold) then
 			if unknown then return false end
 			unknown = index
 		end

@@ -499,6 +499,12 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       `lundi prochain =` the next Monday, `numéro de semaine =` the week of a calendar; `rendez-vous dans 3 semaines =`
       and `réunion lundi =` show nothing; nothing in a password field. Off: nothing, and the sums still answer. The
       setting is kept after a restart.
+- [ ] <!-- field-point: quick_numbers --> Numbers after « = » (hotstrings.quick_numbers, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in Word, Edge and Notepad:
+      after `255 en hexa =` the bubble shows « 0xFF », Narrator says it and Tab writes it. `100 HT en TTC =` gives 120
+      with « 20 %, France », `84 € pour 3 personnes =` « 28 € » with « 84 / 3 », `2d6 =` another sum when it is
+      asked again; `3 personnes =` and `TVA 20 % =` show nothing; nothing in a password field. Off: nothing, and
+      the sums still answer. The setting is kept after a restart.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
       Shift and `sticky_*` captures then wait with no InputHook timeout; `sticky_altgr` types the AltGr level on the
       Ergopti layout, through Kana on a Kana-style layout; a tap-hold key set to tap `sticky_altgr` and hold AltGr

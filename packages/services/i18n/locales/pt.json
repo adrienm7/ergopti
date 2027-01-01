@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Atualizar as taxas todos os dias (Banco Central Europeu)",
 	"menu.hotstrings.quick_times": "Hora em outro lugar (hora Nova York =)",
 	"menu.hotstrings.quick_dates": "Datas (daqui a 3 semanas =)",
+	"menu.hotstrings.quick_numbers": "Números (255 em hexadecimal =)",
 	"menu.hotstrings.typed_sums": "Resultado de um cálculo (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Mostrar, Tab o escreve",
 	"menu.hotstrings.typed_sums.write": "Escrever automaticamente",

@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Aggiornare i cambi ogni giorno (Banca centrale europea)",
 	"menu.hotstrings.quick_times": "Ora altrove (ora New York =)",
 	"menu.hotstrings.quick_dates": "Date (tra 3 settimane =)",
+	"menu.hotstrings.quick_numbers": "Numeri (255 in esadecimale =)",
 	"menu.hotstrings.typed_sums": "Risultato di un calcolo (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Mostralo, Tab lo scrive",
 	"menu.hotstrings.typed_sums.write": "Scrivilo automaticamente",

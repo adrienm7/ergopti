@@ -97,7 +97,7 @@ local SETTINGS = {
 	{ "updater", "channel", "update_channel", { ['"dev"'] = "dev", ["5"] = 5 }, {} },
 }
 
-for _, id in ipairs({ "quick_units", "quick_currencies", "quick_times", "quick_dates" }) do
+for _, id in ipairs({ "quick_units", "quick_currencies", "quick_times", "quick_dates", "quick_numbers" }) do
 	SETTINGS[#SETTINGS + 1] = { "hotstrings", id, id, { ['"offer"'] = "offer", ['"off"'] = "off" },
 		{ ["true"] = id .. " is none of its choices" } }
 end

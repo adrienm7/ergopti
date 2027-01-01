@@ -168,6 +168,7 @@ function M.new(defaults, delays_default)
 		quick_currencies                = "off",
 		quick_times                = "off",
 		quick_dates                = "off",
+		quick_numbers                = "off",
 		-- Whether the exchange rates are asked each day (daily_rates.lua).
 		quick_rates_daily          = false,
 		typed_sum_asked            = nil,

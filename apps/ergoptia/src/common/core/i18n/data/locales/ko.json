@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "매일 환율 업데이트 (유럽중앙은행)",
 	"menu.hotstrings.quick_times": "다른 곳의 시간 (뉴욕 시간 =)",
 	"menu.hotstrings.quick_dates": "날짜 (3주 후 =)",
+	"menu.hotstrings.quick_numbers": "숫자 (255를 16진수로 =)",
 	"menu.hotstrings.typed_sums": "계산 결과 (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "표시하고 Tab으로 입력",
 	"menu.hotstrings.typed_sums.write": "자동으로 입력",

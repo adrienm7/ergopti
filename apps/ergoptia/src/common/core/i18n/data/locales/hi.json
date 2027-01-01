@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "दरें हर दिन अपडेट करें (यूरोपीय केंद्रीय बैंक)",
 	"menu.hotstrings.quick_times": "दूसरी जगह का समय (समय न्यूयॉर्क =)",
 	"menu.hotstrings.quick_dates": "तारीख़ें (3 सप्ताह बाद =)",
+	"menu.hotstrings.quick_numbers": "संख्याएँ (255 हेक्साडेसिमल में =)",
 	"menu.hotstrings.typed_sums": "गणना का परिणाम (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "दिखाएँ, Tab उसे लिखता है",
 	"menu.hotstrings.typed_sums.write": "अपने आप लिखें",

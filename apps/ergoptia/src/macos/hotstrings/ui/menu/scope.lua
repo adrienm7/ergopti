@@ -65,6 +65,7 @@ local OWNERS = {
 	{ key = require("settings.engine.keys").LEAF.QUICK_CURRENCIES, setter = "set_quick_currencies", getter = "get_quick_currencies" },
 	{ key = require("settings.engine.keys").LEAF.QUICK_TIMES, setter = "set_quick_times", getter = "get_quick_times" },
 	{ key = require("settings.engine.keys").LEAF.QUICK_DATES, setter = "set_quick_dates", getter = "get_quick_dates" },
+	{ key = require("settings.engine.keys").LEAF.QUICK_NUMBERS, setter = "set_quick_numbers", getter = "get_quick_numbers" },
 	{ key = require("settings.engine.keys").LEAF.QUICK_RATES_DAILY, setter = "set_quick_rates_daily", getter = "is_quick_rates_daily" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
 		getter = "is_backspace_restore_enabled" },

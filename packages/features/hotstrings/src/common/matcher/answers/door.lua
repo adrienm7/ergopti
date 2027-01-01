@@ -4,8 +4,8 @@
 --- MODULE: Answers After « = »
 --- DESCRIPTION:
 --- The one door « = » opens on a computer: what each answerer makes of the text
---- before it, a sum (typed_sum.lua) or a question about units, currencies, hours or days
---- (quick_answers.lua).
+--- before it, a sum (typed_sum.lua) or a question about units, currencies, hours, days or
+--- numbers (quick_answers.lua).
 --- The macOS expander and the Linux daemon call it; quick_answers.ahk holds the
 --- same order.
 ---
@@ -51,11 +51,14 @@ local ANSWERERS = {
 	{ leaf = "quick_currencies", after = conversion("currencies") },
 	{ leaf = "quick_times", after = conversion("times") },
 	{ leaf = "quick_dates", after = conversion("dates") },
+	{ leaf = "quick_numbers", after = conversion("numbers") },
 }
 
 -- « 25/12/2027 - 01/03/2027 » is a sum to a calculator and two days to anyone.
-local DATED = { ANSWERERS[#ANSWERERS] }
-for index = 1, #ANSWERERS - 1 do DATED[index + 1] = ANSWERERS[index] end
+local DATED = {}
+for _, answerer in ipairs(ANSWERERS) do
+	table.insert(DATED, answerer.leaf == "quick_dates" and 1 or #DATED + 1, answerer)
+end
 
 -- The leaves of [hotstrings] that hold their choices, in the order of the menu.
 M.LEAVES = {}

@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "تحديث الأسعار يوميًا (البنك المركزي الأوروبي)",
 	"menu.hotstrings.quick_times": "الساعة في مكان آخر (الساعة نيويورك =)",
 	"menu.hotstrings.quick_dates": "التواريخ (بعد 3 أسابيع =)",
+	"menu.hotstrings.quick_numbers": "الأعداد (255 بالست عشري =)",
 	"menu.hotstrings.typed_sums": "نتيجة العملية الحسابية (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "عرضها، ومفتاح Tab يكتبها",
 	"menu.hotstrings.typed_sums.write": "كتابتها تلقائيًا",

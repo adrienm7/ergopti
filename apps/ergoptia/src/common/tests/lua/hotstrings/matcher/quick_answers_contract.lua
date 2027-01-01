@@ -26,6 +26,7 @@ local LANGUAGES = { "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", 
 local SUM_ROW, UNITS_ROW = "menu.hotstrings.typed_sums", "menu.hotstrings.quick_units"
 local CURRENCIES_ROW, TIMES_ROW = "menu.hotstrings.quick_currencies", "menu.hotstrings.quick_times"
 local DATES_ROW = "menu.hotstrings.quick_dates"
+local NUMBERS_ROW = "menu.hotstrings.quick_numbers"
 
 -- What « in 3 weeks » answers at the instant of the cases, without the day of the week.
 local THREE_WEEKS = { "26", "2027" }
@@ -260,6 +261,28 @@ local function run_times(helpers)
 	end)
 end
 
+--- Checks the written questions of one kind, then the drawn ones in every order of their parts.
+--- @param asked function(language, typed) -> answer, shown
+--- @param name string Of the files of cases, « quick_dates ».
+local function check_cases(helpers, asked, name)
+	for index, vector in ipairs(SumData.read(FOLDER .. name .. ".cases.json").vectors) do
+		helpers.it(string.format("%s %d (%s): %q", name, index, vector.language, vector.typed), function()
+			local answer, shown = asked(vector.language, vector.typed)
+			helpers.assert_eq({ answer, shown }, { vector.expected, vector.shown })
+		end)
+	end
+
+	helpers.it(name .. ": one answer in every order of the parts", function()
+		local vectors = SumData.read(FOLDER .. "_generated/" .. name .. "_random.cases.json").vectors
+		helpers.assert_true(#vectors > 0, "the file holds questions")
+		for _, vector in ipairs(vectors) do
+			for _, typed in ipairs(vector.typed) do
+				helpers.assert_eq((asked(vector.language, typed)), vector.expected, typed)
+			end
+		end
+	end)
+end
+
 --- The questions about days.
 local function run_dates(helpers)
 	helpers.describe("quick answers: the shared cases about days", function()
@@ -271,22 +294,7 @@ local function run_dates(helpers)
 			return QuickAnswers.of(typed, language == WITH_COMMA, prepared[language], clock)
 		end
 
-		for index, vector in ipairs(data.vectors) do
-			helpers.it(string.format("day %d (%s): %q", index, vector.language, vector.typed), function()
-				local answer, shown = asked(vector.language, vector.typed)
-				helpers.assert_eq({ answer, shown }, { vector.expected, vector.shown })
-			end)
-		end
-
-		helpers.it("a question about days gives one answer in every order of its parts", function()
-			local vectors = SumData.read(FOLDER .. "_generated/quick_dates_random.cases.json").vectors
-			helpers.assert_true(#vectors > 0, "the file holds questions")
-			for _, vector in ipairs(vectors) do
-				for _, typed in ipairs(vector.typed) do
-					helpers.assert_eq((asked(vector.language, typed)), vector.expected, typed)
-				end
-			end
-		end)
+		check_cases(helpers, asked, "quick_dates")
 
 		helpers.it("the example of each language answers", function()
 			for _, language in ipairs(LANGUAGES) do
@@ -313,6 +321,39 @@ local function run_dates(helpers)
 			for name, value in pairs(require("hotstrings.engine.matcher.answers.quick_answers.date_days").RULE) do
 				helpers.assert_eq(rule[name], value, name)
 			end
+		end)
+	end)
+end
+
+--- The questions about numbers.
+local function run_numbers(helpers)
+	helpers.describe("quick answers: the shared cases about numbers", function()
+		-- Each draw gives the largest number it may.
+		local clock, prepared = { draw = function(most) return most end }, {}
+
+		local function asked(language, typed)
+			prepared[language] = prepared[language] or QuickAnswers.prepare(SumData.read, language, "numbers")
+			return QuickAnswers.of(typed, language == WITH_COMMA, prepared[language], clock)
+		end
+
+		check_cases(helpers, asked, "quick_numbers")
+
+		helpers.it("the example of each language answers", function()
+			for _, language in ipairs(LANGUAGES) do
+				local text = SumData.read("core/i18n/data/locales/" .. language .. ".json")[NUMBERS_ROW]
+				helpers.assert_eq((asked(language, text:match("（(.-=)") or text:match("%((.-=)"))), "0xFF", text)
+			end
+		end)
+
+		helpers.it("a draw of the computer stays in its range and changes", function()
+			local rule, seen = prepared.en or QuickAnswers.prepare(SumData.read, "en", "numbers"), {}
+			local kinds = 0
+			for _ = 1, 200 do
+				local drawn = tonumber((QuickAnswers.of("random number between 3 and 7 =", false, rule)))
+				helpers.assert_true(drawn >= 3 and drawn <= 7 and drawn % 1 == 0, "a whole number from 3 to 7")
+				if not seen[drawn] then seen[drawn], kinds = true, kinds + 1 end
+			end
+			helpers.assert_eq(kinds, 5, "each number of the range comes")
 		end)
 	end)
 end
@@ -345,6 +386,7 @@ function M.run(helpers)
 	run_currencies(helpers)
 	run_times(helpers)
 	run_dates(helpers)
+	run_numbers(helpers)
 	run_shared(helpers)
 end
 

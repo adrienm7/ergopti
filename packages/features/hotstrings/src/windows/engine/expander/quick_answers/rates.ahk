@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/expander/quick_rates.ahk
+﻿; hotstrings/engine/expander/quick_answers/rates.ahk
 
 ; ==============================================================================
 ; MODULE: Exchange Rates (AutoHotkey port)

@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Codzienna aktualizacja kursów (Europejski Bank Centralny)",
 	"menu.hotstrings.quick_times": "Godzina gdzie indziej (godzina Nowy Jork =)",
 	"menu.hotstrings.quick_dates": "Daty (za 3 tygodnie =)",
+	"menu.hotstrings.quick_numbers": "Liczby (255 w hex =)",
 	"menu.hotstrings.typed_sums": "Wynik obliczenia (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Pokaż, Tab go wpisuje",
 	"menu.hotstrings.typed_sums.write": "Wpisuj automatycznie",

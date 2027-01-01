@@ -1,5 +1,5 @@
 {
-	"description": "The public file of exchange rates and when it is asked, replayed by rates.lua and quick_rates.ahk. files: what a file gives, its day and some of its rates, or why it is refused. kept: what this computer kept, checked again. due: whether the bank is asked now, times in seconds.",
+	"description": "The public file of exchange rates and when it is asked, replayed by rates.lua and rates.ahk. files: what a file gives, its day and some of its rates, or why it is refused. kept: what this computer kept, checked again. due: whether the bank is asked now, times in seconds.",
 	"files": [
 		{
 			"name": "the file of the bank",

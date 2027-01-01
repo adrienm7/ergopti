@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "Uppdatera kurserna varje dag (Europeiska centralbanken)",
 	"menu.hotstrings.quick_times": "Klockan på andra platser (klockan New York =)",
 	"menu.hotstrings.quick_dates": "Datum (om 3 veckor =)",
+	"menu.hotstrings.quick_numbers": "Tal (255 i hex =)",
 	"menu.hotstrings.typed_sums": "Resultatet av en uträkning (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Visa det, Tab skriver det",
 	"menu.hotstrings.typed_sums.write": "Skriv det automatiskt",

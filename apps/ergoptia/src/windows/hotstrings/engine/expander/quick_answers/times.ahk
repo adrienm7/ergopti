@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/expander/quick_times.ahk
+﻿; hotstrings/engine/expander/quick_answers/times.ahk
 
 ; ==============================================================================
 ; MODULE: Hours Of Other Places (AutoHotkey port)
@@ -87,6 +87,9 @@ class _QuickClock {
 		Field(Offset) => NumGet(Wall, Offset, "UShort")
 		return DateDiff(Format("{:04}{:02}{:02}{:02}{:02}00", Field(0), Field(2), Field(6), Field(8), Field(10)), Stamp, "Minutes")
 	}
+
+	; Draws a whole number from 1 to Most.
+	static Draw(Most) => Random(1, Most)
 }
 
 

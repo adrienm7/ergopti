@@ -415,6 +415,12 @@ Hands needed:
       `lundi prochain =` the next Monday, `numéro de semaine =` the week of a calendar; `rendez-vous dans 3 semaines =`
       and `réunion lundi =` show nothing; nothing in a password field. Off: nothing, and the sums still answer. The
       setting is kept after a restart.
+- [ ] <!-- field-point: quick_numbers --> Numbers after « = » (hotstrings.quick_numbers, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in TextEdit and a browser field:
+      after `255 en hexa =` the bubble shows « 0xFF », VoiceOver says it and Tab writes it. `100 HT en TTC =` gives 120
+      with « 20 %, France », `84 € pour 3 personnes =` « 28 € » with « 84 / 3 », `2d6 =` another sum when it is
+      asked again; `3 personnes =` and `TVA 20 % =` show nothing; nothing in a password field. Off: nothing, and
+      the sums still answer. The setting is kept after a restart.
 - [ ] <!-- field-point: tray_icon_missing --> Missing menu-bar logo (TRAY-05, 2026-11-21): in a copy of the app, move
       `img/logo/logo_simple_disabled.png` away and start it: running, the usual logo; pause: the item shows « ⚠︎ »
       instead of the logo, VoiceOver reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the

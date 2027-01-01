@@ -28,6 +28,7 @@ packages/features/hotstrings/tests/common/unit/_generated/typed_sum_random.cases
 packages/features/hotstrings/tests/common/unit/_generated/quick_answers_random.cases.json
 packages/features/hotstrings/tests/common/unit/_generated/quick_times_random.cases.json
 packages/features/hotstrings/tests/common/unit/_generated/quick_dates_random.cases.json
+packages/features/hotstrings/tests/common/unit/_generated/quick_numbers_random.cases.json
 packages/features/hotstrings/tests/common/unit/zone_offsets.cases.json
 packages/features/hotstrings/catalog/common/quick_answers/places.json
 packages/features/hotstrings/catalog/common/quick_answers/locales/

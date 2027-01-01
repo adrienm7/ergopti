@@ -128,6 +128,9 @@ M.features = {
 		path = "hotstrings.quick_dates", id = "quick_dates", section = "hotstrings", default = "offer", type = "enum", description_key = "menu.hotstrings.quick_dates", platforms = { "ahk", "hs", "linux" }, recommended = "offer", family = "setting", enum_values = { "offer", "write", "off" },
 	},
 	{
+		path = "hotstrings.quick_numbers", id = "quick_numbers", section = "hotstrings", default = "offer", type = "enum", description_key = "menu.hotstrings.quick_numbers", platforms = { "ahk", "hs", "linux" }, recommended = "offer", family = "setting", enum_values = { "offer", "write", "off" },
+	},
+	{
 		path = "hotstrings.backspace_restore_enabled", id = "backspace_restore_enabled", section = "hotstrings", default = true, type = "boolean", description_key = "menu.hotstrings.backspace_restore_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{

@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.quick_rates_daily": "עדכון השערים מדי יום (הבנק המרכזי האירופי)",
 	"menu.hotstrings.quick_times": "השעה במקום אחר (שעה ניו יורק =)",
 	"menu.hotstrings.quick_dates": "תאריכים (בעוד 3 שבועות =)",
+	"menu.hotstrings.quick_numbers": "מספרים (255 להקסדצימלי =)",
 	"menu.hotstrings.typed_sums": "תוצאת חישוב (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "הצגה, ו־Tab כותב אותה",
 	"menu.hotstrings.typed_sums.write": "כתיבה אוטומטית",

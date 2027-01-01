@@ -28,6 +28,7 @@ quick_currencies = "offer"
 quick_rates_daily = false
 quick_times = "offer"
 quick_dates = "offer"
+quick_numbers = "offer"
 backspace_restore_enabled = true
 backspace_restore_window_ms = 500
 idle_reset_seconds = 3

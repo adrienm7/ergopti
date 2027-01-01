@@ -19,6 +19,7 @@ local M = {}
 local Dates = require("hotstrings.engine.matcher.answers.quick_answers.dates")
 local Text = require("hotstrings.engine.matcher.answers.quick_answers.text")
 local Lexicon = require("hotstrings.engine.matcher.answers.quick_answers.lexicon")
+local Numbers = require("hotstrings.engine.matcher.answers.quick_answers.numbers")
 local Rates = require("hotstrings.engine.matcher.answers.quick_answers.rates")
 local Times = require("hotstrings.engine.matcher.answers.quick_answers.times")
 local Units = require("hotstrings.engine.matcher.answers.quick_answers.units")
@@ -97,17 +98,31 @@ local function days(lexicon, languages, read_json)
 		lexicon = function() return lexicon end,
 		meaning = function(items, clock) return Dates.meaning(items, prepared, clock) end,
 		answer = function(meaning) return meaning.answer, meaning.shown end,
-		dates = { is_pointed = prepared.words.point },
+		reads = { dates = true, is_pointed = prepared.words.point },
+	}
+end
+
+--- The rule of the questions about numbers.
+local function numbers(lexicon, languages, read_json, shared)
+	local data = read_json(FOLDER .. "number_words.json")
+	for _, one in ipairs(languages) do one.links, one.words = shared[one.code].links, data.languages[one.code] end
+	local prepared = Numbers.prepare(lexicon, data.rule, languages)
+	return {
+		is_asked = function() return true end,
+		lexicon = function() return lexicon end,
+		meaning = function(items) return Numbers.meaning(items, prepared) end,
+		answer = function(meaning, decimal, clock) return meaning.answer(decimal, clock) end,
+		reads = { codes = true },
 	}
 end
 
 -- The questions that bring their own words, by their kind.
-local RULES = { times = hours, dates = days }
+local RULES = { times = hours, dates = days, numbers = numbers }
 
 --- What a language needs to be read, from the data.
 --- @param read_json function (path below common/) -> decoded document.
 --- @param language string The language the user writes in.
---- @param kind string "units", "currencies", "times" or "dates".
+--- @param kind string "units", "currencies", "times", "dates" or "numbers".
 --- @return table prepared For M.of.
 function M.prepare(read_json, language, kind)
 	local data = read_json(FOLDER .. "words.json")
@@ -121,7 +136,7 @@ function M.prepare(read_json, language, kind)
 		if not RULES[kind] then lexicon:add_words(words[code]) end
 		languages[index] = { code = code, glued = words[code].glued, fillers = words[code].fillers, ones = words[code].ones }
 	end
-	if RULES[kind] then return { fold = lexicon.fold, digits = data.digits, rule = RULES[kind](lexicon, languages, read_json) } end
+	if RULES[kind] then return { fold = lexicon.fold, digits = data.digits, rule = RULES[kind](lexicon, languages, read_json, words) } end
 	assert(LISTS[kind], "quick_answers: no kind is called " .. tostring(kind))
 	return { fold = lexicon.fold, digits = data.digits, rule = conversion(kind, codes[1], lexicon, languages, read_json) }
 end
@@ -147,7 +162,7 @@ function M.of(before, decimal_comma, prepared, clock)
 	local decimal = decimal_comma and "," or "."
 	local rule, best = prepared.rule, {}
 	clock = clock or Times.SYSTEM_CLOCK
-	local tokens = Text.read(prepared.fold, before, decimal, prepared.digits, rule.dates)
+	local tokens = Text.read(prepared.fold, before, decimal, prepared.digits, rule.reads)
 	if tokens == nil or not rule.is_asked(tokens) then return nil end
 	local lexicon = rule.lexicon()
 	local function read(question, cost_before)

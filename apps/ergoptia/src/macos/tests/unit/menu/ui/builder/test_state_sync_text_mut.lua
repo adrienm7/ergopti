@@ -280,6 +280,7 @@ local TEXT_OPTIONS = {
 	{ "set_quick_currencies", "quick_currencies" },
 	{ "set_quick_times", "quick_times" },
 	{ "set_quick_dates", "quick_dates" },
+	{ "set_quick_numbers", "quick_numbers" },
 	{ "set_quick_rates_daily", "quick_rates_daily" },
 	{ "set_backspace_restore_enabled", "backspace_restore_enabled" },
 	{ "set_backspace_restore_window_ms", "backspace_restore_window_ms" },

@@ -21,6 +21,7 @@ local UNITS = "menu.hotstrings.quick_units:"
 local CURRENCIES = "menu.hotstrings.quick_currencies:"
 local TIMES = "menu.hotstrings.quick_times:"
 local DATES = "menu.hotstrings.quick_dates:"
+local NUMBERS = "menu.hotstrings.quick_numbers:"
 
 --- The parameters submenu.
 local function params(world) return at(world.rows(), "menu.hotstrings.params").menu end
@@ -99,6 +100,7 @@ helpers.describe("new-word rows (linux)", function()
 			helpers.assert_eq(ticked(world, CURRENCIES), { "menu.hotstrings.typed_sums.offer" })
 			helpers.assert_eq(ticked(world, TIMES), { "menu.hotstrings.typed_sums.offer" })
 			helpers.assert_eq(ticked(world, DATES), { "menu.hotstrings.typed_sums.offer" })
+			helpers.assert_eq(ticked(world, NUMBERS), { "menu.hotstrings.typed_sums.offer" })
 		end)
 	end)
 
@@ -113,6 +115,7 @@ helpers.describe("new-word rows (linux)", function()
 			{ CURRENCIES, "menu.hotstrings.typed_sums.off", "set_answer_mode", "quick_currencies", "off" },
 			{ TIMES, "menu.hotstrings.typed_sums.off", "set_answer_mode", "quick_times", "off" },
 			{ DATES, "menu.hotstrings.typed_sums.off", "set_answer_mode", "quick_dates", "off" },
+			{ NUMBERS, "menu.hotstrings.typed_sums.off", "set_answer_mode", "quick_numbers", "off" },
 		}
 		for _, case in ipairs(cases) do
 			World.run(nil, function(world)

@@ -15190,6 +15190,44 @@
 					}
 				},
 				{
+					"path": "hotstrings.quick_numbers",
+					"id": "quick_numbers",
+					"family": "setting",
+					"type": "enum",
+					"default": "offer",
+					"recommended": "offer",
+					"enum_values": [
+						"offer",
+						"write",
+						"off"
+					],
+					"active_by_default": false,
+					"label": "Numbers (255 in hex =)",
+					"label_key": "menu.hotstrings.quick_numbers",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.backspace_restore_enabled",
 					"id": "backspace_restore_enabled",
 					"family": "setting",
@@ -54829,11 +54867,11 @@
 			"macos": 309,
 			"linux": 289
 		},
-		"settings": 437,
+		"settings": 438,
 		"settings_per_os": {
-			"windows": 323,
-			"macos": 399,
-			"linux": 379
+			"windows": 324,
+			"macos": 400,
+			"linux": 380
 		},
 		"settings_modules": 43,
 		"layouts": 7,

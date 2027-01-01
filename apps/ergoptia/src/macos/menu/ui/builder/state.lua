@@ -371,6 +371,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			{ fn = "set_quick_currencies",            val = state.quick_currencies },
 			{ fn = "set_quick_times",                 val = state.quick_times },
 			{ fn = "set_quick_dates",                 val = state.quick_dates },
+			{ fn = "set_quick_numbers",                 val = state.quick_numbers },
 			{ fn = "set_quick_rates_daily",           val = state.quick_rates_daily },
 			{ fn = "set_backspace_restore_enabled",   val = state.backspace_restore_enabled },
 			{ fn = "set_backspace_restore_window_ms", val = state.backspace_restore_window_ms },

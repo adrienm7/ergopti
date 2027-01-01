@@ -23,6 +23,7 @@ M.WIRING = {
 	{ id = COMMAND.QUICK_CURRENCIES, setting = KEY.HOTSTRINGS_QUICK_CURRENCIES },
 	{ id = COMMAND.QUICK_TIMES, setting = KEY.HOTSTRINGS_QUICK_TIMES },
 	{ id = COMMAND.QUICK_DATES, setting = KEY.HOTSTRINGS_QUICK_DATES },
+	{ id = COMMAND.QUICK_NUMBERS, setting = KEY.HOTSTRINGS_QUICK_NUMBERS },
 }
 
 --- Gives a menu its commands and its state getters.

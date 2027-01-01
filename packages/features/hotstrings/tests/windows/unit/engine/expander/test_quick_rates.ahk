@@ -4,7 +4,7 @@
 ; MODULE: Exchange Rates
 ; DESCRIPTION:
 ; Replays the shared cases of the public file of rates, and holds the daily question
-; (hotstrings/engine/expander/quick_rates.ahk) to its promises: a timer alone asks, off
+; (hotstrings/engine/expander/quick_answers/rates.ahk) to its promises: a timer alone asks, off
 ; asks nothing, the request holds nothing of the user, and a refused file leaves the
 ; last good rates.
 ; ==============================================================================

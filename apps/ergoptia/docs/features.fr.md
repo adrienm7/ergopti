@@ -281,6 +281,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Conversion de devises](#currency-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Heure ailleurs](#time-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Dates dans une phrase](#date-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Nombres dans une phrase](#number-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
@@ -439,6 +440,18 @@ Par exemple : 15 jours avant Noël = propose vendredi 10 décembre 2027.
 - Android, iOS : Pas encore sur les téléphones.
 
 Réglages : Dates (dans 3 semaines =)
+
+<a id="number-answers"></a>
+
+### Nombres dans une phrase
+
+Demander un nombre dans son texte, « 255 en hexa », « 84 € pour 3 personnes », finir par un signe égal, et la réponse est prête. Une autre base, des chiffres romains, le pourcentage entre deux nombres, une remise, la TVA ajoutée ou retirée, une addition partagée avec son pourboire, une couleur de l’hexa au rgb, des dés, une pièce, un nombre au hasard, dans l’ordre voulu : « 255 en hexa = », « 2027 en chiffres romains = », « de 80 à 100 en % = », « 20 % de remise sur 80 = », « 100 HT en TTC = », « 84 € pour 3 personnes = », « 2d6 = ». La proposition montre ce qui a été lu, le taux de la TVA et son pays aussi : une mauvaise lecture se voit tout de suite. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
+
+Par exemple : 84 € pour 3 personnes avec 10 % de pourboire = propose 30,80 €.
+
+- Android, iOS : Pas encore sur les téléphones.
+
+Réglages : Nombres (255 en hexa =)
 
 <a id="wrap-selection"></a>
 
@@ -1635,7 +1648,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Conversion d’unités](#unit-answers), [Conversion de devises](#currency-answers), [Heure ailleurs](#time-answers), [Dates dans une phrase](#date-answers), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Conversion d’unités](#unit-answers), [Conversion de devises](#currency-answers), [Heure ailleurs](#time-answers), [Dates dans une phrase](#date-answers), [Nombres dans une phrase](#number-answers), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

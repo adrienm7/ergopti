@@ -239,6 +239,10 @@
 			"verdict": "self_explained",
 			"why": "holds an example of what to type; each choice says who writes the answer"
 		},
+		"hotstrings_params_group.quick_numbers": {
+			"verdict": "self_explained",
+			"why": "holds an example of what to type; each choice says who writes the answer"
+		},
 		"hotstrings_params_group.quick_rates_daily": {
 			"verdict": "self_explained",
 			"why": "says what is updated, how often and who is asked"

@@ -20,6 +20,7 @@
 
 local M = {}
 
+local Codes = require("hotstrings.engine.matcher.answers.quick_answers.codes")
 local SumText = require("hotstrings.engine.matcher.answers.typed_sum.text")
 
 local SPACES, MARKS, is_digit, is_letter = SumText.SPACES, SumText.MARKS, SumText.is_digit, SumText.is_letter
@@ -29,6 +30,9 @@ local LONGEST = 120
 
 -- What ends the sentence before the question, when a space follows it.
 local ENDINGS = { ["."] = true, ["!"] = true, ["?"] = true, [":"] = true, [";"] = true, ["…"] = true }
+
+-- The first byte of a Hebrew letter.
+local HEBREW = 0xD7
 
 -- What parts two words, the comma of Chinese and Japanese too, or shortens one as « ק״מ »,
 -- without being one.
@@ -238,10 +242,20 @@ function Reader:add_number(typed, value, is_fraction)
 	end
 end
 
+--- A number written in another base, a color or a throw, « 0xFF », « #ff8800 », « 2d6 ».
+function Reader:code(at)
+	if not self.reads.codes or is_digit(self.t[at - 1]) or is_letter(self.t[at - 1]) then return nil end
+	local code, past_code = Codes.read(self.t, at, self.finish)
+	if code == nil then return nil end
+	local typed = table.concat(self.t, "", at, past_code - 1)
+	self:add({ fold = typed, typed = typed, code = code })
+	return past_code
+end
+
 function Reader:number(at)
 	local t = self.t
 	local date, past_date = nil, at
-	if self.dates then date, past_date = read_date(t, at) end
+	if self.reads.dates then date, past_date = read_date(t, at) end
 	if date then
 		self:add({ fold = table.concat(t, "", at, past_date - 1), typed = table.concat(t, "", at, past_date - 1), number = 0, date = date })
 		return past_date
@@ -292,7 +306,7 @@ end
 --- Whether the comma at `at` is one after a number, « à 15 h 30, quelle heure »: never
 --- between two numbers, but those of a date, « December 25, 2027 ».
 function Reader:is_pause(at)
-	if self.dates and self.tight and #self.tokens > 0 and SPACES[self.t[at + 1]] then return true end
+	if self.reads.dates and self.tight and #self.tokens > 0 and SPACES[self.t[at + 1]] then return true end
 	return self.tight and #self.tokens > 0 and SPACES[self.t[at + 1]] and not is_digit(self.t[at + 2])
 end
 
@@ -300,6 +314,8 @@ end
 function Reader:past_joint(at)
 	local char, after = self.t[at], self.t[at + 1]
 	local is_last = SPACES[after] or at == self.finish
+	-- « ל-5 »: a Hebrew letter that stands for a word joins its number.
+	if char == "-" and is_digit(after) and self.t[at - 1]:byte() == HEBREW then return at + 1 end
 	-- « Kazan' », « Turks- og Caicosøerne »
 	if BREAKS[char] then return (is_letter(after) or is_last) and at + 1 or nil end
 	-- « U.S. », « S:t Lucia »
@@ -316,7 +332,7 @@ function Reader:nothing(at)
 	if char == "," and self:is_pause(at) then return at + 1 end
 	-- « am 25. Dezember »
 	local previous = self.tokens[#self.tokens]
-	if self.dates and char == "." and self.tight and previous and previous.number then return at + 1 end
+	if self.reads.dates and char == "." and self.tight and previous and previous.number then return at + 1 end
 	return self:touched_word() and self:past_joint(at) or nil
 end
 
@@ -336,17 +352,17 @@ function Reader:sign(at)
 end
 
 --- The tokens between two characters.
---- @param dates table|nil As M.read.
---- @return table|nil tokens { fold, typed, number, minus, tight }; nil when a number is unsure.
-function M.tokens(fold, t, decimal, from, finish, dates)
+--- @param reads table|nil As M.read.
+--- @return table|nil tokens { fold, typed, number, minus, tight, date, code }; nil when a number is unsure.
+function M.tokens(fold, t, decimal, from, finish, reads)
 	local at = from or 1
 	local reader = setmetatable({ fold = fold, t = t, decimal = decimal, finish = finish or #t, tokens = {}, tight = true,
-		dates = dates }, Reader)
+		reads = reads or {} }, Reader)
 	while at <= reader.finish do
 		if SPACES[t[at]] then
 			at, reader.tight = at + 1, false
 		else
-			at = reader:number(at) or reader:word(at) or reader:nothing(at) or reader:sign(at)
+			at = reader:code(at) or reader:number(at) or reader:word(at) or reader:nothing(at) or reader:sign(at)
 		end
 		if reader.is_unsure or at > reader.finish + 1 then return nil end
 	end
@@ -358,15 +374,16 @@ end
 --- @param before string The text up to the cursor.
 --- @param decimal string The decimal mark of the user's language, "," or ".".
 --- @param digits table words.json's map of the digits of other scripts, « ٣ » to « 3 ».
---- @param dates table|nil { is_pointed } where « 25/12 » is a date and no fraction.
+--- @param reads table|nil What else this kind of question holds: { dates, is_pointed } where
+---   « 25/12 » is a date and no fraction; { codes } where « 0xFF » is one number.
 --- @return table|nil tokens Nil when the text ends with no question.
-function M.read(fold, before, decimal, digits, dates)
+function M.read(fold, before, decimal, digits, reads)
 	if before:sub(-1) ~= "=" and not before:match("=[^=]*$") then return nil end
 	local t = SumText.chars_of(before)
-	local from, finish = bounds(t, dates and dates.is_pointed)
+	local from, finish = bounds(t, reads and reads.is_pointed)
 	if from == nil then return nil end
 	for index = from, finish do t[index] = digits[t[index]] or t[index] end
-	return M.tokens(fold, t, decimal, from, finish, dates)
+	return M.tokens(fold, t, decimal, from, finish, reads)
 end
 
 --- Whether a text holds a date typed in numbers with its year, « 25/12/2027 ».

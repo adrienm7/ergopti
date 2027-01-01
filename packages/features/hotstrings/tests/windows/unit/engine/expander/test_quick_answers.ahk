@@ -129,6 +129,42 @@ TestQuickAnswer_HoldsDate() {
 		AssertFalse(QuickAnswers_HoldsDate(Typed), Typed)
 }
 
+; Each draw gives the largest number it may.
+class _QuickAnswer_LargestDraw {
+	static Draw(Most) => Most
+}
+
+TestQuickAnswer_Numbers() {
+	Vectors := _QuickAnswer_File("quick_numbers.cases.json")["vectors"]
+	AssertTrue(Vectors.Length > 0, "the file holds questions")
+	for Vector in Vectors {
+		Answer := QuickAnswers_Of(Vector["typed"], Vector["language"] == "fr",
+			QuickAnswers_Prepared(Vector["language"], "numbers"), &Shown, _QuickAnswer_LargestDraw)
+		AssertEqual(Vector["expected"] is String ? Vector["expected"] : "", Answer, Vector["typed"])
+		AssertEqual(Vector.Get("shown", ""), Shown, Vector["typed"])
+	}
+}
+
+TestQuickAnswer_NumberOrders() {
+	Vectors := _QuickAnswer_Corpus("_generated\quick_numbers_random.cases.json")
+	AssertTrue(Vectors.Length > 0, "the file holds questions")
+	for Vector in Vectors {
+		for Typed in Vector["typed"]
+			AssertEqual(Vector["expected"], QuickAnswers_Of(Typed, Vector["language"] == "fr",
+				QuickAnswers_Prepared(Vector["language"], "numbers")), Typed)
+	}
+}
+
+TestQuickAnswer_Draws() {
+	Prepared := QuickAnswers_Prepared("en", "numbers"), Seen := Map()
+	loop 200 {
+		Drawn := Integer(QuickAnswers_Of("random number between 3 and 7 =", false, Prepared))
+		AssertTrue(Drawn >= 3 && Drawn <= 7, "a whole number from 3 to 7")
+		Seen[Drawn] := true
+	}
+	AssertEqual(5, Seen.Count, "each number of the range comes")
+}
+
 TestQuickAnswer_Zones() {
 	Proof := _QuickAnswer_File("zone_offsets.cases.json"), Zones := _Quick_Data("places.json")["zones"]
 	AssertTrue(Proof["offsets"].Count > 0, "the file holds zones")
@@ -166,6 +202,9 @@ Test("(quick-answers) one hour in every order of the parts", TestQuickAnswer_Tim
 Test("(quick-answers) a day, at a fixed one", TestQuickAnswer_Dates)
 Test("(quick-answers) one day in every order of the parts", TestQuickAnswer_DateOrders)
 Test("(quick-answers) a date typed with its year is asked before a sum", TestQuickAnswer_HoldsDate)
+Test("(quick-answers) a number, each draw the largest", TestQuickAnswer_Numbers)
+Test("(quick-answers) one number in every order of the parts", TestQuickAnswer_NumberOrders)
+Test("(quick-answers) a draw stays in its range and changes", TestQuickAnswer_Draws)
 Test("(quick-answers) the offset of each zone, year after year", TestQuickAnswer_Zones)
 Test("(quick-answers) the clock of the computer", TestQuickAnswer_Clock)
 Test("(quick-answers) an American unit is told", TestQuickAnswer_Variant)

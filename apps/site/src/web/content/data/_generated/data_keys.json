@@ -87875,7 +87875,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 437,
+			"value": 438,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -87883,15 +87883,15 @@
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 379,
+			"value": 380,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 399,
+			"value": 400,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 323,
+			"value": 324,
 			"unit": null
 		},
 		"counts.tests.js_checks": {

@@ -1,0 +1,6102 @@
+{
+	"description": "Questions drawn by codegen-quick-number-cases.cjs: every text of « typed » asks the same and has the one answer « expected ». Do not edit; run the tool.",
+	"vectors": [
+		{
+			"language": "fr",
+			"typed": [
+				"18221 en hexa =",
+				"en hexadécimal, 18221 =",
+				"convertir 18221 en hexa ="
+			],
+			"expected": "0x472D"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18221 en binaire =",
+				"en binaire 18221 ="
+			],
+			"expected": "0b100011100101101"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2279 en chiffres romains =",
+				"en chiffres romains, 2279 ="
+			],
+			"expected": "MMCCLXXIX"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMCCLXXIX en chiffres arabes =",
+				"en chiffres arabes, MMCCLXXIX ="
+			],
+			"expected": "2279"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 501 à 821 en % =",
+				"en %, de 501 à 821 =",
+				"augmentation de 501 à 821 ="
+			],
+			"expected": "+63,87 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"501 sur 821 en % =",
+				"en %, 501 sur 821 =",
+				"quel pourcentage de 821 est 501 ="
+			],
+			"expected": "61,02 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"27 % de remise sur 501 =",
+				"501 avec 27 % de remise =",
+				"501 - remise de 27 % ="
+			],
+			"expected": "365,73"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"501 HT en TTC à 27 % =",
+				"501 HT en TTC, TVA 27 % =",
+				"en TTC à 27 %, 501 HT ="
+			],
+			"expected": "636,27"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"501 pour 3 personnes =",
+				"501 à partager en 3 =",
+				"addition 501 pour 3 personnes ="
+			],
+			"expected": "167"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"51676 en hexa =",
+				"en hexadécimal, 51676 =",
+				"convertir 51676 en hexa ="
+			],
+			"expected": "0xC9DC"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"51676 en binaire =",
+				"en binaire 51676 ="
+			],
+			"expected": "0b1100100111011100"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3032 en chiffres romains =",
+				"en chiffres romains, 3032 ="
+			],
+			"expected": "MMMXXXII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMXXXII en chiffres arabes =",
+				"en chiffres arabes, MMMXXXII ="
+			],
+			"expected": "3032"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1327 à 495 en % =",
+				"en %, de 1327 à 495 =",
+				"augmentation de 1327 à 495 ="
+			],
+			"expected": "−62,7 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1327 sur 495 en % =",
+				"en %, 1327 sur 495 =",
+				"quel pourcentage de 495 est 1327 ="
+			],
+			"expected": "268,08 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"27 % de remise sur 1327 =",
+				"1327 avec 27 % de remise =",
+				"1327 - remise de 27 % ="
+			],
+			"expected": "968,71"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1327 HT en TTC à 27 % =",
+				"1327 HT en TTC, TVA 27 % =",
+				"en TTC à 27 %, 1327 HT ="
+			],
+			"expected": "1685,29"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1327 pour 12 personnes =",
+				"1327 à partager en 12 =",
+				"addition 1327 pour 12 personnes ="
+			],
+			"expected": "110,58"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"86302 en hexa =",
+				"en hexadécimal, 86302 =",
+				"convertir 86302 en hexa ="
+			],
+			"expected": "0x1511E"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"86302 en binaire =",
+				"en binaire 86302 ="
+			],
+			"expected": "0b10101000100011110"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"104 en chiffres romains =",
+				"en chiffres romains, 104 ="
+			],
+			"expected": "CIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"CIV en chiffres arabes =",
+				"en chiffres arabes, CIV ="
+			],
+			"expected": "104"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1810 à 1199 en % =",
+				"en %, de 1810 à 1199 =",
+				"augmentation de 1810 à 1199 ="
+			],
+			"expected": "−33,76 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1810 sur 1199 en % =",
+				"en %, 1810 sur 1199 =",
+				"quel pourcentage de 1199 est 1810 ="
+			],
+			"expected": "150,96 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"97 % de remise sur 1810 =",
+				"1810 avec 97 % de remise =",
+				"1810 - remise de 97 % ="
+			],
+			"expected": "54,30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1810 HT en TTC à 97 % =",
+				"1810 HT en TTC, TVA 97 % =",
+				"en TTC à 97 %, 1810 HT ="
+			],
+			"expected": "3565,70"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1810 pour 12 personnes =",
+				"1810 à partager en 12 =",
+				"addition 1810 pour 12 personnes ="
+			],
+			"expected": "150,83"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"39995 en hexa =",
+				"en hexadécimal, 39995 =",
+				"convertir 39995 en hexa ="
+			],
+			"expected": "0x9C3B"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"39995 en binaire =",
+				"en binaire 39995 ="
+			],
+			"expected": "0b1001110000111011"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"241 en chiffres romains =",
+				"en chiffres romains, 241 ="
+			],
+			"expected": "CCXLI"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"CCXLI en chiffres arabes =",
+				"en chiffres arabes, CCXLI ="
+			],
+			"expected": "241"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 233 à 1042 en % =",
+				"en %, de 233 à 1042 =",
+				"augmentation de 233 à 1042 ="
+			],
+			"expected": "+347,21 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"233 sur 1042 en % =",
+				"en %, 233 sur 1042 =",
+				"quel pourcentage de 1042 est 233 ="
+			],
+			"expected": "22,36 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"43 % de remise sur 233 =",
+				"233 avec 43 % de remise =",
+				"233 - remise de 43 % ="
+			],
+			"expected": "132,81"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"233 HT en TTC à 43 % =",
+				"233 HT en TTC, TVA 43 % =",
+				"en TTC à 43 %, 233 HT ="
+			],
+			"expected": "333,19"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"233 pour 4 personnes =",
+				"233 à partager en 4 =",
+				"addition 233 pour 4 personnes ="
+			],
+			"expected": "58,25"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"71734 en hexa =",
+				"en hexadécimal, 71734 =",
+				"convertir 71734 en hexa ="
+			],
+			"expected": "0x11836"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"71734 en binaire =",
+				"en binaire 71734 ="
+			],
+			"expected": "0b10001100000110110"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"464 en chiffres romains =",
+				"en chiffres romains, 464 ="
+			],
+			"expected": "CDLXIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"CDLXIV en chiffres arabes =",
+				"en chiffres arabes, CDLXIV ="
+			],
+			"expected": "464"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 885 à 1794 en % =",
+				"en %, de 885 à 1794 =",
+				"augmentation de 885 à 1794 ="
+			],
+			"expected": "+102,71 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"885 sur 1794 en % =",
+				"en %, 885 sur 1794 =",
+				"quel pourcentage de 1794 est 885 ="
+			],
+			"expected": "49,33 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 % de remise sur 885 =",
+				"885 avec 5 % de remise =",
+				"885 - remise de 5 % ="
+			],
+			"expected": "840,75"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"885 HT en TTC à 5 % =",
+				"885 HT en TTC, TVA 5 % =",
+				"en TTC à 5 %, 885 HT ="
+			],
+			"expected": "929,25"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"885 pour 7 personnes =",
+				"885 à partager en 7 =",
+				"addition 885 pour 7 personnes ="
+			],
+			"expected": "126,43"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"23534 en hexa =",
+				"en hexadécimal, 23534 =",
+				"convertir 23534 en hexa ="
+			],
+			"expected": "0x5BEE"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"23534 en binaire =",
+				"en binaire 23534 ="
+			],
+			"expected": "0b101101111101110"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3743 en chiffres romains =",
+				"en chiffres romains, 3743 ="
+			],
+			"expected": "MMMDCCXLIII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDCCXLIII en chiffres arabes =",
+				"en chiffres arabes, MMMDCCXLIII ="
+			],
+			"expected": "3743"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1587 à 413 en % =",
+				"en %, de 1587 à 413 =",
+				"augmentation de 1587 à 413 ="
+			],
+			"expected": "−73,98 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1587 sur 413 en % =",
+				"en %, 1587 sur 413 =",
+				"quel pourcentage de 413 est 1587 ="
+			],
+			"expected": "384,26 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"9 % de remise sur 1587 =",
+				"1587 avec 9 % de remise =",
+				"1587 - remise de 9 % ="
+			],
+			"expected": "1444,17"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1587 HT en TTC à 9 % =",
+				"1587 HT en TTC, TVA 9 % =",
+				"en TTC à 9 %, 1587 HT ="
+			],
+			"expected": "1729,83"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1587 pour 3 personnes =",
+				"1587 à partager en 3 =",
+				"addition 1587 pour 3 personnes ="
+			],
+			"expected": "529"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"86431 en hexa =",
+				"en hexadécimal, 86431 =",
+				"convertir 86431 en hexa ="
+			],
+			"expected": "0x1519F"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"86431 en binaire =",
+				"en binaire 86431 ="
+			],
+			"expected": "0b10101000110011111"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3986 en chiffres romains =",
+				"en chiffres romains, 3986 ="
+			],
+			"expected": "MMMCMLXXXVI"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMCMLXXXVI en chiffres arabes =",
+				"en chiffres arabes, MMMCMLXXXVI ="
+			],
+			"expected": "3986"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1338 à 1273 en % =",
+				"en %, de 1338 à 1273 =",
+				"augmentation de 1338 à 1273 ="
+			],
+			"expected": "−4,86 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1338 sur 1273 en % =",
+				"en %, 1338 sur 1273 =",
+				"quel pourcentage de 1273 est 1338 ="
+			],
+			"expected": "105,11 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"40 % de remise sur 1338 =",
+				"1338 avec 40 % de remise =",
+				"1338 - remise de 40 % ="
+			],
+			"expected": "802,80"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1338 HT en TTC à 40 % =",
+				"1338 HT en TTC, TVA 40 % =",
+				"en TTC à 40 %, 1338 HT ="
+			],
+			"expected": "1873,20"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1338 pour 4 personnes =",
+				"1338 à partager en 4 =",
+				"addition 1338 pour 4 personnes ="
+			],
+			"expected": "334,50"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"58659 en hexa =",
+				"en hexadécimal, 58659 =",
+				"convertir 58659 en hexa ="
+			],
+			"expected": "0xE523"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"58659 en binaire =",
+				"en binaire 58659 ="
+			],
+			"expected": "0b1110010100100011"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2444 en chiffres romains =",
+				"en chiffres romains, 2444 ="
+			],
+			"expected": "MMCDXLIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMCDXLIV en chiffres arabes =",
+				"en chiffres arabes, MMCDXLIV ="
+			],
+			"expected": "2444"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1509 à 741 en % =",
+				"en %, de 1509 à 741 =",
+				"augmentation de 1509 à 741 ="
+			],
+			"expected": "−50,89 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1509 sur 741 en % =",
+				"en %, 1509 sur 741 =",
+				"quel pourcentage de 741 est 1509 ="
+			],
+			"expected": "203,64 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"9 % de remise sur 1509 =",
+				"1509 avec 9 % de remise =",
+				"1509 - remise de 9 % ="
+			],
+			"expected": "1373,19"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1509 HT en TTC à 9 % =",
+				"1509 HT en TTC, TVA 9 % =",
+				"en TTC à 9 %, 1509 HT ="
+			],
+			"expected": "1644,81"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1509 pour 12 personnes =",
+				"1509 à partager en 12 =",
+				"addition 1509 pour 12 personnes ="
+			],
+			"expected": "125,75"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"66975 en hexa =",
+				"en hexadécimal, 66975 =",
+				"convertir 66975 en hexa ="
+			],
+			"expected": "0x1059F"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"66975 en binaire =",
+				"en binaire 66975 ="
+			],
+			"expected": "0b10000010110011111"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3318 en chiffres romains =",
+				"en chiffres romains, 3318 ="
+			],
+			"expected": "MMMCCCXVIII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMCCCXVIII en chiffres arabes =",
+				"en chiffres arabes, MMMCCCXVIII ="
+			],
+			"expected": "3318"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 573 à 1932 en % =",
+				"en %, de 573 à 1932 =",
+				"augmentation de 573 à 1932 ="
+			],
+			"expected": "+237,17 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"573 sur 1932 en % =",
+				"en %, 573 sur 1932 =",
+				"quel pourcentage de 1932 est 573 ="
+			],
+			"expected": "29,66 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"50 % de remise sur 573 =",
+				"573 avec 50 % de remise =",
+				"573 - remise de 50 % ="
+			],
+			"expected": "286,50"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"573 HT en TTC à 50 % =",
+				"573 HT en TTC, TVA 50 % =",
+				"en TTC à 50 %, 573 HT ="
+			],
+			"expected": "859,50"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"573 pour 4 personnes =",
+				"573 à partager en 4 =",
+				"addition 573 pour 4 personnes ="
+			],
+			"expected": "143,25"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"40239 en hexa =",
+				"en hexadécimal, 40239 =",
+				"convertir 40239 en hexa ="
+			],
+			"expected": "0x9D2F"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"40239 en binaire =",
+				"en binaire 40239 ="
+			],
+			"expected": "0b1001110100101111"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1575 en chiffres romains =",
+				"en chiffres romains, 1575 ="
+			],
+			"expected": "MDLXXV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MDLXXV en chiffres arabes =",
+				"en chiffres arabes, MDLXXV ="
+			],
+			"expected": "1575"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 463 à 446 en % =",
+				"en %, de 463 à 446 =",
+				"augmentation de 463 à 446 ="
+			],
+			"expected": "−3,67 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"463 sur 446 en % =",
+				"en %, 463 sur 446 =",
+				"quel pourcentage de 446 est 463 ="
+			],
+			"expected": "103,81 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"72 % de remise sur 463 =",
+				"463 avec 72 % de remise =",
+				"463 - remise de 72 % ="
+			],
+			"expected": "129,64"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"463 HT en TTC à 72 % =",
+				"463 HT en TTC, TVA 72 % =",
+				"en TTC à 72 %, 463 HT ="
+			],
+			"expected": "796,36"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"463 pour 10 personnes =",
+				"463 à partager en 10 =",
+				"addition 463 pour 10 personnes ="
+			],
+			"expected": "46,30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"69090 en hexa =",
+				"en hexadécimal, 69090 =",
+				"convertir 69090 en hexa ="
+			],
+			"expected": "0x10DE2"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"69090 en binaire =",
+				"en binaire 69090 ="
+			],
+			"expected": "0b10000110111100010"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3680 en chiffres romains =",
+				"en chiffres romains, 3680 ="
+			],
+			"expected": "MMMDCLXXX"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDCLXXX en chiffres arabes =",
+				"en chiffres arabes, MMMDCLXXX ="
+			],
+			"expected": "3680"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 531 à 1995 en % =",
+				"en %, de 531 à 1995 =",
+				"augmentation de 531 à 1995 ="
+			],
+			"expected": "+275,71 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"531 sur 1995 en % =",
+				"en %, 531 sur 1995 =",
+				"quel pourcentage de 1995 est 531 ="
+			],
+			"expected": "26,62 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"98 % de remise sur 531 =",
+				"531 avec 98 % de remise =",
+				"531 - remise de 98 % ="
+			],
+			"expected": "10,62"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"531 HT en TTC à 98 % =",
+				"531 HT en TTC, TVA 98 % =",
+				"en TTC à 98 %, 531 HT ="
+			],
+			"expected": "1051,38"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"52856 en hexa =",
+				"en hexadécimal, 52856 =",
+				"convertir 52856 en hexa ="
+			],
+			"expected": "0xCE78"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"52856 en binaire =",
+				"en binaire 52856 ="
+			],
+			"expected": "0b1100111001111000"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3866 en chiffres romains =",
+				"en chiffres romains, 3866 ="
+			],
+			"expected": "MMMDCCCLXVI"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDCCCLXVI en chiffres arabes =",
+				"en chiffres arabes, MMMDCCCLXVI ="
+			],
+			"expected": "3866"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 420 à 1602 en % =",
+				"en %, de 420 à 1602 =",
+				"augmentation de 420 à 1602 ="
+			],
+			"expected": "+281,43 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"420 sur 1602 en % =",
+				"en %, 420 sur 1602 =",
+				"quel pourcentage de 1602 est 420 ="
+			],
+			"expected": "26,22 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"14 % de remise sur 420 =",
+				"420 avec 14 % de remise =",
+				"420 - remise de 14 % ="
+			],
+			"expected": "361,20"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"420 HT en TTC à 14 % =",
+				"420 HT en TTC, TVA 14 % =",
+				"en TTC à 14 %, 420 HT ="
+			],
+			"expected": "478,80"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"420 pour 7 personnes =",
+				"420 à partager en 7 =",
+				"addition 420 pour 7 personnes ="
+			],
+			"expected": "60"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"30183 en hexa =",
+				"en hexadécimal, 30183 =",
+				"convertir 30183 en hexa ="
+			],
+			"expected": "0x75E7"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"30183 en binaire =",
+				"en binaire 30183 ="
+			],
+			"expected": "0b111010111100111"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2038 en chiffres romains =",
+				"en chiffres romains, 2038 ="
+			],
+			"expected": "MMXXXVIII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMXXXVIII en chiffres arabes =",
+				"en chiffres arabes, MMXXXVIII ="
+			],
+			"expected": "2038"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1939 à 1104 en % =",
+				"en %, de 1939 à 1104 =",
+				"augmentation de 1939 à 1104 ="
+			],
+			"expected": "−43,06 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1939 sur 1104 en % =",
+				"en %, 1939 sur 1104 =",
+				"quel pourcentage de 1104 est 1939 ="
+			],
+			"expected": "175,63 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"22 % de remise sur 1939 =",
+				"1939 avec 22 % de remise =",
+				"1939 - remise de 22 % ="
+			],
+			"expected": "1512,42"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1939 HT en TTC à 22 % =",
+				"1939 HT en TTC, TVA 22 % =",
+				"en TTC à 22 %, 1939 HT ="
+			],
+			"expected": "2365,58"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1939 pour 10 personnes =",
+				"1939 à partager en 10 =",
+				"addition 1939 pour 10 personnes ="
+			],
+			"expected": "193,90"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"92579 en hexa =",
+				"en hexadécimal, 92579 =",
+				"convertir 92579 en hexa ="
+			],
+			"expected": "0x169A3"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"92579 en binaire =",
+				"en binaire 92579 ="
+			],
+			"expected": "0b10110100110100011"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3150 en chiffres romains =",
+				"en chiffres romains, 3150 ="
+			],
+			"expected": "MMMCL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMCL en chiffres arabes =",
+				"en chiffres arabes, MMMCL ="
+			],
+			"expected": "3150"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 267 à 1965 en % =",
+				"en %, de 267 à 1965 =",
+				"augmentation de 267 à 1965 ="
+			],
+			"expected": "+635,96 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"267 sur 1965 en % =",
+				"en %, 267 sur 1965 =",
+				"quel pourcentage de 1965 est 267 ="
+			],
+			"expected": "13,59 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"23 % de remise sur 267 =",
+				"267 avec 23 % de remise =",
+				"267 - remise de 23 % ="
+			],
+			"expected": "205,59"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"267 HT en TTC à 23 % =",
+				"267 HT en TTC, TVA 23 % =",
+				"en TTC à 23 %, 267 HT ="
+			],
+			"expected": "328,41"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"267 pour 7 personnes =",
+				"267 à partager en 7 =",
+				"addition 267 pour 7 personnes ="
+			],
+			"expected": "38,14"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"7240 en hexa =",
+				"en hexadécimal, 7240 =",
+				"convertir 7240 en hexa ="
+			],
+			"expected": "0x1C48"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"7240 en binaire =",
+				"en binaire 7240 ="
+			],
+			"expected": "0b1110001001000"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3502 en chiffres romains =",
+				"en chiffres romains, 3502 ="
+			],
+			"expected": "MMMDII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDII en chiffres arabes =",
+				"en chiffres arabes, MMMDII ="
+			],
+			"expected": "3502"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 217 à 1227 en % =",
+				"en %, de 217 à 1227 =",
+				"augmentation de 217 à 1227 ="
+			],
+			"expected": "+465,44 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"217 sur 1227 en % =",
+				"en %, 217 sur 1227 =",
+				"quel pourcentage de 1227 est 217 ="
+			],
+			"expected": "17,69 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"57 % de remise sur 217 =",
+				"217 avec 57 % de remise =",
+				"217 - remise de 57 % ="
+			],
+			"expected": "93,31"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"217 HT en TTC à 57 % =",
+				"217 HT en TTC, TVA 57 % =",
+				"en TTC à 57 %, 217 HT ="
+			],
+			"expected": "340,69"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"217 pour 9 personnes =",
+				"217 à partager en 9 =",
+				"addition 217 pour 9 personnes ="
+			],
+			"expected": "24,11"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"88232 en hexa =",
+				"en hexadécimal, 88232 =",
+				"convertir 88232 en hexa ="
+			],
+			"expected": "0x158A8"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"88232 en binaire =",
+				"en binaire 88232 ="
+			],
+			"expected": "0b10101100010101000"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2425 en chiffres romains =",
+				"en chiffres romains, 2425 ="
+			],
+			"expected": "MMCDXXV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMCDXXV en chiffres arabes =",
+				"en chiffres arabes, MMCDXXV ="
+			],
+			"expected": "2425"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 649 à 30 en % =",
+				"en %, de 649 à 30 =",
+				"augmentation de 649 à 30 ="
+			],
+			"expected": "−95,38 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"649 sur 30 en % =",
+				"en %, 649 sur 30 =",
+				"quel pourcentage de 30 est 649 ="
+			],
+			"expected": "2163,33 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"25 % de remise sur 649 =",
+				"649 avec 25 % de remise =",
+				"649 - remise de 25 % ="
+			],
+			"expected": "486,75"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"649 HT en TTC à 25 % =",
+				"649 HT en TTC, TVA 25 % =",
+				"en TTC à 25 %, 649 HT ="
+			],
+			"expected": "811,25"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"649 pour 10 personnes =",
+				"649 à partager en 10 =",
+				"addition 649 pour 10 personnes ="
+			],
+			"expected": "64,90"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"9195 en hexa =",
+				"en hexadécimal, 9195 =",
+				"convertir 9195 en hexa ="
+			],
+			"expected": "0x23EB"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"9195 en binaire =",
+				"en binaire 9195 ="
+			],
+			"expected": "0b10001111101011"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1097 en chiffres romains =",
+				"en chiffres romains, 1097 ="
+			],
+			"expected": "MXCVII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MXCVII en chiffres arabes =",
+				"en chiffres arabes, MXCVII ="
+			],
+			"expected": "1097"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1425 à 482 en % =",
+				"en %, de 1425 à 482 =",
+				"augmentation de 1425 à 482 ="
+			],
+			"expected": "−66,18 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1425 sur 482 en % =",
+				"en %, 1425 sur 482 =",
+				"quel pourcentage de 482 est 1425 ="
+			],
+			"expected": "295,64 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"44 % de remise sur 1425 =",
+				"1425 avec 44 % de remise =",
+				"1425 - remise de 44 % ="
+			],
+			"expected": "798"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1425 HT en TTC à 44 % =",
+				"1425 HT en TTC, TVA 44 % =",
+				"en TTC à 44 %, 1425 HT ="
+			],
+			"expected": "2052"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1425 pour 3 personnes =",
+				"1425 à partager en 3 =",
+				"addition 1425 pour 3 personnes ="
+			],
+			"expected": "475"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"83512 en hexa =",
+				"en hexadécimal, 83512 =",
+				"convertir 83512 en hexa ="
+			],
+			"expected": "0x14638"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"83512 en binaire =",
+				"en binaire 83512 ="
+			],
+			"expected": "0b10100011000111000"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2590 en chiffres romains =",
+				"en chiffres romains, 2590 ="
+			],
+			"expected": "MMDXC"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMDXC en chiffres arabes =",
+				"en chiffres arabes, MMDXC ="
+			],
+			"expected": "2590"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 406 à 1727 en % =",
+				"en %, de 406 à 1727 =",
+				"augmentation de 406 à 1727 ="
+			],
+			"expected": "+325,37 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"406 sur 1727 en % =",
+				"en %, 406 sur 1727 =",
+				"quel pourcentage de 1727 est 406 ="
+			],
+			"expected": "23,51 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"78 % de remise sur 406 =",
+				"406 avec 78 % de remise =",
+				"406 - remise de 78 % ="
+			],
+			"expected": "89,32"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"406 HT en TTC à 78 % =",
+				"406 HT en TTC, TVA 78 % =",
+				"en TTC à 78 %, 406 HT ="
+			],
+			"expected": "722,68"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"406 pour 11 personnes =",
+				"406 à partager en 11 =",
+				"addition 406 pour 11 personnes ="
+			],
+			"expected": "36,91"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"55423 en hexa =",
+				"en hexadécimal, 55423 =",
+				"convertir 55423 en hexa ="
+			],
+			"expected": "0xD87F"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"55423 en binaire =",
+				"en binaire 55423 ="
+			],
+			"expected": "0b1101100001111111"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2394 en chiffres romains =",
+				"en chiffres romains, 2394 ="
+			],
+			"expected": "MMCCCXCIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMCCCXCIV en chiffres arabes =",
+				"en chiffres arabes, MMCCCXCIV ="
+			],
+			"expected": "2394"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1174 à 1044 en % =",
+				"en %, de 1174 à 1044 =",
+				"augmentation de 1174 à 1044 ="
+			],
+			"expected": "−11,07 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1174 sur 1044 en % =",
+				"en %, 1174 sur 1044 =",
+				"quel pourcentage de 1044 est 1174 ="
+			],
+			"expected": "112,45 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"75 % de remise sur 1174 =",
+				"1174 avec 75 % de remise =",
+				"1174 - remise de 75 % ="
+			],
+			"expected": "293,50"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1174 HT en TTC à 75 % =",
+				"1174 HT en TTC, TVA 75 % =",
+				"en TTC à 75 %, 1174 HT ="
+			],
+			"expected": "2054,50"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1174 pour 3 personnes =",
+				"1174 à partager en 3 =",
+				"addition 1174 pour 3 personnes ="
+			],
+			"expected": "391,33"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17588 en hexa =",
+				"en hexadécimal, 17588 =",
+				"convertir 17588 en hexa ="
+			],
+			"expected": "0x44B4"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17588 en binaire =",
+				"en binaire 17588 ="
+			],
+			"expected": "0b100010010110100"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3518 en chiffres romains =",
+				"en chiffres romains, 3518 ="
+			],
+			"expected": "MMMDXVIII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDXVIII en chiffres arabes =",
+				"en chiffres arabes, MMMDXVIII ="
+			],
+			"expected": "3518"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 715 à 181 en % =",
+				"en %, de 715 à 181 =",
+				"augmentation de 715 à 181 ="
+			],
+			"expected": "−74,69 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"715 sur 181 en % =",
+				"en %, 715 sur 181 =",
+				"quel pourcentage de 181 est 715 ="
+			],
+			"expected": "395,03 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"29 % de remise sur 715 =",
+				"715 avec 29 % de remise =",
+				"715 - remise de 29 % ="
+			],
+			"expected": "507,65"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"715 HT en TTC à 29 % =",
+				"715 HT en TTC, TVA 29 % =",
+				"en TTC à 29 %, 715 HT ="
+			],
+			"expected": "922,35"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"715 pour 12 personnes =",
+				"715 à partager en 12 =",
+				"addition 715 pour 12 personnes ="
+			],
+			"expected": "59,58"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"99011 en hexa =",
+				"en hexadécimal, 99011 =",
+				"convertir 99011 en hexa ="
+			],
+			"expected": "0x182C3"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"99011 en binaire =",
+				"en binaire 99011 ="
+			],
+			"expected": "0b11000001011000011"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2741 en chiffres romains =",
+				"en chiffres romains, 2741 ="
+			],
+			"expected": "MMDCCXLI"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMDCCXLI en chiffres arabes =",
+				"en chiffres arabes, MMDCCXLI ="
+			],
+			"expected": "2741"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 375 à 168 en % =",
+				"en %, de 375 à 168 =",
+				"augmentation de 375 à 168 ="
+			],
+			"expected": "−55,2 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"375 sur 168 en % =",
+				"en %, 375 sur 168 =",
+				"quel pourcentage de 168 est 375 ="
+			],
+			"expected": "223,21 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3 % de remise sur 375 =",
+				"375 avec 3 % de remise =",
+				"375 - remise de 3 % ="
+			],
+			"expected": "363,75"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"375 HT en TTC à 3 % =",
+				"375 HT en TTC, TVA 3 % =",
+				"en TTC à 3 %, 375 HT ="
+			],
+			"expected": "386,25"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"375 pour 4 personnes =",
+				"375 à partager en 4 =",
+				"addition 375 pour 4 personnes ="
+			],
+			"expected": "93,75"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"6364 en hexa =",
+				"en hexadécimal, 6364 =",
+				"convertir 6364 en hexa ="
+			],
+			"expected": "0x18DC"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"6364 en binaire =",
+				"en binaire 6364 ="
+			],
+			"expected": "0b1100011011100"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2494 en chiffres romains =",
+				"en chiffres romains, 2494 ="
+			],
+			"expected": "MMCDXCIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMCDXCIV en chiffres arabes =",
+				"en chiffres arabes, MMCDXCIV ="
+			],
+			"expected": "2494"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 941 à 79 en % =",
+				"en %, de 941 à 79 =",
+				"augmentation de 941 à 79 ="
+			],
+			"expected": "−91,6 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"941 sur 79 en % =",
+				"en %, 941 sur 79 =",
+				"quel pourcentage de 79 est 941 ="
+			],
+			"expected": "1191,14 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"15 % de remise sur 941 =",
+				"941 avec 15 % de remise =",
+				"941 - remise de 15 % ="
+			],
+			"expected": "799,85"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"941 HT en TTC à 15 % =",
+				"941 HT en TTC, TVA 15 % =",
+				"en TTC à 15 %, 941 HT ="
+			],
+			"expected": "1082,15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"941 pour 6 personnes =",
+				"941 à partager en 6 =",
+				"addition 941 pour 6 personnes ="
+			],
+			"expected": "156,83"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18873 en hexa =",
+				"en hexadécimal, 18873 =",
+				"convertir 18873 en hexa ="
+			],
+			"expected": "0x49B9"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18873 en binaire =",
+				"en binaire 18873 ="
+			],
+			"expected": "0b100100110111001"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3429 en chiffres romains =",
+				"en chiffres romains, 3429 ="
+			],
+			"expected": "MMMCDXXIX"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMCDXXIX en chiffres arabes =",
+				"en chiffres arabes, MMMCDXXIX ="
+			],
+			"expected": "3429"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1544 à 859 en % =",
+				"en %, de 1544 à 859 =",
+				"augmentation de 1544 à 859 ="
+			],
+			"expected": "−44,37 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1544 sur 859 en % =",
+				"en %, 1544 sur 859 =",
+				"quel pourcentage de 859 est 1544 ="
+			],
+			"expected": "179,74 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"75 % de remise sur 1544 =",
+				"1544 avec 75 % de remise =",
+				"1544 - remise de 75 % ="
+			],
+			"expected": "386"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1544 HT en TTC à 75 % =",
+				"1544 HT en TTC, TVA 75 % =",
+				"en TTC à 75 %, 1544 HT ="
+			],
+			"expected": "2702"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1544 pour 11 personnes =",
+				"1544 à partager en 11 =",
+				"addition 1544 pour 11 personnes ="
+			],
+			"expected": "140,36"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"73909 en hexa =",
+				"en hexadécimal, 73909 =",
+				"convertir 73909 en hexa ="
+			],
+			"expected": "0x120B5"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"73909 en binaire =",
+				"en binaire 73909 ="
+			],
+			"expected": "0b10010000010110101"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"445 en chiffres romains =",
+				"en chiffres romains, 445 ="
+			],
+			"expected": "CDXLV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"CDXLV en chiffres arabes =",
+				"en chiffres arabes, CDXLV ="
+			],
+			"expected": "445"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 118 à 1917 en % =",
+				"en %, de 118 à 1917 =",
+				"augmentation de 118 à 1917 ="
+			],
+			"expected": "+1524,58 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"118 sur 1917 en % =",
+				"en %, 118 sur 1917 =",
+				"quel pourcentage de 1917 est 118 ="
+			],
+			"expected": "6,16 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37 % de remise sur 118 =",
+				"118 avec 37 % de remise =",
+				"118 - remise de 37 % ="
+			],
+			"expected": "74,34"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"118 HT en TTC à 37 % =",
+				"118 HT en TTC, TVA 37 % =",
+				"en TTC à 37 %, 118 HT ="
+			],
+			"expected": "161,66"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"118 pour 12 personnes =",
+				"118 à partager en 12 =",
+				"addition 118 pour 12 personnes ="
+			],
+			"expected": "9,83"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1462 en hexa =",
+				"en hexadécimal, 1462 =",
+				"convertir 1462 en hexa ="
+			],
+			"expected": "0x5B6"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1462 en binaire =",
+				"en binaire 1462 ="
+			],
+			"expected": "0b10110110110"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3177 en chiffres romains =",
+				"en chiffres romains, 3177 ="
+			],
+			"expected": "MMMCLXXVII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMCLXXVII en chiffres arabes =",
+				"en chiffres arabes, MMMCLXXVII ="
+			],
+			"expected": "3177"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 637 à 940 en % =",
+				"en %, de 637 à 940 =",
+				"augmentation de 637 à 940 ="
+			],
+			"expected": "+47,57 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"637 sur 940 en % =",
+				"en %, 637 sur 940 =",
+				"quel pourcentage de 940 est 637 ="
+			],
+			"expected": "67,77 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"7 % de remise sur 637 =",
+				"637 avec 7 % de remise =",
+				"637 - remise de 7 % ="
+			],
+			"expected": "592,41"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"637 HT en TTC à 7 % =",
+				"637 HT en TTC, TVA 7 % =",
+				"en TTC à 7 %, 637 HT ="
+			],
+			"expected": "681,59"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"637 pour 3 personnes =",
+				"637 à partager en 3 =",
+				"addition 637 pour 3 personnes ="
+			],
+			"expected": "212,33"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"81301 en hexa =",
+				"en hexadécimal, 81301 =",
+				"convertir 81301 en hexa ="
+			],
+			"expected": "0x13D95"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"81301 en binaire =",
+				"en binaire 81301 ="
+			],
+			"expected": "0b10011110110010101"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"994 en chiffres romains =",
+				"en chiffres romains, 994 ="
+			],
+			"expected": "CMXCIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"CMXCIV en chiffres arabes =",
+				"en chiffres arabes, CMXCIV ="
+			],
+			"expected": "994"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1713 à 200 en % =",
+				"en %, de 1713 à 200 =",
+				"augmentation de 1713 à 200 ="
+			],
+			"expected": "−88,32 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1713 sur 200 en % =",
+				"en %, 1713 sur 200 =",
+				"quel pourcentage de 200 est 1713 ="
+			],
+			"expected": "856,5 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"31 % de remise sur 1713 =",
+				"1713 avec 31 % de remise =",
+				"1713 - remise de 31 % ="
+			],
+			"expected": "1181,97"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1713 HT en TTC à 31 % =",
+				"1713 HT en TTC, TVA 31 % =",
+				"en TTC à 31 %, 1713 HT ="
+			],
+			"expected": "2244,03"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1713 pour 11 personnes =",
+				"1713 à partager en 11 =",
+				"addition 1713 pour 11 personnes ="
+			],
+			"expected": "155,73"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2458 en hexa =",
+				"en hexadécimal, 2458 =",
+				"convertir 2458 en hexa ="
+			],
+			"expected": "0x99A"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2458 en binaire =",
+				"en binaire 2458 ="
+			],
+			"expected": "0b100110011010"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1584 en chiffres romains =",
+				"en chiffres romains, 1584 ="
+			],
+			"expected": "MDLXXXIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MDLXXXIV en chiffres arabes =",
+				"en chiffres arabes, MDLXXXIV ="
+			],
+			"expected": "1584"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1113 à 1088 en % =",
+				"en %, de 1113 à 1088 =",
+				"augmentation de 1113 à 1088 ="
+			],
+			"expected": "−2,25 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1113 sur 1088 en % =",
+				"en %, 1113 sur 1088 =",
+				"quel pourcentage de 1088 est 1113 ="
+			],
+			"expected": "102,3 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"29 % de remise sur 1113 =",
+				"1113 avec 29 % de remise =",
+				"1113 - remise de 29 % ="
+			],
+			"expected": "790,23"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1113 HT en TTC à 29 % =",
+				"1113 HT en TTC, TVA 29 % =",
+				"en TTC à 29 %, 1113 HT ="
+			],
+			"expected": "1435,77"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1113 pour 5 personnes =",
+				"1113 à partager en 5 =",
+				"addition 1113 pour 5 personnes ="
+			],
+			"expected": "222,60"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"74695 en hexa =",
+				"en hexadécimal, 74695 =",
+				"convertir 74695 en hexa ="
+			],
+			"expected": "0x123C7"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"74695 en binaire =",
+				"en binaire 74695 ="
+			],
+			"expected": "0b10010001111000111"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2176 en chiffres romains =",
+				"en chiffres romains, 2176 ="
+			],
+			"expected": "MMCLXXVI"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMCLXXVI en chiffres arabes =",
+				"en chiffres arabes, MMCLXXVI ="
+			],
+			"expected": "2176"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 147 à 1312 en % =",
+				"en %, de 147 à 1312 =",
+				"augmentation de 147 à 1312 ="
+			],
+			"expected": "+792,52 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"147 sur 1312 en % =",
+				"en %, 147 sur 1312 =",
+				"quel pourcentage de 1312 est 147 ="
+			],
+			"expected": "11,2 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"65 % de remise sur 147 =",
+				"147 avec 65 % de remise =",
+				"147 - remise de 65 % ="
+			],
+			"expected": "51,45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"147 HT en TTC à 65 % =",
+				"147 HT en TTC, TVA 65 % =",
+				"en TTC à 65 %, 147 HT ="
+			],
+			"expected": "242,55"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"147 pour 9 personnes =",
+				"147 à partager en 9 =",
+				"addition 147 pour 9 personnes ="
+			],
+			"expected": "16,33"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"4910 en hexa =",
+				"en hexadécimal, 4910 =",
+				"convertir 4910 en hexa ="
+			],
+			"expected": "0x132E"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"4910 en binaire =",
+				"en binaire 4910 ="
+			],
+			"expected": "0b1001100101110"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"972 en chiffres romains =",
+				"en chiffres romains, 972 ="
+			],
+			"expected": "CMLXXII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"CMLXXII en chiffres arabes =",
+				"en chiffres arabes, CMLXXII ="
+			],
+			"expected": "972"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 505 à 1060 en % =",
+				"en %, de 505 à 1060 =",
+				"augmentation de 505 à 1060 ="
+			],
+			"expected": "+109,9 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"505 sur 1060 en % =",
+				"en %, 505 sur 1060 =",
+				"quel pourcentage de 1060 est 505 ="
+			],
+			"expected": "47,64 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"23 % de remise sur 505 =",
+				"505 avec 23 % de remise =",
+				"505 - remise de 23 % ="
+			],
+			"expected": "388,85"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"505 HT en TTC à 23 % =",
+				"505 HT en TTC, TVA 23 % =",
+				"en TTC à 23 %, 505 HT ="
+			],
+			"expected": "621,15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"43924 en hexa =",
+				"en hexadécimal, 43924 =",
+				"convertir 43924 en hexa ="
+			],
+			"expected": "0xAB94"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"43924 en binaire =",
+				"en binaire 43924 ="
+			],
+			"expected": "0b1010101110010100"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2705 en chiffres romains =",
+				"en chiffres romains, 2705 ="
+			],
+			"expected": "MMDCCV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMDCCV en chiffres arabes =",
+				"en chiffres arabes, MMDCCV ="
+			],
+			"expected": "2705"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 372 à 842 en % =",
+				"en %, de 372 à 842 =",
+				"augmentation de 372 à 842 ="
+			],
+			"expected": "+126,34 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"372 sur 842 en % =",
+				"en %, 372 sur 842 =",
+				"quel pourcentage de 842 est 372 ="
+			],
+			"expected": "44,18 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"29 % de remise sur 372 =",
+				"372 avec 29 % de remise =",
+				"372 - remise de 29 % ="
+			],
+			"expected": "264,12"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"372 HT en TTC à 29 % =",
+				"372 HT en TTC, TVA 29 % =",
+				"en TTC à 29 %, 372 HT ="
+			],
+			"expected": "479,88"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"372 pour 8 personnes =",
+				"372 à partager en 8 =",
+				"addition 372 pour 8 personnes ="
+			],
+			"expected": "46,50"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"31976 en hexa =",
+				"en hexadécimal, 31976 =",
+				"convertir 31976 en hexa ="
+			],
+			"expected": "0x7CE8"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"31976 en binaire =",
+				"en binaire 31976 ="
+			],
+			"expected": "0b111110011101000"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"592 en chiffres romains =",
+				"en chiffres romains, 592 ="
+			],
+			"expected": "DXCII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"DXCII en chiffres arabes =",
+				"en chiffres arabes, DXCII ="
+			],
+			"expected": "592"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 852 à 1552 en % =",
+				"en %, de 852 à 1552 =",
+				"augmentation de 852 à 1552 ="
+			],
+			"expected": "+82,16 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"852 sur 1552 en % =",
+				"en %, 852 sur 1552 =",
+				"quel pourcentage de 1552 est 852 ="
+			],
+			"expected": "54,9 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"51 % de remise sur 852 =",
+				"852 avec 51 % de remise =",
+				"852 - remise de 51 % ="
+			],
+			"expected": "417,48"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"852 HT en TTC à 51 % =",
+				"852 HT en TTC, TVA 51 % =",
+				"en TTC à 51 %, 852 HT ="
+			],
+			"expected": "1286,52"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"852 pour 10 personnes =",
+				"852 à partager en 10 =",
+				"addition 852 pour 10 personnes ="
+			],
+			"expected": "85,20"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"85511 en hexa =",
+				"en hexadécimal, 85511 =",
+				"convertir 85511 en hexa ="
+			],
+			"expected": "0x14E07"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"85511 en binaire =",
+				"en binaire 85511 ="
+			],
+			"expected": "0b10100111000000111"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2269 en chiffres romains =",
+				"en chiffres romains, 2269 ="
+			],
+			"expected": "MMCCLXIX"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMCCLXIX en chiffres arabes =",
+				"en chiffres arabes, MMCCLXIX ="
+			],
+			"expected": "2269"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 590 à 1542 en % =",
+				"en %, de 590 à 1542 =",
+				"augmentation de 590 à 1542 ="
+			],
+			"expected": "+161,36 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"590 sur 1542 en % =",
+				"en %, 590 sur 1542 =",
+				"quel pourcentage de 1542 est 590 ="
+			],
+			"expected": "38,26 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"19 % de remise sur 590 =",
+				"590 avec 19 % de remise =",
+				"590 - remise de 19 % ="
+			],
+			"expected": "477,90"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"590 HT en TTC à 19 % =",
+				"590 HT en TTC, TVA 19 % =",
+				"en TTC à 19 %, 590 HT ="
+			],
+			"expected": "702,10"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"590 pour 4 personnes =",
+				"590 à partager en 4 =",
+				"addition 590 pour 4 personnes ="
+			],
+			"expected": "147,50"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"35092 en hexa =",
+				"en hexadécimal, 35092 =",
+				"convertir 35092 en hexa ="
+			],
+			"expected": "0x8914"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"35092 en binaire =",
+				"en binaire 35092 ="
+			],
+			"expected": "0b1000100100010100"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3657 en chiffres romains =",
+				"en chiffres romains, 3657 ="
+			],
+			"expected": "MMMDCLVII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDCLVII en chiffres arabes =",
+				"en chiffres arabes, MMMDCLVII ="
+			],
+			"expected": "3657"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 618 à 66 en % =",
+				"en %, de 618 à 66 =",
+				"augmentation de 618 à 66 ="
+			],
+			"expected": "−89,32 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"618 sur 66 en % =",
+				"en %, 618 sur 66 =",
+				"quel pourcentage de 66 est 618 ="
+			],
+			"expected": "936,36 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"31 % de remise sur 618 =",
+				"618 avec 31 % de remise =",
+				"618 - remise de 31 % ="
+			],
+			"expected": "426,42"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"618 HT en TTC à 31 % =",
+				"618 HT en TTC, TVA 31 % =",
+				"en TTC à 31 %, 618 HT ="
+			],
+			"expected": "809,58"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"618 pour 2 personnes =",
+				"618 à partager en 2 =",
+				"addition 618 pour 2 personnes ="
+			],
+			"expected": "309"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"51437 en hexa =",
+				"en hexadécimal, 51437 =",
+				"convertir 51437 en hexa ="
+			],
+			"expected": "0xC8ED"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"51437 en binaire =",
+				"en binaire 51437 ="
+			],
+			"expected": "0b1100100011101101"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3138 en chiffres romains =",
+				"en chiffres romains, 3138 ="
+			],
+			"expected": "MMMCXXXVIII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMCXXXVIII en chiffres arabes =",
+				"en chiffres arabes, MMMCXXXVIII ="
+			],
+			"expected": "3138"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 242 à 309 en % =",
+				"en %, de 242 à 309 =",
+				"augmentation de 242 à 309 ="
+			],
+			"expected": "+27,69 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"242 sur 309 en % =",
+				"en %, 242 sur 309 =",
+				"quel pourcentage de 309 est 242 ="
+			],
+			"expected": "78,32 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18 % de remise sur 242 =",
+				"242 avec 18 % de remise =",
+				"242 - remise de 18 % ="
+			],
+			"expected": "198,44"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"242 HT en TTC à 18 % =",
+				"242 HT en TTC, TVA 18 % =",
+				"en TTC à 18 %, 242 HT ="
+			],
+			"expected": "285,56"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"242 pour 3 personnes =",
+				"242 à partager en 3 =",
+				"addition 242 pour 3 personnes ="
+			],
+			"expected": "80,67"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"27210 en hexa =",
+				"en hexadécimal, 27210 =",
+				"convertir 27210 en hexa ="
+			],
+			"expected": "0x6A4A"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"27210 en binaire =",
+				"en binaire 27210 ="
+			],
+			"expected": "0b110101001001010"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2552 en chiffres romains =",
+				"en chiffres romains, 2552 ="
+			],
+			"expected": "MMDLII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMDLII en chiffres arabes =",
+				"en chiffres arabes, MMDLII ="
+			],
+			"expected": "2552"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 928 à 421 en % =",
+				"en %, de 928 à 421 =",
+				"augmentation de 928 à 421 ="
+			],
+			"expected": "−54,63 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"928 sur 421 en % =",
+				"en %, 928 sur 421 =",
+				"quel pourcentage de 421 est 928 ="
+			],
+			"expected": "220,43 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"24 % de remise sur 928 =",
+				"928 avec 24 % de remise =",
+				"928 - remise de 24 % ="
+			],
+			"expected": "705,28"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"928 HT en TTC à 24 % =",
+				"928 HT en TTC, TVA 24 % =",
+				"en TTC à 24 %, 928 HT ="
+			],
+			"expected": "1150,72"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"928 pour 9 personnes =",
+				"928 à partager en 9 =",
+				"addition 928 pour 9 personnes ="
+			],
+			"expected": "103,11"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"63305 en hexa =",
+				"en hexadécimal, 63305 =",
+				"convertir 63305 en hexa ="
+			],
+			"expected": "0xF749"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"63305 en binaire =",
+				"en binaire 63305 ="
+			],
+			"expected": "0b1111011101001001"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1671 en chiffres romains =",
+				"en chiffres romains, 1671 ="
+			],
+			"expected": "MDCLXXI"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MDCLXXI en chiffres arabes =",
+				"en chiffres arabes, MDCLXXI ="
+			],
+			"expected": "1671"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1810 à 1899 en % =",
+				"en %, de 1810 à 1899 =",
+				"augmentation de 1810 à 1899 ="
+			],
+			"expected": "+4,92 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1810 sur 1899 en % =",
+				"en %, 1810 sur 1899 =",
+				"quel pourcentage de 1899 est 1810 ="
+			],
+			"expected": "95,31 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"66 % de remise sur 1810 =",
+				"1810 avec 66 % de remise =",
+				"1810 - remise de 66 % ="
+			],
+			"expected": "615,40"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1810 HT en TTC à 66 % =",
+				"1810 HT en TTC, TVA 66 % =",
+				"en TTC à 66 %, 1810 HT ="
+			],
+			"expected": "3004,60"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1810 pour 6 personnes =",
+				"1810 à partager en 6 =",
+				"addition 1810 pour 6 personnes ="
+			],
+			"expected": "301,67"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"49409 en hexa =",
+				"en hexadécimal, 49409 =",
+				"convertir 49409 en hexa ="
+			],
+			"expected": "0xC101"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"49409 en binaire =",
+				"en binaire 49409 ="
+			],
+			"expected": "0b1100000100000001"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"337 en chiffres romains =",
+				"en chiffres romains, 337 ="
+			],
+			"expected": "CCCXXXVII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"CCCXXXVII en chiffres arabes =",
+				"en chiffres arabes, CCCXXXVII ="
+			],
+			"expected": "337"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 999 à 860 en % =",
+				"en %, de 999 à 860 =",
+				"augmentation de 999 à 860 ="
+			],
+			"expected": "−13,91 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"999 sur 860 en % =",
+				"en %, 999 sur 860 =",
+				"quel pourcentage de 860 est 999 ="
+			],
+			"expected": "116,16 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"42 % de remise sur 999 =",
+				"999 avec 42 % de remise =",
+				"999 - remise de 42 % ="
+			],
+			"expected": "579,42"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"999 HT en TTC à 42 % =",
+				"999 HT en TTC, TVA 42 % =",
+				"en TTC à 42 %, 999 HT ="
+			],
+			"expected": "1418,58"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"999 pour 12 personnes =",
+				"999 à partager en 12 =",
+				"addition 999 pour 12 personnes ="
+			],
+			"expected": "83,25"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"31297 en hexa =",
+				"en hexadécimal, 31297 =",
+				"convertir 31297 en hexa ="
+			],
+			"expected": "0x7A41"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"31297 en binaire =",
+				"en binaire 31297 ="
+			],
+			"expected": "0b111101001000001"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"634 en chiffres romains =",
+				"en chiffres romains, 634 ="
+			],
+			"expected": "DCXXXIV"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"DCXXXIV en chiffres arabes =",
+				"en chiffres arabes, DCXXXIV ="
+			],
+			"expected": "634"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 860 à 185 en % =",
+				"en %, de 860 à 185 =",
+				"augmentation de 860 à 185 ="
+			],
+			"expected": "−78,49 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"860 sur 185 en % =",
+				"en %, 860 sur 185 =",
+				"quel pourcentage de 185 est 860 ="
+			],
+			"expected": "464,86 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"42 % de remise sur 860 =",
+				"860 avec 42 % de remise =",
+				"860 - remise de 42 % ="
+			],
+			"expected": "498,80"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"860 HT en TTC à 42 % =",
+				"860 HT en TTC, TVA 42 % =",
+				"en TTC à 42 %, 860 HT ="
+			],
+			"expected": "1221,20"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"860 pour 9 personnes =",
+				"860 à partager en 9 =",
+				"addition 860 pour 9 personnes ="
+			],
+			"expected": "95,56"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"87332 en hexa =",
+				"en hexadécimal, 87332 =",
+				"convertir 87332 en hexa ="
+			],
+			"expected": "0x15524"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"87332 en binaire =",
+				"en binaire 87332 ="
+			],
+			"expected": "0b10101010100100100"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3873 en chiffres romains =",
+				"en chiffres romains, 3873 ="
+			],
+			"expected": "MMMDCCCLXXIII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDCCCLXXIII en chiffres arabes =",
+				"en chiffres arabes, MMMDCCCLXXIII ="
+			],
+			"expected": "3873"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1292 à 812 en % =",
+				"en %, de 1292 à 812 =",
+				"augmentation de 1292 à 812 ="
+			],
+			"expected": "−37,15 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1292 sur 812 en % =",
+				"en %, 1292 sur 812 =",
+				"quel pourcentage de 812 est 1292 ="
+			],
+			"expected": "159,11 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"57 % de remise sur 1292 =",
+				"1292 avec 57 % de remise =",
+				"1292 - remise de 57 % ="
+			],
+			"expected": "555,56"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1292 HT en TTC à 57 % =",
+				"1292 HT en TTC, TVA 57 % =",
+				"en TTC à 57 %, 1292 HT ="
+			],
+			"expected": "2028,44"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1292 pour 10 personnes =",
+				"1292 à partager en 10 =",
+				"addition 1292 pour 10 personnes ="
+			],
+			"expected": "129,20"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"92620 en hexa =",
+				"en hexadécimal, 92620 =",
+				"convertir 92620 en hexa ="
+			],
+			"expected": "0x169CC"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"92620 en binaire =",
+				"en binaire 92620 ="
+			],
+			"expected": "0b10110100111001100"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3752 en chiffres romains =",
+				"en chiffres romains, 3752 ="
+			],
+			"expected": "MMMDCCLII"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"MMMDCCLII en chiffres arabes =",
+				"en chiffres arabes, MMMDCCLII ="
+			],
+			"expected": "3752"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"de 1755 à 1287 en % =",
+				"en %, de 1755 à 1287 =",
+				"augmentation de 1755 à 1287 ="
+			],
+			"expected": "−26,67 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1755 sur 1287 en % =",
+				"en %, 1755 sur 1287 =",
+				"quel pourcentage de 1287 est 1755 ="
+			],
+			"expected": "136,36 %"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"91 % de remise sur 1755 =",
+				"1755 avec 91 % de remise =",
+				"1755 - remise de 91 % ="
+			],
+			"expected": "157,95"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1755 HT en TTC à 91 % =",
+				"1755 HT en TTC, TVA 91 % =",
+				"en TTC à 91 %, 1755 HT ="
+			],
+			"expected": "3352,05"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1755 pour 12 personnes =",
+				"1755 à partager en 12 =",
+				"addition 1755 pour 12 personnes ="
+			],
+			"expected": "146,25"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"93280 in hex =",
+				"hex of 93280 =",
+				"convert 93280 to hexadecimal ="
+			],
+			"expected": "0x16C60"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"93280 in binary =",
+				"convert 93280 to binary ="
+			],
+			"expected": "0b10110110001100000"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"177 in roman numerals =",
+				"convert 177 to roman numerals ="
+			],
+			"expected": "CLXXVII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"CLXXVII in arabic numerals =",
+				"CLXXVII roman to decimal ="
+			],
+			"expected": "177"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1975 to 281 in % =",
+				"percent change from 1975 to 281 ="
+			],
+			"expected": "−85.77%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1975 of 281 in % =",
+				"1975 is what percent of 281 =",
+				"what percent of 281 is 1975 ="
+			],
+			"expected": "702.85%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"33% off 1975 =",
+				"1975 with 33% off =",
+				"1975 minus 33% discount ="
+			],
+			"expected": "1323.25"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1975 plus 33% VAT =",
+				"add 33% VAT to 1975 ="
+			],
+			"expected": "2626.75"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1975 split by 2 people =",
+				"split 1975 between 2 people =",
+				"1975 for 2 people ="
+			],
+			"expected": "987.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"47948 in hex =",
+				"hex of 47948 =",
+				"convert 47948 to hexadecimal ="
+			],
+			"expected": "0xBB4C"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"47948 in binary =",
+				"convert 47948 to binary ="
+			],
+			"expected": "0b1011101101001100"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3389 in roman numerals =",
+				"convert 3389 to roman numerals ="
+			],
+			"expected": "MMMCCCLXXXIX"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCCCLXXXIX in arabic numerals =",
+				"MMMCCCLXXXIX roman to decimal ="
+			],
+			"expected": "3389"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1477 to 694 in % =",
+				"percent change from 1477 to 694 ="
+			],
+			"expected": "−53.01%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1477 of 694 in % =",
+				"1477 is what percent of 694 =",
+				"what percent of 694 is 1477 ="
+			],
+			"expected": "212.82%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"25% off 1477 =",
+				"1477 with 25% off =",
+				"1477 minus 25% discount ="
+			],
+			"expected": "1107.75"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1477 plus 25% VAT =",
+				"add 25% VAT to 1477 ="
+			],
+			"expected": "1846.25"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"79407 in hex =",
+				"hex of 79407 =",
+				"convert 79407 to hexadecimal ="
+			],
+			"expected": "0x1362F"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"79407 in binary =",
+				"convert 79407 to binary ="
+			],
+			"expected": "0b10011011000101111"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3671 in roman numerals =",
+				"convert 3671 to roman numerals ="
+			],
+			"expected": "MMMDCLXXI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMDCLXXI in arabic numerals =",
+				"MMMDCLXXI roman to decimal ="
+			],
+			"expected": "3671"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1970 to 417 in % =",
+				"percent change from 1970 to 417 ="
+			],
+			"expected": "−78.83%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1970 of 417 in % =",
+				"1970 is what percent of 417 =",
+				"what percent of 417 is 1970 ="
+			],
+			"expected": "472.42%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12% off 1970 =",
+				"1970 with 12% off =",
+				"1970 minus 12% discount ="
+			],
+			"expected": "1733.60"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1970 plus 12% VAT =",
+				"add 12% VAT to 1970 ="
+			],
+			"expected": "2206.40"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1970 split by 7 people =",
+				"split 1970 between 7 people =",
+				"1970 for 7 people ="
+			],
+			"expected": "281.43"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"72784 in hex =",
+				"hex of 72784 =",
+				"convert 72784 to hexadecimal ="
+			],
+			"expected": "0x11C50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"72784 in binary =",
+				"convert 72784 to binary ="
+			],
+			"expected": "0b10001110001010000"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2935 in roman numerals =",
+				"convert 2935 to roman numerals ="
+			],
+			"expected": "MMCMXXXV"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMCMXXXV in arabic numerals =",
+				"MMCMXXXV roman to decimal ="
+			],
+			"expected": "2935"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1446 to 1275 in % =",
+				"percent change from 1446 to 1275 ="
+			],
+			"expected": "−11.83%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1446 of 1275 in % =",
+				"1446 is what percent of 1275 =",
+				"what percent of 1275 is 1446 ="
+			],
+			"expected": "113.41%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"72% off 1446 =",
+				"1446 with 72% off =",
+				"1446 minus 72% discount ="
+			],
+			"expected": "404.88"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1446 plus 72% VAT =",
+				"add 72% VAT to 1446 ="
+			],
+			"expected": "2487.12"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1446 split by 12 people =",
+				"split 1446 between 12 people =",
+				"1446 for 12 people ="
+			],
+			"expected": "120.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"43443 in hex =",
+				"hex of 43443 =",
+				"convert 43443 to hexadecimal ="
+			],
+			"expected": "0xA9B3"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"43443 in binary =",
+				"convert 43443 to binary ="
+			],
+			"expected": "0b1010100110110011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2037 in roman numerals =",
+				"convert 2037 to roman numerals ="
+			],
+			"expected": "MMXXXVII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMXXXVII in arabic numerals =",
+				"MMXXXVII roman to decimal ="
+			],
+			"expected": "2037"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1363 to 521 in % =",
+				"percent change from 1363 to 521 ="
+			],
+			"expected": "−61.78%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1363 of 521 in % =",
+				"1363 is what percent of 521 =",
+				"what percent of 521 is 1363 ="
+			],
+			"expected": "261.61%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"48% off 1363 =",
+				"1363 with 48% off =",
+				"1363 minus 48% discount ="
+			],
+			"expected": "708.76"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1363 plus 48% VAT =",
+				"add 48% VAT to 1363 ="
+			],
+			"expected": "2017.24"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1363 split by 11 people =",
+				"split 1363 between 11 people =",
+				"1363 for 11 people ="
+			],
+			"expected": "123.91"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"11693 in hex =",
+				"hex of 11693 =",
+				"convert 11693 to hexadecimal ="
+			],
+			"expected": "0x2DAD"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"11693 in binary =",
+				"convert 11693 to binary ="
+			],
+			"expected": "0b10110110101101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1706 in roman numerals =",
+				"convert 1706 to roman numerals ="
+			],
+			"expected": "MDCCVI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MDCCVI in arabic numerals =",
+				"MDCCVI roman to decimal ="
+			],
+			"expected": "1706"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1576 to 665 in % =",
+				"percent change from 1576 to 665 ="
+			],
+			"expected": "−57.8%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1576 of 665 in % =",
+				"1576 is what percent of 665 =",
+				"what percent of 665 is 1576 ="
+			],
+			"expected": "236.99%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"61% off 1576 =",
+				"1576 with 61% off =",
+				"1576 minus 61% discount ="
+			],
+			"expected": "614.64"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1576 plus 61% VAT =",
+				"add 61% VAT to 1576 ="
+			],
+			"expected": "2537.36"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1576 split by 11 people =",
+				"split 1576 between 11 people =",
+				"1576 for 11 people ="
+			],
+			"expected": "143.27"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"87323 in hex =",
+				"hex of 87323 =",
+				"convert 87323 to hexadecimal ="
+			],
+			"expected": "0x1551B"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"87323 in binary =",
+				"convert 87323 to binary ="
+			],
+			"expected": "0b10101010100011011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3973 in roman numerals =",
+				"convert 3973 to roman numerals ="
+			],
+			"expected": "MMMCMLXXIII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCMLXXIII in arabic numerals =",
+				"MMMCMLXXIII roman to decimal ="
+			],
+			"expected": "3973"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 447 to 1118 in % =",
+				"percent change from 447 to 1118 ="
+			],
+			"expected": "+150.11%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"447 of 1118 in % =",
+				"447 is what percent of 1118 =",
+				"what percent of 1118 is 447 ="
+			],
+			"expected": "39.98%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"84% off 447 =",
+				"447 with 84% off =",
+				"447 minus 84% discount ="
+			],
+			"expected": "71.52"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"447 plus 84% VAT =",
+				"add 84% VAT to 447 ="
+			],
+			"expected": "822.48"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"63219 in hex =",
+				"hex of 63219 =",
+				"convert 63219 to hexadecimal ="
+			],
+			"expected": "0xF6F3"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"63219 in binary =",
+				"convert 63219 to binary ="
+			],
+			"expected": "0b1111011011110011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"788 in roman numerals =",
+				"convert 788 to roman numerals ="
+			],
+			"expected": "DCCLXXXVIII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"DCCLXXXVIII in arabic numerals =",
+				"DCCLXXXVIII roman to decimal ="
+			],
+			"expected": "788"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 92 to 609 in % =",
+				"percent change from 92 to 609 ="
+			],
+			"expected": "+561.96%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"92 of 609 in % =",
+				"92 is what percent of 609 =",
+				"what percent of 609 is 92 ="
+			],
+			"expected": "15.11%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"72% off 92 =",
+				"92 with 72% off =",
+				"92 minus 72% discount ="
+			],
+			"expected": "25.76"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"92 plus 72% VAT =",
+				"add 72% VAT to 92 ="
+			],
+			"expected": "158.24"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"92 split by 2 people =",
+				"split 92 between 2 people =",
+				"92 for 2 people ="
+			],
+			"expected": "46"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"24390 in hex =",
+				"hex of 24390 =",
+				"convert 24390 to hexadecimal ="
+			],
+			"expected": "0x5F46"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"24390 in binary =",
+				"convert 24390 to binary ="
+			],
+			"expected": "0b101111101000110"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1069 in roman numerals =",
+				"convert 1069 to roman numerals ="
+			],
+			"expected": "MLXIX"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MLXIX in arabic numerals =",
+				"MLXIX roman to decimal ="
+			],
+			"expected": "1069"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 780 to 474 in % =",
+				"percent change from 780 to 474 ="
+			],
+			"expected": "−39.23%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"780 of 474 in % =",
+				"780 is what percent of 474 =",
+				"what percent of 474 is 780 ="
+			],
+			"expected": "164.56%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"29% off 780 =",
+				"780 with 29% off =",
+				"780 minus 29% discount ="
+			],
+			"expected": "553.80"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"780 plus 29% VAT =",
+				"add 29% VAT to 780 ="
+			],
+			"expected": "1006.20"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"780 split by 2 people =",
+				"split 780 between 2 people =",
+				"780 for 2 people ="
+			],
+			"expected": "390"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"59842 in hex =",
+				"hex of 59842 =",
+				"convert 59842 to hexadecimal ="
+			],
+			"expected": "0xE9C2"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"59842 in binary =",
+				"convert 59842 to binary ="
+			],
+			"expected": "0b1110100111000010"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3142 in roman numerals =",
+				"convert 3142 to roman numerals ="
+			],
+			"expected": "MMMCXLII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCXLII in arabic numerals =",
+				"MMMCXLII roman to decimal ="
+			],
+			"expected": "3142"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1790 to 216 in % =",
+				"percent change from 1790 to 216 ="
+			],
+			"expected": "−87.93%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1790 of 216 in % =",
+				"1790 is what percent of 216 =",
+				"what percent of 216 is 1790 ="
+			],
+			"expected": "828.7%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"79% off 1790 =",
+				"1790 with 79% off =",
+				"1790 minus 79% discount ="
+			],
+			"expected": "375.90"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1790 plus 79% VAT =",
+				"add 79% VAT to 1790 ="
+			],
+			"expected": "3204.10"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1790 split by 11 people =",
+				"split 1790 between 11 people =",
+				"1790 for 11 people ="
+			],
+			"expected": "162.73"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"47182 in hex =",
+				"hex of 47182 =",
+				"convert 47182 to hexadecimal ="
+			],
+			"expected": "0xB84E"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"47182 in binary =",
+				"convert 47182 to binary ="
+			],
+			"expected": "0b1011100001001110"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"865 in roman numerals =",
+				"convert 865 to roman numerals ="
+			],
+			"expected": "DCCCLXV"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"DCCCLXV in arabic numerals =",
+				"DCCCLXV roman to decimal ="
+			],
+			"expected": "865"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1771 to 339 in % =",
+				"percent change from 1771 to 339 ="
+			],
+			"expected": "−80.86%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1771 of 339 in % =",
+				"1771 is what percent of 339 =",
+				"what percent of 339 is 1771 ="
+			],
+			"expected": "522.42%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"56% off 1771 =",
+				"1771 with 56% off =",
+				"1771 minus 56% discount ="
+			],
+			"expected": "779.24"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1771 plus 56% VAT =",
+				"add 56% VAT to 1771 ="
+			],
+			"expected": "2762.76"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1771 split by 2 people =",
+				"split 1771 between 2 people =",
+				"1771 for 2 people ="
+			],
+			"expected": "885.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"99965 in hex =",
+				"hex of 99965 =",
+				"convert 99965 to hexadecimal ="
+			],
+			"expected": "0x1867D"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"99965 in binary =",
+				"convert 99965 to binary ="
+			],
+			"expected": "0b11000011001111101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3360 in roman numerals =",
+				"convert 3360 to roman numerals ="
+			],
+			"expected": "MMMCCCLX"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCCCLX in arabic numerals =",
+				"MMMCCCLX roman to decimal ="
+			],
+			"expected": "3360"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1438 to 198 in % =",
+				"percent change from 1438 to 198 ="
+			],
+			"expected": "−86.23%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1438 of 198 in % =",
+				"1438 is what percent of 198 =",
+				"what percent of 198 is 1438 ="
+			],
+			"expected": "726.26%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"98% off 1438 =",
+				"1438 with 98% off =",
+				"1438 minus 98% discount ="
+			],
+			"expected": "28.76"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1438 plus 98% VAT =",
+				"add 98% VAT to 1438 ="
+			],
+			"expected": "2847.24"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1438 split by 3 people =",
+				"split 1438 between 3 people =",
+				"1438 for 3 people ="
+			],
+			"expected": "479.33"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"7979 in hex =",
+				"hex of 7979 =",
+				"convert 7979 to hexadecimal ="
+			],
+			"expected": "0x1F2B"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"7979 in binary =",
+				"convert 7979 to binary ="
+			],
+			"expected": "0b1111100101011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"658 in roman numerals =",
+				"convert 658 to roman numerals ="
+			],
+			"expected": "DCLVIII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"DCLVIII in arabic numerals =",
+				"DCLVIII roman to decimal ="
+			],
+			"expected": "658"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 963 to 230 in % =",
+				"percent change from 963 to 230 ="
+			],
+			"expected": "−76.12%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"963 of 230 in % =",
+				"963 is what percent of 230 =",
+				"what percent of 230 is 963 ="
+			],
+			"expected": "418.7%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"51% off 963 =",
+				"963 with 51% off =",
+				"963 minus 51% discount ="
+			],
+			"expected": "471.87"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"963 plus 51% VAT =",
+				"add 51% VAT to 963 ="
+			],
+			"expected": "1454.13"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"963 split by 7 people =",
+				"split 963 between 7 people =",
+				"963 for 7 people ="
+			],
+			"expected": "137.57"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"57892 in hex =",
+				"hex of 57892 =",
+				"convert 57892 to hexadecimal ="
+			],
+			"expected": "0xE224"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"57892 in binary =",
+				"convert 57892 to binary ="
+			],
+			"expected": "0b1110001000100100"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2637 in roman numerals =",
+				"convert 2637 to roman numerals ="
+			],
+			"expected": "MMDCXXXVII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMDCXXXVII in arabic numerals =",
+				"MMDCXXXVII roman to decimal ="
+			],
+			"expected": "2637"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 892 to 1355 in % =",
+				"percent change from 892 to 1355 ="
+			],
+			"expected": "+51.91%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"892 of 1355 in % =",
+				"892 is what percent of 1355 =",
+				"what percent of 1355 is 892 ="
+			],
+			"expected": "65.83%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"20% off 892 =",
+				"892 with 20% off =",
+				"892 minus 20% discount ="
+			],
+			"expected": "713.60"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"892 plus 20% VAT =",
+				"add 20% VAT to 892 ="
+			],
+			"expected": "1070.40"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"892 split by 10 people =",
+				"split 892 between 10 people =",
+				"892 for 10 people ="
+			],
+			"expected": "89.20"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"30872 in hex =",
+				"hex of 30872 =",
+				"convert 30872 to hexadecimal ="
+			],
+			"expected": "0x7898"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"30872 in binary =",
+				"convert 30872 to binary ="
+			],
+			"expected": "0b111100010011000"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3262 in roman numerals =",
+				"convert 3262 to roman numerals ="
+			],
+			"expected": "MMMCCLXII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCCLXII in arabic numerals =",
+				"MMMCCLXII roman to decimal ="
+			],
+			"expected": "3262"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 74 to 1911 in % =",
+				"percent change from 74 to 1911 ="
+			],
+			"expected": "+2482.43%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"74 of 1911 in % =",
+				"74 is what percent of 1911 =",
+				"what percent of 1911 is 74 ="
+			],
+			"expected": "3.87%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"92% off 74 =",
+				"74 with 92% off =",
+				"74 minus 92% discount ="
+			],
+			"expected": "5.92"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"74 plus 92% VAT =",
+				"add 92% VAT to 74 ="
+			],
+			"expected": "142.08"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"74 split by 2 people =",
+				"split 74 between 2 people =",
+				"74 for 2 people ="
+			],
+			"expected": "37"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"9689 in hex =",
+				"hex of 9689 =",
+				"convert 9689 to hexadecimal ="
+			],
+			"expected": "0x25D9"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"9689 in binary =",
+				"convert 9689 to binary ="
+			],
+			"expected": "0b10010111011001"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"598 in roman numerals =",
+				"convert 598 to roman numerals ="
+			],
+			"expected": "DXCVIII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"DXCVIII in arabic numerals =",
+				"DXCVIII roman to decimal ="
+			],
+			"expected": "598"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 238 to 867 in % =",
+				"percent change from 238 to 867 ="
+			],
+			"expected": "+264.29%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"238 of 867 in % =",
+				"238 is what percent of 867 =",
+				"what percent of 867 is 238 ="
+			],
+			"expected": "27.45%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"25% off 238 =",
+				"238 with 25% off =",
+				"238 minus 25% discount ="
+			],
+			"expected": "178.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"238 plus 25% VAT =",
+				"add 25% VAT to 238 ="
+			],
+			"expected": "297.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"238 split by 8 people =",
+				"split 238 between 8 people =",
+				"238 for 8 people ="
+			],
+			"expected": "29.75"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"45515 in hex =",
+				"hex of 45515 =",
+				"convert 45515 to hexadecimal ="
+			],
+			"expected": "0xB1CB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"45515 in binary =",
+				"convert 45515 to binary ="
+			],
+			"expected": "0b1011000111001011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2360 in roman numerals =",
+				"convert 2360 to roman numerals ="
+			],
+			"expected": "MMCCCLX"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMCCCLX in arabic numerals =",
+				"MMCCCLX roman to decimal ="
+			],
+			"expected": "2360"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 121 to 656 in % =",
+				"percent change from 121 to 656 ="
+			],
+			"expected": "+442.15%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"121 of 656 in % =",
+				"121 is what percent of 656 =",
+				"what percent of 656 is 121 ="
+			],
+			"expected": "18.45%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"90% off 121 =",
+				"121 with 90% off =",
+				"121 minus 90% discount ="
+			],
+			"expected": "12.10"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"121 plus 90% VAT =",
+				"add 90% VAT to 121 ="
+			],
+			"expected": "229.90"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"121 split by 2 people =",
+				"split 121 between 2 people =",
+				"121 for 2 people ="
+			],
+			"expected": "60.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"31597 in hex =",
+				"hex of 31597 =",
+				"convert 31597 to hexadecimal ="
+			],
+			"expected": "0x7B6D"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"31597 in binary =",
+				"convert 31597 to binary ="
+			],
+			"expected": "0b111101101101101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3171 in roman numerals =",
+				"convert 3171 to roman numerals ="
+			],
+			"expected": "MMMCLXXI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCLXXI in arabic numerals =",
+				"MMMCLXXI roman to decimal ="
+			],
+			"expected": "3171"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1246 to 1318 in % =",
+				"percent change from 1246 to 1318 ="
+			],
+			"expected": "+5.78%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1246 of 1318 in % =",
+				"1246 is what percent of 1318 =",
+				"what percent of 1318 is 1246 ="
+			],
+			"expected": "94.54%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"42% off 1246 =",
+				"1246 with 42% off =",
+				"1246 minus 42% discount ="
+			],
+			"expected": "722.68"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1246 plus 42% VAT =",
+				"add 42% VAT to 1246 ="
+			],
+			"expected": "1769.32"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1246 split by 10 people =",
+				"split 1246 between 10 people =",
+				"1246 for 10 people ="
+			],
+			"expected": "124.60"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"56549 in hex =",
+				"hex of 56549 =",
+				"convert 56549 to hexadecimal ="
+			],
+			"expected": "0xDCE5"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"56549 in binary =",
+				"convert 56549 to binary ="
+			],
+			"expected": "0b1101110011100101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1158 in roman numerals =",
+				"convert 1158 to roman numerals ="
+			],
+			"expected": "MCLVIII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MCLVIII in arabic numerals =",
+				"MCLVIII roman to decimal ="
+			],
+			"expected": "1158"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 2000 to 213 in % =",
+				"percent change from 2000 to 213 ="
+			],
+			"expected": "−89.35%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2000 of 213 in % =",
+				"2000 is what percent of 213 =",
+				"what percent of 213 is 2000 ="
+			],
+			"expected": "938.97%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"52% off 2000 =",
+				"2000 with 52% off =",
+				"2000 minus 52% discount ="
+			],
+			"expected": "960"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2000 plus 52% VAT =",
+				"add 52% VAT to 2000 ="
+			],
+			"expected": "3040"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2000 split by 3 people =",
+				"split 2000 between 3 people =",
+				"2000 for 3 people ="
+			],
+			"expected": "666.67"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"20633 in hex =",
+				"hex of 20633 =",
+				"convert 20633 to hexadecimal ="
+			],
+			"expected": "0x5099"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"20633 in binary =",
+				"convert 20633 to binary ="
+			],
+			"expected": "0b101000010011001"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1422 in roman numerals =",
+				"convert 1422 to roman numerals ="
+			],
+			"expected": "MCDXXII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MCDXXII in arabic numerals =",
+				"MCDXXII roman to decimal ="
+			],
+			"expected": "1422"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 127 to 795 in % =",
+				"percent change from 127 to 795 ="
+			],
+			"expected": "+525.98%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"127 of 795 in % =",
+				"127 is what percent of 795 =",
+				"what percent of 795 is 127 ="
+			],
+			"expected": "15.97%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"6% off 127 =",
+				"127 with 6% off =",
+				"127 minus 6% discount ="
+			],
+			"expected": "119.38"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"127 plus 6% VAT =",
+				"add 6% VAT to 127 ="
+			],
+			"expected": "134.62"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"83820 in hex =",
+				"hex of 83820 =",
+				"convert 83820 to hexadecimal ="
+			],
+			"expected": "0x1476C"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"83820 in binary =",
+				"convert 83820 to binary ="
+			],
+			"expected": "0b10100011101101100"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3764 in roman numerals =",
+				"convert 3764 to roman numerals ="
+			],
+			"expected": "MMMDCCLXIV"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMDCCLXIV in arabic numerals =",
+				"MMMDCCLXIV roman to decimal ="
+			],
+			"expected": "3764"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1460 to 309 in % =",
+				"percent change from 1460 to 309 ="
+			],
+			"expected": "−78.84%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1460 of 309 in % =",
+				"1460 is what percent of 309 =",
+				"what percent of 309 is 1460 ="
+			],
+			"expected": "472.49%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"51% off 1460 =",
+				"1460 with 51% off =",
+				"1460 minus 51% discount ="
+			],
+			"expected": "715.40"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1460 plus 51% VAT =",
+				"add 51% VAT to 1460 ="
+			],
+			"expected": "2204.60"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1460 split by 3 people =",
+				"split 1460 between 3 people =",
+				"1460 for 3 people ="
+			],
+			"expected": "486.67"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"29598 in hex =",
+				"hex of 29598 =",
+				"convert 29598 to hexadecimal ="
+			],
+			"expected": "0x739E"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"29598 in binary =",
+				"convert 29598 to binary ="
+			],
+			"expected": "0b111001110011110"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3026 in roman numerals =",
+				"convert 3026 to roman numerals ="
+			],
+			"expected": "MMMXXVI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMXXVI in arabic numerals =",
+				"MMMXXVI roman to decimal ="
+			],
+			"expected": "3026"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 446 to 1362 in % =",
+				"percent change from 446 to 1362 ="
+			],
+			"expected": "+205.38%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"446 of 1362 in % =",
+				"446 is what percent of 1362 =",
+				"what percent of 1362 is 446 ="
+			],
+			"expected": "32.75%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"14% off 446 =",
+				"446 with 14% off =",
+				"446 minus 14% discount ="
+			],
+			"expected": "383.56"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"446 plus 14% VAT =",
+				"add 14% VAT to 446 ="
+			],
+			"expected": "508.44"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"446 split by 12 people =",
+				"split 446 between 12 people =",
+				"446 for 12 people ="
+			],
+			"expected": "37.17"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"42208 in hex =",
+				"hex of 42208 =",
+				"convert 42208 to hexadecimal ="
+			],
+			"expected": "0xA4E0"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"42208 in binary =",
+				"convert 42208 to binary ="
+			],
+			"expected": "0b1010010011100000"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1939 in roman numerals =",
+				"convert 1939 to roman numerals ="
+			],
+			"expected": "MCMXXXIX"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MCMXXXIX in arabic numerals =",
+				"MCMXXXIX roman to decimal ="
+			],
+			"expected": "1939"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1641 to 923 in % =",
+				"percent change from 1641 to 923 ="
+			],
+			"expected": "−43.75%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1641 of 923 in % =",
+				"1641 is what percent of 923 =",
+				"what percent of 923 is 1641 ="
+			],
+			"expected": "177.79%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"89% off 1641 =",
+				"1641 with 89% off =",
+				"1641 minus 89% discount ="
+			],
+			"expected": "180.51"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1641 plus 89% VAT =",
+				"add 89% VAT to 1641 ="
+			],
+			"expected": "3101.49"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1641 split by 6 people =",
+				"split 1641 between 6 people =",
+				"1641 for 6 people ="
+			],
+			"expected": "273.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"81645 in hex =",
+				"hex of 81645 =",
+				"convert 81645 to hexadecimal ="
+			],
+			"expected": "0x13EED"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"81645 in binary =",
+				"convert 81645 to binary ="
+			],
+			"expected": "0b10011111011101101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1817 in roman numerals =",
+				"convert 1817 to roman numerals ="
+			],
+			"expected": "MDCCCXVII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MDCCCXVII in arabic numerals =",
+				"MDCCCXVII roman to decimal ="
+			],
+			"expected": "1817"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 368 to 1825 in % =",
+				"percent change from 368 to 1825 ="
+			],
+			"expected": "+395.92%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"368 of 1825 in % =",
+				"368 is what percent of 1825 =",
+				"what percent of 1825 is 368 ="
+			],
+			"expected": "20.16%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"38% off 368 =",
+				"368 with 38% off =",
+				"368 minus 38% discount ="
+			],
+			"expected": "228.16"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"368 plus 38% VAT =",
+				"add 38% VAT to 368 ="
+			],
+			"expected": "507.84"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"368 split by 3 people =",
+				"split 368 between 3 people =",
+				"368 for 3 people ="
+			],
+			"expected": "122.67"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"13914 in hex =",
+				"hex of 13914 =",
+				"convert 13914 to hexadecimal ="
+			],
+			"expected": "0x365A"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"13914 in binary =",
+				"convert 13914 to binary ="
+			],
+			"expected": "0b11011001011010"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3903 in roman numerals =",
+				"convert 3903 to roman numerals ="
+			],
+			"expected": "MMMCMIII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCMIII in arabic numerals =",
+				"MMMCMIII roman to decimal ="
+			],
+			"expected": "3903"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1822 to 1216 in % =",
+				"percent change from 1822 to 1216 ="
+			],
+			"expected": "−33.26%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1822 of 1216 in % =",
+				"1822 is what percent of 1216 =",
+				"what percent of 1216 is 1822 ="
+			],
+			"expected": "149.84%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"19% off 1822 =",
+				"1822 with 19% off =",
+				"1822 minus 19% discount ="
+			],
+			"expected": "1475.82"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1822 plus 19% VAT =",
+				"add 19% VAT to 1822 ="
+			],
+			"expected": "2168.18"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1822 split by 7 people =",
+				"split 1822 between 7 people =",
+				"1822 for 7 people ="
+			],
+			"expected": "260.29"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"93389 in hex =",
+				"hex of 93389 =",
+				"convert 93389 to hexadecimal ="
+			],
+			"expected": "0x16CCD"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"93389 in binary =",
+				"convert 93389 to binary ="
+			],
+			"expected": "0b10110110011001101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"796 in roman numerals =",
+				"convert 796 to roman numerals ="
+			],
+			"expected": "DCCXCVI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"DCCXCVI in arabic numerals =",
+				"DCCXCVI roman to decimal ="
+			],
+			"expected": "796"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1223 to 231 in % =",
+				"percent change from 1223 to 231 ="
+			],
+			"expected": "−81.11%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1223 of 231 in % =",
+				"1223 is what percent of 231 =",
+				"what percent of 231 is 1223 ="
+			],
+			"expected": "529.44%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"98% off 1223 =",
+				"1223 with 98% off =",
+				"1223 minus 98% discount ="
+			],
+			"expected": "24.46"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1223 plus 98% VAT =",
+				"add 98% VAT to 1223 ="
+			],
+			"expected": "2421.54"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"66234 in hex =",
+				"hex of 66234 =",
+				"convert 66234 to hexadecimal ="
+			],
+			"expected": "0x102BA"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"66234 in binary =",
+				"convert 66234 to binary ="
+			],
+			"expected": "0b10000001010111010"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"125 in roman numerals =",
+				"convert 125 to roman numerals ="
+			],
+			"expected": "CXXV"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"CXXV in arabic numerals =",
+				"CXXV roman to decimal ="
+			],
+			"expected": "125"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1728 to 281 in % =",
+				"percent change from 1728 to 281 ="
+			],
+			"expected": "−83.74%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1728 of 281 in % =",
+				"1728 is what percent of 281 =",
+				"what percent of 281 is 1728 ="
+			],
+			"expected": "614.95%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"22% off 1728 =",
+				"1728 with 22% off =",
+				"1728 minus 22% discount ="
+			],
+			"expected": "1347.84"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1728 plus 22% VAT =",
+				"add 22% VAT to 1728 ="
+			],
+			"expected": "2108.16"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1728 split by 6 people =",
+				"split 1728 between 6 people =",
+				"1728 for 6 people ="
+			],
+			"expected": "288"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"59899 in hex =",
+				"hex of 59899 =",
+				"convert 59899 to hexadecimal ="
+			],
+			"expected": "0xE9FB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"59899 in binary =",
+				"convert 59899 to binary ="
+			],
+			"expected": "0b1110100111111011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2352 in roman numerals =",
+				"convert 2352 to roman numerals ="
+			],
+			"expected": "MMCCCLII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMCCCLII in arabic numerals =",
+				"MMCCCLII roman to decimal ="
+			],
+			"expected": "2352"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 345 to 1155 in % =",
+				"percent change from 345 to 1155 ="
+			],
+			"expected": "+234.78%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"345 of 1155 in % =",
+				"345 is what percent of 1155 =",
+				"what percent of 1155 is 345 ="
+			],
+			"expected": "29.87%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"93% off 345 =",
+				"345 with 93% off =",
+				"345 minus 93% discount ="
+			],
+			"expected": "24.15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"345 plus 93% VAT =",
+				"add 93% VAT to 345 ="
+			],
+			"expected": "665.85"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"345 split by 12 people =",
+				"split 345 between 12 people =",
+				"345 for 12 people ="
+			],
+			"expected": "28.75"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"20933 in hex =",
+				"hex of 20933 =",
+				"convert 20933 to hexadecimal ="
+			],
+			"expected": "0x51C5"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"20933 in binary =",
+				"convert 20933 to binary ="
+			],
+			"expected": "0b101000111000101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3273 in roman numerals =",
+				"convert 3273 to roman numerals ="
+			],
+			"expected": "MMMCCLXXIII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCCLXXIII in arabic numerals =",
+				"MMMCCLXXIII roman to decimal ="
+			],
+			"expected": "3273"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 393 to 922 in % =",
+				"percent change from 393 to 922 ="
+			],
+			"expected": "+134.61%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"393 of 922 in % =",
+				"393 is what percent of 922 =",
+				"what percent of 922 is 393 ="
+			],
+			"expected": "42.62%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"93% off 393 =",
+				"393 with 93% off =",
+				"393 minus 93% discount ="
+			],
+			"expected": "27.51"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"393 plus 93% VAT =",
+				"add 93% VAT to 393 ="
+			],
+			"expected": "758.49"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"393 split by 10 people =",
+				"split 393 between 10 people =",
+				"393 for 10 people ="
+			],
+			"expected": "39.30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"760 in hex =",
+				"hex of 760 =",
+				"convert 760 to hexadecimal ="
+			],
+			"expected": "0x2F8"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"760 in binary =",
+				"convert 760 to binary ="
+			],
+			"expected": "0b1011111000"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3611 in roman numerals =",
+				"convert 3611 to roman numerals ="
+			],
+			"expected": "MMMDCXI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMDCXI in arabic numerals =",
+				"MMMDCXI roman to decimal ="
+			],
+			"expected": "3611"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 363 to 1566 in % =",
+				"percent change from 363 to 1566 ="
+			],
+			"expected": "+331.4%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"363 of 1566 in % =",
+				"363 is what percent of 1566 =",
+				"what percent of 1566 is 363 ="
+			],
+			"expected": "23.18%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"19% off 363 =",
+				"363 with 19% off =",
+				"363 minus 19% discount ="
+			],
+			"expected": "294.03"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"363 plus 19% VAT =",
+				"add 19% VAT to 363 ="
+			],
+			"expected": "431.97"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"363 split by 6 people =",
+				"split 363 between 6 people =",
+				"363 for 6 people ="
+			],
+			"expected": "60.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"62141 in hex =",
+				"hex of 62141 =",
+				"convert 62141 to hexadecimal ="
+			],
+			"expected": "0xF2BD"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"62141 in binary =",
+				"convert 62141 to binary ="
+			],
+			"expected": "0b1111001010111101"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"141 in roman numerals =",
+				"convert 141 to roman numerals ="
+			],
+			"expected": "CXLI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"CXLI in arabic numerals =",
+				"CXLI roman to decimal ="
+			],
+			"expected": "141"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1101 to 1955 in % =",
+				"percent change from 1101 to 1955 ="
+			],
+			"expected": "+77.57%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1101 of 1955 in % =",
+				"1101 is what percent of 1955 =",
+				"what percent of 1955 is 1101 ="
+			],
+			"expected": "56.32%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"77% off 1101 =",
+				"1101 with 77% off =",
+				"1101 minus 77% discount ="
+			],
+			"expected": "253.23"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1101 plus 77% VAT =",
+				"add 77% VAT to 1101 ="
+			],
+			"expected": "1948.77"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1101 split by 11 people =",
+				"split 1101 between 11 people =",
+				"1101 for 11 people ="
+			],
+			"expected": "100.09"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"9307 in hex =",
+				"hex of 9307 =",
+				"convert 9307 to hexadecimal ="
+			],
+			"expected": "0x245B"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"9307 in binary =",
+				"convert 9307 to binary ="
+			],
+			"expected": "0b10010001011011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"81 in roman numerals =",
+				"convert 81 to roman numerals ="
+			],
+			"expected": "LXXXI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"LXXXI in arabic numerals =",
+				"LXXXI roman to decimal ="
+			],
+			"expected": "81"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 546 to 8 in % =",
+				"percent change from 546 to 8 ="
+			],
+			"expected": "−98.53%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"546 of 8 in % =",
+				"546 is what percent of 8 =",
+				"what percent of 8 is 546 ="
+			],
+			"expected": "6825%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"60% off 546 =",
+				"546 with 60% off =",
+				"546 minus 60% discount ="
+			],
+			"expected": "218.40"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"546 plus 60% VAT =",
+				"add 60% VAT to 546 ="
+			],
+			"expected": "873.60"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"546 split by 4 people =",
+				"split 546 between 4 people =",
+				"546 for 4 people ="
+			],
+			"expected": "136.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"90244 in hex =",
+				"hex of 90244 =",
+				"convert 90244 to hexadecimal ="
+			],
+			"expected": "0x16084"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"90244 in binary =",
+				"convert 90244 to binary ="
+			],
+			"expected": "0b10110000010000100"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3976 in roman numerals =",
+				"convert 3976 to roman numerals ="
+			],
+			"expected": "MMMCMLXXVI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCMLXXVI in arabic numerals =",
+				"MMMCMLXXVI roman to decimal ="
+			],
+			"expected": "3976"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1990 to 265 in % =",
+				"percent change from 1990 to 265 ="
+			],
+			"expected": "−86.68%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1990 of 265 in % =",
+				"1990 is what percent of 265 =",
+				"what percent of 265 is 1990 ="
+			],
+			"expected": "750.94%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"11% off 1990 =",
+				"1990 with 11% off =",
+				"1990 minus 11% discount ="
+			],
+			"expected": "1771.10"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1990 plus 11% VAT =",
+				"add 11% VAT to 1990 ="
+			],
+			"expected": "2208.90"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1990 split by 10 people =",
+				"split 1990 between 10 people =",
+				"1990 for 10 people ="
+			],
+			"expected": "199"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"42027 in hex =",
+				"hex of 42027 =",
+				"convert 42027 to hexadecimal ="
+			],
+			"expected": "0xA42B"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"42027 in binary =",
+				"convert 42027 to binary ="
+			],
+			"expected": "0b1010010000101011"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"201 in roman numerals =",
+				"convert 201 to roman numerals ="
+			],
+			"expected": "CCI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"CCI in arabic numerals =",
+				"CCI roman to decimal ="
+			],
+			"expected": "201"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 50 to 80 in % =",
+				"percent change from 50 to 80 ="
+			],
+			"expected": "+60%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"50 of 80 in % =",
+				"50 is what percent of 80 =",
+				"what percent of 80 is 50 ="
+			],
+			"expected": "62.5%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"41% off 50 =",
+				"50 with 41% off =",
+				"50 minus 41% discount ="
+			],
+			"expected": "29.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"50 plus 41% VAT =",
+				"add 41% VAT to 50 ="
+			],
+			"expected": "70.50"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"50 split by 6 people =",
+				"split 50 between 6 people =",
+				"50 for 6 people ="
+			],
+			"expected": "8.33"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12833 in hex =",
+				"hex of 12833 =",
+				"convert 12833 to hexadecimal ="
+			],
+			"expected": "0x3221"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12833 in binary =",
+				"convert 12833 to binary ="
+			],
+			"expected": "0b11001000100001"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3466 in roman numerals =",
+				"convert 3466 to roman numerals ="
+			],
+			"expected": "MMMCDLXVI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMCDLXVI in arabic numerals =",
+				"MMMCDLXVI roman to decimal ="
+			],
+			"expected": "3466"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 104 to 161 in % =",
+				"percent change from 104 to 161 ="
+			],
+			"expected": "+54.81%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"104 of 161 in % =",
+				"104 is what percent of 161 =",
+				"what percent of 161 is 104 ="
+			],
+			"expected": "64.6%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"91% off 104 =",
+				"104 with 91% off =",
+				"104 minus 91% discount ="
+			],
+			"expected": "9.36"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"104 plus 91% VAT =",
+				"add 91% VAT to 104 ="
+			],
+			"expected": "198.64"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"104 split by 9 people =",
+				"split 104 between 9 people =",
+				"104 for 9 people ="
+			],
+			"expected": "11.56"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"54384 in hex =",
+				"hex of 54384 =",
+				"convert 54384 to hexadecimal ="
+			],
+			"expected": "0xD470"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"54384 in binary =",
+				"convert 54384 to binary ="
+			],
+			"expected": "0b1101010001110000"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2146 in roman numerals =",
+				"convert 2146 to roman numerals ="
+			],
+			"expected": "MMCXLVI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMCXLVI in arabic numerals =",
+				"MMCXLVI roman to decimal ="
+			],
+			"expected": "2146"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 617 to 904 in % =",
+				"percent change from 617 to 904 ="
+			],
+			"expected": "+46.52%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"617 of 904 in % =",
+				"617 is what percent of 904 =",
+				"what percent of 904 is 617 ="
+			],
+			"expected": "68.25%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"11% off 617 =",
+				"617 with 11% off =",
+				"617 minus 11% discount ="
+			],
+			"expected": "549.13"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"617 plus 11% VAT =",
+				"add 11% VAT to 617 ="
+			],
+			"expected": "684.87"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"617 split by 4 people =",
+				"split 617 between 4 people =",
+				"617 for 4 people ="
+			],
+			"expected": "154.25"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"58744 in hex =",
+				"hex of 58744 =",
+				"convert 58744 to hexadecimal ="
+			],
+			"expected": "0xE578"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"58744 in binary =",
+				"convert 58744 to binary ="
+			],
+			"expected": "0b1110010101111000"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"299 in roman numerals =",
+				"convert 299 to roman numerals ="
+			],
+			"expected": "CCXCIX"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"CCXCIX in arabic numerals =",
+				"CCXCIX roman to decimal ="
+			],
+			"expected": "299"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 16 to 1744 in % =",
+				"percent change from 16 to 1744 ="
+			],
+			"expected": "+10800%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"16 of 1744 in % =",
+				"16 is what percent of 1744 =",
+				"what percent of 1744 is 16 ="
+			],
+			"expected": "0.92%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"98% off 16 =",
+				"16 with 98% off =",
+				"16 minus 98% discount ="
+			],
+			"expected": "0.32"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"16 plus 98% VAT =",
+				"add 98% VAT to 16 ="
+			],
+			"expected": "31.68"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"16 split by 4 people =",
+				"split 16 between 4 people =",
+				"16 for 4 people ="
+			],
+			"expected": "4"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"98967 in hex =",
+				"hex of 98967 =",
+				"convert 98967 to hexadecimal ="
+			],
+			"expected": "0x18297"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"98967 in binary =",
+				"convert 98967 to binary ="
+			],
+			"expected": "0b11000001010010111"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2777 in roman numerals =",
+				"convert 2777 to roman numerals ="
+			],
+			"expected": "MMDCCLXXVII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMDCCLXXVII in arabic numerals =",
+				"MMDCCLXXVII roman to decimal ="
+			],
+			"expected": "2777"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 1502 to 89 in % =",
+				"percent change from 1502 to 89 ="
+			],
+			"expected": "−94.07%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1502 of 89 in % =",
+				"1502 is what percent of 89 =",
+				"what percent of 89 is 1502 ="
+			],
+			"expected": "1687.64%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5% off 1502 =",
+				"1502 with 5% off =",
+				"1502 minus 5% discount ="
+			],
+			"expected": "1426.90"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1502 plus 5% VAT =",
+				"add 5% VAT to 1502 ="
+			],
+			"expected": "1577.10"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1502 split by 6 people =",
+				"split 1502 between 6 people =",
+				"1502 for 6 people ="
+			],
+			"expected": "250.33"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"79306 in hex =",
+				"hex of 79306 =",
+				"convert 79306 to hexadecimal ="
+			],
+			"expected": "0x135CA"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"79306 in binary =",
+				"convert 79306 to binary ="
+			],
+			"expected": "0b10011010111001010"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"762 in roman numerals =",
+				"convert 762 to roman numerals ="
+			],
+			"expected": "DCCLXII"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"DCCLXII in arabic numerals =",
+				"DCCLXII roman to decimal ="
+			],
+			"expected": "762"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 481 to 797 in % =",
+				"percent change from 481 to 797 ="
+			],
+			"expected": "+65.7%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"481 of 797 in % =",
+				"481 is what percent of 797 =",
+				"what percent of 797 is 481 ="
+			],
+			"expected": "60.35%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"97% off 481 =",
+				"481 with 97% off =",
+				"481 minus 97% discount ="
+			],
+			"expected": "14.43"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"481 plus 97% VAT =",
+				"add 97% VAT to 481 ="
+			],
+			"expected": "947.57"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"481 split by 10 people =",
+				"split 481 between 10 people =",
+				"481 for 10 people ="
+			],
+			"expected": "48.10"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"34842 in hex =",
+				"hex of 34842 =",
+				"convert 34842 to hexadecimal ="
+			],
+			"expected": "0x881A"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"34842 in binary =",
+				"convert 34842 to binary ="
+			],
+			"expected": "0b1000100000011010"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"3636 in roman numerals =",
+				"convert 3636 to roman numerals ="
+			],
+			"expected": "MMMDCXXXVI"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"MMMDCXXXVI in arabic numerals =",
+				"MMMDCXXXVI roman to decimal ="
+			],
+			"expected": "3636"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"from 987 to 1915 in % =",
+				"percent change from 987 to 1915 ="
+			],
+			"expected": "+94.02%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"987 of 1915 in % =",
+				"987 is what percent of 1915 =",
+				"what percent of 1915 is 987 ="
+			],
+			"expected": "51.54%"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5% off 987 =",
+				"987 with 5% off =",
+				"987 minus 5% discount ="
+			],
+			"expected": "937.65"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"987 plus 5% VAT =",
+				"add 5% VAT to 987 ="
+			],
+			"expected": "1036.35"
+		}
+	]
+}

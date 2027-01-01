@@ -451,6 +451,7 @@ Case_HotstringGroups() {
 		. "`nhotstrings.cascade_max_arrows: HSE_CascadeMaxArrowsCurrent`nhotstrings.idle_reset_seconds: HSE_IdleResetSecondsCurrent"
 		. "`nhotstrings.quick_currencies: HSE_AnswerModeCurrent quick_currencies"
 		. "`nhotstrings.quick_dates: HSE_AnswerModeCurrent quick_dates"
+		. "`nhotstrings.quick_numbers: HSE_AnswerModeCurrent quick_numbers"
 		. "`nhotstrings.quick_times: HSE_AnswerModeCurrent quick_times"
 		. "`nhotstrings.quick_units: HSE_AnswerModeCurrent quick_units"
 		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings.typed_sums: HSE_AnswerModeCurrent typed_sums`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"

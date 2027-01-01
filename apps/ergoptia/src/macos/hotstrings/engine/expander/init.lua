@@ -115,6 +115,7 @@ M.DEFAULT_STATE = {
 	quick_currencies                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_CURRENCIES),
 	quick_times                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_TIMES),
 	quick_dates                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_DATES),
+	quick_numbers                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_NUMBERS),
 	quick_rates_daily           = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_RATES_DAILY),
 	expansion_delay             = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY),
 	idle_reset_seconds          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_IDLE_RESET_SECONDS),
