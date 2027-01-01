@@ -17,8 +17,7 @@ local URL_REASON = "the value is refused by its shared declaration (not_url)"
 --- load with the value they give, and the refused spellings with their reason.
 local SETTINGS = {
 	{ "hotstrings.dynamic.user_code", "enabled", "dynamichotstrings_user_code_enabled",
-		{ ["true"] = true, ["false"] = false },
-		{ ["1"] = "the programmable hotstring gate is not a boolean" } },
+		{ ["true"] = true, ["false"] = false }, { ["1"] = "the programmable hotstring gate is not a boolean" } },
 	{ "hotstrings.dynamic.user_code", "time_activation_seconds", "dynamichotstrings_user_code_time_activation_seconds",
 		{ ["0"] = 0, ["2.5"] = 2.5 },
 		{ ["-1"] = "the activation interval is not a finite non-negative number",
@@ -34,6 +33,7 @@ local SETTINGS = {
 		{ ["0"] = "the click reset is not a boolean" } },
 	{ "hotstrings", "magic_key_space_enabled", "magic_key_space_enabled", { ["false"] = false, ["true"] = true },
 		{ ["0"] = "the magic key space is not a boolean" } },
+	{ "hotstrings", "quick_rates_daily", "quick_rates_daily", { ["false"] = false, ["true"] = true }, { ["0"] = "the daily update is not a boolean" } },
 	{ "hotstrings", "quick_units", "quick_units", { ['"offer"'] = "offer", ['"off"'] = "off" },
 		{ ["true"] = "quick_units is none of its choices" } },
 	{ "hotstrings", "quick_currencies", "quick_currencies", { ['"offer"'] = "offer", ['"off"'] = "off" },

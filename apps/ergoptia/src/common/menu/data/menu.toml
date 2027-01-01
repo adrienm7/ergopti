@@ -3815,6 +3815,14 @@ choice_label_prefix = "menu.hotstrings.typed_sums."
 show_current_choice = true
 current_choice_label_value = true
 
+# Whether those conversions follow the rates of the day (hotstrings.quick_rates_daily),
+# off by default: it is the one answer that asks the Internet.
+[[menu.hotstrings_params_group]]
+type = "check"
+id = "quick_rates_daily"
+i18n = "menu.hotstrings.quick_rates_daily"
+checked_when = ["hotstrings_quick_rates_daily"]
+
 [[menu.hotstrings_params_group]]
 type = "choice"
 id = "quick_times"

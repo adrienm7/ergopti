@@ -1004,6 +1004,8 @@ _DriverStartUpdateChecks() {
 	try Updater_InitTrayNotifyHandler()
 }
 ReloadTakeOver_Own(_DriverStartUpdateChecks)
+; The exchange rates of the day, when the user wants them.
+ReloadTakeOver_Own(QuickRates_Start)
 ReloadHandover_ReportFallback()
 LoggerStart("ErgoptiPlus", "Booting ErgoptiPlus driver (pid={1}, script='{2}')…", DriverPid, bootScriptName)
 ; Boot phase profiling — emits one INFO line per phase so a slow start can be

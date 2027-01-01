@@ -35,6 +35,7 @@ magic_key_space_enabled = false
 typed_sums = "offer"
 quick_units = "offer"
 quick_currencies = "offer"
+quick_rates_daily = false
 quick_times = "offer"
 backspace_restore_enabled = true
 backspace_restore_window_ms = 500

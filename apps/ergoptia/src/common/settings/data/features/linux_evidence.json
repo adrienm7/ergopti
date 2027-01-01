@@ -104,6 +104,7 @@
 				"hotstrings.typed_sums",
 				"hotstrings.quick_units",
 				"hotstrings.quick_currencies",
+				"hotstrings.quick_rates_daily",
 				"hotstrings.quick_times",
 				"hotstrings.backspace_restore_enabled",
 				"hotstrings.backspace_restore_window_ms"

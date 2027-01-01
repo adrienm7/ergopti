@@ -287,6 +287,9 @@ ReadScriptConfig(Cache) {
 		; Whether a space follows a hotstring the magic key expanded.
 		global HSE_MagicKeySpaceEnabled
 		HSE_MagicKeySpaceEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
+		; Whether the exchange rates are asked each day.
+		global HSE_QuickRatesDaily
+		HSE_QuickRatesDaily := _FeatureStateWordResetFlag(Cache, ConfigLeaf.QUICK_RATES_DAILY)
 		; What « = » does after a sum or a question.
 		for AnswerKey in HSE_AnswerModeKeys()
 			HSE_AnswerModePublish(AnswerKey, _FeatureStateAnswer(_FeatureStateIniGet(Cache, ConfigKey.HOTSTRINGS, AnswerKey),

@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "クイック回答",
 	"menu.hotstrings.quick_units": "単位の換算（10 km は何マイル =）",
 	"menu.hotstrings.quick_currencies": "通貨の換算（25ドルは何ユーロ =）",
+	"menu.hotstrings.quick_rates_daily": "為替レートを毎日更新（欧州中央銀行）",
 	"menu.hotstrings.quick_times": "他の場所の時刻（ニューヨークの時間 =）",
 	"menu.hotstrings.typed_sums": "計算結果（12.5 × 4 =）",
 	"menu.hotstrings.typed_sums.offer": "表示し、Tab で入力",

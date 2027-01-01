@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "빠른 답변",
 	"menu.hotstrings.quick_units": "단위 변환 (10 km를 마일로 =)",
 	"menu.hotstrings.quick_currencies": "통화 변환 (25달러를 유로로 =)",
+	"menu.hotstrings.quick_rates_daily": "매일 환율 업데이트 (유럽중앙은행)",
 	"menu.hotstrings.quick_times": "다른 곳의 시간 (뉴욕 시간 =)",
 	"menu.hotstrings.typed_sums": "계산 결과 (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "표시하고 Tab으로 입력",

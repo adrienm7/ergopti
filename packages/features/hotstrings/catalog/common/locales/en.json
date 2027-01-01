@@ -117,7 +117,7 @@
 		"NOK": ["Norwegian Krone", "Norwegian krone", "Norwegian kroner"],
 		"DKK": ["Danish Krone", "Danish krone", "Danish kroner"],
 		"PLN": ["Polish Zloty", "Polish zloty", "Polish zlotys"],
-		"CZK": ["Czech Koruna", "Czech koruna", "Czech korunas"],
+		"CZK": ["Czech Koruna", "Czech koruna"],
 		"BRL": ["Brazilian Real", "Brazilian real", "Brazilian reals"],
 		"MXN": ["Mexican Peso", "Mexican peso", "Mexican pesos"],
 		"KRW": ["South Korean Won", "South Korean won"],

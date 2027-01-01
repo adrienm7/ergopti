@@ -10,10 +10,11 @@ reports stay in files on your computer. It does use the network, as follows.
 
 ## Without you asking
 
-| Host             | When                                                                                                                           | What it sends                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `api.github.com` | Update check: 30 seconds or more after the start, then once a day. **Version / Updates** changes the interval or turns it off. | A request for the public release list, with a fixed program name. No version, no identifier. |
-| `github.com`     | Same check, only when `api.github.com` does not answer.                                                                        | Same.                                                                                        |
+| Host                | When                                                                                                                           | What it sends                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `api.github.com`    | Update check: 30 seconds or more after the start, then once a day. **Version / Updates** changes the interval or turns it off. | A request for the public release list, with a fixed program name. No version, no identifier.              |
+| `www.ecb.europa.eu` | Exchange rates of the day: once a day, if you turned their update on. Off by default.                                          | A request for the public file of rates, with a fixed program name. No amount, no currency, no identifier. |
+| `github.com`        | Same check, only when `api.github.com` does not answer.                                                                        | Same.                                                                                                     |
 
 Any HTTPS request can also make the system contact your proxy's configuration
 address (PAC or WPAD), if you use one. On Windows, it can also contact the

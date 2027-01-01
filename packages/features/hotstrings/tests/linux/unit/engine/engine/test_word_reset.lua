@@ -113,7 +113,7 @@ end
 local SWITCHES = { "click_resets_word", "arrow_resets_word", "shortcut_resets_word", "tap_hold_resets_word" }
 
 -- The same, with the switches that decide what is typed after an expansion.
-local STORED_SWITCHES = { "magic_key_space_enabled" }
+local STORED_SWITCHES = { "magic_key_space_enabled", "quick_rates_daily" }
 for index, key in ipairs(SWITCHES) do table.insert(STORED_SWITCHES, index, key) end
 
 helpers.describe("word reset: the settings", function()
@@ -513,8 +513,7 @@ helpers.describe("word reset: the daemon wiring", function()
 	helpers.it("word reset, gives each new switch its menu command and checked state", function()
 		local text = helpers.expand_config_keys(helpers.read_menu_source())
 		for _, key in ipairs({ "arrow_resets_word", "shortcut_resets_word", "tap_hold_resets_word" }) do
-			helpers.assert_contains(text, 'params_ctx.commands["' .. key .. '"]')
-			helpers.assert_contains(text, "WordReset.toggle_" .. key .. "()")
+			helpers.assert_contains(text, 'params_ctx.commands["' .. key .. '"] = flipping("toggle_' .. key .. '")')
 			helpers.assert_contains(text, 'params_ctx.state_getters["hotstrings_' .. key .. '"]')
 			helpers.assert_contains(text, "return WordReset." .. key .. "()")
 		end
@@ -738,8 +737,7 @@ helpers.describe("word reset: the Backspace undo settings (backspace-restore)", 
 
 	helpers.it("backspace restore, gives the menu its check, choice, free entry and states", function()
 		local text = helpers.expand_config_keys(helpers.read_menu_source())
-		helpers.assert_contains(text, 'params_ctx.commands["backspace_restore"]')
-		helpers.assert_contains(text, "WordReset.toggle_backspace_restore_enabled()")
+		helpers.assert_contains(text, 'params_ctx.commands["backspace_restore"] = flipping("toggle_backspace_restore_enabled")')
 		helpers.assert_contains(text, 'params_ctx.commands["backspace_restore_window"]')
 		helpers.assert_contains(text, "WordReset.set_backspace_restore_window_ms(window_ms)")
 		helpers.assert_contains(text, 'params_ctx.commands["backspace_restore_window_custom"]')

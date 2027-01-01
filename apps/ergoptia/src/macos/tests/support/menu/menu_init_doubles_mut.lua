@@ -346,6 +346,8 @@ local function pages(w, mods)
 	w.channel = { subscribe = port("channel.subscribe"), get = port("channel.get", "stable") }
 	mods["updater.engine.channel"] = { new = port("Channel.new", function() return w.channel end) }
 	w.checks = { stop = port("checks.stop", true), on_channel_changed = port("checks.on_channel_changed") }
+	w.rates = { stop = port("rates.stop", true) }
+	mods["hotstrings.engine.matcher.daily_rates"] = { start_session = port("rates.start", function() return w.rates end) }
 	mods["updater.engine.auto_check"] = {
 		start_session = port("start_session", function() return w.checks end),
 		announce = port("announce", "announced"),

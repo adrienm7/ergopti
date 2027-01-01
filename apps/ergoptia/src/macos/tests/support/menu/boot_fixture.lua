@@ -219,6 +219,7 @@ function M.boot(opts)
 	}) do
 		package.loaded[module_name] = {}
 	end
+	package.loaded["hotstrings.engine.matcher.daily_rates"] = { start_session = noop }
 	package.loaded["ai.ui.menu"] = { create = function() return {} end }
 	package.loaded["shortcuts.engine.personal_shortcuts"] = { load = noop }
 	package.loaded["hotstrings.engine.dynamic"] = {}

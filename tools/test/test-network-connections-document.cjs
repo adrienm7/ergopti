@@ -68,6 +68,7 @@ function strayed(text, translation) {
  */
 function declaredHosts() {
 	const { providers } = readJson('ai/data/api_providers.json');
+	const rates = readJson('hotstrings/data/quick_answers/rates_refresh.json');
 	const addresses = Object.values(providers).flatMap((provider) => [
 		provider.base_url,
 		provider.auth?.token_url
@@ -85,7 +86,7 @@ function declaredHosts() {
 	if (!probe) throw new Error('the reachability name is no longer declared where it was');
 	const hosts = [
 		...Object.values(readJson('core/text/data/identifiers.json').hosts),
-		...[...addresses, ...origins, ...templates, ...updates].filter(Boolean).map(hostOf),
+		...[...addresses, ...origins, ...templates, ...updates, rates.url].filter(Boolean).map(hostOf),
 		probe[1]
 	].map((host) => host.replace(/^[0-9a-f]{32}\./, ''));
 	return [...new Set(hosts)].filter((host) => host !== '');

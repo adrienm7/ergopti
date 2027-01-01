@@ -75,13 +75,17 @@ _EDSC_EachSetting() {
 			"HSE_TapHoldResetsWord", false]
 	]
 		_EDSC_OneSetting(Row[1], Row[2], Row[3], Row[4])
-	for Name in ["HSE_BackspaceRestoreEnabled", "HSE_ClickResetsWord", "HSE_ArrowResetsWord", "HSE_MagicKeySpaceEnabled"]
+	for Name in ["HSE_BackspaceRestoreEnabled", "HSE_ClickResetsWord", "HSE_ArrowResetsWord", "HSE_MagicKeySpaceEnabled", "HSE_QuickRatesDaily"]
 		_EDSC_Global(Name, false)
 	; This one starts off: its first click is the one that turns it on.
 	_EDSC_Writes := []
 	_EDSC_Lines(() => AssertTrue(ToggleHotstringsMagicKeySpace(_EDSC_Writer, Notify, Rebuild) == true))
 	AssertEqual("hotstrings.magic_key_space_enabled=bool 1", ArrayJoin(_EDSC_Writes, ","))
 	AssertTrue(HSE_MagicKeySpaceEnabledCurrent() && Features["hotstrings"]["magic_key_space_enabled"] == true)
+	_EDSC_Writes := []
+	_EDSC_Lines(() => AssertTrue(ToggleHotstringsQuickRatesDaily(_EDSC_Writer, Notify, Rebuild) == true))
+	AssertEqual("hotstrings.quick_rates_daily=bool 1", ArrayJoin(_EDSC_Writes, ","))
+	AssertTrue(HSE_QuickRatesDailyCurrent() && Features["hotstrings"]["quick_rates_daily"] == true)
 	ToggleHotstringsBackspaceRestore(_EDSC_Writer, Notify, Rebuild)
 	ToggleHotstringsClickResetsWord(_EDSC_Writer, Notify, Rebuild)
 	ToggleHotstringsWordResetFlag("arrow_resets_word", _EDSC_Writer, Notify, Rebuild)

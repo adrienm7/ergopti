@@ -81,11 +81,17 @@ function namesOf(units, key) {
 	return [...names].sort();
 }
 
+/**
+ * A name that spells the Windows verb of elevation, « korunas »: the gate of what an antivirus
+ * reads in Ergoptia.exe (windows-exe-av-surface.json) admits it nowhere in the bundle.
+ */
+const ELEVATION_VERB = /runas/i;
+
 /** Every full name of a currency; its signs are in currencies.json. */
 function currencyNamesOf(currencies, code) {
 	const names = new Set();
 	for (const [field, text] of Object.entries(currencies[code]))
-		if (field.startsWith('displayName')) names.add(text);
+		if (field.startsWith('displayName') && !ELEVATION_VERB.test(text)) names.add(text);
 	return [...names].sort();
 }
 

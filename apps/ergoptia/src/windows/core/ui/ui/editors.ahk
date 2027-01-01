@@ -315,11 +315,13 @@ _EditorWordResetGlobal(Key, Value) {
 	global HSE_IdleResetSeconds, HSE_ClickResetsWord, HSE_CascadeMaxArrows
 	global HSE_ArrowResetsWord, HSE_ShortcutResetsWord, HSE_TapHoldResetsWord
 	global HSE_BackspaceRestoreEnabled, HSE_BackspaceRestoreWindowMs, HSE_ReminderMode
-	global HSE_MagicKeySpaceEnabled
+	global HSE_MagicKeySpaceEnabled, HSE_QuickRatesDaily
 	if (Key == ConfigLeaf.IDLE_RESET_SECONDS)
 		HSE_IdleResetSeconds := Value
 	else if (Key == ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
 		HSE_MagicKeySpaceEnabled := Value
+	else if (Key == ConfigLeaf.QUICK_RATES_DAILY)
+		HSE_QuickRatesDaily := Value
 	else if HSE_AnswerModeIsKnown(Key)
 		HSE_AnswerModePublish(Key, Value)
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_ENABLED)
@@ -481,6 +483,17 @@ ToggleHotstringsMagicKeySpace(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
 }
 
 /**
+ * Flips whether the exchange rates are asked each day.
+ * @returns {Integer|Boolean} 1 once persisted and redrawn, otherwise false.
+ */
+ToggleHotstringsQuickRatesDaily(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
+	Committed := _EditorCommitWordReset(ConfigLeaf.QUICK_RATES_DAILY, !HSE_QuickRatesDailyCurrent(),
+		"rates toggle", WriterFn, NotifyFn, RebuildFn)
+	QuickRates_Sync()
+	return Committed
+}
+
+/**
  * Sets what « = » does after a sum or a kind of question.
  * @param {String} Key One of HSE_AnswerModeKeys().
  * @param {String} Mode "offer", "write" or "off".
@@ -491,8 +504,10 @@ SetHotstringsAnswerMode(Key, Mode, WriterFn := 0, NotifyFn := 0, RebuildFn := 0)
 		try LoggerError("Editors", "Refused {1}: not offer, write or off.", Key)
 		return false
 	}
-	return _EditorCommitWordReset(Key, Mode, "the answer after an equals sign",
+	Committed := _EditorCommitWordReset(Key, Mode, "the answer after an equals sign",
 		WriterFn, NotifyFn, RebuildFn)
+	QuickRates_Sync()
+	return Committed
 }
 
 /**

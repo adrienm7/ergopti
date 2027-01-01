@@ -39,6 +39,7 @@ L’application n’a ni compte ni télémétrie. Ce que vous tapez, vos statist
 Elle utilise le réseau dans ces cas :
 
 - **Mises à jour :** elle demande à GitHub la liste des versions, une fois par jour. Elle n’envoie ni numéro de version ni identifiant. Vous pouvez désactiver cette vérification.
+- **Taux de change :** l’application est livrée avec les taux de la Banque centrale européenne. Leur mise à jour quotidienne est désactivée par défaut. Si vous l’activez, l’ordinateur demande une fois par jour à la Banque centrale européenne son fichier public des taux. La demande ne contient ni montant, ni devise, ni rien de ce que vous avez tapé. La Banque voit votre adresse IP, comme pour tout téléchargement.
 - **Ce que vous demandez :** une disposition, une mise à jour, un moteur ou un modèle d’IA est téléchargé depuis le site qui le publie.
 - **IA avec un fournisseur en ligne :** désactivée par défaut. Si vous en ajoutez un, votre texte va à ce fournisseur, selon ses conditions. L’IA sur votre ordinateur n’envoie rien.
 - **Statistiques de frappe :** désactivées par défaut, jamais envoyées. Sur macOS et Linux, leur enregistrement cherche aussi un nom de Microsoft pour savoir si Internet est joignable.

@@ -167,6 +167,8 @@ function M.new(defaults, delays_default)
 		quick_units                = "off",
 		quick_currencies                = "off",
 		quick_times                = "off",
+		-- Whether the exchange rates are asked each day (daily_rates.lua).
+		quick_rates_daily          = false,
 		typed_sum_asked            = nil,
 		-- Whether an arrow key (hotstrings.arrow_resets_word) and a Cmd/Ctrl
 		-- shortcut (hotstrings.shortcut_resets_word) start a new word. Neutral

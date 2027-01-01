@@ -1858,6 +1858,10 @@ local function _manifest_hotstring_rows(ctx, config)
 				if committed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 				return committed
 			end
+			-- A click on the row of a switch.
+			local function flipping(name)
+				return function() return word_reset_changed(WordReset[name]()) end
+			end
 			params_ctx.commands[require("settings.engine.keys").COMMAND.IDLE_RESET] = function(seconds)
 				return word_reset_changed(WordReset.set_idle_seconds(seconds))
 			end
@@ -1897,28 +1901,18 @@ local function _manifest_hotstring_rows(ctx, config)
 			require("hotstrings.engine.matcher.answers.rows").build(params_ctx, WordReset.answer_mode, function(leaf, mode)
 				return word_reset_changed(WordReset.set_answer_mode(leaf, mode))
 			end)
-			params_ctx.commands[require("settings.engine.keys").COMMAND.CLICK_RESETS_WORD] = function()
-				return word_reset_changed(WordReset.toggle_click_resets_word())
-			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.ARROW_RESETS_WORD] = function()
-				return word_reset_changed(WordReset.toggle_arrow_resets_word())
-			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_RESETS_WORD] = function()
-				return word_reset_changed(WordReset.toggle_shortcut_resets_word())
-			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.TAP_HOLD_RESETS_WORD] = function()
-				return word_reset_changed(WordReset.toggle_tap_hold_resets_word())
-			end
-			params_ctx.commands[COMMAND.MAGIC_KEY_SPACE] = function()
-				return word_reset_changed(WordReset.toggle_magic_key_space_enabled())
-			end
+			params_ctx.commands[require("settings.engine.keys").COMMAND.CLICK_RESETS_WORD] = flipping("toggle_click_resets_word")
+			params_ctx.commands[require("settings.engine.keys").COMMAND.ARROW_RESETS_WORD] = flipping("toggle_arrow_resets_word")
+			params_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_RESETS_WORD] = flipping("toggle_shortcut_resets_word")
+			params_ctx.commands[require("settings.engine.keys").COMMAND.TAP_HOLD_RESETS_WORD] = flipping("toggle_tap_hold_resets_word")
+			params_ctx.commands[COMMAND.MAGIC_KEY_SPACE] = flipping("toggle_magic_key_space_enabled")
 			params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = WordReset.magic_key_space_enabled
+			params_ctx.commands[COMMAND.QUICK_RATES_DAILY] = flipping("toggle_quick_rates_daily")
+			params_ctx.state_getters["hotstrings_quick_rates_daily"] = WordReset.quick_rates_daily
 			-- The Backspace undo of an expansion: its checkbox and its window, a
 			-- `backspace_restore_window` choice (presets plus a free entry) answered
 			-- like the idle reset's, the shared value schema owning the range.
-			params_ctx.commands[require("settings.engine.keys").COMMAND.BACKSPACE_RESTORE] = function()
-				return word_reset_changed(WordReset.toggle_backspace_restore_enabled())
-			end
+			params_ctx.commands[require("settings.engine.keys").COMMAND.BACKSPACE_RESTORE] = flipping("toggle_backspace_restore_enabled")
 			params_ctx.commands[require("settings.engine.keys").COMMAND.BACKSPACE_RESTORE_WINDOW] = function(window_ms)
 				return word_reset_changed(WordReset.set_backspace_restore_window_ms(window_ms))
 			end

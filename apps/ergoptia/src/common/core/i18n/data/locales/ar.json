@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "إجابات سريعة",
 	"menu.hotstrings.quick_units": "تحويل الوحدات (10 كم إلى ميل =)",
 	"menu.hotstrings.quick_currencies": "تحويل العملات (25 دولار إلى يورو =)",
+	"menu.hotstrings.quick_rates_daily": "تحديث الأسعار يوميًا (البنك المركزي الأوروبي)",
 	"menu.hotstrings.quick_times": "الساعة في مكان آخر (الساعة نيويورك =)",
 	"menu.hotstrings.typed_sums": "نتيجة العملية الحسابية (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "عرضها، ومفتاح Tab يكتبها",

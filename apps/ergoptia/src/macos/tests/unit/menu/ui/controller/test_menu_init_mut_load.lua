@@ -146,6 +146,7 @@ local OWNERS = {
 	{ "config_watcher.stop", "_watcher", "config_watcher", "Menubar config watcher" },
 	{ "theme_watcher.stop", "_theme_watcher", "theme_watcher", "Menubar theme watcher" },
 	{ "checks.stop", "_update_checks", "checks", "Automatic update checks" },
+	{ "rates.stop", "_daily_rates", "rates", "Exchange rates" },
 	{ "sources_cache.stop", "_layout_sources_cache", "sources_cache", "Keyboard layout sources cache" },
 }
 
@@ -157,15 +158,16 @@ helpers.describe("menu controller stop_watchers", function()
 			helpers.assert_true(menu._watcher == w.config_watcher)
 			helpers.assert_true(menu._theme_watcher == w.theme_watcher)
 			helpers.assert_true(menu._update_checks == w.checks)
+			helpers.assert_true(menu._daily_rates == w.rates)
 			helpers.assert_true(menu._layout_sources_cache == w.sources_cache)
 			w.clear()
 			helpers.assert_eq(menu.stop_watchers(), true)
 			local names = {}
 			for _, call in ipairs(w.calls) do names[#names + 1] = call.name end
 			helpers.assert_eq(names, { "gate.handoff", "config_watcher.stop", "theme_watcher.stop", "checks.stop",
-				"sources_cache.stop", "Badge.stop" })
+				"rates.stop", "sources_cache.stop", "Badge.stop" })
 			helpers.assert_true(w.last("checks.stop")[1] == w.checks, "stop is called as a method")
-			for _, field in ipairs({ "_watcher", "_theme_watcher", "_update_checks", "_layout_sources_cache" }) do
+			for _, field in ipairs({ "_watcher", "_theme_watcher", "_update_checks", "_daily_rates", "_layout_sources_cache" }) do
 				helpers.assert_nil(menu[field], field .. " is released")
 			end
 			helpers.assert_eq(w.lines("debug"), { "Menubar watchers stopped." })

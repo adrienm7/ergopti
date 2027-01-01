@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "Snabba svar",
 	"menu.hotstrings.quick_units": "Omvandling av enheter (10 km i miles =)",
 	"menu.hotstrings.quick_currencies": "Omvandling av valutor (25 USD i EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Uppdatera kurserna varje dag (Europeiska centralbanken)",
 	"menu.hotstrings.quick_times": "Klockan på andra platser (klockan New York =)",
 	"menu.hotstrings.typed_sums": "Resultatet av en uträkning (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Visa det, Tab skriver det",

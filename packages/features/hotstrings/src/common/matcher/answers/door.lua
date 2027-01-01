@@ -19,9 +19,11 @@
 local M = {}
 
 local QuickAnswers = require("hotstrings.engine.matcher.answers.quick_answers")
+local Rates = require("hotstrings.engine.matcher.answers.quick_answers.rates")
 local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
 
--- What each kind of question needs, kept for the language it was last asked in.
+-- What each kind of question needs, kept for the language it was last asked in and the
+-- exchange rates it was prepared with.
 local _prepared = {}
 
 local function sum_after(before, language, read_json)
@@ -32,8 +34,9 @@ end
 local function conversion(kind)
 	return function(before, language, read_json)
 		local prepared = _prepared[kind]
-		if prepared == nil or prepared.asked ~= language then
-			prepared = { asked = language, rule = QuickAnswers.prepare(read_json, language, kind) }
+		local revision = Rates.revision()
+		if prepared == nil or prepared.asked ~= language or prepared.revision ~= revision then
+			prepared = { asked = language, revision = revision, rule = QuickAnswers.prepare(read_json, language, kind) }
 			_prepared[kind] = prepared
 		end
 		return QuickAnswers.written(before, TypedSum.decimal_comma(language, read_json), prepared.rule)

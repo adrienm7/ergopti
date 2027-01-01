@@ -39,6 +39,7 @@ The app has no account and no telemetry. What you type, your statistics and its 
 It uses the network in these cases:
 
 - **Updates:** it asks GitHub for the list of versions, once a day. It sends no version number and no identifier. You can turn this off.
+- **Exchange rates:** the app comes with the rates of the European Central Bank. Their daily update is off by default. If you turn it on, the computer asks the European Central Bank once a day for its public file of rates. The request holds no amount, no currency and nothing you typed. The Bank sees your IP address, as with any download.
 - **What you ask for:** a layout, an update, an AI engine or a model is downloaded from the site that publishes it.
 - **AI with an online provider:** off by default. If you add one, your text goes to that provider, under its own terms. AI on your own computer sends nothing.
 - **Typing metrics:** off by default, never sent. On macOS and Linux, recording them also looks up one Microsoft name to know if the Internet is reachable.

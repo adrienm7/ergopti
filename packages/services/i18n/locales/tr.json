@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "Hızlı yanıtlar",
 	"menu.hotstrings.quick_units": "Birim dönüştürme (10 km mil =)",
 	"menu.hotstrings.quick_currencies": "Döviz çevirme (25 USD kaç EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Kurları her gün güncelle (Avrupa Merkez Bankası)",
 	"menu.hotstrings.quick_times": "Başka yerde saat (saat New York =)",
 	"menu.hotstrings.typed_sums": "Hesaplama sonucu (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Göster, Tab yazar",

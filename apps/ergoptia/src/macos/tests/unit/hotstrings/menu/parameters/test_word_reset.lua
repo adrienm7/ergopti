@@ -19,6 +19,8 @@ local TOGGLES = {
 		state = "repeat_key_enabled", getter = "is_repeat_feature_enabled" },
 	{ caption = "magic_key_space_enabled", value = "magic_key_space", setter = "set_magic_key_space_enabled",
 		state = "magic_key_space_enabled", getter = "is_magic_key_space_enabled" },
+	{ caption = "quick_rates_daily", value = "quick_rates_daily", setter = "set_quick_rates_daily",
+		state = "quick_rates_daily", getter = "is_quick_rates_daily" },
 	{ caption = "backspace_restore_enabled", value = "restore", setter = "set_backspace_restore_enabled",
 		state = "backspace_restore_enabled", getter = "is_backspace_restore_enabled" },
 	{ caption = "click_resets_word", value = "click", setter = "set_click_resets_word",

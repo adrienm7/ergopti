@@ -407,13 +407,13 @@ Settings: Unit conversion (10 km in miles =)
 
 ### Currency conversion
 
-Ask for an amount in another currency in your text, end it with an equals sign, and the answer is ready to write. Thirty currencies, by code, sign or name, in the order you like: “25 USD in EUR =”, “how much is £20 in dollars =”. The rates are the euro reference rates of the European Central Bank that come with the version, and the answer offered shows their day. They inform; a bank or a card applies its own. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
+Ask for an amount in another currency in your text, end it with an equals sign, and the answer is ready to write. Thirty currencies, by code, sign or name, in the order you like: “25 USD in EUR =”, “how much is £20 in dollars =”. The rates are the euro reference rates of the European Central Bank that come with the version, and the answer offered shows their day. A switch, off at first, asks the bank for its public file once a day. They inform; a bank or a card applies its own. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing typed is sent.
 
 For example: 25 USD in EUR = offers the amount in euros and the day of the rate.
 
 - Android, iOS: Not on phones yet.
 
-Settings: Currency conversion (25 USD in EUR =)
+Settings: Currency conversion (25 USD in EUR =) · Update the rates each day (European Central Bank)
 
 <a id="time-answers"></a>
 

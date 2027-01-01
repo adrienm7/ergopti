@@ -24,6 +24,7 @@ local SETTINGS = {
 	{ "reminder", "get_reminder_mode", "set_reminder_mode", "strict" },
 	{ "restore_window", "get_backspace_restore_window_ms", "set_backspace_restore_window_ms", 2000 },
 	{ "magic_key_space", "is_magic_key_space_enabled", "set_magic_key_space_enabled", false },
+	{ "quick_rates_daily", "is_quick_rates_daily", "set_quick_rates_daily", false },
 	{ "typed_sums", "get_typed_sums", "set_typed_sums", "write" },
 	{ "quick_units", "get_quick_units", "set_quick_units", "write" },
 	{ "quick_currencies", "get_quick_currencies", "set_quick_currencies", "write" },

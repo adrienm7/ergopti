@@ -83,6 +83,8 @@ HSE_BackspaceRestoreEnabledCurrent() => Story.Ask("current", 1)
 HSE_BackspaceRestoreWindowMsCurrent() => 900
 HSE_ClickResetsWordCurrent() => Story.Ask("current", 1)
 HSE_MagicKeySpaceEnabledCurrent() => Story.Ask("current", 1)
+HSE_QuickRatesDailyCurrent() => Story.Ask("current", 1)
+QuickRates_Sync() => 0
 HSE_WordResetFlagCurrent(Key) => Story.Ask("current", 1, Key)
 HSE_PreviewSwitchCurrent(Key) => Story.Ask("current", Switches.Get(Key, 1), Key)
 HSE_PreviewSwitchIsKnown(Key) => InStr(Key, "preview") = 1
@@ -104,13 +106,13 @@ Replace(ValueCheckRenderMessage, (Parts, Translate) => Translate(Parts) . "?")
 global ScriptInformation := Map("MagicKey", "★", "MagicKeyDefault", "ù"), ConfigurationFile := "c.toml", Features := 0, HSE_RepeatEnabled := 1
 Settings() {
 	Text := ""
-	for Name in ["IdleResetSeconds", "BackspaceRestoreEnabled", "BackspaceRestoreWindowMs", "CascadeMaxArrows", "ReminderMode", "MagicKeySpaceEnabled", "TypedSums", "ClickResetsWord", "ArrowResetsWord", "ShortcutResetsWord", "TapHoldResetsWord", "RepeatEnabled"]
+	for Name in ["IdleResetSeconds", "BackspaceRestoreEnabled", "BackspaceRestoreWindowMs", "CascadeMaxArrows", "ReminderMode", "MagicKeySpaceEnabled", "QuickRatesDaily", "TypedSums", "ClickResetsWord", "ArrowResetsWord", "ShortcutResetsWord", "TapHoldResetsWord", "RepeatEnabled"]
 		if IsSet(%"HSE_" . Name%) && %"HSE_" . Name% != "kept"
 			Text .= " " . Name . "=" . Told(%"HSE_" . Name%)
 	return Text . " key " . ScriptInformation["MagicKey"] . " " . Told(Features)
 }
 Fresh() {
-	global HSE_IdleResetSeconds := "kept", HSE_BackspaceRestoreEnabled := "kept", HSE_BackspaceRestoreWindowMs := "kept", HSE_CascadeMaxArrows := "kept", HSE_ReminderMode := "kept", HSE_MagicKeySpaceEnabled := "kept", HSE_TypedSums := "kept", HSE_ClickResetsWord := "kept", HSE_ArrowResetsWord := "kept", HSE_ShortcutResetsWord := "kept", HSE_TapHoldResetsWord := "kept", HSE_RepeatEnabled := 1
+	global HSE_IdleResetSeconds := "kept", HSE_BackspaceRestoreEnabled := "kept", HSE_BackspaceRestoreWindowMs := "kept", HSE_CascadeMaxArrows := "kept", HSE_ReminderMode := "kept", HSE_MagicKeySpaceEnabled := "kept", HSE_QuickRatesDaily := "kept", HSE_TypedSums := "kept", HSE_ClickResetsWord := "kept", HSE_ArrowResetsWord := "kept", HSE_ShortcutResetsWord := "kept", HSE_TapHoldResetsWord := "kept", HSE_RepeatEnabled := 1
 	global Features := Map("hotstrings", Map(), "shortcuts", Map()), Desired := false, _MagicKeyEditorInputHook := "", _MagicKeyEditorStopDebt := false, _MagicKeyEditorGui := ""
 	ScriptInformation["MagicKey"] := "★", Suspend(0), Critical("Off"), Switches.Clear()
 }

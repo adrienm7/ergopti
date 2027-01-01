@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "Respostas rápidas",
 	"menu.hotstrings.quick_units": "Conversão de unidades (10 km em milhas =)",
 	"menu.hotstrings.quick_currencies": "Conversão de moedas (25 USD em EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Atualizar as taxas todos os dias (Banco Central Europeu)",
 	"menu.hotstrings.quick_times": "Hora em outro lugar (hora Nova York =)",
 	"menu.hotstrings.typed_sums": "Resultado de um cálculo (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Mostrar, Tab o escreve",

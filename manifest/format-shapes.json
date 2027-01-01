@@ -3516,6 +3516,31 @@
 				"source": ["string"]
 			}
 		},
+		"hotstrings-quick-answers-rates-refresh": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"every_sec": ["number"],
+				"fewest_rates": ["number"],
+				"first_sec": ["number"],
+				"frames_bytes": ["number"],
+				"look_sec": ["number"],
+				"most_bytes": ["number"],
+				"patterns": ["table"],
+				"patterns.code": ["string"],
+				"patterns.day": ["string"],
+				"patterns.entry": ["string"],
+				"patterns.file_day": ["string"],
+				"patterns.rate": ["string"],
+				"retry_sec": ["number"],
+				"schema_version": ["number"],
+				"source": ["string"],
+				"storage_key": ["string"],
+				"timeout_ms": ["number"],
+				"url": ["string"],
+				"user_agent": ["string"]
+			}
+		},
 		"hotstrings-quick-answers-places": {
 			"version": 1,
 			"shape": {

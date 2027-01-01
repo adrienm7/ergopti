@@ -496,6 +496,12 @@
 			"data_keys": ["rates"]
 		},
 		{
+			"id": "hotstrings-quick-answers-rates-refresh",
+			"files": ["{hotstrings.catalog}/common/quick_answers/rates_refresh.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
 			"id": "hotstrings-quick-answers-places",
 			"files": ["{hotstrings.catalog}/common/quick_answers/places.json"],
 			"version": 1,

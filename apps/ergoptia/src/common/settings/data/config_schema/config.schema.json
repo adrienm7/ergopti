@@ -170,6 +170,7 @@
 				"typed_sums": { "type": "string", "enum": ["offer", "write", "off"] },
 				"quick_units": { "type": "string", "enum": ["offer", "write", "off"] },
 				"quick_currencies": { "type": "string", "enum": ["offer", "write", "off"] },
+				"quick_rates_daily": { "type": "boolean" },
 				"quick_times": { "type": "string", "enum": ["offer", "write", "off"] },
 				"backspace_restore_enabled": { "type": "boolean" },
 				"backspace_restore_window_ms": { "type": "integer", "minimum": 50, "maximum": 10000 },

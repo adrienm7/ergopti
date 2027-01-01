@@ -254,8 +254,9 @@
 			"digits": 2,
 			"signs": ["CZK", "Kč"],
 			"names": {
-				"en": ["koruna", "korunas"],
+				"en": ["koruna"],
 				"fr": ["couronne tchèque"],
+				"tr": ["çek kronu", "koruna"],
 				"cs": ["Kč", "koruna", "koruny", "korun", "korunách"]
 			}
 		},

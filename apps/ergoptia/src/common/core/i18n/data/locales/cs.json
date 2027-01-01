@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "Rychlé odpovědi",
 	"menu.hotstrings.quick_units": "Převod jednotek (10 km na míle =)",
 	"menu.hotstrings.quick_currencies": "Převod měn (25 USD na EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Aktualizovat kurzy každý den (Evropská centrální banka)",
 	"menu.hotstrings.quick_times": "Čas jinde (čas New York =)",
 	"menu.hotstrings.typed_sums": "Výsledek výpočtu (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Zobrazit, Tab ho napíše",

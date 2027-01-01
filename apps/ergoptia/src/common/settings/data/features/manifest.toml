@@ -643,6 +643,20 @@ enum_values = ["offer", "write", "off"]
 platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.quick_currencies"
 
+# Whether the program asks the European Central Bank for its public file of exchange
+# rates once a day (rates_refresh.json), off by default (maintainer decision of
+# 2026-12-31): a timer asks, never a question, with nothing of the user in the request.
+# Off, the conversions keep the newest rates known, those of the version at least.
+[[features.hotstrings]]
+id = "quick_rates_daily"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.quick_rates_daily"
+
 # The same for a question about the hour somewhere else, « heure New York = »,
 # « 15 h Paris à New York = », by the rules of the time zones that ship with the version
 # (places.json); an offer names the city and its country.

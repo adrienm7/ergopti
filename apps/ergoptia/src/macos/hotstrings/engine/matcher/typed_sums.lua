@@ -32,6 +32,7 @@ local Rule = require("hotstrings.engine.matcher.answers.door")
 local LlmContext = require("ai.engine.api.context")
 local Logger = require("core.logger.engine.logger")
 local km_utils = require("hotstrings.engine.expander.utils")
+local RatesRefresh = require("hotstrings.engine.matcher.answers.quick_answers.rates_refresh")
 local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local text_utils = require("core.text.engine.utils")
 
@@ -194,11 +195,28 @@ function M.install(keymap, state, defaults)
 			end
 			state[leaf] = mode
 			state.typed_sum_asked = nil
+			RatesRefresh.sync()
 			Logger.debug(LOG, "hotstrings.%s: %s.", leaf, mode)
 			return true
 		end
 		keymap["set_" .. leaf](defaults[leaf])
 	end
+
+	--- Whether the exchange rates are asked each day.
+	function keymap.is_quick_rates_daily() return state.quick_rates_daily == true end
+
+	--- False for a value that is no boolean.
+	function keymap.set_quick_rates_daily(enabled)
+		if type(enabled) ~= "boolean" then
+			Logger.error(LOG, "hotstrings.quick_rates_daily refused: '%s' is no boolean.", tostring(enabled))
+			return false
+		end
+		state.quick_rates_daily = enabled
+		RatesRefresh.sync()
+		Logger.debug(LOG, "hotstrings.quick_rates_daily: %s.", tostring(enabled))
+		return true
+	end
+	keymap.set_quick_rates_daily(defaults.quick_rates_daily)
 end
 
 return M

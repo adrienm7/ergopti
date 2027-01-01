@@ -1154,6 +1154,12 @@
 			"not_testable": "A field run types no text: a person asks conversions in a real editor and a browser, and reads the amount, the day of the rates and what Tab writes."
 		},
 		{
+			"id": "quick_rates_daily",
+			"title": "Exchange rates of the day: asked once a day when turned on, kept after a restart, never asked when off",
+			"checks": [],
+			"not_testable": "A field run changes no setting that asks the Internet: a person turns the daily update on, waits for the day of the rates to change and reads the log."
+		},
+		{
 			"id": "quick_times",
 			"title": "Time elsewhere after « = »: the hour of a city with its country, typed by Tab or by itself, by its own setting",
 			"checks": [],

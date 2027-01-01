@@ -526,6 +526,10 @@ local shutdown = ShutdownCoordinator.new({
 			end,
 		},
 		{
+			name = "daily rates",
+			stop = function() require("hotstrings.engine.expander.daily_rates").stop() end,
+		},
+		{
 			name = "LLM prediction request",
 			stop = function()
 				if prediction_engine and type(prediction_engine.cancel) == "function" then
@@ -3816,6 +3820,12 @@ local function main()
 		-- the check runs at the first evaluation after resuming).
 		updater.init({ on_available = on_available, is_paused = script_actions.is_paused,
 			on_checked = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
+	end
+	-- The exchange rates of the day, when the user wants them.
+	if not opts.dry_run then
+		RuntimeGuard.call("daily rates", function()
+			require("hotstrings.engine.expander.daily_rates").start({ is_paused = script_actions.is_paused })
+		end)
 	end
 	-- What is copied from now on, encrypted on the disk. A failure costs the history
 	-- alone, never the keyboard.

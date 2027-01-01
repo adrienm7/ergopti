@@ -4300,6 +4300,14 @@
 			]
 		},
 		{
+			"type": "check",
+			"id": "quick_rates_daily",
+			"i18n": "menu.hotstrings.quick_rates_daily",
+			"checked_when": [
+				"hotstrings_quick_rates_daily"
+			]
+		},
+		{
 			"type": "choice",
 			"id": "quick_times",
 			"path": "hotstrings.quick_times",

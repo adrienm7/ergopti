@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "Snelle antwoorden",
 	"menu.hotstrings.quick_units": "Eenheden omrekenen (10 km in mijl =)",
 	"menu.hotstrings.quick_currencies": "Valuta omrekenen (25 USD in EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Koersen elke dag bijwerken (Europese Centrale Bank)",
 	"menu.hotstrings.quick_times": "Tijd elders (tijd New York =)",
 	"menu.hotstrings.typed_sums": "Resultaat van een berekening (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Tonen, Tab schrijft het",

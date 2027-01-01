@@ -177,6 +177,21 @@ helpers.describe("managed_http_worker: the manual check's native transport (upd-
 		helpers.assert_eq(#world.warnings, 1)
 	end)
 
+	helpers.it("reads no more of an answer than its caller allows", function()
+		for _, case in ipairs({ { nil, load({}).MAXIMUM_OUTPUT_BYTES }, { 4096, 4096 } }) do
+			local world, most_bytes = { launcher = LAUNCHER }, nil
+			local Worker = load(world)
+			Worker._read = function(_, bound) most_bytes = bound; return nil, "the worker output exceeds its bound" end
+			local result = nil
+			Worker.new({ timeout_sec = 15, classify = CLASSIFY, most_bytes = case[1] })
+				.get("https://api.github.com/", nil, function(answer) result = answer end)
+			world.complete(0, "", "")
+			helpers.assert_eq(most_bytes, case[2])
+			helpers.assert_eq(result.ok, false)
+			helpers.assert_contains(result.error, "exceeds its bound")
+		end
+	end)
+
 	helpers.it("refuses a transport without the managed-network classifier", function()
 		helpers.assert_eq(pcall(load({}).new, { timeout_sec = 15 }), false)
 	end)

@@ -3718,6 +3718,7 @@
 	"menu.hotstrings.header_quick_answers": "Quick answers",
 	"menu.hotstrings.quick_units": "Unit conversion (10 km in miles =)",
 	"menu.hotstrings.quick_currencies": "Currency conversion (25 USD in EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Update the rates each day (European Central Bank)",
 	"menu.hotstrings.quick_times": "Time elsewhere (time New York =)",
 	"menu.hotstrings.typed_sums": "Result of a sum (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Show it, Tab writes it",

@@ -1,0 +1,258 @@
+{
+	"description": "The public file of exchange rates and when it is asked, replayed by rates.lua and quick_rates.ahk. files: what a file gives, its day and some of its rates, or why it is refused. kept: what this computer kept, checked again. due: whether the bank is asked now, times in seconds.",
+	"files": [
+		{
+			"name": "the file of the bank",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.0585'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='1.5'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"day": "2027-01-04",
+			"rates": {
+				"EUR": 1,
+				"USD": 1.0585,
+				"JPY": 1.5
+			}
+		},
+		{
+			"name": "double quotes and a whole rate",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time=\"2027-01-04\">\n\t\t\t<Cube currency=\"USD\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"JPY\" rate=\"172\"/>\n\t\t\t<Cube currency=\"CZK\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"DKK\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"GBP\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"HUF\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"PLN\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"RON\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"SEK\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"CHF\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"ISK\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"NOK\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"TRY\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"AUD\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"BRL\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"CAD\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"CNY\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"HKD\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"IDR\" rate=\"1.5\"/>\n\t\t\t<Cube currency=\"ILS\" rate=\"1.5\"/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"day": "2027-01-04",
+			"rates": {
+				"JPY": 172,
+				"ILS": 1.5
+			}
+		},
+		{
+			"name": "fewer rates than expected",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='1.5'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "too_few"
+		},
+		{
+			"name": "no_day",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='1.5'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "no_day"
+		},
+		{
+			"name": "a day written another way",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='04-01-2027'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='1.5'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "no_day"
+		},
+		{
+			"name": "a rate that is no number",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='N/A'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "bad_rate"
+		},
+		{
+			"name": "a negative rate",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='-7.4'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "bad_rate"
+		},
+		{
+			"name": "a rate of zero",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='0'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "bad_rate"
+		},
+		{
+			"name": "a decimal comma",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='DKK' rate='7,4'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "bad_rate"
+		},
+		{
+			"name": "a code in small letters",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='dkk' rate='7.4'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "bad_rate"
+		},
+		{
+			"name": "the same currency twice",
+			"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2027-01-04'>\n\t\t\t<Cube currency='USD' rate='1.5'/>\n\t\t\t<Cube currency='JPY' rate='1.5'/>\n\t\t\t<Cube currency='CZK' rate='1.5'/>\n\t\t\t<Cube currency='USD' rate='7.4'/>\n\t\t\t<Cube currency='GBP' rate='1.5'/>\n\t\t\t<Cube currency='HUF' rate='1.5'/>\n\t\t\t<Cube currency='PLN' rate='1.5'/>\n\t\t\t<Cube currency='RON' rate='1.5'/>\n\t\t\t<Cube currency='SEK' rate='1.5'/>\n\t\t\t<Cube currency='CHF' rate='1.5'/>\n\t\t\t<Cube currency='ISK' rate='1.5'/>\n\t\t\t<Cube currency='NOK' rate='1.5'/>\n\t\t\t<Cube currency='TRY' rate='1.5'/>\n\t\t\t<Cube currency='AUD' rate='1.5'/>\n\t\t\t<Cube currency='BRL' rate='1.5'/>\n\t\t\t<Cube currency='CAD' rate='1.5'/>\n\t\t\t<Cube currency='CNY' rate='1.5'/>\n\t\t\t<Cube currency='HKD' rate='1.5'/>\n\t\t\t<Cube currency='IDR' rate='1.5'/>\n\t\t\t<Cube currency='ILS' rate='1.5'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>",
+			"problem": "bad_rate"
+		},
+		{
+			"name": "a page that is no file of rates",
+			"xml": "<html><body>Service unavailable</body></html>",
+			"problem": "no_day"
+		},
+		{
+			"name": "nothing",
+			"xml": "",
+			"problem": "no_day"
+		}
+	],
+	"kept": [
+		{
+			"name": "what was kept",
+			"kept": {
+				"source": "ECB",
+				"day": "2027-01-04",
+				"rates": {
+					"USD": 1.5,
+					"JPY": 1.5,
+					"CZK": 1.5,
+					"DKK": 1.5,
+					"GBP": 1.5,
+					"HUF": 1.5,
+					"PLN": 1.5,
+					"RON": 1.5,
+					"SEK": 1.5,
+					"CHF": 1.5,
+					"ISK": 1.5,
+					"NOK": 1.5,
+					"TRY": 1.5,
+					"AUD": 1.5,
+					"BRL": 1.5,
+					"CAD": 1.5,
+					"CNY": 1.5,
+					"HKD": 1.5,
+					"IDR": 1.5,
+					"ILS": 1.5
+				}
+			},
+			"problem": ""
+		},
+		{
+			"name": "other_source",
+			"kept": {
+				"source": "X",
+				"day": "2027-01-04",
+				"rates": {
+					"USD": 1.5,
+					"JPY": 1.5,
+					"CZK": 1.5,
+					"DKK": 1.5,
+					"GBP": 1.5,
+					"HUF": 1.5,
+					"PLN": 1.5,
+					"RON": 1.5,
+					"SEK": 1.5,
+					"CHF": 1.5,
+					"ISK": 1.5,
+					"NOK": 1.5,
+					"TRY": 1.5,
+					"AUD": 1.5,
+					"BRL": 1.5,
+					"CAD": 1.5,
+					"CNY": 1.5,
+					"HKD": 1.5,
+					"IDR": 1.5,
+					"ILS": 1.5
+				}
+			},
+			"problem": "other_source"
+		},
+		{
+			"name": "a text for a rate",
+			"kept": {
+				"source": "ECB",
+				"day": "2027-01-04",
+				"rates": {
+					"USD": "1.5",
+					"JPY": 1.5,
+					"CZK": 1.5,
+					"DKK": 1.5,
+					"GBP": 1.5,
+					"HUF": 1.5,
+					"PLN": 1.5,
+					"RON": 1.5,
+					"SEK": 1.5,
+					"CHF": 1.5,
+					"ISK": 1.5,
+					"NOK": 1.5,
+					"TRY": 1.5,
+					"AUD": 1.5,
+					"BRL": 1.5,
+					"CAD": 1.5,
+					"CNY": 1.5,
+					"HKD": 1.5,
+					"IDR": 1.5,
+					"ILS": 1.5
+				}
+			},
+			"problem": "bad_rate"
+		},
+		{
+			"name": "no_rates",
+			"kept": {
+				"source": "ECB",
+				"day": "2027-01-04"
+			},
+			"problem": "no_rates"
+		},
+		{
+			"name": "no_day",
+			"kept": {
+				"source": "ECB",
+				"rates": {
+					"USD": 1.5,
+					"JPY": 1.5,
+					"CZK": 1.5,
+					"DKK": 1.5,
+					"GBP": 1.5,
+					"HUF": 1.5,
+					"PLN": 1.5,
+					"RON": 1.5,
+					"SEK": 1.5,
+					"CHF": 1.5,
+					"ISK": 1.5,
+					"NOK": 1.5,
+					"TRY": 1.5,
+					"AUD": 1.5,
+					"BRL": 1.5,
+					"CAD": 1.5,
+					"CNY": 1.5,
+					"HKD": 1.5,
+					"IDR": 1.5,
+					"ILS": 1.5
+				}
+			},
+			"problem": "no_day"
+		}
+	],
+	"due": [
+		{
+			"name": "never asked",
+			"record": {},
+			"now": 1000000,
+			"due": true
+		},
+		{
+			"name": "a second less than a day",
+			"record": {
+				"asked_at": 1000000
+			},
+			"now": 1086399,
+			"due": false
+		},
+		{
+			"name": "a day",
+			"record": {
+				"asked_at": 1000000
+			},
+			"now": 1086400,
+			"due": true
+		},
+		{
+			"name": "never left the computer, a second less than an hour",
+			"record": {
+				"asked_at": 1000000,
+				"is_unsent": true
+			},
+			"now": 1003599,
+			"due": false
+		},
+		{
+			"name": "never left the computer, an hour",
+			"record": {
+				"asked_at": 1000000,
+				"is_unsent": true
+			},
+			"now": 1003600,
+			"due": true
+		},
+		{
+			"name": "the clock was set back",
+			"record": {
+				"asked_at": 1000001
+			},
+			"now": 1000000,
+			"due": true
+		}
+	]
+}

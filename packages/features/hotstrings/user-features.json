@@ -645,7 +645,7 @@
 				"computers": "2.0.0"
 			},
 			"covers": {
-				"settings": ["hotstrings.quick_currencies"]
+				"settings": ["hotstrings.quick_currencies", "hotstrings.quick_rates_daily"]
 			},
 			"systems": {
 				"android": {
@@ -659,14 +659,14 @@
 				"en": {
 					"name": "Currency conversion",
 					"summary": "Ask for an amount in another currency in your text, end it with an equals sign, and the answer is ready to write.",
-					"details": "Thirty currencies, by code, sign or name, in the order you like: “25 USD in EUR =”, “how much is £20 in dollars =”. The rates are the euro reference rates of the European Central Bank that come with the version, and the answer offered shows their day. They inform; a bank or a card applies its own. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"details": "Thirty currencies, by code, sign or name, in the order you like: “25 USD in EUR =”, “how much is £20 in dollars =”. The rates are the euro reference rates of the European Central Bank that come with the version, and the answer offered shows their day. A switch, off at first, asks the bank for its public file once a day. They inform; a bank or a card applies its own. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing typed is sent.",
 					"example": "25 USD in EUR = offers the amount in euros and the day of the rate.",
 					"keywords": ["currency", "money", "exchange rate", "dollar", "euro"]
 				},
 				"fr": {
 					"name": "Conversion de devises",
 					"summary": "Demander un montant dans une autre devise dans son texte, finir par un signe égal, et la réponse est prête à écrire.",
-					"details": "Trente devises, par code, signe ou nom, dans l’ordre voulu : « 25 USD en EUR = », « combien font 20 livres en dollars = ». Les taux sont les taux de référence de l’euro de la Banque centrale européenne fournis avec la version, et la réponse proposée montre leur jour. Ils informent ; une banque ou une carte applique les siens. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"details": "Trente devises, par code, signe ou nom, dans l’ordre voulu : « 25 USD en EUR = », « combien font 20 livres en dollars = ». Les taux sont les taux de référence de l’euro de la Banque centrale européenne fournis avec la version, et la réponse proposée montre leur jour. Un réglage, coupé au départ, demande chaque jour à la banque son fichier public. Ils informent ; une banque ou une carte applique les siens. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien de ce qui est tapé n’est envoyé.",
 					"example": "25 USD en EUR = propose le montant en euros et le jour du taux.",
 					"keywords": ["devise", "monnaie", "taux de change", "dollar", "euro"]
 				}

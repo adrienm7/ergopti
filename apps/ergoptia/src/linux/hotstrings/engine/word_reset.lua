@@ -67,6 +67,7 @@ local Monotonic = require("core.logger.engine.monotonic")
 local BackspaceRestore = require("hotstrings.engine.backspace_restore")
 local Choices = require("hotstrings.engine.expander.setting_choices")
 local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
+local RatesRefresh = require("hotstrings.engine.matcher.answers.quick_answers.rates_refresh")
 local ConfigKeys = require("settings.engine.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
@@ -80,7 +81,7 @@ local RESTORE_WINDOW_FIELD = LEAF.BACKSPACE_RESTORE_WINDOW_MS
 -- The boolean leaves of [hotstrings] this module owns, each a runtime field of
 -- the same name, and the full feature path of each.
 local SWITCHES = { LEAF.CLICK_RESETS_WORD, LEAF.ARROW_RESETS_WORD, LEAF.SHORTCUT_RESETS_WORD, LEAF.TAP_HOLD_RESETS_WORD,
-	LEAF.BACKSPACE_RESTORE_ENABLED, LEAF.MAGIC_KEY_SPACE_ENABLED }
+	LEAF.BACKSPACE_RESTORE_ENABLED, LEAF.MAGIC_KEY_SPACE_ENABLED, LEAF.QUICK_RATES_DAILY }
 local SWITCH_PATH = {
 	[LEAF.CLICK_RESETS_WORD] = KEY.HOTSTRINGS_CLICK_RESETS_WORD,
 	[LEAF.ARROW_RESETS_WORD] = KEY.HOTSTRINGS_ARROW_RESETS_WORD,
@@ -88,6 +89,7 @@ local SWITCH_PATH = {
 	[LEAF.TAP_HOLD_RESETS_WORD] = KEY.HOTSTRINGS_TAP_HOLD_RESETS_WORD,
 	[LEAF.BACKSPACE_RESTORE_ENABLED] = KEY.HOTSTRINGS_BACKSPACE_RESTORE_ENABLED,
 	[LEAF.MAGIC_KEY_SPACE_ENABLED] = KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED,
+	[LEAF.QUICK_RATES_DAILY] = KEY.HOTSTRINGS_QUICK_RATES_DAILY,
 }
 
 -- The caret keys arrow_resets_word governs, by the hook's control-key name.
@@ -123,6 +125,13 @@ local _last_key_ms = nil
 -- ======= 1/ The settings =================
 -- =========================================
 -- =========================================
+
+--- Makes these the runtime values; the daily rates follow theirs.
+--- @param settings table Validated settings.
+local function publish(settings)
+	_settings = settings
+	RatesRefresh.sync()
+end
 
 --- Copies the runtime values, so a caller never aliases the cache.
 --- @param settings table Validated settings.
@@ -247,7 +256,7 @@ function M.refresh()
 		Logger.error(LOG, "Word-reset configuration refresh refused: %s.", tostring(value))
 		return false
 	end
-	_settings = value
+	publish(value)
 	return true
 end
 
@@ -260,7 +269,7 @@ function M.adopt_configuration(document)
 		Logger.error(LOG, "Candidate word-reset configuration refused: %s.", tostring(value))
 		return false
 	end
-	_settings = value
+	publish(value)
 	return true
 end
 
@@ -281,7 +290,7 @@ function M.restore_configuration(snapshot)
 	for _, key in ipairs(SWITCHES) do
 		if type(snapshot[key]) ~= "boolean" then return false end
 	end
-	_settings = copy_settings(snapshot)
+	publish(copy_settings(snapshot))
 	return true
 end
 
@@ -383,7 +392,7 @@ local function persist(path, key, value)
 	-- configuration owner already replaced the runtime cache.
 	if _settings == owner then
 		staged[key] = value
-		_settings = staged
+		publish(staged)
 	end
 	Logger.info(LOG, "%s set to %s.", path, tostring(value))
 	return true
@@ -425,83 +434,16 @@ function M.set_cascade_max_arrows(arrows)
 	return persist(CASCADE_PATH, LEAF.CASCADE_MAX_ARROWS, arrows)
 end
 
---- Sets whether a click starts a new word.
---- @param enabled boolean
---- @return boolean committed
-function M.set_click_resets_word(enabled)
-	return set_switch(LEAF.CLICK_RESETS_WORD, enabled)
+-- Each switch has its setter and its flip, both telling whether the change was
+-- committed: M.set_click_resets_word(enabled), M.toggle_click_resets_word().
+for _, leaf in ipairs(SWITCHES) do
+	M["set_" .. leaf] = function(enabled) return set_switch(leaf, enabled) end
+	M["toggle_" .. leaf] = function() return M["set_" .. leaf](not M[leaf]()) end
 end
 
---- Flips the click setting.
---- @return boolean committed
-function M.toggle_click_resets_word()
-	return M.set_click_resets_word(not M.click_resets_word())
-end
-
---- Sets whether an arrow starts a new word.
---- @param enabled boolean
---- @return boolean committed
-function M.set_arrow_resets_word(enabled)
-	return set_switch(LEAF.ARROW_RESETS_WORD, enabled)
-end
-
---- Flips the arrow setting.
---- @return boolean committed
-function M.toggle_arrow_resets_word()
-	return M.set_arrow_resets_word(not M.arrow_resets_word())
-end
-
---- Sets whether a shortcut starts a new word.
---- @param enabled boolean
---- @return boolean committed
-function M.set_shortcut_resets_word(enabled)
-	return set_switch(LEAF.SHORTCUT_RESETS_WORD, enabled)
-end
-
---- Flips the shortcut setting.
---- @return boolean committed
-function M.toggle_shortcut_resets_word()
-	return M.set_shortcut_resets_word(not M.shortcut_resets_word())
-end
-
---- Sets whether a tap-hold command or a shortcut under a tap-hold hold starts
---- a new word.
---- @param enabled boolean
---- @return boolean committed
-function M.set_tap_hold_resets_word(enabled)
-	return set_switch(LEAF.TAP_HOLD_RESETS_WORD, enabled)
-end
-
---- Flips the tap-hold setting.
---- @return boolean committed
-function M.toggle_tap_hold_resets_word()
-	return M.set_tap_hold_resets_word(not M.tap_hold_resets_word())
-end
-
---- Sets whether a Backspace right after an expansion undoes it.
---- @param enabled boolean
---- @return boolean committed
-function M.set_backspace_restore_enabled(enabled)
-	return set_switch(LEAF.BACKSPACE_RESTORE_ENABLED, enabled)
-end
-
---- Flips the Backspace undo.
---- @return boolean committed
-function M.toggle_backspace_restore_enabled()
-	return M.set_backspace_restore_enabled(not M.backspace_restore_enabled())
-end
-
---- Sets whether a space follows a hotstring the magic key expanded.
---- @param enabled boolean
---- @return boolean committed
-function M.set_magic_key_space_enabled(enabled)
-	return set_switch(LEAF.MAGIC_KEY_SPACE_ENABLED, enabled)
-end
-
---- Flips the space after a hotstring the magic key expanded.
---- @return boolean committed
-function M.toggle_magic_key_space_enabled()
-	return M.set_magic_key_space_enabled(not M.magic_key_space_enabled())
+--- @return boolean Whether the exchange rates are asked each day.
+function M.quick_rates_daily()
+	return M.current()[LEAF.QUICK_RATES_DAILY]
 end
 
 --- Publishes the answer of a leaf that has several.

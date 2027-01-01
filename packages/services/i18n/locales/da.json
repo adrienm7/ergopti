@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "Hurtige svar",
 	"menu.hotstrings.quick_units": "Omregning af enheder (10 km i miles =)",
 	"menu.hotstrings.quick_currencies": "Omregning af valuta (25 USD i EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Opdater kurserne hver dag (Den Europæiske Centralbank)",
 	"menu.hotstrings.quick_times": "Klokken andre steder (klokken New York =)",
 	"menu.hotstrings.typed_sums": "Resultatet af en udregning (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Vis det, Tab skriver det",

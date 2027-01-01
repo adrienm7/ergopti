@@ -922,6 +922,13 @@ function M.build_management(ctx)
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_CASCADE_MAX_ARROWS] = current_cascade_max_arrows
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE] = current_reminder_mode
 	params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = function() return magic_key_space == true end
+	local function rates_daily()
+		return ctx.keymap ~= nil and type(ctx.keymap.is_quick_rates_daily) == "function" and ctx.keymap.is_quick_rates_daily()
+	end
+	params_ctx.commands[ConfigKeys.COMMAND.QUICK_RATES_DAILY] = function()
+		return commit_word_reset(ConfigKeys.LEAF.QUICK_RATES_DAILY, "set_quick_rates_daily", not rates_daily())
+	end
+	params_ctx.state_getters["hotstrings_quick_rates_daily"] = rates_daily
 	-- What « = » after a sum or a question does.
 	require("hotstrings.engine.matcher.answers.rows").build(params_ctx, function(leaf)
 		local read = ctx.keymap and ctx.keymap["get_" .. leaf]

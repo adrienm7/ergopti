@@ -72,13 +72,13 @@ end
 M._resolve = function() return require("keyboard.adapters.karabiner.lease_helper").resolve() end
 M._spawn = function(...) return require("core.process.adapters.shell_runner").spawn(...) end
 M._tmpname = os.tmpname
-M._read = function(path)
+M._read = function(path, most_bytes)
 	local handle, open_error = io.open(path, "rb")
 	if not handle then return nil, tostring(open_error) end
-	local bytes = handle:read(M.MAXIMUM_OUTPUT_BYTES + 1)
+	local bytes = handle:read(most_bytes + 1)
 	handle:close()
 	if bytes == nil then return "" end
-	if #bytes > M.MAXIMUM_OUTPUT_BYTES then return nil, "the worker output exceeds its bound" end
+	if #bytes > most_bytes then return nil, "the worker output exceeds its bound" end
 	return bytes
 end
 M._remove = os.remove
@@ -141,6 +141,7 @@ function M.new(options)
 	if type(classify) ~= "function" then
 		error("the managed HTTP worker transport needs the managed-network receipt classifier", 2)
 	end
+	local most_bytes = options.most_bytes or M.MAXIMUM_OUTPUT_BYTES
 	local client = {}
 
 	--- Sends one GET through the worker and answers once, with the http_client
@@ -174,7 +175,7 @@ function M.new(options)
 			function(exit_code, _, stderr)
 				if settled then return end
 				settled = true
-				local bytes, read_error = M._read(path)
+				local bytes, read_error = M._read(path, most_bytes)
 				discard(path)
 				local result = bytes and Protocol.result(exit_code, bytes) or {
 					ok = false, status = 0, headers = {},

@@ -47,7 +47,8 @@ helpers.describe("word reset refusals: the configuration file", function()
 				assert_said(world, "error " .. TAG, "refresh refused", "word-reset configuration is unreadable: disk gone")
 				helpers.assert_eq(subject.idle_seconds(), Manifest.default_for("hotstrings.idle_reset_seconds"))
 				for _, key in ipairs({ "click_resets_word", "arrow_resets_word", "shortcut_resets_word",
-					"tap_hold_resets_word", "backspace_restore_enabled", "magic_key_space_enabled" }) do
+					"tap_hold_resets_word", "backspace_restore_enabled", "magic_key_space_enabled",
+					"quick_rates_daily" }) do
 					helpers.assert_eq(subject[key](), Manifest.default_for("hotstrings." .. key), key)
 				end
 				assert_said(world, "error " .. TAG, "the defaults apply until a refresh succeeds")
@@ -87,7 +88,8 @@ local OUTDATED = {
 
 local LEAVES = { "idle_reset_seconds", "cascade_max_arrows", "backspace_restore_window_ms", "reminder_mode",
 	"click_resets_word", "arrow_resets_word", "shortcut_resets_word", "tap_hold_resets_word",
-	"backspace_restore_enabled", "magic_key_space_enabled", "typed_sums", "quick_units", "quick_currencies", "quick_times" }
+	"backspace_restore_enabled", "magic_key_space_enabled", "typed_sums", "quick_units", "quick_currencies", "quick_times",
+	"quick_rates_daily" }
 
 helpers.describe("word reset refusals: outdated values and ownership", function()
 	for _, case in ipairs(OUTDATED) do
@@ -121,7 +123,8 @@ helpers.describe("word reset refusals: outdated values and ownership", function(
 			local good = { idle_reset_seconds = 2, cascade_max_arrows = 2, backspace_restore_window_ms = 2000,
 				reminder_mode = "strict", click_resets_word = false, arrow_resets_word = false,
 				shortcut_resets_word = false, tap_hold_resets_word = false, backspace_restore_enabled = false,
-				magic_key_space_enabled = true, typed_sums = "write", quick_units = "off", quick_currencies = "offer", quick_times = "off" }
+				magic_key_space_enabled = true, typed_sums = "write", quick_units = "off", quick_currencies = "offer", quick_times = "off",
+				quick_rates_daily = true }
 			local expected = {}
 			for _, leaf in ipairs(LEAVES) do expected["hotstrings." .. leaf] = true end
 			helpers.assert_eq(marks(good), expected)

@@ -18,6 +18,7 @@ local M = {}
 
 local Text = require("hotstrings.engine.matcher.answers.quick_answers.text")
 local Lexicon = require("hotstrings.engine.matcher.answers.quick_answers.lexicon")
+local Rates = require("hotstrings.engine.matcher.answers.quick_answers.rates")
 local Times = require("hotstrings.engine.matcher.answers.quick_answers.times")
 local Units = require("hotstrings.engine.matcher.answers.quick_answers.units")
 local SumText = require("hotstrings.engine.matcher.answers.typed_sum.text")
@@ -54,7 +55,7 @@ end
 local function conversion(kind, language, lexicon, languages, read_json)
 	for _, one in ipairs(languages) do one.names = read_json(NAMES_FOLDER .. one.code .. ".json")[kind] end
 	local data = read_json(FOLDER .. LISTS[kind])
-	if kind == "currencies" then data = Units.priced(data, read_json(FOLDER .. "rates.json")) end
+	if kind == "currencies" then data = Units.priced(data, Rates.latest(read_json(FOLDER .. "rates.json"))) end
 	local units = Units.install(lexicon, data, languages)
 	return {
 		is_asked = function() return true end,

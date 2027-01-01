@@ -398,6 +398,10 @@ Hands needed:
       VoiceOver says it and Tab writes the amount and `EUR` alone; `en euros, 25 $ ça fait =` gives the same; `10k yens en
       euros =` counts ten thousand yens; `100 € de courses =` shows nothing; nothing in a password field. With the network
       off the answer is the same. Off: nothing, and the units still answer. The setting is kept after a restart.
+- [ ] <!-- field-point: quick_rates_daily --> Exchange rates of the day (hotstrings.quick_rates_daily, off at first). In the Hotstrings parameters,
+      turn on the daily update of the rates, wait two minutes with a network, then type `25 USD en EUR =`: the day shown
+      must be the last working day of the European Central Bank, and stay the same after a restart without a network. The
+      log must hold one question in the day, and none once the switch is off.
 - [ ] <!-- field-point: quick_times --> Time elsewhere after « = » (hotstrings.quick_times, offered by
       default, Hotstrings > Parameters > Quick answers), typography French, in TextEdit and a browser field:
       after `heure New York =` the bubble shows the hour there and « New York, États-Unis », VoiceOver says it and Tab writes

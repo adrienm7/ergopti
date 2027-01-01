@@ -1,0 +1,23 @@
+{
+	"schema_version": 1,
+	"_comment": "How the exchange rates are asked each day when hotstrings.quick_rates_daily is on. url: the public file of the European Central Bank, asked with nothing of the user, the program named by user_agent alone. every_sec: between two questions the bank answered or saw; retry_sec: after one that never left the computer; look_sec: how often the clock is looked at; first_sec: after the start or the switch; most_bytes: a longer file is refused; fewest_rates: a file with fewer is not the one expected; frames_bytes: what the launcher of macOS adds around a file, its headers included; patterns: how a port with regular expressions reads the file, where rates.lua uses those of Lua: every currency entry, a well-written one (code, rate), the day of the file, a day and a code as they are kept.",
+	"url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+	"user_agent": "ErgoptiPlus-Rates/1.0",
+	"source": "ECB",
+	"storage_key": "quick_answers.rates",
+	"every_sec": 86400,
+	"retry_sec": 3600,
+	"look_sec": 900,
+	"first_sec": 60,
+	"timeout_ms": 20000,
+	"most_bytes": 65536,
+	"frames_bytes": 65536,
+	"fewest_rates": 20,
+	"patterns": {
+		"entry": "<Cube\\s+(currency[^<>]*)>",
+		"rate": "^currency=['\"]([A-Z]{3})['\"]\\s+rate=['\"](\\d+\\.?\\d*)['\"]\\s*/?$",
+		"file_day": "<Cube\\s+time=['\"]([\\d-]+)['\"]",
+		"day": "^\\d{4}-[01]\\d-[0-3]\\d$",
+		"code": "^[A-Z]{3}$"
+	}
+}

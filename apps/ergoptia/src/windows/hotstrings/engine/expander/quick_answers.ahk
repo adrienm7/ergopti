@@ -19,6 +19,7 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\quick_times.ahk
+#Include %A_LineFile%\..\quick_rates.ahk
 
 ; The bounds of an answer that is written.
 global QUICK_LARGEST := 1e15
@@ -766,7 +767,7 @@ class _QuickConversion {
 		Data := _Quick_Data(Kind . ".json")
 		if (Kind == "currencies") {
 			_QuickRates := _QuickRates || _Quick_Data("rates.json")
-			Data := _Quick_Priced(Data, _QuickRates)
+			Data := _Quick_Priced(Data, QuickRates_Latest(_QuickRates))
 		}
 		this.Units := _QuickUnits(Lexicon, Data, Languages)
 	}
@@ -813,6 +814,17 @@ QuickAnswers_Prepared(Language, Kind := "units") {
 	Lexicon := _QuickLexicon(TextTargetFold())
 	return _QuickPrepared[Asked] := { Fold: Lexicon.FoldMap,
 		Rule: Kind == "times" ? _QuickTimes(Lexicon, Languages) : _QuickConversion(Kind, Lexicon, Languages) }
+}
+
+; Prepares a kind of question again the next time it is asked, its data having changed.
+QuickAnswers_Forget(Kind) {
+	global _QuickPrepared
+	Left := Map()
+	for Asked, Prepared in _QuickPrepared {
+		if (StrSplit(Asked, " ")[1] != Kind)
+			Left[Asked] := Prepared
+	}
+	_QuickPrepared := Left
 }
 
 /**

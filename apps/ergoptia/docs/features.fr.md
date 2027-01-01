@@ -407,13 +407,13 @@ Réglages : Conversion d’unités (10 km en miles =)
 
 ### Conversion de devises
 
-Demander un montant dans une autre devise dans son texte, finir par un signe égal, et la réponse est prête à écrire. Trente devises, par code, signe ou nom, dans l’ordre voulu : « 25 USD en EUR = », « combien font 20 livres en dollars = ». Les taux sont les taux de référence de l’euro de la Banque centrale européenne fournis avec la version, et la réponse proposée montre leur jour. Ils informent ; une banque ou une carte applique les siens. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
+Demander un montant dans une autre devise dans son texte, finir par un signe égal, et la réponse est prête à écrire. Trente devises, par code, signe ou nom, dans l’ordre voulu : « 25 USD en EUR = », « combien font 20 livres en dollars = ». Les taux sont les taux de référence de l’euro de la Banque centrale européenne fournis avec la version, et la réponse proposée montre leur jour. Un réglage, coupé au départ, demande chaque jour à la banque son fichier public. Ils informent ; une banque ou une carte applique les siens. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien de ce qui est tapé n’est envoyé.
 
 Par exemple : 25 USD en EUR = propose le montant en euros et le jour du taux.
 
 - Android, iOS : Pas encore sur les téléphones.
 
-Réglages : Conversion de devises (25 USD en EUR =)
+Réglages : Conversion de devises (25 USD en EUR =) · Mettre à jour les taux chaque jour (Banque centrale européenne)
 
 <a id="time-answers"></a>
 

@@ -15081,6 +15081,39 @@
 					}
 				},
 				{
+					"path": "hotstrings.quick_rates_daily",
+					"id": "quick_rates_daily",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Update the rates each day (European Central Bank)",
+					"label_key": "menu.hotstrings.quick_rates_daily",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.quick_times",
 					"id": "quick_times",
 					"family": "setting",
@@ -54758,11 +54791,11 @@
 			"macos": 309,
 			"linux": 289
 		},
-		"settings": 435,
+		"settings": 436,
 		"settings_per_os": {
-			"windows": 321,
-			"macos": 397,
-			"linux": 377
+			"windows": 322,
+			"macos": 398,
+			"linux": 378
 		},
 		"settings_modules": 43,
 		"layouts": 7,
@@ -54795,9 +54828,9 @@
 		],
 		"tests": {
 			"js_checks": 1506,
-			"windows_ahk_files": 3999,
-			"macos_lua_files": 5729,
-			"linux_lua_files": 3471,
+			"windows_ahk_files": 4000,
+			"macos_lua_files": 5731,
+			"linux_lua_files": 3473,
 			"shared_lua_files": 4
 		}
 	},

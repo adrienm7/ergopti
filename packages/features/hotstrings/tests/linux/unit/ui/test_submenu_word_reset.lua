@@ -40,6 +40,7 @@ local BOXES = {
 	{ "menu.hotstrings.shortcut_resets_word", "shortcut_resets_word", "toggle_shortcut_resets_word" },
 	{ "menu.hotstrings.tap_hold_resets_word", "tap_hold_resets_word", "toggle_tap_hold_resets_word" },
 	{ "menu.hotstrings.magic_key_space_enabled", "magic_key_space_enabled", "toggle_magic_key_space_enabled" },
+	{ "menu.hotstrings.quick_rates_daily", "quick_rates_daily", "toggle_quick_rates_daily" },
 	{ "menu.hotstrings.backspace_restore_enabled", "backspace_restore_enabled", "toggle_backspace_restore_enabled" },
 }
 

@@ -2,10 +2,11 @@
 
 ## À l’initiative de l’application
 
-| Adresse          | Quand                                                                                                                                                        | Ce qu’elle envoie                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `api.github.com` | Recherche de mise à jour : au moins 30 secondes après le démarrage, puis une fois par jour. Le menu **Version / Mises à jour** change ce rythme ou la coupe. | Une demande de la liste publique des versions, avec un nom de programme fixe. Ni numéro de version, ni identifiant. |
-| `github.com`     | La même recherche, seulement quand `api.github.com` ne répond pas.                                                                                           | La même chose.                                                                                                      |
+| Adresse             | Quand                                                                                                                                                        | Ce qu’elle envoie                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `api.github.com`    | Recherche de mise à jour : au moins 30 secondes après le démarrage, puis une fois par jour. Le menu **Version / Mises à jour** change ce rythme ou la coupe. | Une demande de la liste publique des versions, avec un nom de programme fixe. Ni numéro de version, ni identifiant. |
+| `www.ecb.europa.eu` | Taux de change du jour : une fois par jour, si vous avez activé leur mise à jour. Désactivée par défaut.                                                     | Une demande du fichier public des taux, avec un nom de programme fixe. Ni montant, ni devise, ni identifiant.       |
+| `github.com`        | La même recherche, seulement quand `api.github.com` ne répond pas.                                                                                           | La même chose.                                                                                                      |
 
 Toute requête HTTPS peut aussi amener le système à contacter l’adresse de configuration du proxy (PAC ou WPAD), s’il y en a un. Sur Windows, il peut aussi contacter l’autorité de certification du site, pour vérifier que son certificat n’a pas été révoqué.
 

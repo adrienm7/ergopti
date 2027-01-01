@@ -194,21 +194,20 @@ function M.stop_watchers()
 		if watcher == nil then return true end
 		local ok, result = pcall(function() return watcher:stop() end)
 		if not ok or result == false then
-			Logger.error(LOG, "%s stop failed; exact capability retained for retry: %s",
-				label, tostring(result))
+			Logger.error(LOG, "%s stop failed; exact capability retained for retry: %s", label, tostring(result))
 			return false
 		end
 		M[field] = nil
 		return true
 	end
 
-	local config_stopped = stop_owned("_watcher", "Menubar config watcher")
-	local theme_stopped = stop_owned("_theme_watcher", "Menubar theme watcher")
+	local all_stopped = stop_owned("_watcher", "Menubar config watcher")
+	all_stopped = stop_owned("_theme_watcher", "Menubar theme watcher") and all_stopped
 	-- The automatic update checks own a timer and a wake watcher.
-	local checks_stopped = stop_owned("_update_checks", "Automatic update checks")
-	local sources_stopped = stop_owned("_layout_sources_cache", "Keyboard layout sources cache")
-	local badge_stopped = BadgeMeasure.stop()
-	if config_stopped and theme_stopped and checks_stopped and sources_stopped and badge_stopped then
+	all_stopped = stop_owned("_update_checks", "Automatic update checks") and all_stopped
+	all_stopped = stop_owned("_daily_rates", "Exchange rates") and all_stopped
+	all_stopped = stop_owned("_layout_sources_cache", "Keyboard layout sources cache") and all_stopped
+	if BadgeMeasure.stop() and all_stopped then
 		Logger.debug(LOG, "Menubar watchers stopped.")
 		return true
 	end
@@ -943,6 +942,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		end
 	end
 
+	M._daily_rates = require("hotstrings.engine.matcher.daily_rates").start_session(keymap, core_mods)
 	if menu_mods.llm and type(menu_mods.llm.create) == "function" then
 		local ok_h, res = pcall(menu_mods.llm.create, {
 			apply_preference_scope = function(scope, mode)

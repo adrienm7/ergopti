@@ -138,14 +138,14 @@ local function word_reset(world)
 	local state = world.word
 	local owner = {}
 	for _, name in ipairs({ "idle_seconds", "cascade_max_arrows", "click_resets_word", "arrow_resets_word",
-		"shortcut_resets_word", "tap_hold_resets_word", "backspace_restore_enabled", "magic_key_space_enabled",
+		"shortcut_resets_word", "tap_hold_resets_word", "backspace_restore_enabled", "magic_key_space_enabled", "quick_rates_daily",
 		"backspace_restore_window_ms", "reminder_mode" }) do
 		owner[name] = function() return state[name] end
 	end
 	for _, name in ipairs({ "set_idle_seconds", "set_cascade_max_arrows", "set_reminder_mode",
 		"toggle_click_resets_word", "toggle_arrow_resets_word", "toggle_shortcut_resets_word",
 		"toggle_tap_hold_resets_word", "toggle_backspace_restore_enabled",
-		"toggle_magic_key_space_enabled", "set_answer_mode", "set_backspace_restore_window_ms" }) do
+		"toggle_magic_key_space_enabled", "toggle_quick_rates_daily", "set_answer_mode", "set_backspace_restore_window_ms" }) do
 		owner[name] = function(...)
 			record(world, name, ...)
 			return answer(world, name)
@@ -378,7 +378,7 @@ function M.new(world)
 		dynamic = { on = true, count = 3, user_code = false, user_count = 0, families = {}, rules = {} },
 		word = { idle_seconds = 2, cascade_max_arrows = 3, click_resets_word = true, arrow_resets_word = false,
 			shortcut_resets_word = true, tap_hold_resets_word = false, backspace_restore_enabled = true,
-			magic_key_space_enabled = false, typed_sums = "write", quick_units = "off", quick_currencies = "offer", quick_times = "offer",
+			magic_key_space_enabled = false, quick_rates_daily = false, typed_sums = "write", quick_units = "off", quick_currencies = "offer", quick_times = "offer",
 			backspace_restore_window_ms = 500, reminder_mode = "strict" } }) do
 		world[key] = value
 	end

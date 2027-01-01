@@ -21,6 +21,16 @@ local function add_answer_rules(rules)
 	end
 end
 
+--- A setting that is on or off.
+--- @param subject string What the refusal names.
+--- @return function(value) -> boolean, string|nil
+local function boolean_rule(subject)
+	return function(value)
+		if type(value) == "boolean" then return true end
+		return false, "the " .. subject .. " is not a boolean"
+	end
+end
+
 --- The rules written out one by one.
 --- @param deps table As the factory below.
 --- @return table rules
@@ -30,10 +40,7 @@ local function listed_rules(deps)
 	--- Owners' rules for scalars whose value set is closed beyond the manifest's
 	--- Lua type. The agent's modes are shared with every driver (llm.agent).
 	local SCALAR_VALUE_RULES = {
-		dynamichotstrings_user_code_enabled = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the programmable hotstring gate is not a boolean"
-		end,
+		dynamichotstrings_user_code_enabled = boolean_rule("programmable hotstring gate"),
 		dynamichotstrings_user_code_time_activation_seconds = function(value)
 			if type(value) == "number" and value == value and value >= 0 and value < math.huge then return true end
 			return false, "the activation interval is not a finite non-negative number"
@@ -48,18 +55,10 @@ local function listed_rules(deps)
 			if HotstringCore.valid_cascade_max_arrows(value) then return true end
 			return false, "the cascade arrow count is not a whole number from 1 to 10"
 		end,
-		click_resets_word = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the click reset is not a boolean"
-		end,
-		magic_key_space_enabled = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the magic key space is not a boolean"
-		end,
-		backspace_restore_enabled = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the Backspace restore is not a boolean"
-		end,
+		click_resets_word = boolean_rule("click reset"),
+		magic_key_space_enabled = boolean_rule("magic key space"),
+		quick_rates_daily = boolean_rule("daily update"),
+		backspace_restore_enabled = boolean_rule("Backspace restore"),
 		-- The declared range, through the shared value check the menu entry also uses.
 		backspace_restore_window_ms = function(value)
 			local ValueCheck = require("settings.engine.value_check")
@@ -68,18 +67,9 @@ local function listed_rules(deps)
 			if checked.ok then return true end
 			return false, "the Backspace restore window is outside its declared range of milliseconds"
 		end,
-		arrow_resets_word = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the arrow reset is not a boolean"
-		end,
-		shortcut_resets_word = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the shortcut reset is not a boolean"
-		end,
-		tap_hold_resets_word = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the tap-hold reset is not a boolean"
-		end,
+		arrow_resets_word = boolean_rule("arrow reset"),
+		shortcut_resets_word = boolean_rule("shortcut reset"),
+		tap_hold_resets_word = boolean_rule("tap-hold reset"),
 		llm_agent_mode = function(value)
 			if Agent.MODES[value] then return true end
 			return false, "'" .. tostring(value) .. "' is no longer an agent mode"

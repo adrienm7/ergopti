@@ -3723,6 +3723,7 @@
 	"menu.hotstrings.header_quick_answers": "Швидкі відповіді",
 	"menu.hotstrings.quick_units": "Переведення одиниць (10 км в милі =)",
 	"menu.hotstrings.quick_currencies": "Переведення валют (25 USD в EUR =)",
+	"menu.hotstrings.quick_rates_daily": "Оновлювати курси щодня (Європейський центральний банк)",
 	"menu.hotstrings.quick_times": "Час в іншому місці (час Нью-Йорк =)",
 	"menu.hotstrings.typed_sums": "Результат обчислення (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Показувати, Tab його пише",

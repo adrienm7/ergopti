@@ -87,6 +87,7 @@ TypingTrainer_Open(Args*) => Called("TypingTrainer_Open", Args*)
 KeyboardMap_Open(Args*) => Called("KeyboardMap_Open", Args*)
 ToggleRepeatKeyEnabled(Args*) => Called("ToggleRepeatKeyEnabled", Args*)
 ToggleHotstringsMagicKeySpace(Args*) => Called("ToggleHotstringsMagicKeySpace", Args*)
+ToggleHotstringsQuickRatesDaily(Args*) => Called("ToggleHotstringsQuickRatesDaily", Args*)
 SetHotstringsAnswerMode(Args*) => Called("SetHotstringsAnswerMode", Args*)
 ToggleHotstringsBackspaceRestore(Args*) => Called("ToggleHotstringsBackspaceRestore", Args*)
 SetHotstringsBackspaceRestoreWindowMs(Args*) => Called("SetHotstringsBackspaceRestoreWindowMs", Args*)
@@ -98,6 +99,7 @@ SetHotstringsReminderMode(Args*) => Called("SetHotstringsReminderMode", Args*)
 ToggleHotstringsClickResetsWord(Args*) => Called("ToggleHotstringsClickResetsWord", Args*)
 ToggleHotstringsWordResetFlag(Args*) => Called("ToggleHotstringsWordResetFlag", Args*)
 HSE_MagicKeySpaceEnabledCurrent(Args*) => Called("HSE_MagicKeySpaceEnabledCurrent", Args*)
+HSE_QuickRatesDailyCurrent(Args*) => Called("HSE_QuickRatesDailyCurrent", Args*)
 HSE_AnswerModeCurrent(Args*) => Called("HSE_AnswerModeCurrent", Args*)
 HSE_BackspaceRestoreEnabledCurrent(Args*) => Called("HSE_BackspaceRestoreEnabledCurrent", Args*)
 HSE_BackspaceRestoreWindowMsCurrent(Args*) => Called("HSE_BackspaceRestoreWindowMsCurrent", Args*)
@@ -453,6 +455,7 @@ Case_HotstringGroups() {
 		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings.typed_sums: HSE_AnswerModeCurrent typed_sums`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"
 		. "`nhotstrings_backspace_restore_enabled: HSE_BackspaceRestoreEnabledCurrent"
 		. "`nhotstrings_click_resets_word: HSE_ClickResetsWordCurrent`nhotstrings_magic_key_space_enabled: HSE_MagicKeySpaceEnabledCurrent"
+		. "`nhotstrings_quick_rates_daily: HSE_QuickRatesDailyCurrent"
 		. "`nhotstrings_repeat_enabled: state hotstrings.repeat_key_enabled"
 		. "`nhotstrings_shortcut_resets_word: HSE_WordResetFlagCurrent shortcut_resets_word"
 		. "`nhotstrings_tap_hold_resets_word: HSE_WordResetFlagCurrent tap_hold_resets_word", Reaches(Built["hotstrings_params_group"].getters),

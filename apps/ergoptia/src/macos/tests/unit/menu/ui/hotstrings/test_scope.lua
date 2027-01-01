@@ -143,7 +143,7 @@ local function fake_keymap(controls)
 	local km = { DELAY_KEY_TO_CATEGORY = { autocorrection = "autocorrection", rolls = "rolls" },
 		delays = {}, chosen = {}, previews = {}, reloads = {}, repeat_enabled = false, base = 0.9, trigger = "§",
 		idle_reset = 5, cascade = 2, reminder = "strict", click_resets = false, arrow_resets = false, shortcut_resets = false, tap_hold_resets = false,
-		magic_key_space = true, typed_sums = "off", quick_units = "write", quick_currencies = "off", quick_times = "offer", backspace_restore = false, backspace_restore_window = 2000, projected = {} }
+		magic_key_space = true, typed_sums = "off", quick_units = "write", quick_currencies = "off", quick_times = "offer", quick_rates_daily = true, backspace_restore = false, backspace_restore_window = 2000, projected = {} }
 	km.get_terminator_defs = Terminators.get_terminator_defs
 	km.is_terminator_enabled = Terminators.is_terminator_enabled
 	km.add_custom_terminator = Terminators.add_custom_terminator
@@ -243,6 +243,8 @@ local function fake_keymap(controls)
 	function km.get_quick_units() return km.quick_units end
 	function km.set_quick_units(value) km.quick_units = value; return true end
 	function km.get_quick_currencies() return km.quick_currencies end
+	function km.is_quick_rates_daily() return km.quick_rates_daily end
+	function km.set_quick_rates_daily(value) km.quick_rates_daily = value; return true end
 	function km.get_quick_times() return km.quick_times end
 	function km.set_quick_currencies(value) km.quick_currencies = value; return true end
 	function km.set_quick_times(value) km.quick_times = value; return true end
@@ -594,6 +596,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.reminder, "off", "restore applies the recommended reminder mode")
 		helpers.assert_eq(f.km.click_resets, true, "restore applies the recommended click reset")
 		helpers.assert_eq(f.km.magic_key_space, false, "restore takes the space after the magic key away")
+		helpers.assert_eq(f.km.quick_rates_daily, false, "restore stops the daily update of the rates")
 		helpers.assert_eq(f.km.typed_sums, "offer", "restore offers the result of a sum again")
 		helpers.assert_eq(f.km.quick_units, "offer", "and the answer about units")
 		helpers.assert_eq(f.km.backspace_restore, true, "restore applies the recommended Backspace undo")
@@ -764,6 +767,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.reminder, "strict", "revert restores the reminder mode")
 		helpers.assert_eq(f.km.click_resets, false, "revert restores the click reset")
 		helpers.assert_eq(f.km.magic_key_space, true, "revert restores the space after the magic key")
+		helpers.assert_eq(f.km.quick_rates_daily, true, "revert restores the daily update of the rates")
 		helpers.assert_eq(f.km.typed_sums, "off", "revert restores the choice about typed sums")
 		helpers.assert_eq(f.km.quick_units, "write", "and the one about units")
 		helpers.assert_eq(f.km.backspace_restore, false, "revert restores the Backspace undo")
