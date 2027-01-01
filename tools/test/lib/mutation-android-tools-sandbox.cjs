@@ -21,6 +21,8 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const HOOK = path.join(__dirname, 'mutation-android-tools-hook.cjs');
 
+const QUERIES_TOOL = 'tools/codegen/metrics/codegen-keystats-queries.cjs';
+
 /** Where the releases of the sandbox keep their files. */
 const RELEASES = 'https://example.org/{tag}/{asset}';
 
@@ -55,6 +57,14 @@ module.exports = {
 	name: (product, key) => product + '-' + key
 };
 `
+	);
+
+	// build-apk.cjs looks for an engine in each package.
+	fs.mkdirSync(at('packages'));
+	// The generator make-data.cjs compiles a question with is the real one.
+	plant(
+		QUERIES_TOOL,
+		`module.exports = require(${JSON.stringify(path.join(repoPaths.REPO_ROOT, QUERIES_TOOL))});`
 	);
 
 	/** Every file of the sandbox with its content, to prove where a tool wrote. */

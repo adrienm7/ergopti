@@ -153,7 +153,7 @@ for (const refused of [null, '', 'abc', '0', '-5', '1440', '5000']) {
 assert.equal(asked.length, 7);
 assert.deepEqual(asked[0], [words('ui_apps.goal_prompt'), '120']);
 assert.equal(drawn, 0, 'a refused goal redraws nothing');
-assert.equal(context._goalStore.daily_min, 120);
+assert.equal(run('dailyGoalMinutes'), 120);
 for (const [typed, minutes] of [
 	['1', 1],
 	['1439', 1439],
@@ -161,17 +161,18 @@ for (const [typed, minutes] of [
 ]) {
 	answer = typed;
 	clicks[0].callback();
-	assert.equal(context._goalStore.daily_min, minutes, typed);
+	assert.equal(run('dailyGoalMinutes'), minutes, typed);
 }
 assert.equal(drawn, 3);
 assert.equal(text('kpi-goal-status'), '60 / 240 min', 'a changed goal is announced');
 assert.equal(asked.at(-1)[1], '1439', 'the question offers the current goal');
 
-// A goal already kept by the window is not replaced when the page loads.
-const kept = loadFigures((script, page) => {
-	if (script === 'main.js') page._goalStore = { daily_min: 45 };
-});
-kept.context.renderRecordsFacts(projection());
-assert.equal(kept.text('kpi-goal-value'), '45 min');
+// The goal the host stores replaces the one of the page, and is drawn at once.
+context.takeDailyGoal(45);
+assert.equal(text('kpi-goal-value'), '45 min');
+assert.equal(drawn, 4);
+for (const nothing of [undefined, 0, 45]) context.takeDailyGoal(nothing);
+assert.equal(run('dailyGoalMinutes'), 45);
+assert.equal(drawn, 4, 'no goal, or the same one, redraws nothing');
 
 console.log('PASS the streaks, records and daily goal of the screen-time window');

@@ -2386,6 +2386,10 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["fr"]
 		},
+		"menu.metrics.idle_minutes_unit": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
 		"menu.metrics.wpm_unit": {
 			"reason": "unit-or-abbreviation",
 			"locales": ["de", "nl"]

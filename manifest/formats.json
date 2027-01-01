@@ -589,6 +589,11 @@
 			"field": "format_version"
 		},
 		{
+			"id": "metrics-phone-screen-time",
+			"files": ["{metrics}/catalog/common/phone_screen_time.json"],
+			"version": 1
+		},
+		{
 			"id": "metrics-vault",
 			"files": ["{metrics}/catalog/common/vault.json"],
 			"version": 1
@@ -679,6 +684,11 @@
 			"files": ["{packages}/features/touch-keyboard/catalog/common/boards/figures.json"],
 			"version": 1,
 			"data_keys": ["boards", "today"]
+		},
+		{
+			"id": "touch-keyboard-background",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/background.json"],
+			"version": 1
 		},
 		{
 			"id": "touch-keyboard-boards",

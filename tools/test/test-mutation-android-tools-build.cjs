@@ -30,10 +30,10 @@ const inApp = at(APP);
 const PLATFORM = '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const JAVA_SOURCES = [
 	at(APP, 'src', 'keyboard', 'A.java'),
-	at('dictionary.package', 'src', 'android', 'engine', 'B.java'),
-	at('dictionary.package', '_generated', 'android', 'engine', 'C.java'),
-	at('tap_hold.package', 'src', 'android', 'engine', 'D.java'),
-	at('tap_hold.package', '_generated', 'android', 'engine', 'E.java')
+	at('packages/features/dictionary', 'src', 'android', 'engine', 'B.java'),
+	at('packages/features/dictionary', '_generated', 'android', 'engine', 'C.java'),
+	at('packages/features/tap-hold', 'src', 'android', 'engine', 'D.java'),
+	at('packages/features/tap-hold', '_generated', 'android', 'engine', 'E.java')
 ];
 const GENERATED = ['R.java', 'Shared.java'].map((file) => at(APP, 'out', 'gen', 'keyboard', file));
 

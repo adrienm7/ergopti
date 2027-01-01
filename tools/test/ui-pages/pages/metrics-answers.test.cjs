@@ -142,7 +142,7 @@ test('the goal of the day is done or leaves its remainder', () => {
 		'2026-03-03': { Mail: { time: 5 * MINUTE } }
 	};
 	evaluate("manifestData = __days; currentSelectedDate = '2026-03-01'");
-	context._goalStore.daily_min = 60;
+	evaluate('dailyGoalMinutes = 60');
 	const left = ask('records', projection());
 	assert.equal(
 		left.title,

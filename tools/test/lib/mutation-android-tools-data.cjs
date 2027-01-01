@@ -14,10 +14,12 @@
 
 const products = require('#products');
 const fs = require('node:fs');
+const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const TOUCH = `${repoPaths.rel('packages')}/features/touch-keyboard/catalog/common`;
 // The sandbox names its folders by path id.
+const QUERIES = require(repoPaths.abs('tools', 'codegen/metrics/codegen-keystats-queries.cjs'));
 const CLIPBOARD = 'clipboard.package/catalog/common/clipboard.json';
 
 const WRAPS = `${products.name('app', 'slug')}.shared/keyboard/data/wrap_symbols/wrap_symbols.json`;
@@ -59,6 +61,7 @@ const SHARED = {
 	dates: { on: true },
 	caps_word: { ends: [' '] },
 	dictation: { languages: [{ language: 'fr' }] },
+	background: { makers: [{ name: 'Maker', brands: ['maker'], source: 'site', steps: ['One'] }] },
 	statistics: { periods: [{ days: 1, name: 'Today' }], figures: [{ id: 'keys', name: 'Keys' }] },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
 	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
@@ -93,6 +96,8 @@ const REAL = [
 	['actions', 'catalog/common/modifier_chords.json'],
 	['actions', 'catalog/common/slot_roles.json'],
 	['i18n.package', 'locales/fr.json'],
+	['metrics', 'catalog/common/phone_screen_time.json'],
+	['metrics', 'catalog/common/db/schema.sql'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
 	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
 ];
@@ -111,6 +116,8 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(WRAPS, WRAPS_DATA);
 	for (const [id, file] of REAL)
 		plant(`${id}/${file}`, fs.readFileSync(repoPaths.abs(id, file), 'utf8'));
+	// The question for the hours is the one of the computers, compiled by their generator.
+	plant(QUERIES.SOURCE, fs.readFileSync(path.join(repoPaths.REPO_ROOT, QUERIES.SOURCE), 'utf8'));
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',

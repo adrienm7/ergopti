@@ -17,6 +17,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -27,12 +28,18 @@ import { sandbox, toolOf } from './lib/phone-tools.js';
 const require = createRequire(import.meta.url);
 const { assetsSandbox, item, BOARD } = require('../../../lib/mutation-android-tools-assets.cjs');
 const { plantSharedData, TOUCH } = require('../../../lib/mutation-android-tools-data.cjs');
+const QUERIES_TOOL = 'tools/codegen/metrics/codegen-keystats-queries.cjs';
 const source = (name) => require(repoPaths.abs('ergoptia.android', 'tools', name));
 
 /** The class make-data.cjs writes, some shared files replaced; or a call that fails. */
 function shared(t, files) {
 	const box = sandbox(t);
 	plantSharedData(box.plant);
+	// The generator make-data.cjs compiles a question with is the real one.
+	box.plant(
+		QUERIES_TOOL,
+		`module.exports = require(${JSON.stringify(path.join(repoPaths.REPO_ROOT, QUERIES_TOOL))});`
+	);
 	for (const [name, value] of Object.entries(files)) box.plant(`${TOUCH}/${name}.json`, value);
 	const { exports } = load(toolOf('android', 'make-data.cjs'), {
 		fakes: { fs, '#paths': box.paths }

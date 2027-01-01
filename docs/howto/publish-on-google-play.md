@@ -74,6 +74,7 @@ releases on GitHub, which learns the address of the phone as any site does, and 
 | `VIBRATE`                                              | The strength and the length the user gives to the vibration of the keys                  | Never: Android grants it          |
 | `READ_CONTACTS`                                        | The names of the contacts are known words, read on the phone and never written elsewhere | When the user turns the option on |
 | `RECORD_AUDIO`                                         | Dictation                                                                                | When the user turns dictation on  |
+| `PACKAGE_USAGE_STATS`                                  | The time spent in each application, counted on the phone and never sent                  | When the user turns the time on   |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                                | When the user turns the option on |
 | `READ_EXTERNAL_STORAGE`, up to Android 12              | The same on older phones                                                                 | When the user turns the option on |
 
