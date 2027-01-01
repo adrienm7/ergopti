@@ -139,8 +139,8 @@
 					"env": { "appearance": "dark" },
 					"is_visible": true,
 					"log": [
-						"show 1 at 1720,36,188,188 #eff2f6 90",
-						"show 2 at 4138,60,282,282 #eff2f6 90 above"
+						"show 1 at 1720,36,188,188 #f0f1f6 90",
+						"show 2 at 4138,60,282,282 #f0f1f6 90 above"
 					],
 					"now": 4000
 				},
@@ -149,7 +149,7 @@
 					"answer": "",
 					"env": { "screens": ["A"] },
 					"is_visible": true,
-					"log": ["show 2 at 1692,64,188,188 #eff2f6 90 above"],
+					"log": ["show 2 at 1692,64,188,188 #f0f1f6 90 above"],
 					"now": 6000
 				},
 				{
@@ -166,8 +166,8 @@
 					"env": { "screens": ["A", "B"] },
 					"is_visible": true,
 					"log": [
-						"show 1 at 1720,36,188,188 #eff2f6 90",
-						"show 2 at 4138,60,282,282 #eff2f6 90 above"
+						"show 1 at 1720,36,188,188 #f0f1f6 90",
+						"show 2 at 4138,60,282,282 #f0f1f6 90 above"
 					],
 					"now": 10000
 				},
@@ -460,7 +460,7 @@
 					"answer": "",
 					"env": { "appearance": "dark" },
 					"is_visible": true,
-					"log": ["show 1 at 1720,36,188,188 #eff2f6 90"],
+					"log": ["show 1 at 1720,36,188,188 #f0f1f6 90"],
 					"now": 2000
 				},
 				{
@@ -470,7 +470,7 @@
 					"b": "30",
 					"id": 2,
 					"is_visible": true,
-					"log": ["write", "show 2 at 205,36,188,188 #eff2f6 90"]
+					"log": ["write", "show 2 at 205,36,188,188 #f0f1f6 90"]
 				},
 				{
 					"a": "90",
@@ -479,7 +479,7 @@
 					"b": "90",
 					"id": 1,
 					"is_visible": true,
-					"log": ["write", "show 1 at 1820,36,88,88 #eff2f6 90"]
+					"log": ["write", "show 1 at 1820,36,88,88 #f0f1f6 90"]
 				},
 				{
 					"a": "92",
@@ -498,8 +498,8 @@
 					"is_visible": true,
 					"log": [
 						"write",
-						"show 1 at 1820,36,88,88 #eff2f6 90 locked",
-						"show 2 at 205,36,188,188 #eff2f6 90 locked",
+						"show 1 at 1820,36,88,88 #f0f1f6 90 locked",
+						"show 2 at 205,36,188,188 #f0f1f6 90 locked",
 						"change"
 					]
 				},
