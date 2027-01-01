@@ -880,9 +880,16 @@ Test("LLM engine: a failed stream withdraws its row before the retry (streaming-
 ; ===================================================
 ; ===================================================
 
+; The mark of a row still awaited is the word "sparkle" while Body runs.
+_LLM_WithPlaceholder(Body) {
+	global UI_LLM_SLOT_PLACEHOLDER, LLM_TOOLTIP_PLACEHOLDER
+	Kept := [UI_LLM_SLOT_PLACEHOLDER, LLM_TOOLTIP_PLACEHOLDER]
+	UI_LLM_SLOT_PLACEHOLDER := LLM_TOOLTIP_PLACEHOLDER := "sparkle"
+	try Body()
+	finally UI_LLM_SLOT_PLACEHOLDER := Kept[1], LLM_TOOLTIP_PLACEHOLDER := Kept[2]
+}
+
 _LLM_TestSlotIsPlaceholder() {
-	global UI_LLM_SLOT_PLACEHOLDER := "sparkle"
-	global LLM_TOOLTIP_PLACEHOLDER := "sparkle"
 	AssertTrue(_LLM_SlotIsPlaceholder(""), "empty string is placeholder")
 	AssertTrue(_LLM_SlotIsPlaceholder("sparkle"), "exact match is placeholder")
 	AssertTrue(_LLM_SlotIsPlaceholder("…"), "ellipsis is placeholder")
@@ -890,13 +897,11 @@ _LLM_TestSlotIsPlaceholder() {
 	AssertTrue(_LLM_SlotIsPlaceholder("   "), "whitespace is placeholder")
 	AssertFalse(_LLM_SlotIsPlaceholder("real text"), "real text is not placeholder")
 }
-Test("_LLM_SlotIsPlaceholder: detects placeholder strings", _LLM_TestSlotIsPlaceholder)
+Test("_LLM_SlotIsPlaceholder: detects placeholder strings", _LLM_WithPlaceholder.Bind(_LLM_TestSlotIsPlaceholder))
 
 _LLM_TestAllSlotsPlaceholder() {
-	global UI_LLM_SLOT_PLACEHOLDER := "sparkle"
-	global LLM_TOOLTIP_PLACEHOLDER := "sparkle"
 	AssertTrue(_LLM_AllSlotsPlaceholder(["", "...", "sparkle"]), "all placeholders should return true")
 	AssertFalse(_LLM_AllSlotsPlaceholder(["", "real text", "sparkle"]), "one real text should return false")
 	AssertFalse(_LLM_AllSlotsPlaceholder([]), "empty array should return false")
 }
-Test("_LLM_AllSlotsPlaceholder: checks array of slots", _LLM_TestAllSlotsPlaceholder)
+Test("_LLM_AllSlotsPlaceholder: checks array of slots", _LLM_WithPlaceholder.Bind(_LLM_TestAllSlotsPlaceholder))

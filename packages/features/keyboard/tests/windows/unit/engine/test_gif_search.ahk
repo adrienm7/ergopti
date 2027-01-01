@@ -327,3 +327,106 @@ TestGifSearch_Requests() {
 	AssertEqual("0", Heard[2], "refused, as while paused"), AssertEqual("0", Heard[3], "out of time")
 }
 Test("GIF search: a request is followed to its end, and only then answered", TestGifSearch_Requests)
+
+; Runs Body(Seen, Say) on an open window: Seen.Options are those given to it, Say sends a message of its page.
+_GIF_WithWindow(Ports, Body) {
+	Seen := { Name: "", Options: 0, Host: _GIF_Host() }
+	Open(Name, Options) {
+		Seen.Name := Name, Seen.Options := Options
+		return Seen.Host
+	}
+	_HUI_With([[WebViewHost, "TryOpen", Open]], () => AssertTrue(GifSearch_OpenWindow(, Ports)))
+	Seen.Options["OnReady"].Call(Seen.Host)
+	Token := Seen.Host.Last()["session"]
+	Say(Message) {
+		Message["session"] := Token
+		Seen.Options["OnMessage"].Call(Seen.Host, Message)
+	}
+	Body.Call(Seen, Say)
+}
+
+_GIF_AsksInTurn(Folder) {
+	Asked := []
+	Start(Address, Limits, Output, Done) {
+		Request := { Address: Address, Output: Output, Done: Done, Stopped: 0 }
+		Request.Stop := (Self) => Self.Stopped += 1
+		Asked.Push(Request)
+		return Request
+	}
+	Check(Seen, Say) {
+		AssertEqual(WindowApp.GIF_SEARCH, Seen.Name)
+		Say(Map("action", "turn", "on", true))
+		Say(Map("action", "key", "site", "giphy", "key", "my own key"))
+		Search(Words, Number) => Say(Map("action", "search", "site", "giphy", "words", Words, "number", Number))
+		Search("cat", 1), Search("cats", 2)
+		AssertEqual(2, Asked.Length)
+		AssertEqual("1 0", Asked[1].Stopped . " " . Asked[2].Stopped, "the last words asked take the place of the first")
+		AssertEqual("", Asked[2].Output, "an answer is read, not kept in a file")
+		Visited := ""
+		_HUI_With([[ExternalUrl_OpenHttp, (Address) => Visited := Address]],
+			() => GifSearch_Ports(_GIF_Shared("keyboard\data\gif_sites.json"), Folder)["Visit"].Call("https://a.example/"))
+		AssertEqual("https://a.example/", Visited, "a site opens in the browser")
+		Seen.Options["OnClosed"].Call()
+		Told := Seen.Host.Scripts.Length
+		Asked[2].Done.Call(200, "{}")
+		AssertEqual(Told, Seen.Host.Scripts.Length, "a window that was closed is told nothing more")
+	}
+	_GIF_WithWindow((Catalog) => GifSearch_Ports(Catalog, Folder, Start), Check)
+}
+Test("GIF search: one search at a time, and none for a closed window", () => _GIF_WithFolder(_GIF_AsksInTurn))
+
+_GIF_DiskRefuses(Folder) {
+	Catalog := _GIF_Shared("keyboard\data\gif_sites.json"), Done := true
+	DirCreate(Folder . Catalog["file"])
+	Said := _DCL_Log(() => Done := GifSearch_Ports(Catalog, Folder)["Save"].Call("{}"))
+	AssertFalse(Done, "a file cannot take the place of a folder")
+	AssertContains(Said, "The choices of the GIF search could not be written")
+	_GIF_WriteBytes(Folder . "a", "474946383961aabb")
+	Copied := 0, Done := true
+	Said := _DCL_Log(() => _HUI_With([[FSAtomicMoveReplace, (*) => false], [CB_WriteFile, (*) => (Copied += 1, true)]],
+		() => Done := GifSearch_Copy(Folder, "a", Catalog)))
+	AssertFalse(Done)
+	AssertEqual(0, Copied, "a file that is not in place is not copied")
+	AssertContains(Said, "A picture did not reach the clipboard (the picture could not take its name).")
+}
+Test("GIF search: a disk that refuses is told", () => _GIF_WithFolder(_GIF_DiskRefuses))
+
+TestGifSearch_RequestNotSent() {
+	Limits := _GIF_Shared("keyboard\data\gif_sites.json")["limits"], Heard := [], Admitted := 0
+	Ask(Http) => GifSearchRequest("https://a.example/", Limits, "", (Status, Text) => Heard.Push(Status), () => Http)
+	Refuse(*) {
+		throw ValueError("no address")
+	}
+	Broken := _GIF_Request()
+	Broken.DefineProp("Open", { Call: Refuse })
+	Request := 0
+	Said := _DCL_Log(() => Request := Ask(Broken))
+	AssertContains(Said, "A request of the GIF search was not sent (ValueError).")
+	Request.Look()
+	AssertEqual("0,", _GIF_Join(Heard), "its asker is answered all the same")
+	Http := _GIF_Request()
+	Http.DefineProp("SetManagedRouting", { Call: (Self, Settings, IsAdmitted) => Admitted := IsAdmitted })
+	Http.Aborts := 0
+	Http.DefineProp("Abort", { Call: (Self) => Self.Aborts += 1 })
+	Request := Ask(Http)
+	AssertTrue(Admitted.Call(), "a request somebody waits for goes out")
+	Request.Stop()
+	AssertFalse(Admitted.Call(), "one that was dropped does not")
+	Request.Stop()
+	AssertEqual(1, Http.Aborts, "it is dropped once")
+	AssertEqual(1, Heard.Length)
+}
+Test("GIF search: a request that cannot be sent is answered, one dropped is not", TestGifSearch_RequestNotSent)
+
+TestGifSearch_RefusesWhatIsNotItsOwn() {
+	Session := _GIF_World().Open()
+	AssertEqual("", Session.Handle(3)["reply"], "a message of another shape is ignored")
+	AssertTrue(Session.Handle(Map("action", "cancel", "session", ""))["close"])
+	AssertEqual("", Session.Handle("ready")["reply"], "a closed page is told nothing more")
+	Ports := Session.Ports.Clone()
+	Ports["Visit"] := (*) => 0
+	AssertTrue(GifSearchSession(Ports) is GifSearchSession, "control")
+	Ports["Visit"] := "no function"
+	AssertThrows(() => GifSearchSession(Ports), "a page without its ports does not open")
+}
+Test("GIF search: what is not a message of its page is ignored", TestGifSearch_RefusesWhatIsNotItsOwn)

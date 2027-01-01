@@ -291,6 +291,19 @@ test('only a whole « c tick code » line names the plain character', () => {
 	assert.equal(Report.servesAtTheEnd(lines('c 100 115', 'c 200 115')), false);
 });
 
+test('the keys of an unfinished run say whether the driver still served them', () => {
+	const told = (...report) => Report.describeKeys(lines(...report));
+	assert.equal(
+		told('p 90', 'c 100 115', 'p 200', 'c 230 233', 'p 1000', 'c 1010 115'),
+		'Keys: 3 pressed, 3 received; the driver transformed its last one 770 ms before the last press.'
+	);
+	assert.equal(
+		told('c 100 115', 'p 200', 'c 230 115'),
+		'Keys: 1 pressed, 2 received; the driver transformed none.'
+	);
+	assert.equal(told(''), 'Keys: 0 pressed, 0 received; the driver transformed none.');
+});
+
 test('« r » starts a reload only at the start of a line, and lines may be padded', () => {
 	const report = [
 		'c 1 115',

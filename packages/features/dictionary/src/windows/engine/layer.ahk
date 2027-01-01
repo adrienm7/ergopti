@@ -103,12 +103,14 @@ DictionaryLayer_BootStart() {
 		Layer := _DictionaryLayer_Require()
 		DictionaryLayer_UseWords(WordsOwner_ForDriver(Layer.DataDir, Layer.Constants["words.files"]))
 		Layer.Statistics := StatisticsWords_ForDriver(Layer.Words, Layer.Constants["statistics_words"])
-		; What the user forgets, the word engine forgets too.
-		LearnedWords_Follow((Word) => Layer.Words.Forget(Word))
+		_DictionaryLayer_FollowForgotten(Layer)
 		DictionaryLayer_Sync()
 	} catch as Err
 		LoggerError("Dictionary", "The dictionary layer could not start: {1}.", Err.Message)
 }
+
+; What the user forgets, the word engine forgets too.
+_DictionaryLayer_FollowForgotten(Layer) => LearnedWords_Follow((Word) => Layer.Words.Forget(Word))
 
 ; Reads the words kept. A failure stays here: the dictionary corrects without them.
 _DictionaryLayer_StartLearned() {

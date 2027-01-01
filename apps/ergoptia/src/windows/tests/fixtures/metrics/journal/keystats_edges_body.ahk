@@ -12,15 +12,11 @@
 
 #Include keystats_core.ahk
 
-; The child's own time limit goes to the system's timer, every other is recorded.
+; Records every timer.
 global Armed := []
 SetTimer(Callback := 0, Period := 250, Priority := 0) {
-	if Period = -30000
-		DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", 30000, "Ptr", CallbackCreate((*) => ExitApp(3), , 4))
-	else {
-		Called("timer", Period)
-		Armed.Push({callback: Callback, period: Period})
-	}
+	Called("timer", Period)
+	Armed.Push({callback: Callback, period: Period})
 }
 
 ; What Body is refused with, "" when it is not.

@@ -17,7 +17,9 @@ _CNOC_Require(Condition, Message) {
 		throw Error(Message)
 }
 
-_CNOC_Wait(Root, Name) => TestAwaitReceipt(Root . "\" . Name, "The exact native role handshake must arrive: " . Name, 3000)
+; The other role is a process of its own: this clock starts before it does, so a bound of
+; three seconds measured how fast the host starts AutoHotkey. The suite's bound ends a hang.
+_CNOC_Wait(Root, Name) => TestAwaitReceipt(Root . "\" . Name, "The exact native role handshake must arrive: " . Name)
 
 _CNOC_Publish(Root, Name, Value) {
 	Temporary := Root . "\" . Name . ".pending"

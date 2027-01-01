@@ -62,6 +62,7 @@ const HANG_BOUND_NS = HANG_BOUND_MS * 1e6;
 const AHK_BOUNDS = [
 	{ exec: (line) => waitsForCondition(line) && ELAPSED_BOUND.exec(line) },
 	/(?<!["\w])TickExpired(?:64)?\([^,()]+,\s*(\d+)\)/,
+	/\bTestAwaitReceipt\(.*,\s*(\d+)\)/,
 	/\b(?:Deadline|Limit)\w*\s*:=\s*A_TickCount\s*\+\s*(\d+)\b/,
 	/\b(?:Timeout(?:Ms)?|_TIMEOUT_MS)\s*:=\s*(\d+)\b/
 ];

@@ -14,6 +14,7 @@
 				"{tools.build}/bench-hotstring.cjs",
 				"{tools.build}/update-asset-signature.cjs",
 				"{tools.build}/build-domain.cjs",
+				"{tools.build}/while-progressing.cjs",
 				"{tools.build}/compact-lua-payload.cjs",
 				"{tools.build}/macos-update-identity.cjs",
 				"{tools.build}/gen-hotstrings-web-catalogue.cjs",

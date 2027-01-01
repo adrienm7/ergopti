@@ -9,17 +9,13 @@
 
 #Requires AutoHotkey v2.0
 
-; Read while the file below loads, which arms the limit of this process.
-global TimerPeriods := ""
-
 #Include keystats_core.ahk
 
-; Stands for the timers of AutoHotkey, whose period nothing else can read. The first one
-; is the limit of this process, and is real.
+global TimerPeriods := ""
+
+; Stands for the timers of AutoHotkey, whose period nothing else can read.
 SetTimer(Callback := 0, Period := 250, Priority := 0) {
 	global TimerPeriods
-	if TimerPeriods == ""
-		DllCall("SetTimer", "Ptr", 0, "UPtr", 0, "UInt", -Period, "Ptr", CallbackCreate((*) => Callback.Call()))
 	TimerPeriods .= Period . " "
 }
 global OWN_ID := "01234567-89ab-cdef-0123-456789abcdef"

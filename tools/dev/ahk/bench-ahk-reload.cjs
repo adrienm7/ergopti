@@ -44,6 +44,7 @@ const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 const { median } = require('./bench-ahk-compare.cjs');
 const { readStages } = require('../lib/ahk-boot-profile.cjs');
 const {
+	describeKeys,
 	beforeStalls,
 	reloadSteps,
 	slowestPress,
@@ -53,6 +54,7 @@ const {
 	servesAtTheEnd,
 	unexpectedReloads
 } = require('./ahk-reload-report.cjs');
+const { describeDesktop } = require('./ahk-reload-desktop.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
 const {
 	describeLosses,
@@ -193,7 +195,7 @@ function createDriver(scratch, { prepared = false, wine }) {
 
 /**
  * What a failed run leaves to read: the driver's last warnings and life-cycle
- * lines, and the dialogs the typist met.
+ * lines, the dialogs the typist met and what became of its keys.
  * @param {string} log The driver's log.
  * @param {string} report The typist's report.
  * @param {string} logDir Its folder, which also holds what a driver says before its log opens.
@@ -211,6 +213,7 @@ function evidence(log, report, logDir) {
 	return [
 		...lines.slice(-EVIDENCE_LINES),
 		...[...dialogs].slice(0, EVIDENCE_LINES),
+		describeKeys(report),
 		'The last lines of the log:',
 		...last
 	].join('\n');
@@ -343,7 +346,7 @@ async function runReloads(
 				`The driver did not complete its reloads before the deadline: ` +
 					`${fs.existsSync(ledger) ? fs.statSync(ledger).size : 0} of ${reloads} asked for; ` +
 					`the first process: ${firstEnd}.\n` +
-					evidence(log, typed, logDir)
+					[evidence(log, typed, logDir), ...(wine ? [describeDesktop()] : [])].join('\n')
 			);
 		const gaps = readGaps(typed);
 		const phases = readPhases(log);

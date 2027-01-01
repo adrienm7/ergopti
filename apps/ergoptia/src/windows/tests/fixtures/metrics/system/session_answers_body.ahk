@@ -14,13 +14,8 @@
 
 global LIMIT := 300000, MICRO := 30000
 
-; The child's own time limit goes to the system's timer, every other is recorded.
-SetTimer(Callback := 0, Period := 250, Priority := 0) {
-	if Period = -30000 && Type(Callback) == "Func"
-		DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", 30000, "Ptr", CallbackCreate((*) => ExitApp(3), , 4))
-	else
-		Called("timer", Period)
-}
+; Records every timer.
+SetTimer(Callback := 0, Period := 250, Priority := 0) => Called("timer", Period)
 OnMessage(Message, Callback, Count := 1) => Called("message", Message, Callback.Name, Count)
 
 ; An open session since 1000 whose last key was at 5000.

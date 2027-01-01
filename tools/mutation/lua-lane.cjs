@@ -56,8 +56,6 @@ const COVERAGE_TIMEOUT_MS = 600000;
 const COVERAGE_FORMAT = 3;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
-// How long an ended run may still be read: a child that left its group keeps the pipes open.
-const DRAIN_MS = 1000;
 // Endless allocation in several workers at once must not exhaust a 16 GB machine.
 const MEMORY_KB = 1536 * 1024;
 // A line inside a multi-line statement is executed at the statement's first line.
@@ -90,6 +88,13 @@ function outputTail() {
 		text: () => named + tail
 	};
 }
+
+/**
+ * Resolves once what an ended command printed is read. Node may tell the end of a child
+ * first when several end together, and a process that left its group may hold the pipes
+ * open for ever: one look at them is enough, since nothing more can come from the child.
+ */
+const lastOutput = () => new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
 
 /**
  * Runs one command in its own process group and ends all it started on timeout.
@@ -127,14 +132,7 @@ function run(command, args, options) {
 			clearTimeout(timer);
 			// A child the test left behind would hold the output pipes open.
 			stop();
-			// What it printed last may still be in the pipes, which close once read whole.
-			const settle = () => {
-				clearTimeout(drain);
-				for (const stream of [child.stdout, child.stderr]) stream.destroy();
-				resolve({ status, timedOut, output: output.text() });
-			};
-			const drain = setTimeout(settle, DRAIN_MS);
-			child.on('close', settle);
+			lastOutput().then(() => resolve({ status, timedOut, output: output.text() }));
 		});
 	});
 }

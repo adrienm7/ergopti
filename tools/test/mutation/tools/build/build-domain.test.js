@@ -136,9 +136,16 @@ test('each step spawns its npm script, the last one the Linux build', () => {
 		])
 	);
 	assert.deepEqual(calls[13], [
-		'/fake/bash',
-		[repoPaths.rel('tools.build', 'build-linux-driver.sh'), '--skip-smoke'],
-		{ cwd: ROOT, encoding: 'utf8', timeout: 60000 }
+		process.execPath,
+		[
+			repoPaths.abs('tools.build', 'while-progressing.cjs'),
+			`--folder=${path.join(ROOT, 'build', 'linux')}`,
+			'--',
+			'/fake/bash',
+			repoPaths.rel('tools.build', 'build-linux-driver.sh'),
+			'--skip-smoke'
+		],
+		{ cwd: ROOT, encoding: 'utf8' }
 	]);
 });
 
@@ -261,6 +268,14 @@ test('a failed Linux build shows its missing and error lines, else its tail', ()
 	const long = `${'a'.repeat(100)}${'b'.repeat(200)}`;
 	assert.deepEqual(failure(13, { status: null, stdout: long }), indent('b'.repeat(200)));
 	assert.deepEqual(failure(13, { status: 1, stderr: 'tail' }), indent('tail'));
+	assert.deepEqual(
+		failure(13, {
+			status: 124,
+			stdout: long,
+			stderr: '\nERROR: stopped after 60 s without progress; its last line: b\n'
+		}),
+		indent('ERROR: stopped after 60 s without progress; its last line: b')
+	);
 	assert.deepEqual(failure(13, { status: 1 }), []);
 });
 

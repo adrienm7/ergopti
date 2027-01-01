@@ -216,6 +216,7 @@ return {
 	"tests.unit.core.ui.adapters.test_spotlight_overlay",
 	"tests.unit.core.ui.adapters.test_system_accessibility_gio",
 	"tests.unit.core.ui.adapters.test_system_appearance_portal",
+	"tests.unit.core.ui.test_status_speech",
 	"tests.unit.core.ui.editors.test_numeric_prompt_answers",
 	"tests.unit.core.ui.editors.test_numeric_prompt_page_ownership",
 	"tests.unit.core.ui.engine.test_component_status_report",

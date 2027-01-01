@@ -23,7 +23,7 @@ local MANAGER = "core.ui.ui.webview_manager"
 local HOST = "core.ui.ui.webkit_host"
 local REPLACED = {
 	"lgi", "core.logger.engine.shim", "core.logger.engine.monotonic", "core.events.loop",
-	"core.ui.adapters.system_appearance", "platform.focus.application_notifier", "core.network.engine.managed_http_deadline",
+	"core.ui.adapters.system_appearance", "core.ui.adapters.status_speech", "platform.focus.application_notifier", "core.network.engine.managed_http_deadline",
 	HOST, MANAGER,
 }
 
@@ -375,6 +375,11 @@ local function install(native, options)
 			native.painted = { lgi = lgi, view = view }
 		end,
 		ensure_started = function(...) native.started = { ... } end,
+	}
+	package.loaded["core.ui.adapters.status_speech"] = {
+		attach = function(lgi, ucm, app_name, ui_root, live_window)
+			native.speech = { lgi = lgi, ucm = ucm, app_name = app_name, ui_root = ui_root, live_window = live_window, loaded = #native.views > 0 }
+		end,
 	}
 	package.loaded["platform.focus.application_notifier"] = recording_notifier(native)
 	package.loaded["core.network.engine.managed_http_deadline"] = {

@@ -821,6 +821,19 @@ What a harness needs to know:
   it; without `SendMode("Event")`, SendInput takes its hook out for each send. Both look
   like a start that serves nothing, about one in a hundred.
 
+### project-ahk-reload-goes-silent-under-wine
+
+The gate `ahk-reload-prepared` was red once on 2026-12-31, with no cause found: the driver
+of an ordinary start (after a changed file) reached « ready », wrote its last line at the
+layout registry watch, then nothing for 90 s, while two other Wine drivers ran. About 575
+replays of that step were green, and the typist, which closes and names every dialog, named
+none. Two candidates, neither proven: the timers never get their turn because a press comes
+every 15 ms faster than it is served, or AutoHotkey waits for ever in its own wait for the
+hook thread. Action: do not guess again from the log. A red run now ends with what became of
+the keys (« 0 received » means frozen, keys still transformed means starved), the windows of
+the desktop, and the calls each thread is in (`tools/dev/ahk/ahk-reload-desktop.cjs`, with
+Wine's own `winedbg`). Read these first, and write the cause here.
+
 ### project-ahk-thread-ceiling-drops-com-references
 
 AutoHotkey v2 has no `A_MaxThreads`: assigning it makes an ordinary variable, and the

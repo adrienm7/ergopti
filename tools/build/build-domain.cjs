@@ -298,14 +298,19 @@ const PIPELINE = [
 		run() {
 			// Git for Windows' bash on Windows: through a shell, a bare "bash"
 			// reached WSL, which ran the build against /mnt/<drive> paths.
+			// A build that does nothing any more is ended; a slow machine is not a failure.
+			const built = process.env.ERGOPTI_LINUX_BUILD_DIR || path.join(ROOT, 'build', 'linux');
 			const result = spawnSync(
-				bashExecutable(),
-				['tools/build/build-linux-driver.sh', '--skip-smoke'],
-				{
-					cwd: ROOT,
-					encoding: 'utf8',
-					timeout: 60000
-				}
+				process.execPath,
+				[
+					path.join(__dirname, 'while-progressing.cjs'),
+					`--folder=${built}`,
+					'--',
+					bashExecutable(),
+					'tools/build/build-linux-driver.sh',
+					'--skip-smoke'
+				],
+				{ cwd: ROOT, encoding: 'utf8' }
 			);
 			const combined = (result.stdout || '') + (result.stderr || '');
 			const detail =

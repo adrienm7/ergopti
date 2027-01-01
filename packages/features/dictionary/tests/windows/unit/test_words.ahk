@@ -153,7 +153,7 @@ _WDT_Owner(Body, Version := "1.2.3", Prepare := 0) {
 		Ask(Self, Fields, OnAnswer) => (Trial.Asked.Push(_WDT_Fields(Fields)), Trial.Hears.Push(OnAnswer))
 		Start(Folders, OnFailed) {
 			Trial.Started += 1, Trial.Fail := OnFailed, Trial.Folders := Folders
-			return { Ask: Ask, AnswerWithin: (Self, WaitMs, IsAnswered) => Trial.OnWait.Call(WaitMs), Close: (*) => (Trial.Closed += 1, Trial.Asked := [], Trial.Hears := []) }
+			return { Ask: Ask, AnswerWithin: (Self, WaitMs, IsAnswered) => (Trial.OnWait.Call(WaitMs), Trial.Answered := IsAnswered.Call()), Close: (*) => (Trial.Closed += 1, Trial.Asked := [], Trial.Hears := []) }
 		}
 		Trial.Owner := WordsOwner({ SharedDir: "shared", DataDir: "data",
 			DataFiles: ParseTomlFile(_DT_DataDir() . "\constants.toml")["words.files"], WordsDir: Dir . "\words",
@@ -431,11 +431,13 @@ TestWords_AHeldKeyWaits() {
 		Made := Trial.Owner.CorrectNow("tres", "normal", "`n", 80, OnLeft)
 		AssertEqual("très 4 accent", Made.Text . " " . Made.Erase . " " . Made.Kind)
 		AssertEqual("80", _DT_Text(Waits), "the wait is the caller's")
+		AssertTrue(Trial.Answered, "the host is told that the answer came: it waits no longer")
 		Trial.OnWait := (*) => _WDT_AnswerQuestion(Trial, "correct|normal|mot|`n", "none")
 		AssertEqual(0, Trial.Owner.CorrectNow("mot", "normal", "`n", 80, OnLeft), "nothing to correct")
 		AssertEqual(1, Left, "the caller is told that the word stays")
 		Trial.OnWait := (*) => 0
 		AssertEqual(0, Trial.Owner.CorrectNow("tres", "normal", "`n", 80, OnLeft), "no answer in time: the key goes alone")
+		AssertFalse(Trial.Answered, "the host waits as long as nothing came")
 		_WDT_AnswerQuestion(Trial, "correct|normal|tres|`n", "ok", ["très", "4", "accent"])
 		AssertEqual(0, Trial.Asked.Length, "an answer that comes later changes nothing")
 	}

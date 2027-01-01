@@ -31,7 +31,7 @@ Every session was told to push all its work with a file RESUME of ten lines on i
   The maintainer allowed one new try of « Generators and parity » alone; it serves nothing while another red blocks. « iOS », « Lua coverage », « Windows lines » and
   « Stress » do not block. After a green Release: take the signed APK, check its certificate and the seven `*-android-words-*.gz`, send it to the maintainer as
   `ergoptia.apk` with the list to try.
-  - Generators and parity: a wall limit of 60 s on a slow machine; repaired on `unstable-tests-causes` (9688734b48).
+  - Generators and parity: a wall limit of 60 s on a slow machine; repaired on `dev` since, with `unstable-tests-causes` (session archived; what is left: docs/plans/unstable-tests-resume.md).
   - Linux fedora and alpine: « (backup-file) derives the same key where openssl knows no PBKDF2 » (`derive-failed`; `perl` absent on alpine).
   - Windows core: `changelog_restore_lifecycle` (« This local variable has not been assigned a value », `_CLW_RestoreBackup`, changelog/init.ahk:1022), and once the
     native picker of `action-picker-reset-owner` threw a String.
@@ -61,8 +61,12 @@ Every session was told to push all its work with a file RESUME of ten lines on i
   `search_phones` afdaf4b307 (ten points left in the message of cdf3936a41); `phone_notifications` 952482778a; `leftovers-rest` 9d64effd99 (accessibility and
   web fonts); `phone-language-files` e3c18717d6, whose next step exists only as `code-pass.patch` in its conversation (not built, applies on f405671652). No
   phone branch above was built by Xcode since.
-- **`words-languages-rest`** 0605c4eab3; the Lua host with « .bin » is built (run 53055728973, artifact kept until 31 March): commit the exe with the Windows commits,
-  kept in a bundle of its session; then the phones in Java and Swift.
+- **`words-languages-rest`** 6af59ae24a, session archived. Its Windows commit 2d3934379d, with the executable of run 53055728973, is only in `words.bundle` of its
+  conversation, beside RESUME-words.md; the hook asks for the record of check-scans and for the kind texts and the regex of word_files.ahk in the shared
+  tree (adapter-only-folders). Then the phones.
+- **`mutation/swift-fin`** 479ddf329e, both parts joined, session archived (docs/plans/mutation-lots/swift-resume.md): read its run on a Mac.
+- **`phone_logs`**: never take cbfb738414, which does not compile on iOS (a merge mark left in Store.swift); its next commit is repaired.
+- **Handwriting** (`phone_handwriting`): the longer training reached 51.6 % of unseen words, no better than the model of the branch (52.0 %).
 - **A red « ClipTimes.java: no test runs 0 lines and 1 branches »** on an older branch, from 1 to 3 January, is the calendar: take the commit of `dev` « name the days of
   copies at fixed dates ».
 - **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
@@ -136,9 +140,9 @@ Do not start these again. Each leaves the list once it is on `dev`.
   - [ ] the drivers' tests beside their modules (7,547 files left in the application's folders);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,443 to 0, then a hard gate.
-- [ ] **`ahk-reload-prepared` fails now and then** until the hotkeys are created from the script
-      (« Small repairs », Windows). The other tests that did are repaired
-      (`unstable-tests-causes`).
+- [ ] **`ahk-reload-prepared` was red once more** after the hotkeys were created from the script, cause unknown:
+      its next red names the thread that waits (`project-ahk-reload-goes-silent-under-wine`). The other tests that
+      failed now and then are repaired (`unstable-tests-causes`).
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
@@ -440,8 +444,6 @@ Theme 6.
       declares a frame. The mutation lot is done, so nothing holds it back; `menu-windows-engine.survivors.tsv` goes with it.
 - [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to
       AutoHotkey's own delivery, but its wrapper then refuses every click. Remove `RegisterMenuItemInsert` too: nothing calls it.
-- [ ] **Two more tests go red under load:** « scalar dispatch: one-shot disabled-magic-astral »
-      (`test_suppressive_capture_settlement.ahk`, seen by two lots) and « Native clipboard open: null-to-own ».
 - [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
       for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).

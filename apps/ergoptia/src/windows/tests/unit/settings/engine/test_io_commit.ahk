@@ -173,6 +173,26 @@ _TIOC_PublishFailureIsReported() {
 }
 Test("io commit: a throwing publication reports the durable write", _TIOC_PublishFailureIsReported)
 
+; A background save refused for a setting written twice says so in the log only. The
+; next failure is another change's, stopped before or after its own writer.
+_TIOC_EarlierRefusalIsNotTheCause() {
+	global _TomlCaseTwinRefusal
+	for Stop in [{ Spec: Map("publish", _TIOC_Raise.Bind("swap broke")), Busy: false, Key: "onboarding.error.write_failed" },
+			{ Spec: Map(), Busy: true, Key: "dialog.bulk_toggle.save_failed" }] {
+		Path := _TIOC_File()
+		Token := Stop.Busy ? _ConfigWriteLeaseTryAcquire(Path, "io-probe") : 0
+		_TomlCaseTwinRefusal := "settings.A.enabled"
+		try AssertFalse(_TIOC_Commit(Path, Stop.Spec))
+		finally {
+			if Stop.Busy
+				_ConfigWriteLeaseRelease(Token)
+		}
+		_TIOC_AssertNotice(Stop.Key)
+		FileDelete(Path)
+	}
+}
+Test("io commit: a failure never names the setting an earlier write was refused for", _TIOC_EarlierRefusalIsNotTheCause)
+
 _TIOC_BusyPathCompensatesWithoutWriting() {
 	global _TIOC_Events
 	Path := _TIOC_File()

@@ -125,11 +125,19 @@ helpers.describe("the files it prepares first", function()
 			helpers.assert_eq(ports.report("retired", function() return false end), false)
 			helpers.assert_eq(ports.report("broken", function() error("gone") end), false)
 			helpers.assert_eq(world.sent, { { "two names", "error" }, { "still", "error" } })
+			local Timers = require("core.events.timer_scheduler")
+			local real, armed = Timers.after, nil
+			Timers.after = function(...) armed = { ... } end
+			local forget = function() end
+			local called, detail = pcall(ports.over, forget)
+			Timers.after = real
+			assert(called, detail)
+			helpers.assert_eq(armed, { 0, forget }, "the notice ends with the callback that was refused")
 		end, {}, function()
 			local real = require("core.text.engine.toml_codec.writer")
 			package.loaded["core.text.engine.toml_codec.writer"] = setmetatable({
 				set_sparse_defaults = function(...) ports.sparse = { ... } end,
-				set_case_twin_reporter = function(report) ports.report = report end }, { __index = real })
+				set_case_twin_reporter = function(report, over) ports.report, ports.over = report, over end }, { __index = real })
 		end)
 	end)
 

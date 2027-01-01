@@ -149,7 +149,12 @@ BrowserMutRun(Body) {
 	try {
 		BrowserMutState(Scope)
 		Body.Call(Scope)
-	} finally Scope.Restore()
+	} finally {
+		; A timer the body armed is served here, by its own seams: every page is the
+		; session 500, and the next test counted the script of this one as its own.
+		try TestTimerTurn()
+		finally Scope.Restore()
+	}
 }
 
 /** Lets the one-shot timers queued by the code under test run. */

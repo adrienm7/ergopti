@@ -97,6 +97,22 @@ function servesAtTheEnd(report) {
 }
 
 /**
+ * What became of the keys of an unfinished run. A driver whose log fell silent is frozen
+ * when it transforms no key any more, and only kept from its timers when it still does.
+ * @param {string} report As readGaps reads it.
+ * @returns {string}
+ */
+function describeKeys(report) {
+	const ticks = [...report.matchAll(/^p (\d+)$/gm)].map((found) => Number(found[1]));
+	const received = [...report.matchAll(/^c (\d+) (\d+)$/gm)];
+	const served = received.filter((found) => found[2] !== received[0][2]).at(-1);
+	const last = served
+		? `the driver transformed its last one ${ticks.at(-1) - Number(served[1])} ms before the last press`
+		: 'the driver transformed none';
+	return `Keys: ${ticks.length} pressed, ${received.length} received; ${last}.`;
+}
+
+/**
  * Splits each reload with the driver's own log: how long the previous driver took
  * to end once asked, and the next one to install its hooks.
  * @param {string} log The driver's log.
@@ -239,6 +255,7 @@ module.exports = {
 	beforeStalls,
 	reloadSteps,
 	slowestPress,
+	describeKeys,
 	describeReload,
 	readGaps,
 	readPhases,

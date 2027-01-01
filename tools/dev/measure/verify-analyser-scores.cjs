@@ -649,7 +649,7 @@ function keygenFirstScore(exe, argv) {
 			resolve(Number(m[1]));
 		});
 		child.on('error', reject);
-		child.on('exit', (code) => {
+		child.on('close', (code) => {
 			if (!/scaled:/.test(out)) {
 				clearTimeout(timer);
 				reject(new Error(`keygen ${argv.join(' ')}: exit ${code} without a score`));

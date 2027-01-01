@@ -250,6 +250,18 @@ helpers.describe("clipboard history on Linux: custody", function()
 	end)
 end)
 
+helpers.describe("clipboard history on Linux: what is left behind", function()
+	require("tests.lua.clipboard_history_leftover_contract").register(helpers, function(run)
+		with_history(nil, function(Owner, world)
+			world.start()
+			world.copy({ text = SECRET })
+			world.pass(5)
+			run({ owner = function() return Owner end, settle = function() world.pass(5) end,
+				restart = function() Owner.stop(); world.start() end })
+		end)
+	end)
+end)
+
 helpers.describe("clipboard history on Linux: what is recorded", function()
 	helpers.it("records no copy of a password manager, marked or not", function()
 		with_history(nil, function(Owner, world)

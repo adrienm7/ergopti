@@ -6,8 +6,8 @@
 ; Names what the driver holds for the whole process and a later test refuses to
 ; share or reads as its own: the configuration write leases and barriers, the error
 ; window, the pending timers, the child processes, the AI requests, the loaded AI
-; menu, the password field observer, the interface language and what only the boot
-; assigns. The suite compares them before and after each test (test_framework.ahk), so
+; menu, the password field observer, the interface language, the marks of an awaited
+; prediction and what only the boot assigns. The suite compares them before and after each test (test_framework.ahk), so
 ; the test that leaves one behind is red itself, in every order.
 ;
 ; What nobody owns is simply put back before each test: the files the driver refuses to
@@ -66,6 +66,8 @@ ProcessResidueHeld() {
 	if IsSet(_LLM_Menu_Loaded) && _LLM_Menu_Loaded
 		Held["loaded AI menu"] := true
 	Held["interface language " . _I18nLocale] := true
+	; What a prediction paints for a row it still awaits.
+	Held["awaited row marks <" . UI_LLM_SLOT_PLACEHOLDER . "> and <" . LLM_TOOLTIP_PLACEHOLDER . ">"] := true
 	; The boot assigns these, and the driver takes that as the sign that it has run.
 	for Name in ["KeyboardShortcutAssignments", "ScriptShortcutAssignments", "ScriptShortcutChordsOn",
 		"SCRIPT_SHORTCUT_SLOTS", "KEYBOARD_SHORTCUT_DEFAULTS"]

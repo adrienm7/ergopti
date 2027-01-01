@@ -87,7 +87,9 @@ function M.new(opts)
 		if opts[name] == nil then error("The clipboard history needs its " .. name .. " port.", 2) end
 	end
 	local self = setmetatable({ ports = opts, enabled = opts.enabled == true, lines = {}, undo = {}, bytes = {},
-		generation = 0, key = nil, cipher = nil, asking = false, loaded = false, reason = nil }, Service)
+		generation = 0, key = nil, cipher = nil, asking = false, loaded = false, reason = nil,
+		-- Whether the last write failed, and whether the file holds copies the user had forgotten.
+		unwritten = false, leftover = false }, Service)
 	self.changed_port = opts.on_change or function() end
 	self.history = History.new({ rules = opts.rules, settings = opts.settings,
 		on_change = function(_, clip) self.lines[clip] = nil end })
@@ -162,7 +164,9 @@ end
 --- Decrypts the file, a slice at a time, then puts its copies under those made since.
 function Service:load(generation)
 	local lines, found, read, refused = {}, {}, {}, 0
-	for line in (self.ports.read(M.FILE) or ""):gmatch("[^" .. SEPARATOR .. "]+") do lines[#lines + 1] = line end
+	-- What a deletion left behind is never read back: the next write takes its place.
+	local kept = not self.leftover and self.ports.read(M.FILE) or ""
+	for line in kept:gmatch("[^" .. SEPARATOR .. "]+") do lines[#lines + 1] = line end
 	local at = 1
 	local function finish()
 		local earlier = {}
@@ -247,7 +251,12 @@ function Service:save()
 	end
 	for _, clip in ipairs(self.undo) do named[clip.id] = true end
 	local written = self.ports.write(M.FILE, table.concat(lines, SEPARATOR))
-	if not written then Logger.error(LOG, "The history could not be written.") end
+	self.unwritten = not written
+	if written then
+		self.leftover = false
+	else
+		Logger.error(LOG, "The history could not be written.")
+	end
 	-- A picture no copy names is not kept, on the disk nor in memory.
 	for _, id in ipairs(self.ports.pictures.list()) do
 		if not named[id] then self.ports.pictures.delete(id) end
@@ -295,7 +304,7 @@ end
 
 --- Writes what is left and stops the timers.
 function Service:stop()
-	if self.saving then self:save() end
+	if self.saving or self.unwritten then self:save() end
 	if self.waiting then self.ports.cancel(self.waiting) end
 	self.waiting, self.started = nil, false
 	self.generation = self.generation + 1
@@ -435,6 +444,7 @@ function Service:forget()
 	self.history.clips, self.undo, self.bytes, self.lines = {}, {}, {}, {}
 	self.key, self.cipher, self.loaded, self.asking, self.reason = nil, nil, false, true, nil
 	local gone = self.ports.delete(M.FILE)
+	self.leftover, self.unwritten = not gone, false
 	for _, id in ipairs(self.ports.pictures.list()) do gone = self.ports.pictures.delete(id) and gone end
 	if not gone then Logger.error(LOG, "A file of the forgotten history could not be deleted.") end
 	local generation = self.generation
