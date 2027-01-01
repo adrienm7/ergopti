@@ -60,6 +60,14 @@
 		"checked-json": {
 			"kind": "unreachable",
 			"why": "org.json makes every caller foresee a wrong key or a wrong number: this object was made here, or the rules of the workflows accepted it before."
+		},
+		"same-cost": {
+			"kind": "unreachable",
+			"why": "Two readings of one ink never cost the very same number: this only makes sure that both phones would say them in the same order."
+		},
+		"known-letters": {
+			"kind": "unreachable",
+			"why": "The word was just found in the ink, so its letters and their capitals are among the signs of the network, and it is no longer than the longest one looked for."
 		}
 	},
 	"files": {
@@ -246,6 +254,18 @@
 				"why": "moving-picture"
 			}
 		],
+		"HandPage.java": [
+			{
+				"at": "throw new IllegalStateException(\"no key writes in this page\"); throw new IllegalStateException(\"no key writes in this page\");",
+				"why": "asked-by-android"
+			}
+		],
+		"HandReader.java": [
+			{
+				"at": "} catch (Exception e) { throw new IllegalStateException(\"the words of the writing area\", e);",
+				"why": "interrupted"
+			}
+		],
 		"Held.java": [
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(KEYS, e);",
@@ -253,10 +273,6 @@
 			}
 		],
 		"KeyboardView.java": [
-			{
-				"at": "default void raise() {} default void value(String v) {} default void touched(String v, float x, float y) {}",
-				"why": "asked-by-android"
-			},
 			{
 				"at": "default void hide() {}",
 				"why": "asked-by-android"
@@ -274,6 +290,10 @@
 				"at": "switch (f.key.kind) {",
 				"missed": 1,
 				"why": "closed-list"
+			},
+			{
+				"at": "return false; default void raise() {} default void value(String v) {} default void touched(String v, float x, float y) {}",
+				"why": "asked-by-android"
 			}
 		],
 		"Languages.java": [
@@ -369,6 +389,23 @@
 				"at": "if (!line.isEmpty() && line.charAt(0) != '#') words.add(line);",
 				"missed": 1,
 				"why": "shipped-data"
+			}
+		],
+		"Reader.java": [
+			{
+				"at": "return by != 0 ? by : a.text.compareTo(b.text);",
+				"missed": 1,
+				"why": "same-cost"
+			},
+			{
+				"at": "if (deep == LONGEST) return;",
+				"missed": 1,
+				"why": "known-letters"
+			},
+			{
+				"at": "if (last < 0) return NEVER;",
+				"missed": 1,
+				"why": "known-letters"
 			}
 		],
 		"Reglages.java": [

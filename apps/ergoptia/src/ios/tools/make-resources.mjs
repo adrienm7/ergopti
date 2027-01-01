@@ -51,6 +51,8 @@ const SPEED_CASES = repoPaths.abs(
 );
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
+/** The ink that both phones read alike. */
+const INK_CASES = repoPaths.abs('handwriting.package', 'tests/common/unit/reading.cases.json');
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -66,7 +68,8 @@ const SHARED = [
 	'boards.json',
 	'scores.tsv',
 	'emoji-list.txt',
-	'emoji-license.txt'
+	'emoji-license.txt',
+	'handwriting.bin'
 ];
 /** The languages with a vocabulary, and the folder of their context. */
 const LANGUAGES = { fr: 'french', en: 'english' };
@@ -461,7 +464,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, FORM_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, FORM_CASES, INK_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

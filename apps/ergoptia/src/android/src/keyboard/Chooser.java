@@ -72,7 +72,7 @@ final class Chooser extends Page {
 		if (inside) top.addView(
 			picture(
 				Icons.LEFT,
-				"Retour aux lettres",
+				Shared.Texts.KEYBOARD_LETTERS_PAGE,
 				new OnClickListener() {
 					public void onClick(View v) {
 						host.close();

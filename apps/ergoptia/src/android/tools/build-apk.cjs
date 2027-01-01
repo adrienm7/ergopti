@@ -33,7 +33,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
-const { jarArguments } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
+const { ENGINES: ENGINE_IDS, jarArguments } = require(
+	repoPaths.abs('tools.lib', 'android-app.cjs')
+);
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
@@ -42,8 +44,8 @@ const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const SOURCES = path.join('src', 'keyboard');
-/** The engines of the packages: the words, the tap-hold keys and the shortcuts, each with its generated part. */
-const ENGINES = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].flatMap((id) =>
+/** The engines of the packages: the words, the ink, the tap-hold keys and the shortcuts, each with its generated part. */
+const ENGINES = ENGINE_IDS.flatMap((id) =>
 	['src', '_generated']
 		.map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
 		// An engine whose tables are read, not written.

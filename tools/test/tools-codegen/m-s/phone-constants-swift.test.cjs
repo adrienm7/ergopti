@@ -45,12 +45,12 @@ test('a value or a name of another kind stops the build', () => {
 });
 
 test('the numbers of the dictionary are whole in Java', () => {
-	const output = repoPaths.abs('dictionary.package', '_generated', 'Limits.java');
-	assert.match(
-		renderJava(output, { word: { mostRead: 4 } }),
-		/^\tstatic final int WORD_MOST_READ = 4;$/m
-	);
-	assert.throws(() => renderJava(output, { word: { mostRead: 0.5 } }), /no whole number/);
+	const file = FILES.find(({ type }) => type === 'Limits');
+	const java = renderJava(file, { word: { mostRead: 4, share: 0.5 } });
+	assert.match(java, /^package ergopti\.dictionary;$/m);
+	assert.match(java, /^\tstatic final int WORD_MOST_READ = 4;$/m);
+	assert.match(java, /^\tstatic final double WORD_SHARE = 0\.5;$/m);
+	assert.throws(() => renderJava(file, { word: { name: 'a' } }), /is no number/);
 });
 
 test('both phones hold every value of the shared files', () => {

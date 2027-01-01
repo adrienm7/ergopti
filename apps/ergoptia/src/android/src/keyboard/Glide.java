@@ -51,7 +51,7 @@ final class Glide {
 	}
 
 	/** Words by their letters, in arrays: the children of a node follow one another, and end where those of the next begin. */
-	static final class Tree {
+	static final class Tree implements ergopti.handwriting.Tree {
 
 		private final char[] letters;
 		private final int[] children;
@@ -107,6 +107,31 @@ final class Glide {
 			Arrays.fill(promise, best[0]);
 			heads = all.length == 0 || best[0] == 0 ? null : new Tree(all, promise);
 			return this;
+		}
+
+		@Override
+		public int children(int node) {
+			return children[node];
+		}
+
+		@Override
+		public char letter(int node) {
+			return letters[node];
+		}
+
+		@Override
+		public int score(int node) {
+			return scores[node];
+		}
+
+		@Override
+		public int best(int node) {
+			return best[node];
+		}
+
+		@Override
+		public Tree heads() {
+			return heads;
 		}
 
 		private static int shared(String a, String b) {

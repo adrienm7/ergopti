@@ -1,0 +1,45 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "handwriting",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.51.0"
+			},
+			"covers": {
+				"phone": ["handwritingPause", "handwritingLeft", "handwritingPen", "tool14"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Whole words written by hand",
+					"summary": "A button of the bar puts a writing area in place of the keys, for a pen or a finger.",
+					"details": "Words, accents, digits and the usual signs become text after a short pause, which can be set. The bar offers the other readings. A zigzag erases, a long flat line writes a space, an arc joins the next word to the last. A line that goes down then left starts a new line. The keys around the area can go to the left side, and a pen that touches the keyboard can open it by itself. Everything is read on the phone: the ink is neither kept nor sent.",
+					"example": "Open the area, write “see you tomorrow”, lift the pen: the three words are written.",
+					"keywords": ["handwriting", "stylus", "pen", "ink"]
+				},
+				"fr": {
+					"name": "Des mots entiers écrits à la main",
+					"summary": "Un bouton de la barre met une zone d’écriture à la place des touches, pour un stylo ou un doigt.",
+					"details": "Les mots, les accents, les chiffres et les signes courants deviennent du texte après une courte pause, qui se règle. La barre propose les autres lectures. Un zigzag efface, une longue ligne plate écrit un espace, un arc colle le mot suivant au dernier. Un trait qui descend puis part à gauche va à la ligne. Les touches autour de la zone peuvent passer à gauche, et un stylo posé sur le clavier peut l’ouvrir de lui-même. Tout est lu sur le téléphone : l’encre n’est ni gardée ni envoyée.",
+					"example": "Ouvrir la zone, écrire « à demain matin », lever le stylo : les trois mots s’écrivent.",
+					"keywords": ["écriture manuscrite", "stylet", "stylo", "encre"]
+				}
+			}
+		}
+	]
+}

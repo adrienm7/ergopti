@@ -395,6 +395,143 @@
 			}
 		},
 		{
+			"id": "handwriting",
+			"module": "packages/features/handwriting",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.51.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "handwritingPause",
+					"name": {
+						"en": "End of a word",
+						"fr": "Fin d’un mot"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "handwritingLeft",
+					"name": {
+						"en": "Write with the left hand",
+						"fr": "Écrire de la main gauche"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "handwritingPen",
+					"name": {
+						"en": "Open when a pen touches",
+						"fr": "Ouvrir au contact d’un stylo"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "tool14",
+					"name": {
+						"en": "Handwriting",
+						"fr": "Écriture manuscrite"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Whole words written by hand",
+					"summary": "A button of the bar puts a writing area in place of the keys, for a pen or a finger.",
+					"details": "Words, accents, digits and the usual signs become text after a short pause, which can be set. The bar offers the other readings. A zigzag erases, a long flat line writes a space, an arc joins the next word to the last. A line that goes down then left starts a new line. The keys around the area can go to the left side, and a pen that touches the keyboard can open it by itself. Everything is read on the phone: the ink is neither kept nor sent.",
+					"example": "Open the area, write “see you tomorrow”, lift the pen: the three words are written.",
+					"keywords": [
+						"handwriting",
+						"stylus",
+						"pen",
+						"ink"
+					]
+				},
+				"fr": {
+					"name": "Des mots entiers écrits à la main",
+					"summary": "Un bouton de la barre met une zone d’écriture à la place des touches, pour un stylo ou un doigt.",
+					"details": "Les mots, les accents, les chiffres et les signes courants deviennent du texte après une courte pause, qui se règle. La barre propose les autres lectures. Un zigzag efface, une longue ligne plate écrit un espace, un arc colle le mot suivant au dernier. Un trait qui descend puis part à gauche va à la ligne. Les touches autour de la zone peuvent passer à gauche, et un stylo posé sur le clavier peut l’ouvrir de lui-même. Tout est lu sur le téléphone : l’encre n’est ni gardée ni envoyée.",
+					"example": "Ouvrir la zone, écrire « à demain matin », lever le stylo : les trois mots s’écrivent.",
+					"keywords": [
+						"écriture manuscrite",
+						"stylet",
+						"stylo",
+						"encre"
+					]
+				}
+			}
+		},
+		{
 			"id": "big-keys",
 			"module": "packages/features/touch-keyboard",
 			"category": "typing",
@@ -16823,6 +16960,12 @@
 		{
 			"family": "android",
 			"versions": [
+				{
+					"version": "0.51.0",
+					"features": [
+						"handwriting"
+					]
+				},
 				{
 					"version": "0.50.0",
 					"features": [

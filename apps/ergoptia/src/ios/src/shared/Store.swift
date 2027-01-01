@@ -265,6 +265,9 @@ enum Store {
 	/// The rules of typing that both phones share.
 	static func rules() throws -> TypingRules { try carried.rules() }
 
+	/// What reads the ink of the writing area.
+	static func ink() throws -> InkReader { try carried.ink() }
+
 	static func words(_ settings: Settings) throws -> WordService {
 		let words = try carried.words(settings, phone: Locale.preferredLanguages)
 		// The words learned, but for those the user asked to forget since they were written.

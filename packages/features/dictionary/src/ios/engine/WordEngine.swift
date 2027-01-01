@@ -101,7 +101,7 @@ public final class WordEngine {
 		subscript(_ vocabulary: Vocabulary, _ strength: Strength) -> Int { (own[vocabulary.language] ?? common)[strength]! }
 	}
 
-	private static let certainScore = 90
+	public static let certainScore = 90
 	/// The score after a context of a word never seen there.
 	private static let unseen = -1
 	private static let percent: Float = 100

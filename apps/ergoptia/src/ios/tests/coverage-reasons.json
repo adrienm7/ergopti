@@ -20,9 +20,78 @@
 		"words": {
 			"kind": "unreachable",
 			"why": "The words of the keys are looked for only through the search of these same words, which is missing when they are."
+		},
+		"same-cost": {
+			"kind": "unreachable",
+			"why": "Two readings of one ink never cost the very same number: this only makes sure that both phones would say them in the same order."
+		},
+		"known-letters": {
+			"kind": "unreachable",
+			"why": "The word was just found in the ink, so its letters and their capitals are among the signs of the network, and it is no longer than the longest one looked for."
 		}
 	},
 	"files": {
+		"BigBoard.swift": [
+			{
+				"at": "guard let number = Int(code.dropFirst().prefix { $0.isASCII && $0.isNumber }) else { preconditionFailure(\"no key \\(code)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"BigKeys.swift": [
+			{
+				"at": "case nil: precondition(board.way == nil || board.way == .scan, \"\\(String(describing: board.way)) has no signals\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "func found(_ before: String, count: Int) -> [KeySearch.Found] { words?.meant(before, count: count) ?? [] }",
+				"missed": 1,
+				"why": "words"
+			}
+		],
+		"Braille.swift": [
+			{
+				"at": "guard let dots = BrailleCode.cell(of: signal) else { preconditionFailure(\"« \\(signal) » is no dot\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Chords.swift": [
+			{
+				"at": "guard let number = finger.wholeNumberValue, names.indices.contains(number - 1) else { preconditionFailure(\"no finger \\(finger)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Clips.swift": [
+			{
+				"at": "guard let from = ids.firstIndex(of: id), ids.indices.contains(place) else { preconditionFailure(\"no pinned copy to move there\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Cues.swift": [
+			{
+				"at": "guard let place = Language.all.firstIndex(where: { $0.0 == code }) else { preconditionFailure(\"no language \\(code)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"KeyMotion.swift": [
+			{
+				"at": "case .none: return nil",
+				"missed": 1,
+				"why": "unlit"
+			}
+		],
+		"KeySearch.swift": [
+			{
+				"at": "precondition(!group.isEmpty, \"a key without a letter\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
 		"KeyboardModel.swift": [
 			{
 				"at": "guard let columns = boards[id] else { preconditionFailure(\"no board \\(id)\") }",
@@ -33,6 +102,35 @@
 				"at": "guard let kind = KeyboardModel.kind(action) else { preconditionFailure(\"no action \\(action)\") }",
 				"missed": 1,
 				"why": "caller"
+			}
+		],
+		"Palette.swift": [
+			{
+				"at": "guard let theme = Theme(rawValue: theme) else { preconditionFailure(\"no theme \\(theme)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Reader.swift": [
+			{
+				"at": "a.cost != b.cost ? a.cost < b.cost : a.text.utf16.lexicographicallyPrecedes(b.text.utf16)",
+				"missed": 1,
+				"why": "same-cost"
+			},
+			{
+				"at": "if deep == Reader.longest { return }",
+				"missed": 1,
+				"why": "known-letters"
+			},
+			{
+				"at": "found = (sign, capital.count == 1 ? places[capital[0]] ?? sign : sign, mark)",
+				"missed": 1,
+				"why": "known-letters"
+			},
+			{
+				"at": "guard let sign = add(unit, row, last, either: either) else { return Reader.never }",
+				"missed": 1,
+				"why": "known-letters"
 			}
 		],
 		"Settings.swift": [
@@ -77,6 +175,13 @@
 				"why": "caller"
 			}
 		],
+		"Stray.swift": [
+			{
+				"at": "precondition(at >= 0, \"a touch before the word: \\(at)\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
 		"Typist.swift": [
 			{
 				"at": "public var decimalSeparator = Locale.current.decimalSeparator ?? \".\"",
@@ -85,13 +190,6 @@
 			},
 			{
 				"at": "case .pad, .signals: preconditionFailure(\"\\(tip.kind) is no text\")",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"Stray.swift": [
-			{
-				"at": "precondition(at >= 0, \"a touch before the word: \\(at)\")",
 				"missed": 1,
 				"why": "caller"
 			}
@@ -138,81 +236,6 @@
 				"at": "return letters.toLower(typed).map { WordEngine.isRepeating($0, lower) } ?? false",
 				"missed": 1,
 				"why": "nothing"
-			}
-		],
-		"Clips.swift": [
-			{
-				"at": "guard let from = ids.firstIndex(of: id), ids.indices.contains(place) else { preconditionFailure(\"no pinned copy to move there\") }",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"Cues.swift": [
-			{
-				"at": "guard let place = Language.all.firstIndex(where: { $0.0 == code }) else { preconditionFailure(\"no language \\(code)\") }",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"KeyMotion.swift": [
-			{
-				"at": "case .none: return nil",
-				"missed": 1,
-				"why": "unlit"
-			}
-		],
-		"Palette.swift": [
-			{
-				"at": "guard let theme = Theme(rawValue: theme) else { preconditionFailure(\"no theme \\(theme)\") }",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"BigBoard.swift": [
-			{
-				"at": "guard let number = Int(code.dropFirst().prefix { $0.isASCII && $0.isNumber }) else { preconditionFailure(\"no key \\(code)\") }",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"Braille.swift": [
-			{
-				"at": "guard let dots = BrailleCode.cell(of: signal) else { preconditionFailure(\"« \\(signal) » is no dot\") }",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"BigKeys.swift": [
-			{
-				"at": "case nil: precondition(board.way == nil || board.way == .scan, \"\\(String(describing: board.way)) has no signals\")",
-				"missed": 1,
-				"why": "caller"
-			},
-			{
-				"at": "func found(_ before: String, count: Int) -> [KeySearch.Found] { words?.meant(before, count: count) ?? [] }",
-				"missed": 1,
-				"why": "words"
-			}
-		],
-		"Chords.swift": [
-			{
-				"at": "guard let number = finger.wholeNumberValue, names.indices.contains(number - 1) else { preconditionFailure(\"no finger \\(finger)\") }",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"KeySearch.swift": [
-			{
-				"at": "precondition(!group.isEmpty, \"a key without a letter\")",
-				"missed": 1,
-				"why": "caller"
-			}
-		],
-		"Braille.swift": [
-			{
-				"at": "guard let dots = BrailleCode.cell(of: signal) else { preconditionFailure(\"« \\(signal) » is no dot\") }",
-				"missed": 1,
-				"why": "caller"
 			}
 		]
 	}

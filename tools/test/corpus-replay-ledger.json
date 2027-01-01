@@ -21,7 +21,12 @@
 		"phones": {
 			"why": "The rule belongs to the phone keyboards alone, whose Android and iOS suites replay the table; no computer driver has a copy of it.",
 			"tables": {
-				"layouts/app_layout_vectors.json": ["windows", "macos", "linux"]
+				"layouts/app_layout_vectors.json": ["windows", "macos", "linux"],
+				"packages/features/handwriting/tests/common/unit/reading.cases.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
 			}
 		},
 		"windows_facts": {

@@ -41,6 +41,7 @@ Binding
 Button
 CADisplayLink
 CAGradientLayer
+CALayer
 CAShapeLayer
 CFArray
 CFData

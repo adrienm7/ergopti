@@ -65,6 +65,8 @@ has none.
   memory, written nowhere, and never learned.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before
   ([method and measures](../../../../packages/features/touch-keyboard/docs/swipe-typing.md)).
+- `HandPage`: the area to write whole words by hand in place of the keys; `Paper` draws and keeps the ink, `HandReader` reads
+  it in a thread of its own ([the engine](../../../../packages/features/handwriting/README.md)).
 - `Big`: a board of few big keys, which comes with a layout of its own; `Stroke` reads the finger (touch, slide, slide
   back, circle), `Guess` writes the word of keys with several letters, `Practice` is the training screen and
   `BoardPicture` the drawing in the list ([boards](../../../../packages/features/touch-keyboard/docs/boards.md)).

@@ -33,6 +33,10 @@ const INPUTS = Object.freeze(
 		'{dictionary.package}/Package.swift',
 		'{dictionary.package}/src/ios/',
 		'{dictionary.package}/tests/ios/',
+		'{handwriting.package}/Package.swift',
+		'{handwriting.package}/catalog/common/',
+		'{handwriting.package}/src/ios/',
+		'{handwriting.package}/tests/common/unit/',
 		// The computers' engine is held to the same answers by the same check (test-word-context.cjs).
 		'{dictionary.package}/src/common/engine/words/',
 		'{dictionary.package}/_generated/common/engine/words/',

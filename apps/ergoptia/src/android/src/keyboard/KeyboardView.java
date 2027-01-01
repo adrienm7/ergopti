@@ -141,6 +141,11 @@ final class KeyboardView extends View {
 		/** A finger drew this over the keys, in key widths. */
 		default void drew(float[] x, float[] y, int n, Glide.Keys keys) {}
 
+		/** Whether this touch of a pen writes in the writing area, not on the keys. */
+		default boolean pens(MotionEvent e) {
+			return false;
+		}
+
 		/** Brings the keys back over a bar left alone. */
 		default void raise() {}
 
@@ -339,6 +344,7 @@ final class KeyboardView extends View {
 			Icons.WORLD,
 			Icons.HIDE,
 			Icons.PASSWORDS,
+			Icons.INK,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -355,6 +361,7 @@ final class KeyboardView extends View {
 			"Changer de clavier",
 			"Masquer le clavier",
 			"Gestionnaire de mots de passe",
+			Shared.Texts.HANDWRITING_NAME,
 		};
 	/** The button of the copied texts in the bar. */
 	static final int CLIPS_TOOL = 4;
@@ -365,7 +372,8 @@ final class KeyboardView extends View {
 	/** The two signs of Android, when they are here instead of under the keys. */
 	static final int KEYBOARDS_TOOL = 11,
 		HIDE_TOOL = 12,
-		PASSWORDS_TOOL = 13;
+		PASSWORDS_TOOL = 13,
+		HANDWRITING_TOOL = 14;
 	boolean signs;
 	/** Whether the field is for a password: no letter shows over the finger, for whoever looks at the screen. */
 	boolean discreet;
@@ -921,7 +929,7 @@ final class KeyboardView extends View {
 	}
 
 	/** The board of big keys in sight, or null. */
-	private Big big() {
+	Big big() {
 		return layout == null || sym || padded() ? null : layout.big;
 	}
 
@@ -2859,6 +2867,7 @@ final class KeyboardView extends View {
 			}
 			return true;
 		}
+		if (e.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS && host.pens(e)) return true;
 		int i = e.getActionIndex(),
 			id = e.getPointerId(i);
 		switch (e.getActionMasked()) {
@@ -3072,7 +3081,7 @@ final class KeyboardView extends View {
 			if (f.key.kind == Board.CHAR) f.stroke = new Stroke(x, y, slides());
 			if (drawnOn(f.key, level())) {
 				f.inks = true;
-				if (ink == null) ink = new Ink(dp);
+				if (ink == null) ink = new PenInk(dp);
 				// The letter goes on: its end must not come under the finger. A letter of the other set ends here, with its line.
 				host.value(value(f.key, level()));
 				ink.begin(x, y);
@@ -3537,7 +3546,7 @@ final class KeyboardView extends View {
 	}
 
 	/** The letter a finger draws on a board made for it, until it is read; null until one does. */
-	private Ink ink;
+	private PenInk ink;
 
 	private boolean drawnOn(Board.Key k, int lv) {
 		return k.kind == Board.CHAR && big() != null && Pen.draws(value(k, lv));

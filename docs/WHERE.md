@@ -194,6 +194,18 @@ Turns touchpad taps and swipes into the actions the user assigned: the shared di
 - Change the steps of a continuous gesture: [`packages/features/gestures/src/common/incremental.lua`](../packages/features/gestures/src/common/incremental.lua)
 - Add a gesture case every driver must replay: [`packages/features/gestures/tests/common/unit`](../packages/features/gestures/tests/common/unit)
 
+### handwriting
+
+Reads what a pen or a finger writes on a phone and turns it into words, on the device. Android and iOS share one trained model and one set of cases. (package, `@ergopti/handwriting`)
+
+- The module: [`packages/features/handwriting`](../packages/features/handwriting)
+- Train the model that reads handwriting again: [`packages/features/handwriting/catalog/common/model.json`](../packages/features/handwriting/catalog/common/model.json)
+- Change how handwriting becomes words on Android: [`packages/features/handwriting/src/android/engine/Reader.java`](../packages/features/handwriting/src/android/engine/Reader.java)
+- Change how handwriting becomes words on iOS: [`packages/features/handwriting/src/ios/engine/Reader.swift`](../packages/features/handwriting/src/ios/engine/Reader.swift)
+- Change what a stroke orders instead of writing, on both phones: [`packages/features/handwriting/src/android/engine/Gesture.java`](../packages/features/handwriting/src/android/engine/Gesture.java)
+- Add an ink that both phones must read alike: [`packages/features/handwriting/tests/common/unit/reading.cases.json`](../packages/features/handwriting/tests/common/unit/reading.cases.json)
+- Credit a source of the handwriting model: [`packages/features/handwriting/catalog/common/credits.json`](../packages/features/handwriting/catalog/common/credits.json)
+
 ### hotstrings
 
 The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays. (package, `@ergopti/hotstrings`)

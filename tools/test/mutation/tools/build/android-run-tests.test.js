@@ -96,7 +96,7 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 	box.plant(`${APP}/tests/coverage.json`, floor);
 	box.plant(`${APP}/tests/coverage-reasons.json`, { reasons: {}, files: {} });
 	box.plant(`${APP}/src/keyboard/Page.java`, PAGE);
-	for (const id of ['dictionary', 'tap_hold'])
+	for (const id of ['dictionary', 'handwriting', 'tap_hold'])
 		box.plant(`${id}.package/src/android/engine/notes.txt`, 'no source');
 	const java = {
 		ShortTest: 'public class ShortTest {}',

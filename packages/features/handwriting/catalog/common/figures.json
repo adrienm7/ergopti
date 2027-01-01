@@ -1,0 +1,52 @@
+{
+	"_comment": "The numbers that Java, Swift and the training of the handwriting share. codegen-phone-constants-swift.cjs writes them for the two phones; ink_frames.py and train_handwriting.py read them. ink: how many points a stroke has room for at first. frames: the distance between two rows and the cells around the pen, in heights of a small letter, then how much of one the ink spreads around its middle. net: the layout of model.bin and how many rows its layers read. reader: what the search adds to the cost of a word, how much worse than the best one it still looks at, and the longest word. gesture: the shapes that order something, in widths and heights of the area or of the stroke itself.",
+	"ink": {
+		"room": 64
+	},
+	"frames": {
+		"step": 0.25,
+		"cellWide": 0.4,
+		"cellHigh": 0.5,
+		"columns": 5,
+		"rows": 7,
+		"moves": 8,
+		"spread": 0.42,
+		"longest": 0.1,
+		"full": 3,
+		"far": 4
+	},
+	"net": {
+		"format": 827803717,
+		"near": 3,
+		"wide": 7
+	},
+	"reader": {
+		"score": 0.06,
+		"unknown": 5,
+		"bare": 2.5,
+		"capital": 0.7,
+		"beam": 9,
+		"never": 1000000000,
+		"longest": 40,
+		"spare": 3
+	},
+	"gesture": {
+		"legs": 4,
+		"leg": 0.45,
+		"erased": 0.08,
+		"arch": 0.25,
+		"line": 0.4,
+		"turned": 0.2,
+		"flatErased": 1.2,
+		"straight": 1.12,
+		"rise": 0.12,
+		"shallow": 0.12,
+		"deep": 0.5,
+		"uneven": 0.35,
+		"middle": 0.3,
+		"back": 0.02,
+		"leans": 0.35,
+		"high": 0.3,
+		"wide": 0.7
+	}
+}

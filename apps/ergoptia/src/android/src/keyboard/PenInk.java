@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** What a finger draws, while the letter is not read: its points for Pen, and its line on the screen. */
-final class Ink {
+final class PenInk {
 
 	/** A point nearer than this to the one before tells nothing, in dp. */
 	private static final float NEAR = Shared.Tuning.INK_NEAR;
@@ -16,7 +16,7 @@ final class Ink {
 	private final List<StringBuilder> strokes = new ArrayList<StringBuilder>();
 	private final Path line = new Path();
 
-	Ink(float dp) {
+	PenInk(float dp) {
 		near = NEAR * dp;
 	}
 

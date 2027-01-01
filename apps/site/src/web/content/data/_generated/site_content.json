@@ -5206,6 +5206,148 @@
 			}
 		},
 		{
+			"name": "handwriting",
+			"package_name": "@ergopti/handwriting",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/handwriting",
+			"description": "Reads what a pen or a finger writes on a phone and turns it into words, on the device. Android and iOS share one trained model and one set of cases.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": false,
+					"reason": "Windows has its own handwriting panel, and Ergopti types with real keys there."
+				},
+				"macos": {
+					"available": false,
+					"reason": "A Mac has no screen to write on, and Ergopti types with real keys there."
+				},
+				"linux": {
+					"available": false,
+					"reason": "Ergopti types with real keys on Linux."
+				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
+				"ios": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "The site shows the keyboards; it writes in no field of the visitor."
+				}
+			},
+			"entry": "packages/features/handwriting/catalog/common/model.json",
+			"test": "npm run test:package-units",
+			"where": [
+				{
+					"task": "Train the model that reads handwriting again",
+					"path": "catalog/common/model.json"
+				},
+				{
+					"task": "Change how handwriting becomes words on Android",
+					"path": "src/android/engine/Reader.java"
+				},
+				{
+					"task": "Change how handwriting becomes words on iOS",
+					"path": "src/ios/engine/Reader.swift"
+				},
+				{
+					"task": "Change what a stroke orders instead of writing, on both phones",
+					"path": "src/android/engine/Gesture.java"
+				},
+				{
+					"task": "Add an ink that both phones must read alike",
+					"path": "tests/common/unit/reading.cases.json"
+				},
+				{
+					"task": "Credit a source of the handwriting model",
+					"path": "catalog/common/credits.json"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/handwriting",
+				"summary": "Reads what a pen or a finger writes on a phone and turns it into words, on the\ndevice.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "The writing area of the phone keyboards takes the place of the keys. This package\nreads its ink: whole words, several on a line, with their accents, their capitals,\ndigits and the usual signs. Nothing leaves the phone, and the ink is forgotten once\nit is read.\n\nA small network trained here gives each moment of the ink the letters it may be.\nThe words the keyboard already knows then choose among them, with what the user\ntypes often. The rest, such as opening the area or writing in the field, stays in\nthe application.\n\nWhat it cannot do yet: languages without words in the keyboard, letters of other\nalphabets than the Latin one, and text written from right to left."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "`src/android/engine/` and `src/ios/engine/` hold the same engine in Java and in\nSwift. `Ink` is what was written, `Reader` gives its words with their readings, the\nlikeliest first, and `Gesture` says what a stroke orders instead of writing. `Tree`\nis what the reader asks of the words, which each keyboard already holds in its own\nform."
+					},
+					{
+						"heading": "Data",
+						"markdown": "- `catalog/common/model.bin`: the network, one byte per weight. Never edit it.\n- `catalog/common/model.json`: how it was trained, and what it reads right.\n- `catalog/common/credits.json`: the writings it learned from, which the settings\n  of the phones and the licenses page of the site name.\n\n`tools/codegen/handwriting/train_handwriting.py` writes the first two from the two\nfiles its header names, with the same result each time on the same machine."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:package-units\n```\n\n`tests/common/unit/reading.cases.json` holds inks and strokes with what they must\ngive. `npm run test:android` and `npm run test:ios` replay it."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A writing to learn from: read it in `tools/codegen/handwriting/ink_sources.py`,\n  name it in `catalog/common/credits.json`, train the model again, then record the\n  cases that change. Its license must allow a program under the MIT license.\n- An order: add it to both `Gesture` files, with cases that give it and cases of\n  letters that nearly do."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:package-units"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Lit ce qu’un stylo ou un doigt écrit sur un téléphone et le change en mots, sur l’appareil.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "La zone d’écriture des claviers de téléphone prend la place des touches. Ce paquet lit son encre : des mots entiers,\nplusieurs par ligne, avec leurs accents, leurs capitales, les chiffres et les signes courants. Rien ne quitte le\ntéléphone, et l’encre est oubliée une fois lue.\n\nUn petit réseau entraîné ici donne à chaque moment de l’encre les lettres possibles. Les mots que le clavier connaît\ndéjà choisissent ensuite parmi elles, avec ce que l’utilisateur tape souvent. Le reste, comme l’ouverture de la zone ou\nl’écriture dans le champ, est dans l’application.\n\nCe qu’il ne sait pas encore lire : les langues sans mots dans le clavier, les alphabets autres que l’alphabet latin,\net ce qui s’écrit de droite à gauche."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "`src/android/engine/` et `src/ios/engine/` contiennent le même moteur, en Java et en Swift. La classe `Ink` est ce qui a\nété écrit. Le lecteur, `Reader`, donne ses mots avec leurs lectures, la plus probable d’abord. Un trait qui commande au\nlieu d’écrire est reconnu par `Gesture`. Enfin, `Tree` est ce que le lecteur demande aux mots, que chaque clavier garde\ndéjà sous sa propre forme."
+						},
+						{
+							"heading": "Données",
+							"markdown": "- `catalog/common/model.bin` : le réseau, un octet par poids. Il ne se modifie jamais à la main.\n- `catalog/common/model.json` : comment il a été entraîné, et ce qu’il lit juste.\n- `catalog/common/credits.json` : les écritures dont il a appris, que nomment les réglages des téléphones et la page\n  des licences du site.\n\n`tools/codegen/handwriting/train_handwriting.py` écrit les deux premiers à partir des deux fichiers que nomme son\nen-tête, avec le même résultat à chaque fois sur la même machine."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:package-units\n```\n\n`tests/common/unit/reading.cases.json` contient des encres et des traits, avec ce qu’ils doivent donner.\n`npm run test:android` et `npm run test:ios` les rejouent."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une écriture dont apprendre : la lire dans `tools/codegen/handwriting/ink_sources.py`, la nommer dans\n  `catalog/common/credits.json`, entraîner de nouveau le modèle, puis enregistrer les cas qui changent. Sa licence\n  doit permettre un programme sous licence MIT.\n- Une commande : l’ajouter aux deux fichiers `Gesture`, avec des cas qui la donnent et des cas de lettres qui s’en\n  approchent."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created: a small trained model reads whole words written by hand on Android and iOS, without any server."
+					]
+				}
+			],
+			"api": {
+				"style": "data",
+				"items": []
+			}
+		},
+		{
 			"name": "hotstrings",
 			"package_name": "@ergopti/hotstrings",
 			"kind": "package",
@@ -8548,6 +8690,7 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"The names, the settings and the sizes of an area where whole words are written by hand.",
 						"`searchEmoji` ranks as the phone keyboards do: whole words first, then the emojis most people write.",
 						"Contracted braille, French and English, and the English code letter by letter.",
 						"Boards of big keys, with their letters placed for one thumb or two, and the Morse and French braille codes.",

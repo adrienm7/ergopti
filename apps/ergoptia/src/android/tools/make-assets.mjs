@@ -438,6 +438,10 @@ downloads();
 rules();
 scores();
 pen();
+fs.copyFileSync(
+	repoPaths.abs('handwriting.package', 'catalog/common/model.bin'),
+	path.join(ASSETS, 'handwriting.bin')
+);
 braille();
 fs.writeFileSync(
 	path.join(ASSETS, 'settings.json'),

@@ -216,7 +216,7 @@ public class EdgeRulesTest extends Bench {
 	/** A stroke keeps only points apart from each other, and a movement without a start draws nothing. */
 	@Test
 	public void theInkOfALetter() {
-		Ink i = new Ink(1);
+		PenInk i = new PenInk(1);
 		i.to(5, 5);
 		assertFalse(i.wet());
 		assertEquals("", i.points());

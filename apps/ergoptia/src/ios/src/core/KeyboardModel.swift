@@ -12,10 +12,10 @@ public enum LayerState: Sendable {
 
 /// What the screen shows.
 public enum Page: Sendable {
-	case letters, signs, numbers, emojis, clips, layouts
+	case letters, signs, numbers, emojis, clips, layouts, ink
 
-	/// Whether a list takes the place of the keys.
-	public var isList: Bool { self == .emojis || self == .clips || self == .layouts }
+	/// Whether a list, or the area to write by hand, takes the place of the keys.
+	public var isList: Bool { self == .emojis || self == .clips || self == .layouts || self == .ink }
 }
 
 /// What a field asks of the keyboard.
@@ -195,7 +195,7 @@ public final class KeyboardModel {
 			(pad.sign, pad.sides, pad.needsGlobe) = (sign, settings.choice("padSides"), needsGlobe)
 			pad.isCalculator = settings.text("padOrder") == "calculator"
 			board = Board.numberPad(pad)
-		case .letters, .emojis, .clips, .layouts:
+		case .letters, .emojis, .clips, .layouts, .ink:
 			if let bigKeys {
 				let wide = Float(keysWidth) / bigKeys.board.column(Float(keysWidth))
 				let gap = bigKeys.board.isHalved && keysWidth > 0 ? wide - bigKeys.board.columns : 0
@@ -659,6 +659,10 @@ public final class KeyboardModel {
 		case .clips:
 			show(page == .clips ? .letters : .clips)
 			return nil
+		case .ink:
+			show(page == .ink ? .letters : .ink)
+			isInkJoined = false
+			return nil
 		case .hands:
 			isSplit.toggle()
 			place()
@@ -767,12 +771,33 @@ public final class KeyboardModel {
 			guard let letter = key.code.flatMap({ typist.layout.value($0, []) }), letter.first?.isLetter == true else { continue }
 			keys[letter] = SIMD2(key.x + key.width / 2, (key.y + key.height / 2) * ratio)
 		}
-		let shift = shift
-		let isWritten = try typist.draw(trace.map { SIMD2($0.x, $0.y * ratio) }, keys: keys) { word in
-			shift == .locked ? Casing.upper(word) : shift == .once ? Casing.title(word) : word
-		}
+		let isWritten = try typist.draw(trace.map { SIMD2($0.x, $0.y * ratio) }, keys: keys, cased: cased)
 		if isWritten { used() }
 		return isWritten
+	}
+
+	/// A word with the capitals that Shift asks for.
+	private func cased(_ word: String) -> String {
+		shift == .locked ? Casing.upper(word) : shift == .once ? Casing.title(word) : word
+	}
+
+	/// Whether the next word written by hand follows the last without a space.
+	private var isInkJoined = false
+
+	public func joinInk() { isInkJoined = true }
+
+	/// Writes the words of the writing area, and a sign as its key does.
+	public func write(ink words: [InkWord]) {
+		for word in words {
+			let first = word.readings[0].text
+			if first.unicodeScalars.count == 1, first.unicodeScalars.first?.isLetterOrDigit == false {
+				typist.type(first)
+			} else {
+				typist.write(ink: InkReading.all(word.readings), isJoined: isInkJoined, cased: cased)
+			}
+			isInkJoined = false
+			used()
+		}
 	}
 
 	/// Writes a text of the emoji or clipboard page.

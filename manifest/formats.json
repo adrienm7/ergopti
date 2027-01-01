@@ -363,6 +363,21 @@
 			"data_keys": ["labels"]
 		},
 		{
+			"id": "handwriting-credits",
+			"files": ["{handwriting.package}/catalog/common/credits.json"],
+			"version": 1
+		},
+		{
+			"id": "handwriting-figures",
+			"files": ["{handwriting.package}/catalog/common/figures.json"],
+			"version": 1
+		},
+		{
+			"id": "handwriting-model",
+			"files": ["{handwriting.package}/catalog/common/model.json"],
+			"version": 1
+		},
+		{
 			"id": "hotstring-sections",
 			"files": [
 				"{hotstrings.catalog}/languages/*/*.toml",

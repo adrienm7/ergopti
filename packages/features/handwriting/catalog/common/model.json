@@ -1,0 +1,20 @@
+{
+	"_comment": "Of a first training, before the one of 30,000 steps that train_handwriting.py makes: it knows neither « nor » and glues some words. The figures are the percent read right, without any dictionary, of writers it did not learn from: words it never saw, words it saw from others, and texts made with the letters of these writers.",
+	"sha256": "e7c7839fe66ceb319ee5d7dd009f6139eb8bc09fa7b03f551890a7dddc1a6dbf",
+	"steps": 6663,
+	"made": 240000,
+	"figures": {
+		"newWord": {
+			"letters": 88.4,
+			"words": 52.0
+		},
+		"knownWord": {
+			"letters": 90.3,
+			"words": 57.1
+		},
+		"made": {
+			"letters": 83.7,
+			"words": 31.9
+		}
+	}
+}

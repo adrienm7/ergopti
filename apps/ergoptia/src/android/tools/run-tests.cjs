@@ -83,7 +83,7 @@ const KEYS = ['lines', 'branches'];
 const VARYING = 2;
 /** The packages of the app: the keyboard, and the engines of the dictionary, tap-hold, shortcuts and workflows modules. */
 const OURS =
-	'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*:ergopti.shortcuts.*:ergopti.workflows.*';
+	'keyboard.*:ergopti.dictionary.*:ergopti.handwriting.*:ergopti.taphold.*:ergopti.shortcuts.*:ergopti.workflows.*';
 /**
  * The quick compiler alone, with room for what it compiles: alone, Java gives it 48 MB, which the longest worker filled
  * and then failed at random. And the files Android's own classes close through a private field of Java.
@@ -225,6 +225,7 @@ function sourceTexts() {
 	const folders = [
 		path.join(ANDROID, 'src', 'keyboard'),
 		path.join(DICTIONARY, 'src', 'android', 'engine'),
+		repoPaths.abs('handwriting.package', 'src', 'android', 'engine'),
 		repoPaths.abs('tap_hold.package', 'src', 'android', 'engine')
 	];
 	const files = folders.flatMap((folder) =>

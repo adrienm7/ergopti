@@ -88,6 +88,8 @@ const INTERNAL_MODULES = Object.freeze({
 	'ergotype-engine': 'The engine of the typing trainer; {ergotype} compares.',
 	'layout-optimot': "Another author's layout, published as data; the layouts module compares.",
 	video: 'The promotional video sources; no user installs them.',
+	handwriting:
+		'One way to write of the phone keyboards; what compares is the keyboards themselves.',
 	'touch-keyboard': 'The data the phone keyboards share; what compares is the keyboards themselves.'
 });
 

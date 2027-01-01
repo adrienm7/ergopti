@@ -61,15 +61,18 @@ public struct Carried: Sendable {
 		}
 	}
 
+	/// What reads the ink of the writing area.
+	public func ink() throws -> InkReader { try InkReader(data("handwriting.bin")) }
+
 	/// The words as nobody taught them anything yet.
 	/// - Parameter phone: The languages of the phone, as iOS lists them.
 	public func words(_ settings: Settings, phone: [String]) throws -> WordService {
 		func file(_ name: String) throws -> WordFile { try WordFile(path: folder.appendingPathComponent("words/\(name)").path) }
 		let offered = Carried.languages.filter { settings.flag("word_\($0)") }
-		let drawn = settings.flag("glideWords") ? offered : []
 		return try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
-			images: Carried.languages.map { try file("\($0).words") }, trees: drawn.map { try file("\($0).tree") },
+			images: Carried.languages.map { try file("\($0).words") },
+			trees: try offered.map { ($0, try file("\($0).tree")) }, draws: settings.flag("glideWords"),
 			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
 			learnedAfter: settings.number("learnTimes"), learned: "",
 			manners: WordService.Manners(settings, languages: Carried.languages, phone: phone, text: text))

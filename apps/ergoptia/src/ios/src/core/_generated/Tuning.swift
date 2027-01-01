@@ -117,6 +117,18 @@ public enum Tuning {
 		public static let over: Int = 4
 	}
 
+	public enum Handwriting {
+		public static let least: Int = 6
+		public static let near: Int = 1
+		public static let palm: Int = 40
+		public static let wide: Double = 2.6
+		public static let line: Double = 0.68
+		public static let hint: Int = 16
+		public static let readings: Int = 10
+		public static let holdMs: Int = 400
+		public static let repeatMs: Int = 60
+	}
+
 	public enum Shape {
 		public static let reach: Double = 1.8
 		public static let tight: Double = 0.25

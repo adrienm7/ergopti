@@ -23,7 +23,9 @@ const FEATURE_GENERATORS = [
 			'{ergoptia.ios}/src/core/_generated/Texts.swift',
 			'{ergoptia.ios}/src/core/_generated/Tuning.swift',
 			'{dictionary.package}/_generated/android/engine/Limits.java',
-			'{dictionary.package}/src/ios/engine/_generated/Limits.swift'
+			'{dictionary.package}/src/ios/engine/_generated/Limits.swift',
+			'{handwriting.package}/_generated/android/engine/Figures.java',
+			'{handwriting.package}/src/ios/engine/_generated/Figures.swift'
 		]
 	},
 	{

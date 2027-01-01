@@ -1,0 +1,4 @@
+# What train_handwriting.py beside it needs, pinned: the CPU build of torch,
+# from https://download.pytorch.org/whl/cpu (BSD-3-Clause).
+numpy==2.5.5
+torch==2.16.0+cpu

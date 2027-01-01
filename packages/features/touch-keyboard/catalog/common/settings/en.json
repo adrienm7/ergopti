@@ -449,6 +449,18 @@
 			"label": "Wait for the other dots",
 			"help": "Above zero, the dots of a letter can be pressed one after the other, with a single finger"
 		},
+		"handwritingPause": {
+			"label": "End of a word",
+			"help": "The time without a pen or a finger after which the ink becomes text"
+		},
+		"handwritingLeft": {
+			"label": "Write with the left hand",
+			"help": "The keys go to the other side of the area"
+		},
+		"handwritingPen": {
+			"label": "Open when a pen touches",
+			"help": "A pen put on the keys writes in the area at once. Otherwise it types as a finger does"
+		},
 		"penPause": {
 			"label": "End of a letter",
 			"help": "The time without a finger that ends the letter: longer to draw without hurry"
@@ -839,6 +851,10 @@
 		"tool5": {
 			"label": "Read aloud",
 			"help": "The selected text, or the text around the cursor; a second tap stops"
+		},
+		"tool14": {
+			"label": "Handwriting",
+			"help": "An area to write by hand, in place of the keys"
 		},
 		"tool7": {
 			"label": "Two halves or joined",

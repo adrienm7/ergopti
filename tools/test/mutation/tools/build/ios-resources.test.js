@@ -119,6 +119,7 @@ function plant(box, { rows, skipped, shared }) {
 		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
+	box.plant('handwriting.package/tests/common/unit/reading.cases.json', 'inks');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	box.plant(
 		`${products.name('app', 'slug')}.shared/tests/corpus/keylayout/edge_cases.json`,
@@ -152,8 +153,14 @@ function assets(box) {
 		['one', 'One'],
 		['other', 'Other']
 	]);
-	for (const name of ['boards.json', 'scores.tsv', 'emoji-list.txt', 'braille/fr.json'])
-		box.plant(`${out}/assets/${name}`, name);
+	const kept = [
+		'boards.json',
+		'scores.tsv',
+		'emoji-list.txt',
+		'braille/fr.json',
+		'handwriting.bin'
+	];
+	for (const name of kept) box.plant(`${out}/assets/${name}`, name);
 	box.plant(`${out}/assets/emoji-license.txt`, 'who');
 	for (const name of CASES) box.plant(`${out}/${name}.tsv`, name);
 }
@@ -190,7 +197,15 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
-		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
+		...[
+			'emoji-words.txt',
+			'emoji.json',
+			'families.json',
+			'handwriting.bin',
+			'hotstrings',
+			'index.json',
+			'layouts'
+		],
 		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
 		...['typing.json', 'words', 'wraps.json']
 	]);
@@ -237,7 +252,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
 		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
 		...['ergopti.keylayout', 'learned_vectors.json', 'live_wpm_produced_text_vectors.json'],
-		'optimot.keylayout'
+		...['optimot.keylayout', 'reading.cases.json']
 	]);
 	for (const name of CASES) assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);

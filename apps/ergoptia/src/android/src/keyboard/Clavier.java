@@ -36,6 +36,8 @@ public class Clavier
 		ClipTips.To,
 		Captures.Host,
 		Gifs.Host,
+		HandPage.Host,
+		HandReader.Host,
 		Chooser.Host,
 		Dictee.Host,
 		Lecture.Host,
@@ -920,8 +922,12 @@ public class Clavier
 			notice = "";
 			view.listening = false;
 		}
-		if (!restarting || secret) history.clear();
+		if (!restarting || secret) {
+			history.clear();
+			another();
+		}
 		if (secret) stopped();
+		if (secret && list instanceof HandPage) closeList();
 	}
 
 	@Override
@@ -1077,6 +1083,7 @@ public class Clavier
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
 		settle();
+		another();
 		closeList();
 		selected.stop();
 		if (autofills != null) autofills.clear();
@@ -2058,6 +2065,7 @@ public class Clavier
 		else if (i == KeyboardView.KEYBOARDS_TOOL) nextKeyboard();
 		else if (i == KeyboardView.HIDE_TOOL) hide();
 		else if (i == KeyboardView.PASSWORDS_TOOL) passwords(c);
+		else if (i == KeyboardView.HANDWRITING_TOOL) handwriting();
 		else if (i == 8) emojis();
 		else if (i == 9) gifs();
 		else if (i == 4) clips();
@@ -2280,11 +2288,16 @@ public class Clavier
 		words.lift();
 		String b = before();
 		boolean apart = !chosen && joins(b);
-		if (apart && studies()) learn(b);
 		List<String> all = new ArrayList<String>();
 		drawing.own(learned().often(), named.names(), words.elisions());
 		for (String w : drawing.find(x, y, n, keys, apart ? b + " " : b, words))
 			if (learned().offers(w)) all.add(cased(words.written(w)));
+		writes(all, b, apart);
+	}
+
+	/** Writes the first of these words after the text `b`, and offers the others until the text goes on. */
+	private void writes(List<String> all, String b, boolean apart) {
+		if (apart && studies()) learn(b);
 		// Erased, then drawn again at the same place: it was not that word.
 		if (b.equals(undrawnAt)) for (int i = 0; i < all.size(); i++) if (all.get(i).equalsIgnoreCase(undrawn)) {
 			all.add(all.remove(i));
@@ -2311,6 +2324,128 @@ public class Clavier
 		tracedAs = e;
 		others = all.subList(1, all.size());
 		done();
+	}
+
+	/** Reads the ink of the writing area while it is open, and until the last of it is read. */
+	private HandReader inks;
+	/** Changes with the field: what was written for one goes to no other. */
+	private int fields;
+	/** Each ink that is being read, in order. */
+	private final java.util.ArrayDeque<Turn> reading = new java.util.ArrayDeque<Turn>();
+	/** Whether the next word written by hand follows the last without a space. */
+	private boolean joined;
+
+	/** An ink that is being read: its field, and what was asked after it and before the next one. */
+	private static final class Turn {
+
+		final int field;
+		final List<Runnable> then = new ArrayList<Runnable>();
+
+		Turn(int field) {
+			this.field = field;
+		}
+	}
+
+	/** The field changes: what is written and not read yet was for the one that leaves. */
+	private void another() {
+		fields++;
+		if (list instanceof HandPage) ((HandPage) list).drops();
+	}
+
+	/** The area to write by hand, in place of the keys and under the bar; a password is never written there. */
+	private void handwriting() {
+		if (secret) {
+			said(Shared.Texts.HANDWRITING_SECRET);
+			return;
+		}
+		view.stop();
+		closeList();
+		raise();
+		drawing.inks(true);
+		inks = new HandReader(this, this);
+		inks.opens();
+		joined = false;
+		list = new HandPage(this, this, view.colors, view.getWidth());
+		over();
+	}
+
+	@Override
+	public boolean pens(android.view.MotionEvent e) {
+		boolean down = e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN;
+		if (
+			down &&
+			!secret &&
+			list == null &&
+			view.big() == null &&
+			e.getY() >= view.keysTop &&
+			Store.prefs(this).getBoolean(HandPage.PEN, Shared.Defaults.HANDWRITING_PEN)
+		) {
+			handwriting();
+			penned = true;
+		} else if (down) penned = false;
+		if (!penned) return false;
+		if (list instanceof HandPage) ((HandPage) list).follows(e, view);
+		return true;
+	}
+
+	/** Whether the pen that opened the area is still down on the keys under it. */
+	private boolean penned;
+
+	@Override
+	public void wrote(ergopti.handwriting.Ink ink) {
+		reading.add(new Turn(fields));
+		drawing.own(learned().often(), named.names(), words.elisions());
+		inks.read(ink, drawing.readable());
+	}
+
+	@Override
+	public void after(Runnable act) {
+		if (reading.isEmpty()) act.run();
+		else reading.getLast().then.add(act);
+	}
+
+	@Override
+	public void joins() {
+		joined = true;
+	}
+
+	/** The ink was read: its words go where they were written for. */
+	@Override
+	public void read(List<ergopti.handwriting.Reader.Word> found) {
+		Turn turn = reading.remove();
+		if (turn.field != fields) return;
+		if (found.isEmpty()) said(Shared.Texts.KEYBOARD_NOTHING_READ);
+		for (ergopti.handwriting.Reader.Word w : found) inked(w.readings);
+		for (Runnable act : turn.then) act.run();
+	}
+
+	/** Writes a word of the writing area, or a sign as its key does. */
+	private void inked(List<ergopti.handwriting.Reader.Reading> readings) {
+		String first = readings.get(0).text;
+		if (first.codePointCount(0, first.length()) == 1 && !Character.isLetterOrDigit(first.codePointAt(0))) {
+			joined = false;
+			value(first);
+			return;
+		}
+		String b = before();
+		boolean apart = !chosen && !joined && joins(b);
+		joined = false;
+		// As it was written: the capitals of the pen are those that are wanted.
+		java.util.Map<String, String> seen = new java.util.HashMap<String, String>();
+		List<Glide.Found> found = new ArrayList<Glide.Found>();
+		for (ergopti.handwriting.Reader.Reading r : readings) {
+			String small = Hotstrings.lower(r.text);
+			if (seen.containsKey(small)) continue;
+			seen.put(small, r.text);
+			found.add(new Glide.Found(small, r.cost, r.elided));
+		}
+		List<String> all = new ArrayList<String>();
+		for (String w : drawing.order(found, apart ? b + " " : b, words)) {
+			String as = seen.get(w);
+			String now = cased(as == null || as.equals(w) ? words.written(w) : as);
+			if (!all.contains(now)) all.add(now);
+		}
+		writes(all, b, apart);
 	}
 
 	/** Whether a space stands between this text and the next word. */
@@ -4103,6 +4238,11 @@ public class Clavier
 	private void closeList() {
 		if (list != null) {
 			frame.removeView(list);
+			if (list instanceof HandPage) {
+				((HandPage) list).leaves();
+				inks.closes();
+				drawing.inks(false);
+			}
 			hand.postDelayed(new Fading(list), Fading.MS);
 			list = null;
 			typing = null;

@@ -29,6 +29,8 @@ protocol KeyboardViewDelegate: AnyObject {
 	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key])
 	/// The whole keyboard is one button, and was pressed.
 	func keyboardViewPressedAnywhere(_ view: KeyboardView)
+	/// A pen touches, moves or leaves. Answers whether it writes on the area instead of typing.
+	func keyboardView(_ view: KeyboardView, pen touch: UITouch, _ event: UIEvent?) -> Bool
 }
 
 /// A preview of the keyboard has no text to change.
@@ -42,6 +44,7 @@ extension KeyboardViewDelegate {
 	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {}
 	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key]) {}
 	func keyboardViewPressedAnywhere(_ view: KeyboardView) {}
+	func keyboardView(_ view: KeyboardView, pen touch: UITouch, _ event: UIEvent?) -> Bool { false }
 }
 
 /// Draws the keys in one picture and follows the fingers. One view and no
@@ -704,7 +707,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			delegate?.keyboardViewPressedAnywhere(self)
 			return
 		}
-		for touch in touches {
+		for touch in touches where !writes(touch, event) {
 			moment = touch.timestamp
 			let point = touch.location(in: self)
 			guard let key = key(at: point) else { continue }
@@ -734,6 +737,17 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdShift(touch) }
 			}
 		}
+	}
+
+	/// The pen that writes on the area it opened, though it touched the keys.
+	private var pen: UITouch?
+
+	/// Whether a touch is that pen, which the area then follows until it leaves.
+	private func writes(_ touch: UITouch, _ event: UIEvent?) -> Bool {
+		guard touch.type == .pencil, touch.phase == .began || touch == pen else { return false }
+		let isWriting = delegate?.keyboardView(self, pen: touch, event) == true
+		pen = isWriting && touch.phase != .ended && touch.phase != .cancelled ? touch : nil
+		return isWriting
 	}
 
 	private func key(at point: CGPoint) -> Key? {
@@ -840,7 +854,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-		for touch in touches {
+		for touch in touches where !writes(touch, event) {
 			moment = touch.timestamp
 			if !fingers.move(touch, event) { track(touch, event) }
 		}
@@ -923,7 +937,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-		for touch in touches {
+		for touch in touches where !writes(touch, event) {
 			moment = touch.timestamp
 			if fingers.lift(touch) { continue }
 			// Where it leaves is part of what it did: a slow phone gives no move for the end of a quick slide.
@@ -942,7 +956,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			for touch in order { forget(touch) }
 			group.clear()
 		}
-		for touch in touches {
+		for touch in touches where !writes(touch, event) {
 			if fingers.cancel(touch) { continue }
 			if let press = presses[touch], press.holdsLayer { _ = model.release(press.key.kind) }
 			forget(touch)

@@ -82,6 +82,7 @@
 		"layouts.macos_archive": "{layouts}/catalog/platforms/macos/archive",
 		"site.assets": "{site}/static",
 		"dictionary.package": "{packages}/features/dictionary",
+		"handwriting.package": "{packages}/features/handwriting",
 		"apps.package": "{packages}/features/apps",
 		"clipboard.package": "{packages}/services/clipboard",
 		"workflows": "{packages}/features/workflows",

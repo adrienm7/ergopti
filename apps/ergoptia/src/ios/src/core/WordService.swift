@@ -74,8 +74,10 @@ public final class WordService {
 	private var banned: Set<String> = []
 	/// The words cut in two that the user gave back, in lower case: they stay two.
 	private var parted: Set<String> = []
-	/// The words to draw, nil while the user does not want them.
-	private let drawing: Drawn?
+	/// The words drawn over the keys and written by hand.
+	private let drawing: Drawn
+	/// Whether the user draws words.
+	let draws: Bool
 	private let letters: Letters
 	private let user: UserWords
 	private let signs: Context.Signs
@@ -95,14 +97,16 @@ public final class WordService {
 	///   - charset: The content of charset.txt.
 	///   - rules: The content of context.toml.
 	///   - images: Every vocabulary the app carries; a language that is off still says which words exist.
-	///   - trees: The words of the languages the user writes, to draw them; none to write by touches alone.
+	///   - trees: The words of the languages the user writes, to draw them or write them by hand.
+	///   - draws: Whether they are drawn over the keys.
 	///   - offered: The languages the user writes.
 	///   - grammar: Whether the words are made to agree: « tu a fait » is « tu as fait ».
 	///   - learnedAfter: How many times a word is typed before it is offered.
 	///   - learned: What `learned` gave the last time.
 	///   - manners: What the user asked of each language.
 	public init(
-		charset: String, rules: String, images: [WordFile], trees: [WordFile] = [], offered: Set<String>, strength: Strength, grammar: Bool,
+		charset: String, rules: String, images: [WordFile], trees: [(language: String, file: WordFile)] = [], draws: Bool = false, offered: Set<String>, strength: Strength,
+		grammar: Bool,
 		learnedAfter: Int, learned: String, manners: Manners = Manners()
 	) throws {
 		letters = try Letters(charset)
@@ -117,7 +121,10 @@ public final class WordService {
 			letters: letters, rules: rules, languages: languages, guards: every,
 			neighbours: KeyNeighbours([]), user: user)
 		engine.grammar = grammar
-		drawing = trees.isEmpty ? nil : Drawn(letters, trees: try trees.map(WordTree.init))
+		drawing = try Drawn(
+			letters, trees: try trees.map { try WordTree($0.file) },
+			elisions: try trees.map { try rules.list("languages.\($0.language).elisions") })
+		self.draws = draws
 		self.strength = strength
 		engine.setCoarse(manners.coarse.filter { offered.contains($0.key) }.mapValues { text in
 			Set(text.split(separator: "\n").filter { !$0.hasPrefix("#") }.map(WordService.units))
@@ -257,9 +264,6 @@ public final class WordService {
 		}
 	}
 
-	/// Whether the user draws words.
-	var draws: Bool { drawing != nil }
-
 	/// The words a finger drew over the keys, the likeliest first, in the text that stands before them.
 	/// - Parameters:
 	///   - keys: The middle of the key that writes each letter, in the unit of the trace: the width of a key.
@@ -267,13 +271,33 @@ public final class WordService {
 	func drawn(
 		_ trace: [SIMD2<Float>], keys: [String: SIMD2<Float>], after before: String, names: [String]
 	) throws -> [String] {
-		guard let drawing, trace.count > 1 else { return [] }
+		guard draws, trace.count > 1 else { return [] }
 		try drawing.own(user.all(), names)
+		return drawing.find(trace, keys: keys, next: expected(before), knows: engine.knows).map { written($0, before) }.filter(isAllowed)
+	}
+
+	/// The words expected most after a text, in small letters, each with its score.
+	private func expected(_ before: String) -> [Units: Int] {
 		var next: [Units: Int] = [:]
 		for word in engine.suggest(context(before), strength, count: Drawn.expected) {
 			if let lower = letters.toLower(WordService.units(word.text)) { next[lower] = word.score }
 		}
-		return drawing.find(trace, keys: keys, next: next, knows: engine.knows).map { written($0, before) }.filter(isAllowed)
+		return next
+	}
+
+	/// The words that ink may be now.
+	/// - Parameter names: Those of the contacts.
+	func ink(names: [String]) throws -> InkWords {
+		try drawing.own(user.all(), names)
+		return drawing.ink
+	}
+
+	/// The words that one written by hand may be, the likeliest first, in the text that stands before it. The capitals of the
+	/// pen are those that are wanted; without any, a name takes its own.
+	func inked(_ readings: [InkReading], after before: String) -> [String] {
+		drawing.order(readings, certain: WordEngine.certainScore) { expected(before + $0) }.map {
+			written($0.text == $0.word ? drawing.written($0.word) ?? $0.text : $0.text, before)
+		}
 	}
 
 	/// What follows a word, as the engine is told it; nil when it is a word that no language has.

@@ -110,7 +110,7 @@ abstract class Page extends LinearLayout {
 	TextView letters(final Host host) {
 		return button(
 			"abc",
-			"Retour aux lettres",
+			Shared.Texts.KEYBOARD_LETTERS_PAGE,
 			new OnClickListener() {
 				public void onClick(View v) {
 					host.close();

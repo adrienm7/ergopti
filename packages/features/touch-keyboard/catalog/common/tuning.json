@@ -98,6 +98,17 @@
 		"near": 1.5,
 		"over": 4
 	},
+	"handwriting": {
+		"least": 6,
+		"near": 1,
+		"palm": 40,
+		"wide": 2.6,
+		"line": 0.68,
+		"hint": 16,
+		"readings": 10,
+		"holdMs": 400,
+		"repeatMs": 60
+	},
 	"shape": {
 		"reach": 1.8,
 		"tight": 0.25,

@@ -21,10 +21,10 @@ final class BarChoicesTests: XCTestCase {
 
 	func testEachButtonIsChosen() throws {
 		let bar = try choices {
-			for id in ["tool0", "tool2", "tool3", "barGear", "barStay"] { $0[id] = .flag(true) }
+			for id in ["tool0", "tool2", "tool3", "tool14", "barGear", "barStay"] { $0[id] = .flag(true) }
 			for id in ["tool8", "tool10", "tool4", "tool12", "barName"] { $0[id] = .flag(false) }
 		}
-		XCTAssertEqual(bar.buttons(isWide: false, hasEmojis: false, needsGlobe: false), [.undo, .copy, .paste, .settings])
+		XCTAssertEqual(bar.buttons(isWide: false, hasEmojis: false, needsGlobe: false), [.undo, .copy, .paste, .ink, .settings])
 		XCTAssertEqual(bar.ends(needsGlobe: true), [.settings, .globe], "what stays beside the offers")
 		XCTAssertFalse(bar.hasHide)
 	}

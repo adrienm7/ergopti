@@ -40,6 +40,8 @@ final class Drawn {
 	private final Context c;
 	private final Glide glide = new Glide();
 	private FutureTask<Glide.Tree[]> trees;
+	/** Whether the writing area is open, which reads the same words. */
+	private boolean inked;
 
 	/** Words that come from the user: a tree of small letters, and how each is written. */
 	private static final class Own {
@@ -96,9 +98,15 @@ final class Drawn {
 		return p.getBoolean(ON, Shared.Defaults.GLIDE_WORDS);
 	}
 
+	/** The writing area opens or closes: it needs the words even while none is drawn over the keys. */
+	void inks(boolean open) {
+		inked = open;
+		refresh(false);
+	}
+
 	/** Reads the words, or lets them go; `changed` when the languages did. */
 	void refresh(boolean changed) {
-		if (!on(Store.prefs(c))) {
+		if (!inked && !on(Store.prefs(c))) {
 			trees = null;
 			disown();
 			return;
@@ -127,19 +135,38 @@ final class Drawn {
 
 	/** The likeliest words first; none when nothing looks like the trace. */
 	List<String> find(float[] x, float[] y, int n, Glide.Keys keys, String before, Predictor words) {
+		if (trees == null) return new ArrayList<String>();
+		return order(glide.find(x, y, n, keys, MOST, with(Store.waited(trees), typed, named)), before, words);
+	}
+
+	private static Glide.Tree[] with(Glide.Tree[] of, Own typed, Own named) {
+		if (typed == null) return of;
+		of = Arrays.copyOf(of, of.length + 2);
+		of[of.length - 2] = typed.tree;
+		of[of.length - 1] = named.tree;
+		return of;
+	}
+
+	/** The words that ink may be, for the thread that reads it: those of the languages may still be on their way. */
+	Callable<Glide.Tree[]> readable() {
+		final FutureTask<Glide.Tree[]> of = trees;
+		final Own typed = this.typed,
+			named = this.named;
+		return new Callable<Glide.Tree[]>() {
+			public Glide.Tree[] call() {
+				return with(Store.waited(of), typed, named);
+			}
+		};
+	}
+
+	/** The words found, in small letters, put in the order that the text before gives them. */
+	List<String> order(List<Glide.Found> found, String before, Predictor words) {
 		List<String> r = new ArrayList<String>();
-		if (trees == null) return r;
 		final Map<String, Float> costs = new HashMap<String, Float>();
 		// The words after an elision, by the text that comes before them.
 		Map<String, List<Glide.Found>> elided = new HashMap<String, List<Glide.Found>>();
 		Map<String, Integer> cuts = new HashMap<String, Integer>();
-		Glide.Tree[] of = Store.waited(trees);
-		if (typed != null) {
-			of = Arrays.copyOf(of, of.length + 2);
-			of[of.length - 2] = typed.tree;
-			of[of.length - 1] = named.tree;
-		}
-		for (Glide.Found f : glide.find(x, y, n, keys, MOST, of)) {
+		for (Glide.Found f : found) {
 			r.add(f.word);
 			costs.put(f.word, f.cost);
 			String head = f.word.substring(0, f.elided);

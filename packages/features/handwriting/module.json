@@ -1,0 +1,42 @@
+{
+	"schema": 1,
+	"name": "handwriting",
+	"kind": "package",
+	"description": "Reads what a pen or a finger writes on a phone and turns it into words, on the device. Android and iOS share one trained model and one set of cases.",
+	"entry": "catalog/common/model.json",
+	"test": "npm run test:package-units",
+	"platforms": {
+		"windows": "Windows has its own handwriting panel, and Ergopti types with real keys there.",
+		"macos": "A Mac has no screen to write on, and Ergopti types with real keys there.",
+		"linux": "Ergopti types with real keys on Linux.",
+		"android": true,
+		"ios": true,
+		"web": "The site shows the keyboards; it writes in no field of the visitor."
+	},
+	"where": [
+		{
+			"task": "Train the model that reads handwriting again",
+			"path": "catalog/common/model.json"
+		},
+		{
+			"task": "Change how handwriting becomes words on Android",
+			"path": "src/android/engine/Reader.java"
+		},
+		{
+			"task": "Change how handwriting becomes words on iOS",
+			"path": "src/ios/engine/Reader.swift"
+		},
+		{
+			"task": "Change what a stroke orders instead of writing, on both phones",
+			"path": "src/android/engine/Gesture.java"
+		},
+		{
+			"task": "Add an ink that both phones must read alike",
+			"path": "tests/common/unit/reading.cases.json"
+		},
+		{
+			"task": "Credit a source of the handwriting model",
+			"path": "catalog/common/credits.json"
+		}
+	]
+}

@@ -16,7 +16,7 @@ port, is in
 - `src/shared/`: what the app and the keyboard both use: `KeyboardView` draws and
   follows the fingers (`BigFingers` and `BigKeysDrawing` on a board of big keys), `Store` holds the files.
 - `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over
-  the keys (`PageView`: the emojis, the layouts, the copied texts), whose search our own keys write in (`SearchText`).
+  the keys (`PageView`: the emojis, the layouts, the copied texts, the area to write by hand in `HandPage`), whose search our own keys write in (`SearchText`).
 - `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
 - `data/settings.toml`: the pages of settings. Most rows are an id of the data both
   phones share (`packages/features/touch-keyboard`), where their label, their

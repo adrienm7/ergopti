@@ -8,8 +8,9 @@
  * run time: what they are tuned by (tuning.json: distances, delays, limits,
  * short lists) and the texts they show (texts.json). Android compiles the same
  * files into Shared.Tuning and Shared.Texts (make-data.cjs), so the two
- * keyboards cannot drift apart. The engine of the dictionary, a package of its
- * own, has its numbers written for both systems here.
+ * keyboards cannot drift apart. The engines of the dictionary and of the
+ * handwriting, packages of their own, have their numbers written for both
+ * systems here.
  *
  * FEATURES & RATIONALE:
  * 1. Constants, not a file read at run time: a finger that moves costs no lookup.
@@ -27,7 +28,7 @@ const touch = (name) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', name);
 const core = (name) => repoPaths.abs('ergoptia.ios', 'src', 'core', '_generated', name);
 const dictionary = (...parts) => repoPaths.abs('dictionary.package', ...parts);
-const LIMITS = dictionary('catalog', 'common', 'limits.json');
+const handwriting = (...parts) => repoPaths.abs('handwriting.package', ...parts);
 const rel = (file) => path.relative(repoPaths.REPO_ROOT, file).split(path.sep).join('/');
 
 const { texts, tuning } = require(repoPaths.abs('ergoptia.android', 'tools', 'make-data.cjs'));
@@ -51,11 +52,26 @@ const FILES = Object.freeze([
 		says: 'The texts both phone keyboards show; `with` fills a word in braces.'
 	},
 	{
-		source: LIMITS,
+		source: dictionary('catalog', 'common', 'limits.json'),
 		output: dictionary('src', 'ios', 'engine', '_generated', 'Limits.swift'),
 		type: 'Limits',
 		access: '',
-		says: 'How far the engine of the dictionary reads.'
+		says: 'How far the engine of the dictionary reads.',
+		java: {
+			output: dictionary('_generated', 'android', 'engine', 'Limits.java'),
+			package: 'ergopti.dictionary'
+		}
+	},
+	{
+		source: handwriting('catalog', 'common', 'figures.json'),
+		output: handwriting('src', 'ios', 'engine', '_generated', 'Figures.swift'),
+		type: 'Figures',
+		access: '',
+		says: 'What the reader of the handwriting is tuned by.',
+		java: {
+			output: handwriting('_generated', 'android', 'engine', 'Figures.java'),
+			package: 'ergopti.handwriting'
+		}
 	}
 ]);
 
@@ -113,24 +129,30 @@ ${enums.join('\n\n')}
 `;
 }
 
-/** The Java source of the numbers of the dictionary: the application compiles its own through make-data.cjs. */
-function renderJava(output, data) {
-	const lines = partsOf(data, path.basename(LIMITS)).flatMap(([part, values]) =>
+/**
+ * The Java source of the numbers of an engine: the application compiles its own through make-data.cjs.
+ * @param {(typeof FILES)[number]} file What it becomes, with its `java` part.
+ * @param {Record<string, Record<string, number>>} data Each part with its values.
+ * @returns {string} Java source.
+ * @throws {Error} When a value is no number.
+ */
+function renderJava({ source, type, says, java }, data) {
+	const where = path.basename(source);
+	const lines = partsOf(data, where).flatMap(([part, values]) =>
 		Object.entries(values).map(([name, value]) => {
-			if (!Number.isInteger(value))
-				throw new Error(`limits.json: ${part}.${name} is no whole number`);
+			if (!Number.isFinite(value)) throw new Error(`${where}: ${part}.${name} is no number`);
 			const constant = `${part}_${name}`.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
-			return `\tstatic final int ${constant} = ${value};`;
+			return `\tstatic final ${Number.isInteger(value) ? 'int' : 'double'} ${constant} = ${value};`;
 		})
 	);
-	return `${header(output, LIMITS)}package ergopti.dictionary;
+	return `${header(java.output, source)}package ${java.package};
 
-/** How far the engine of the dictionary reads. */
-final class Limits {
+/** ${says} */
+final class ${type} {
 
 ${lines.join('\n')}
 
-	private Limits() {}
+	private ${type}() {}
 }
 `;
 }
@@ -144,10 +166,11 @@ function write(output, text) {
 if (require.main === module) {
 	const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 	const joined = { Tuning: tuning, Texts: texts };
-	for (const file of FILES)
-		write(file.output, render(file, joined[file.type]?.() ?? read(file.source)));
-	const java = dictionary('_generated', 'android', 'engine', 'Limits.java');
-	write(java, renderJava(java, read(LIMITS)));
+	for (const file of FILES) {
+		const data = joined[file.type]?.() ?? read(file.source);
+		write(file.output, render(file, data));
+		if (file.java) write(file.java.output, renderJava(file, data));
+	}
 	console.log('[OK] Generated the shared constants of the phone keyboards.');
 }
 

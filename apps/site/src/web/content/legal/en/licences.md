@@ -37,6 +37,8 @@ The main components they include. The full notices travel with each package and 
 - [12dicts](http://wordlist.aspell.net/12dicts/), English words: public domain
 - [AGID](http://wordlist.aspell.net), forms of the English words: its author's own license, shipped with the dictionary
 - [FrequencyWords](https://github.com/hermitdave/FrequencyWords), word frequencies, adapted: CC BY-SA 4.0
+- [PluColl](https://doi.org/10.5281/zenodo.7894283), words written by hand, by L. Schomaker: CC BY 4.0
+- [UJI Pen Characters (Version 2)](https://doi.org/10.24432/C5FG8S), letters written by hand, by F. Prat, M. Castro, D. Llorens, A. Marzal, J. Vilar: CC BY 4.0
 
 ## Names of others
 

@@ -195,6 +195,14 @@ function plantBraille(plant, json) {
 	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
 }
 
+/** What reads the letters drawn one by one, and the words written by hand. */
+function plantPen(plant, json) {
+	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
+	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
+	json(`${TOUCH}/pen.json`, PEN);
+	plant('handwriting.package/catalog/common/model.bin', 'net');
+}
+
 /**
  * A sandbox with the data make-assets.mjs reads.
  * @param {object} input Families offered, catalogue presets and family files, layout data.
@@ -208,9 +216,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${HOTSTRINGS}/web/src/web/matcher.ts`, MATCHER);
 	plant(`${HOTSTRINGS}/web/src/web/placeholders.ts`, PLACEHOLDERS);
 	plant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);
-	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
-	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
-	json(`${TOUCH}/pen.json`, PEN);
+	plantPen(plant, json);
 	plantBraille(plant, json);
 	json(`${TOUCH}/boards/board-one.json`, BOARD);
 	json(`${TOUCH}/boards/other.json`, { id: 'not a board' });

@@ -78,6 +78,9 @@ enum Fixtures {
 		return try Data(contentsOf: shared.appendingPathComponent(name))
 	}
 
+	/// The ink that both phones read alike.
+	static func inkCases() throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/reading.cases.json")) }
+
 	/// The file of macOS of a layout of the library.
 	static func keylayout(_ id: String) throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/\(id).keylayout")) }
 
@@ -104,7 +107,10 @@ enum Fixtures {
 		try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
 			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
-			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
+			trees: ["fr", "en"].filter(offered.contains).map {
+				($0, try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path))
+			},
+			draws: !drawn.isEmpty,
 			offered: offered, strength: .normal, grammar: true, learnedAfter: 2, learned: learned, manners: manners)
 	}
 }

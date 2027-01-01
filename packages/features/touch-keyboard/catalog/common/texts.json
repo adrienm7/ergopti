@@ -10,6 +10,7 @@
 		"deleteOneWord": "Effacer un mot",
 		"next": "Changer de clavier",
 		"signsPage": "Chiffres et signes",
+		"lettersPage": "Retour aux lettres",
 		"closeSearch": "Fermer la recherche",
 		"changeNothing": "Ne rien changer",
 		"wordCapitals": "Changer les majuscules du mot",
@@ -231,6 +232,11 @@
 		],
 		"remove": "Retirer ce raccourci",
 		"add": "Ajouter un raccourci"
+	},
+	"handwriting": {
+		"name": "Écriture manuscrite",
+		"hint": "Écrire ici",
+		"secret": "Un mot de passe ne s’écrit pas à la main"
 	},
 	"layouts": {
 		"wrongElement": "élément mal écrit : {text}"

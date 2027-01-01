@@ -1,0 +1,9 @@
+{
+	"name": "@ergopti/handwriting",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Reads what a pen or a finger writes on a phone and turns it into words, on the device. Android and iOS share one trained model and one set of cases.",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "catalog/common/model.json"
+}

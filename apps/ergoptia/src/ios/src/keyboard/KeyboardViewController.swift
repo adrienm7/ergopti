@@ -321,6 +321,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		defer { RunLines.keep() }
 		Pace.log()
 		speech.stop()
+		leaveInk()
 		motion.stopAccelerometerUpdates()
 		model.walk = nil
 		// What waits for a silence, and the light, end with the keyboard.
@@ -469,7 +470,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	/// Writes in the field of the application from now on.
-	private func startField() { model.start(field, manners) }
+	private func startField() {
+		leaveInk()
+		model.start(field, manners)
+	}
+
+	/// The field changes or leaves: what is written and not read yet was for it.
+	private func leaveInk() {
+		turns.leave()
+		(pageView as? HandPage)?.drop()
+	}
 
 	private func start() {
 		model.setNeedsGlobe(needsInputModeSwitchKey)
@@ -514,7 +524,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.isQuiet = model.takesQuiet ? model.isQuiet : nil
 		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
 		switch model.page {
-		case .letters: bar.show(numberTips() + copyTips() + namedTips() + model.tips())
+		case .letters, .ink: bar.show(numberTips() + copyTips() + namedTips() + model.tips())
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
 		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
@@ -664,10 +674,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	/// A button of the bar does what its key would.
-	private func press(_ kind: KeyKind) {
-		let key = Key(kind: kind)
+	private func press(_ kind: KeyKind) { press(Key(kind: kind)) }
+
+	private func press(_ key: Key) {
 		if let action = model.press(key, time: ProcessInfo.processInfo.systemUptime) { run(action) }
-		if kind == .quiet, model.isQuiet { saying = Texts.Keyboard.leftAlone }
+		if key.kind == .quiet, model.isQuiet { saying = Texts.Keyboard.leftAlone }
 		changed()
 	}
 
@@ -770,6 +781,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func closePage() {
 		target.search = nil
 		listen()
+		(pageView as? HandPage)?.leave()
 		pageView?.removeFromSuperview()
 		pageView = nil
 	}
@@ -805,6 +817,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		switch page {
 		case .emojis: return emojiPage()
 		case .layouts: return layoutPage()
+		case .ink: return handPage()
 		default: return clipPage()
 		}
 	}
@@ -868,6 +881,62 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		} catch {
 			fatalError("the layouts cannot be read: \(error)")
 		}
+	}
+
+	// ======= Writing by hand =======
+
+	/// What waits for the ink to be read.
+	private let turns = InkTurns()
+
+	private func handPage() -> PageView {
+		let page = HandPage(
+			look: look, pause: Double(model.settings.number("handwritingPause")) / 1000, isLeft: model.settings.flag("handwritingLeft"),
+			needsGlobe: needsInputModeSwitchKey)
+		let work = InkWork()
+		work.open()
+		page.onInk = { [weak self] ink in
+			guard let self else { return }
+			turns.send()
+			do {
+				work.read(ink, try model.typist.ink()) { [weak self] words in self?.write(ink: words) }
+			} catch {
+				fatalError("the words of the writing area cannot be read: \(error)")
+			}
+		}
+		page.onAct = { [weak self] act in
+			self?.turns.after { [weak self] in self?.follow(act) }
+		}
+		return page
+	}
+
+	private func write(ink words: [InkWord]) {
+		turns.come {
+			if words.isEmpty { saying = Texts.Keyboard.nothingRead }
+			model.write(ink: words)
+		}
+		changed()
+	}
+
+	private func follow(_ act: HandPage.Act) {
+		switch act {
+		case .key(let kind): press(kind)
+		case .join: model.joinInk()
+		case .sign(let sign):
+			var key = Key(kind: .text)
+			key.text = sign
+			press(key)
+		}
+	}
+
+	func keyboardView(_ view: KeyboardView, pen touch: UITouch, _ event: UIEvent?) -> Bool {
+		if touch.phase == .began {
+			guard model.page == .letters, model.big == nil, model.settings.flag("handwritingPen") else { return false }
+			press(.ink)
+			self.view.layoutIfNeeded()
+		}
+		guard let page = pageView as? HandPage else { return false }
+		page.paper.follow([touch], event)
+		return true
 	}
 
 	// ======= Copied texts =======
@@ -959,6 +1028,7 @@ extension Page {
 		case .emojis: return 4
 		case .clips: return 5
 		case .layouts: return 6
+		case .ink: return 7
 		}
 	}
 }

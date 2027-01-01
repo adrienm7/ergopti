@@ -33,97 +33,105 @@ const PACKAGES = Object.freeze(['aapt', 'apksigner', 'libandroid-23-java', 'zipa
 /** The programs they and a JDK put on PATH. */
 const PROGRAMS = Object.freeze(['aapt', 'apksigner', 'zipalign', 'jar', 'java', 'javac']);
 
+/** What the build reads outside its folder, by path id. */
+const NAMED_INPUTS = [
+	'manifest/paths.json',
+	'manifest/platforms.json',
+	'manifest/products.json',
+	'{github}/actions/build-android/',
+	'{github}/actions/install-android-tools/',
+	'{site_img}/logo/logo_simple_square.svg',
+	'{tools.build}/android.cjs',
+	'{tools.build}/site-library-ranking.cjs',
+	// What the phone must read of a drawn letter comes from them.
+	'{tools.codegen}/touch-keyboard/braille-cases.cjs',
+	'{tools.codegen}/touch-keyboard/braille-mixed.cjs',
+	'{tools.codegen}/touch-keyboard/braille-words.cjs',
+	'{tools.codegen}/touch-keyboard/pen-net.cjs',
+	'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
+	// What no test runs, and the questions of the word engines that count as tests.
+	'{tools}/coverage/phones/',
+	'{tools.test}/lib/word-cases.cjs',
+	'{tools.test}/lib/word-lines.cjs',
+	'{tools.test}/lib/word-questions.cjs',
+	'{tools.test}/lib/word-replay-lua.cjs',
+	'{tools.lib}/android-app.cjs',
+	'{tools.lib}/paths.cjs',
+	'{tools.lib}/app-logo.cjs',
+	'{tools.lib}/platform-stages.cjs',
+	'{tools.lib}/product/products.cjs',
+	// The words of each language it publishes, the same bytes the computers download.
+	'{tools.lib}/published-words.cjs',
+	'{tools.lib}/repo-paths.cjs',
+	// EngineCheck imports the layouts' own files, beside their analyzed form.
+	'{layouts.registry}/',
+	'{ergoptia.shared}/ui/layout_analysis/',
+	'{packages}/features/hotstrings/tests/common/unit/automatic_space.cases.json',
+	'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
+	'{ergoptia.shared}/keyboard/data/wrap_symbols/',
+	'{ergoptia.shared}/tests/corpus/keylayout/edge_cases.json',
+	// The statistics count as the computers do: the same cases, and the times below.
+	'{ergoptia.shared}/tests/corpus/keystats/',
+	'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
+	'{packages}/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json',
+	'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
+	// The times of the statistics, how long a workflow may wait, and what one may hold.
+	'{ergoptia.shared}/core/timing/data/constants.toml',
+	'{workflows}/catalog/common/steps.json',
+	'{clipboard.package}/catalog/common/',
+	'{packages}/features/dictionary/catalog/common/',
+	'{packages}/features/dictionary/catalog/languages/',
+	// The most times a line of a file of words may count.
+	'{packages}/features/dictionary/src/common/engine/learned_share.lua',
+	'{dictionary.package}/src/android/engine/',
+	'{dictionary.package}/_generated/android/engine/',
+	'{packages}/features/dictionary/tests/android/unit/',
+	// It says where the files of a language are.
+	'{packages}/features/dictionary/tests/android/integration/Measure.java',
+	'{packages}/features/dictionary/tests/common/unit/learned_vectors.json',
+	'{handwriting.package}/catalog/common/',
+	'{handwriting.package}/_generated/android/engine/',
+	'{handwriting.package}/src/android/engine/',
+	'{handwriting.package}/tests/common/unit/',
+	'{packages}/features/hotstrings/_generated/web/catalogue/',
+	// The spaces of French, and the cases of the computers that the phones replay.
+	'{ergoptia.shared}/hotstrings/data/typography.json',
+	'{packages}/features/hotstrings/tests/common/unit/',
+	'{packages}/features/hotstrings/src/web/',
+	'{packages}/features/hotstrings/web/',
+	'{packages}/features/touch-keyboard/catalog/common/',
+	// The shortcuts struck in a row: their engine, its cases, and the words of the window of the computers.
+	'{shortcuts}/_generated/android/engine/',
+	'{shortcuts}/catalog/common/shortcut_sequences.json',
+	'{actions}/catalog/common/modifier_chords.json',
+	'{actions}/catalog/common/slot_roles.json',
+	'{shortcuts}/src/android/engine/',
+	'{shortcuts}/tests/common/unit/shortcuts/',
+	'{packages}/features/keyboard/tests/common/unit/keyboard/multi_tap_vectors.json',
+	'{workflows}/catalog/common/',
+	'{workflows}/src/android/engine/',
+	'{workflows}/tests/common/unit/',
+	'{actions}/catalog/common/send_keys.json',
+	'{ergoptia.shared}/tests/corpus/action_parameters/send_input_vectors.json',
+	'{i18n.package}/locales/fr.json',
+	'{ergoptia.shared}/core/timing/data/constants.toml',
+	'{ergoptia.shared}/layouts/data/keycodes/key_names.json',
+	'{tap_hold.package}/_generated/',
+	'{tap_hold.package}/src/android/engine/',
+	'{tap_hold.package}/src/web/',
+	'{tap_hold.package}/tests/common/unit/tap_dance/',
+	'{tap_hold.package}/tests/common/unit/tap_hold/',
+	'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
+	'{tap_hold.package}/tests/web/unit/engine_cases.js',
+	'{tap_hold.package}/tests/web/unit/fixture.js',
+	'{packages}/features/touch-keyboard/tests/android/unit/',
+	'{packages}/features/touch-keyboard/tests/common/unit/'
+];
 /** What the build reads outside its folder: a folder ends with a slash. */
-const INPUTS = Object.freeze(
-	[
-		'manifest/paths.json',
-		'manifest/platforms.json',
-		'manifest/products.json',
-		'{github}/actions/build-android/',
-		'{github}/actions/install-android-tools/',
-		'{site_img}/logo/logo_simple_square.svg',
-		'{tools.build}/android.cjs',
-		'{tools.build}/site-library-ranking.cjs',
-		// What the phone must read of a drawn letter comes from them.
-		'{tools.codegen}/touch-keyboard/braille-cases.cjs',
-		'{tools.codegen}/touch-keyboard/braille-mixed.cjs',
-		'{tools.codegen}/touch-keyboard/braille-words.cjs',
-		'{tools.codegen}/touch-keyboard/pen-net.cjs',
-		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
-		// What no test runs, and the questions of the word engines that count as tests.
-		'{tools}/coverage/phones/',
-		'{tools.test}/lib/word-cases.cjs',
-		'{tools.test}/lib/word-lines.cjs',
-		'{tools.test}/lib/word-questions.cjs',
-		'{tools.test}/lib/word-replay-lua.cjs',
-		'{tools.lib}/android-app.cjs',
-		'{tools.lib}/paths.cjs',
-		'{tools.lib}/app-logo.cjs',
-		'{tools.lib}/platform-stages.cjs',
-		'{tools.lib}/product/products.cjs',
-		// The words of each language it publishes, the same bytes the computers download.
-		'{tools.lib}/published-words.cjs',
-		'{tools.lib}/repo-paths.cjs',
-		// EngineCheck imports the layouts' own files, beside their analyzed form.
-		'{layouts.registry}/',
-		'{ergoptia.shared}/ui/layout_analysis/',
-		'{packages}/features/hotstrings/tests/common/unit/automatic_space.cases.json',
-		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
-		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
-		'{ergoptia.shared}/tests/corpus/keylayout/edge_cases.json',
-		// The statistics count as the computers do: the same cases, and the times below.
-		'{ergoptia.shared}/tests/corpus/keystats/',
-		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
-		'{packages}/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json',
-		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
-		// The times of the statistics, how long a workflow may wait, and what one may hold.
-		'{ergoptia.shared}/core/timing/data/constants.toml',
-		'{workflows}/catalog/common/steps.json',
-		'{clipboard.package}/catalog/common/',
-		'{packages}/features/dictionary/catalog/common/',
-		'{packages}/features/dictionary/catalog/languages/',
-		// The most times a line of a file of words may count.
-		'{packages}/features/dictionary/src/common/engine/learned_share.lua',
-		'{packages}/features/dictionary/src/android/engine/',
-		'{packages}/features/dictionary/_generated/android/engine/',
-		'{packages}/features/dictionary/tests/android/unit/',
-		// It says where the files of a language are.
-		'{packages}/features/dictionary/tests/android/integration/Measure.java',
-		'{packages}/features/dictionary/tests/common/unit/learned_vectors.json',
-		'{packages}/features/hotstrings/_generated/web/catalogue/',
-		// The spaces of French, and the cases of the computers that the phones replay.
-		'{ergoptia.shared}/hotstrings/data/typography.json',
-		'{packages}/features/hotstrings/tests/common/unit/',
-		'{packages}/features/hotstrings/src/web/',
-		'{packages}/features/hotstrings/web/',
-		'{packages}/features/touch-keyboard/catalog/common/',
-		// The shortcuts struck in a row: their engine, its cases, and the words of the window of the computers.
-		'{shortcuts}/_generated/android/engine/',
-		'{shortcuts}/catalog/common/shortcut_sequences.json',
-		'{actions}/catalog/common/modifier_chords.json',
-		'{actions}/catalog/common/slot_roles.json',
-		'{shortcuts}/src/android/engine/',
-		'{shortcuts}/tests/common/unit/shortcuts/',
-		'{packages}/features/keyboard/tests/common/unit/keyboard/multi_tap_vectors.json',
-		'{workflows}/catalog/common/',
-		'{workflows}/src/android/engine/',
-		'{workflows}/tests/common/unit/',
-		'{actions}/catalog/common/send_keys.json',
-		'{ergoptia.shared}/tests/corpus/action_parameters/send_input_vectors.json',
-		'{i18n.package}/locales/fr.json',
-		'{ergoptia.shared}/core/timing/data/constants.toml',
-		'{ergoptia.shared}/layouts/data/keycodes/key_names.json',
-		'{tap_hold.package}/_generated/',
-		'{tap_hold.package}/src/android/engine/',
-		'{tap_hold.package}/src/web/',
-		'{tap_hold.package}/tests/common/unit/tap_dance/',
-		'{tap_hold.package}/tests/common/unit/tap_hold/',
-		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
-		'{tap_hold.package}/tests/web/unit/engine_cases.js',
-		'{tap_hold.package}/tests/web/unit/fixture.js',
-		'{packages}/features/touch-keyboard/tests/android/unit/',
-		'{packages}/features/touch-keyboard/tests/common/unit/'
-	].map(expand)
+const INPUTS = Object.freeze(NAMED_INPUTS.map(expand));
+/** The path ids of the packages whose engine the application compiles. */
+const ENGINES = Object.freeze(
+	NAMED_INPUTS.flatMap((input) => /^\{(.+)\}\/src\/android\/engine\/$/.exec(input)?.[1] ?? [])
 );
 
 /**
@@ -164,7 +172,7 @@ function unavailable(search = process.env.PATH || '') {
 }
 
 module.exports = Object.freeze({
-	...{ APP, INPUTS, NETWORK_EXIT, PACKAGES },
+	...{ APP, ENGINES, INPUTS, NETWORK_EXIT, PACKAGES },
 	...{ jarArguments, reaches, unavailable }
 });
 

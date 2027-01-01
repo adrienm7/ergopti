@@ -339,9 +339,7 @@ function checkCoverage() {
 	]);
 	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
 	const watched = /OURS =\s*'([^']+)'/.exec(runner)[1].split(':');
-	const engines = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].map((id) =>
-		repoPaths.abs(id, 'src', 'android', 'engine')
-	);
+	const engines = Android.ENGINES.map((id) => repoPaths.abs(id, 'src', 'android', 'engine'));
 	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), ...engines])
 		for (const file of fs.readdirSync(folder)) {
 			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));

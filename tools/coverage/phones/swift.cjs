@@ -33,7 +33,8 @@ const { read } = require('./llvm.cjs');
 const APP = repoPaths.abs('ergoptia.ios');
 const SOURCES = [
 	path.join(APP, 'src', 'core'),
-	repoPaths.abs('dictionary.package', 'src', 'ios', 'engine')
+	repoPaths.abs('dictionary.package', 'src', 'ios', 'engine'),
+	repoPaths.abs('handwriting.package', 'src', 'ios', 'engine')
 ];
 const REPLAY = 'word-replay';
 const PLACES = ['--package-path', APP, '--scratch-path', path.join(APP, 'out', 'core')];

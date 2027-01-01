@@ -10,7 +10,7 @@ final class DrawnLimitsTests: XCTestCase {
 	private let keys: [String: SIMD2<Float>] = ["a": [0, 0], "b": [3, 0], "c": [3, 3]]
 
 	private func drawn(_ words: [String], next: [Units: Int] = [:], _ trace: [SIMD2<Float>]) throws -> [String] {
-		let drawn = Drawn(try Letters(Fixtures.text("words/charset.txt")), trees: [])
+		let drawn = try Drawn(try Letters(Fixtures.text("words/charset.txt")), trees: [])
 		try drawn.own(words, [])
 		return drawn.find(trace, keys: keys, next: next) { _ in false }
 	}

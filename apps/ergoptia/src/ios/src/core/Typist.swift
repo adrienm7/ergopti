@@ -1262,6 +1262,11 @@ public final class Typist {
 	/// What may stand right before a word without a space, besides a letter or a digit: a word drawn after it has one.
 	private static let joined = Set(",;:!?.…)]»%".unicodeScalars)
 
+	/// Whether a space stands between this text and the next word.
+	private static func isBeforeWord(_ line: String) -> Bool {
+		line.unicodeScalars.last.map { $0.isLetterOrDigit || joined.contains($0) } ?? false
+	}
+
 	/// Whether a finger that slides over the keys may draw a word here.
 	public var canDraw: Bool { options.isProse && options.takesWords && deadKey == nil && words?.draws == true }
 
@@ -1275,17 +1280,40 @@ public final class Typist {
 		guard canDraw, let words else { return false }
 		moved()
 		let line = line
-		let isApart = target?.selected == nil
-			&& (line.unicodeScalars.last.map { $0.isLetterOrDigit || Typist.joined.contains($0) } ?? false)
+		let isApart = target?.selected == nil && Typist.isBeforeWord(line)
 		if isApart { learn(line, endedBy: " ") }
 		let found = try words.drawn(trace, keys: keys, after: isApart ? line + " " : line, names: names.texts).map(cased)
-		guard let word = found.first else { return false }
+		guard !found.isEmpty else { return false }
+		write(found, isApart: isApart)
+		return true
+	}
+
+	/// Writes the first of these words, and offers the others until the text goes on.
+	private func write(_ found: [String], isApart: Bool) {
+		let word = found[0]
 		let text = (isApart ? " " : "") + word
 		// The finger went down once, as for a key.
 		counted { put(0, text) }
 		if options.erasesDrawn { last = Change(insert: text, restore: "", mend: nil) }
 		drawn = (word, Array(found.dropFirst()))
-		return true
+	}
+
+	/// The words that ink may be now.
+	public func ink() throws -> InkWords { try words?.ink(names: names.texts) ?? InkWords(trees: []) }
+
+	/// A word was written by hand.
+	/// - Parameters:
+	///   - isJoined: Whether it follows the text without a space.
+	///   - cased: Gives a word the capitals that Shift asked for.
+	func write(ink readings: [InkReading], isJoined: Bool, cased: (String) -> String) {
+		moved()
+		let line = line
+		let isApart = options.takesSpaces && !isJoined && target?.selected == nil && Typist.isBeforeWord(line)
+		if isApart { learn(line, endedBy: " ") }
+		let found = words?.inked(readings, after: isApart ? line + " " : line) ?? readings.map(\.text)
+		var written: [String] = []
+		for word in found.map(cased) where !written.contains(word) { written.append(word) }
+		write(written, isApart: isApart)
 	}
 
 	/// What else the word just drawn could be, first in the bar until the text goes on.

@@ -37,6 +37,8 @@ Les principaux composants qu’ils contiennent. Les mentions complètes accompag
 - [12dicts](http://wordlist.aspell.net/12dicts/), mots anglais : domaine public
 - [AGID](http://wordlist.aspell.net), formes des mots anglais : licence de son auteur, jointe au dictionnaire
 - [FrequencyWords](https://github.com/hermitdave/FrequencyWords), fréquence des mots, adaptée : CC BY-SA 4.0
+- [PluColl](https://doi.org/10.5281/zenodo.7894283), mots écrits à la main, de L. Schomaker : CC BY 4.0
+- [UJI Pen Characters (Version 2)](https://doi.org/10.24432/C5FG8S), lettres écrites à la main, de F. Prat, M. Castro, D. Llorens, A. Marzal, J. Vilar : CC BY 4.0
 
 ## Noms des autres
 

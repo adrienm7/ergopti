@@ -27,7 +27,7 @@ class PageView: UIView {
 	private let header = UIStackView()
 	private let field = UIButton(type: .system)
 	private var footer: UIView?
-	private let hint: String
+	private let hint: String?
 	/// What is asked in place of the search, and what to do with the answer once Enter is pressed.
 	private var question: (hint: String, answered: (String) -> Void)?
 	private(set) var search: SearchText?
@@ -35,10 +35,10 @@ class PageView: UIView {
 	var asked: String { question == nil ? search?.text ?? "" : "" }
 
 	/// - Parameters:
-	///   - hint: What the search looks for.
+	///   - hint: What the search looks for; nil for a page that has none.
 	///   - buttons: What stands beside the search.
 	///   - footer: What stands under the list, away during a search.
-	init(look: Look, hint: String, buttons: [UIView] = [], footer: UIView? = nil) {
+	init(look: Look, hint: String?, buttons: [UIView] = [], footer: UIView? = nil) {
 		(self.look, self.hint, self.footer) = (look, hint, footer)
 		super.init(frame: .zero)
 		backgroundColor = UIColor(look.palette.back)
@@ -58,6 +58,7 @@ class PageView: UIView {
 			header.addArrangedSubview(button)
 		}
 		for part in [header, body] + (footer.map { [$0] } ?? []) { column.addArrangedSubview(part) }
+		header.isHidden = hint == nil
 		addSubview(column)
 		// The page first has no height at all, against which these must not break.
 		let height = header.heightAnchor.constraint(equalToConstant: PageView.target + PageView.gap)
@@ -138,7 +139,7 @@ class PageView: UIView {
 		configuration.titleLineBreakMode = .byTruncatingHead
 		configuration.baseForegroundColor = UIColor(dress.ink)
 		// The bar of a cursor tells where the keys write now.
-		var text = AttributedString(search.map { "\($0.before)|\($0.after)" } ?? hint)
+		var text = AttributedString(search.map { "\($0.before)|\($0.after)" } ?? hint ?? "")
 		text.font = .systemFont(ofSize: PageView.textSize)
 		configuration.attributedTitle = text
 		if search != nil {

@@ -93,6 +93,7 @@ class RepoPaths {
 		"layouts.macos_bundles", "packages/layout/layouts/catalog/platforms/macos/bundles",
 		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive",
 		"dictionary.package", "packages/features/dictionary",
+		"handwriting.package", "packages/features/handwriting",
 		"apps.package", "packages/features/apps",
 		"clipboard.package", "packages/services/clipboard",
 		"workflows", "packages/features/workflows",

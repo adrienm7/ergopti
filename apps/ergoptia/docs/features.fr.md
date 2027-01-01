@@ -24,6 +24,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | --- | --- | --- | --- | --- | --- |
 | [Des centaines de dispositions](#phone-layouts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Un mot tracé d’un doigt](#swipe-typing) | Non | Non | Non | Oui | Oui |
+| [Des mots entiers écrits à la main](#handwriting) | Non | Non | Non | Oui | Oui |
 | [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Oui |
 | [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Oui |
 | [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Oui |
@@ -66,6 +67,18 @@ Coupée au départ.
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
 Réglages : Écrire un mot en le traçant · Effacer retire tout un mot tracé
+
+<a id="handwriting"></a>
+
+### Des mots entiers écrits à la main
+
+Un bouton de la barre met une zone d’écriture à la place des touches, pour un stylo ou un doigt. Les mots, les accents, les chiffres et les signes courants deviennent du texte après une courte pause, qui se règle. La barre propose les autres lectures. Un zigzag efface, une longue ligne plate écrit un espace, un arc colle le mot suivant au dernier. Un trait qui descend puis part à gauche va à la ligne. Les touches autour de la zone peuvent passer à gauche, et un stylo posé sur le clavier peut l’ouvrir de lui-même. Tout est lu sur le téléphone : l’encre n’est ni gardée ni envoyée.
+
+Par exemple : Ouvrir la zone, écrire « à demain matin », lever le stylo : les trois mots s’écrivent.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+
+Réglages : Fin d’un mot · Écrire de la main gauche · Ouvrir au contact d’un stylo · Écriture manuscrite
 
 <a id="big-keys"></a>
 
@@ -1578,6 +1591,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
+- **0.51.0**: [Des mots entiers écrits à la main](#handwriting)
 - **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)

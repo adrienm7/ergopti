@@ -15,6 +15,7 @@ public enum Texts {
 		public static let deleteOneWord: String = "Effacer un mot"
 		public static let next: String = "Changer de clavier"
 		public static let signsPage: String = "Chiffres et signes"
+		public static let lettersPage: String = "Retour aux lettres"
 		public static let closeSearch: String = "Fermer la recherche"
 		public static let changeNothing: String = "Ne rien changer"
 		public static let wordCapitals: String = "Changer les majuscules du mot"
@@ -214,6 +215,12 @@ public enum Texts {
 		public static let keys: [String] = ["Espace", "Entrée", "Retour arrière", "Suppr", "Tab", "Échap", "←", "→", "↑", "↓", "Début", "Fin", "Page préc.", "Page suiv."]
 		public static let remove: String = "Retirer ce raccourci"
 		public static let add: String = "Ajouter un raccourci"
+	}
+
+	public enum Handwriting {
+		public static let name: String = "Écriture manuscrite"
+		public static let hint: String = "Écrire ici"
+		public static let secret: String = "Un mot de passe ne s’écrit pas à la main"
 	}
 
 	public enum Layouts {

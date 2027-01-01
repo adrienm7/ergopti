@@ -223,6 +223,37 @@
 				]
 			},
 			{
+				"title": "Écriture manuscrite",
+				"help": "Une zone où écrire des mots entiers, à la place des touches, ouverte par son bouton de la barre. Elle lit les langues du clavier qui ont des mots, ainsi que les chiffres et la ponctuation courante. L’encre est lue sur l’appareil, puis oubliée : elle n’est ni gardée ni envoyée. Un trait en zigzag efface, une longue ligne plate écrit un espace, un arc « ‿ » colle le mot suivant, une flèche « ↵ » va à la ligne. Appris de PluColl, de L. Schomaker, et de UJI Pen Characters (Version 2), de F. Prat, M. Castro, D. Llorens, A. Marzal et J. Vilar, licence CC BY 4.0.",
+				"rows": [
+					{
+						"type": "slider",
+						"id": "handwritingPause",
+						"label": "Fin d’un mot",
+						"help": "Le temps sans stylo ni doigt après lequel l’encre devient du texte",
+						"unit": " ms",
+						"default": 700,
+						"min": 300,
+						"max": 3000,
+						"step": 50
+					},
+					{
+						"type": "switch",
+						"id": "handwritingLeft",
+						"label": "Écrire de la main gauche",
+						"help": "Les touches passent de l’autre côté de la zone",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "handwritingPen",
+						"label": "Ouvrir au contact d’un stylo",
+						"help": "Un stylo posé sur les touches écrit aussitôt dans la zone. Sinon il tape comme un doigt",
+						"default": false
+					}
+				]
+			},
+			{
 				"title": "Boucles autour d’un cercle",
 				"help": "Le doigt sort du cercle, tourne et revient : une lettre. Il peut rester posé d’une lettre à l’autre.",
 				"when": {
@@ -905,6 +936,14 @@
 					{
 						"type": "slot",
 						"slot": "tools"
+					},
+					{
+						"type": "switch",
+						"id": "tool14",
+						"label": "Écriture manuscrite",
+						"help": "Une zone où écrire à la main, à la place des touches",
+						"default": false,
+						"byCode": ["android"]
 					}
 				]
 			},

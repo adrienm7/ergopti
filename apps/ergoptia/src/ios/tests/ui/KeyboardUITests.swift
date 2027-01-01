@@ -195,6 +195,32 @@ final class KeyboardUITests: XCTestCase {
 		}
 	}
 
+	/// What a finger draws becomes text, a long line is a space, and the keys come back.
+	func testWritesByHand() {
+		launch("\"tool14\": true")
+		let field = open("try")
+		openPage("ink")
+		let paper = app.descendants(matching: .any).matching(identifier: "hand-paper").firstMatch
+		XCTAssertTrue(paper.waitForExistence(timeout: KeyboardUITests.patience), "the paper is there")
+		picture("handwriting")
+		func draw(_ from: CGVector, _ to: CGVector) {
+			paper.coordinate(withNormalizedOffset: from).press(forDuration: 0, thenDragTo: paper.coordinate(withNormalizedOffset: to))
+		}
+		// A line down is « l », « I » or « 1 »: what it is read as is for the recorded ink to say, not for this test.
+		draw(CGVector(dx: 0.3, dy: 0.25), CGVector(dx: 0.3, dy: 0.65))
+		let limit = Date().addingTimeInterval(KeyboardUITests.patience)
+		while text(field).count != 1, Date() < limit { usleep(100_000) }
+		let sign = text(field)
+		XCTAssertEqual(sign.count, 1, "one sign, not « \(sign) »")
+		draw(CGVector(dx: 0.1, dy: 0.5), CGVector(dx: 0.9, dy: 0.5))
+		expect(field, sign + " ", "a long line is a space")
+		picture("handwriting-read")
+		app.buttons["hand-back"].tap()
+		expect(field, sign)
+		app.buttons["hand-page"].tap()
+		XCTAssertTrue(key("KeyT").waitForExistence(timeout: KeyboardUITests.patience), "the keys come back")
+	}
+
 	/// Opens a page from the bar, or from the key that takes its place there.
 	private func openPage(_ name: String) {
 		let (inBar, inKeys, more) = (app.buttons["bar-\(name)"], key(name), app.buttons["bar-more"])
