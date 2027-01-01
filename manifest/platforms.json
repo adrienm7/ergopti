@@ -18,6 +18,6 @@
 		"windows": { "name": "Windows", "stage": "stable" },
 		"macos": { "name": "macOS", "stage": "stable" },
 		"linux": { "name": "Linux", "stage": "beta" },
-		"android": { "name": "Android", "stage": "alpha" }
+		"android": { "name": "Android", "stage": "beta" }
 	}
 }
