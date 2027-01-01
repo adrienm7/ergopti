@@ -69,11 +69,12 @@ _TSNE_Spellings() {
 	global ConfigurationFile, _ParseTomlCache, _ConfigTomlSnapshots, _TomlFileCache, _TomlFileSectionCounts
 	Saved := [ConfigurationFile, _ParseTomlCache, _ConfigTomlSnapshots, _TomlFileCache, _TomlFileSectionCounts]
 	Path := "C:\Edges\Snapshot.toml", Other := "c:/edges/SNAPSHOT.toml", Beside := "C:\Edges\Snapshot.toml.bak"
+	; A timer of the driver may read its own file meanwhile: only these three count.
 	Kept() {
 		Text := ""
 		for Held in [_ParseTomlCache, _ConfigTomlSnapshots, _TomlFileCache, _TomlFileSectionCounts] {
 			for Name in Held
-				Text .= (Name == Path ? "path " : Name == Other ? "other " : "beside ")
+				Text .= (Name == Path ? "path " : Name == Other ? "other " : Name == Beside ? "beside " : "")
 			Text .= "| "
 		}
 		return Text
