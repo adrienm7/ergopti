@@ -16,12 +16,19 @@ const { Element, settle, run } = require('./site-static-page.cjs');
 /**
  * @param {Array<{data: function(): Promise<object>}>} hits The results of every search.
  * @param {function(string, Element): void} [made] Told of each element the script creates.
+ * @param {{typed?: string, ticked?: boolean, href?: string}} [before] The address, and what the
+ *   visitor did before the script came.
  * @returns {Promise<object>} The page's elements, once the first search has answered.
  */
-async function openSearch(hits, made = () => {}) {
+async function openSearch(
+	hits,
+	made = () => {},
+	{ typed = '', ticked = false, href = 'https://s.test/?q=a' } = {}
+) {
+	const asked = [];
 	const form = new Element('form');
-	const input = new Element('input');
-	const scope = new Element('input', { name: 'in', value: 'docs', checked: false });
+	const input = new Element('input', { value: typed });
+	const scope = new Element('input', { name: 'in', value: 'docs', checked: ticked });
 	const status = new Element('p');
 	const list = new Element('ol');
 	const more = new Element('button', { hidden: true });
@@ -44,7 +51,7 @@ async function openSearch(hits, made = () => {}) {
 	}).on('search[data-index]', root);
 	const script = run('search.js', {
 		document,
-		location: { href: 'https://s.test/?q=a' },
+		location: { href },
 		history: { replaceState() {} },
 		clearTimeout,
 		DOMParser: class {
@@ -52,10 +59,16 @@ async function openSearch(hits, made = () => {}) {
 				return { body: { childNodes: [] } };
 			}
 		},
-		__import: async () => ({ options: async () => {}, search: async () => ({ results: hits }) })
+		__import: async () => ({
+			options: async () => {},
+			search: async (query, { filters }) => {
+				asked.push([query, filters.section]);
+				return { results: hits };
+			}
+		})
 	});
 	await settle();
-	return { form, input, status, list, more, errors: script.errors };
+	return { form, input, scope, status, list, more, asked, errors: script.errors };
 }
 
 module.exports = { openSearch };

@@ -184,8 +184,9 @@ root.addEventListener('keydown', (event) => {
 
 if (addressed) {
 	const { searchParams } = new URL(location.href);
-	input.value = searchParams.get('q') ?? '';
-	scope.checked = searchParams.get(scope.name) === scope.value;
+	// What the visitor typed or ticked while this file loaded wins over the address.
+	input.value ||= searchParams.get('q') ?? '';
+	scope.checked ||= searchParams.get(scope.name) === scope.value;
 }
-// In the dialog, what was typed while this file loaded.
+// The query of the address, or what was typed while this file loaded.
 if (input.value) run();

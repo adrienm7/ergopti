@@ -46,7 +46,7 @@ async function exerciseSearchDialog(page) {
 }
 
 /**
- * Both ways to search.
+ * Both ways to search, then a search typed before its script.
  * @param {object} page A page of the site, already open.
  * @param {string} origin The served site's origin.
  * @param {string} basePath "" or "/dev".
@@ -68,6 +68,33 @@ async function exerciseSearch(page, origin, basePath, visit) {
 	assert.ok(found.startsWith(origin + basePath + '/'), 'A result stays in this site: ' + found);
 	const answer = await page.request.get(found);
 	assert.ok(answer.ok(), 'The first result opens: ' + found);
+	await exerciseEarlySearch(page, origin, basePath);
+}
+
+/**
+ * The search page on a slow network: what is typed before its script comes is kept and searched.
+ * The address once wrote over it, and no result ever came.
+ */
+async function exerciseEarlySearch(page, origin, basePath) {
+	const script = '**/js/search.js';
+	let deliver;
+	const typed = new Promise((resolve) => (deliver = resolve));
+	await page.route(script, async (route) => {
+		await typed;
+		await route.continue();
+	});
+	try {
+		// Its script holds the load of the page back, so only the first bytes are waited for.
+		await page.goto(origin + basePath + '/search', { waitUntil: 'commit' });
+		await page.locator('#query').fill('kanata');
+		deliver();
+		await page.locator('search ol a').first().waitFor({ state: 'visible' });
+		assert.equal(await page.locator('#query').inputValue(), 'kanata');
+		await page.waitForLoadState('networkidle');
+	} finally {
+		deliver();
+		await page.unroute(script);
+	}
 }
 
 module.exports = { exerciseSearch };

@@ -26,7 +26,7 @@ function element(tag, focused) {
 /** The stand-in elements of the search page, and the list of the links given the focus. */
 function searchPage(dialog) {
 	const form = new Element('form');
-	const input = new Element('input', { value: 'untouched' });
+	const input = new Element('input', { value: '' });
 	const scope = new Element('input', { name: 'in', value: 'docs', checked: false });
 	const status = new Element('p', { text: 'before' });
 	const list = new Element('ol');
