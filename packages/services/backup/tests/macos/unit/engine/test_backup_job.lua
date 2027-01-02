@@ -19,7 +19,7 @@ end
 local vectors = corpus("backup_vectors.json")
 
 require("tests.lua.backup.backup_job_contract").register(helpers, {
-	aes = require("core.crypto.aes_cbc"), json = Json, vectors = vectors,
+	aes = require("core.crypto.aes_cbc"), json = Json, vectors = vectors, old_openssl = true,
 	random = require("core.crypto.engine.random_source").bytes,
 	decode_base64 = require("core.crypto.aes_cbc").decode_base64,
 })

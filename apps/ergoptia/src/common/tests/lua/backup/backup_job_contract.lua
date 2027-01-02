@@ -196,14 +196,27 @@ local function round_trip_cases()
 		helpers.assert_nil(new.brought, "no word to bring")
 	end)
 
-	it("derives the same key where openssl knows no PBKDF2", function(root)
-		local _, _, path = saved(root, { password = PASSWORD, statistics = false })
-		local new = computer(root .. "/new")
+	--- A computer whose openssl refuses -pbkdf2, as macOS before 13 has it.
+	local function with_old_openssl(root)
+		local machine = computer(root .. "/new")
 		local old_openssl = root .. "/openssl"
 		write(old_openssl, "#!/bin/sh\nfor word in \"$@\"; do [ \"$word\" = -pbkdf2 ] && exit 1; done\nexec openssl \"$@\"\n")
 		assert(capture("chmod 700 " .. quote(old_openssl)))
-		new.openssl = quote(old_openssl)
-		helpers.assert_eq((select(2, outcome(new.jobs.open, path, PASSWORD))), "derive-failed")
+		machine.openssl = quote(old_openssl)
+		return machine
+	end
+
+	it("says that no key was derived where openssl knows no PBKDF2", function(root)
+		local _, _, path = saved(root, { password = PASSWORD, statistics = false })
+		helpers.assert_eq((select(2, outcome(with_old_openssl(root).jobs.open, path, PASSWORD))), "derive-failed")
+	end)
+
+	-- Only a driver that answers old_openssl takes this way, and only its system promises perl:
+	-- the perl of Fedora has no Digest::SHA, and Alpine has no perl.
+	if not env.old_openssl then return end
+	it("derives the same key with perl where openssl knows no PBKDF2", function(root)
+		local _, _, path = saved(root, { password = PASSWORD, statistics = false })
+		local new = with_old_openssl(root)
 		new.ports.old_openssl = true
 		assert(outcome(new.jobs.open, path, PASSWORD))
 	end)
