@@ -455,8 +455,6 @@ Theme 6.
       ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Decided on
       2026-12-29: the script creates these hotkeys once it is ready, with tests that go red without it. Also proves
       `ahk-reload-prepared`.
-- [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
-      for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
       A low memory priority lets Windows take its pages before the driver's; simpler than a bounded page cache. To
       measure on a PC short of memory.

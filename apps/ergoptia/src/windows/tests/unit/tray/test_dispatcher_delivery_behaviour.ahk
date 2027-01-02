@@ -193,6 +193,18 @@ _DPD_RetryFences() {
 Test("menu_dispatcher behaviour: the retry runs only the exact click it was armed for",
 	_DPD_Isolated.Bind(_DPD_RetryFences))
 
+; The epoch before the first rebuild is 0, and 0 asks a retry for no epoch: a test that
+; took « the epoch before » as its stale one ran the click, when one rebuild came first.
+_DPD_RetryFencesAfterOneRebuild() {
+	global _MenuDispatcherEpoch
+	Saved := _MenuDispatcherEpoch
+	_MenuDispatcherEpoch := 1
+	try _DPD_RetryFences()
+	finally _MenuDispatcherEpoch := Saved
+}
+Test("menu_dispatcher behavior: the retry is as strict after a single menu rebuild",
+	_DPD_Isolated.Bind(_DPD_RetryFencesAfterOneRebuild))
+
 _DPD_RetryThrows() {
 	global _MenuDispatchCallbacks
 	_MenuDispatchCallbacks[40200] := _DPD_Boom
