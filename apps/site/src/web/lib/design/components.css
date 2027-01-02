@@ -1226,35 +1226,27 @@
 				box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--shade) 28%, transparent);
 				color: var(--ink);
 				inline-size: max-content;
+				margin: auto;
 				max-inline-size: var(--note);
 				padding: 1rem 1.25rem;
 			}
 		}
 
-		/* Beside its button where the browser can, in the middle of the screen elsewhere. */
-		@supports (inset-block-start: anchor(end)) {
-			.reasons {
-				inset: anchor(end) auto auto anchor(start);
-				margin: 0.25rem 0;
-				position-anchor: auto;
-				position-try-fallbacks:
-					flip-block,
-					--screen-edge,
-					flip-block --screen-edge;
-			}
-
-			/*
-			 * Never past the edge of the screen, which may cut the button. Not a clamp() of the
-			 * anchor: before Chromium 147, the scroll of the table was then taken away twice.
-			 */
-			@position-try --screen-edge {
-				inset-inline: auto var(--gutter);
-			}
-
-			/* A phone has no room beside the button: a place without the anchor is right in all. */
-			@media (max-width: 40rem) {
+		/*
+		 * Beside its button where the browser can, in the middle of the screen elsewhere and on a
+		 * phone, which has no room beside the button. A note is anchored on both axes or on none:
+		 * before Chromium 147, one free axis still moved by the scroll of the table.
+		 */
+		@media (min-width: 40rem) {
+			@supports (inset-block-start: anchor(end)) {
 				.reasons {
-					inset-inline: var(--gutter) auto;
+					inset: anchor(end) auto auto anchor(start);
+					margin: 0.25rem 0;
+					position-anchor: auto;
+					position-try-fallbacks:
+						flip-block,
+						flip-inline,
+						flip-block flip-inline;
 				}
 			}
 		}
