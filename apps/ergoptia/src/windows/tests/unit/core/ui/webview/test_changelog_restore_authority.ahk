@@ -163,7 +163,7 @@ _CRAW_LifecycleSource(Root) {
 	Source := StrReplace(Source, Stub, "")
 	Source := StrReplace(Source, "OnError(_EDOS_BootError)", "OnError(_CRAWC_Error)")
 	Source := RegExReplace(Source, "m)^_EDOS_Phase\([^\r\n]*\)\r?\n", "")
-	for Symbol in ["ConfigBackup_Restore", "ReleaseInstall_Busy", "_ConfigFullSaveSettleTerminal", "TimerArmOneShotMs", "ProgramActions_Stop", "ReloadPreservingSuspend", "NotifierSend", "_CLW_RestoreBackup"] {
+	for Symbol in ["ConfigBackup_Restore", "ConfigRestore_Run", "ReleaseInstall_Busy", "_ConfigFullSaveSettleTerminal", "TimerArmOneShotMs", "ProgramActions_Stop", "ReloadPreservingSuspend", "NotifierSend", "_CLW_RestoreBackup"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "the restore component requires the genuine whole owner: " . Symbol)
 		Source .= "#Include " . Owner . "`n"
