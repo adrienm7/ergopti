@@ -15,7 +15,8 @@
  * The maintainer saw, on 2026-12-29, a table without our app, whose names stood lower
  * than the rest of their row. On 2026-12-31 the names that took the focus went under the
  * head on the CI machines: their browsers ignored the margin of the name in a focus. The
- * room is the padding of the box since then.
+ * room is the padding of the box since then. On 2027-01-01 WebKit was still red, because it
+ * was measured before it scrolled, and a note left the screen of a phone in Chromium 145.
  * ==============================================================================
  */
 
@@ -73,17 +74,24 @@ const measure = (page) =>
 		})
 	);
 
-/** The names that end up under the head when the keyboard goes back up to them. */
+/**
+ * The names that end up under the head when the keyboard goes back up to them. Each is read
+ * two frames after its focus: WebKit scrolls to a name as it draws, not as it takes the focus.
+ */
 const hiddenNames = (page) =>
-	page.locator(BOX).evaluateAll((boxes) =>
-		boxes.flatMap((box) =>
-			[...box.querySelectorAll('tbody th a')].reverse().flatMap((name) => {
+	page.locator(BOX).evaluateAll(async (boxes) => {
+		const drawn = () =>
+			new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+		const hidden = [];
+		for (const box of boxes)
+			for (const name of [...box.querySelectorAll('tbody th a')].reverse()) {
 				name.focus();
+				await drawn();
 				const under = box.querySelector('thead').getBoundingClientRect().bottom;
-				return name.getBoundingClientRect().top < under - 1 ? [name.textContent] : [];
-			})
-		)
-	);
+				if (name.getBoundingClientRect().top < under - 1) hidden.push(name.textContent);
+			}
+		return hidden;
+	});
 
 /** How the head of each table is placed. */
 const placed = (page) =>
