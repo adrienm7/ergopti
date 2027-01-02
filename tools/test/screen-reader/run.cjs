@@ -45,12 +45,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const controls = require('./control-phrases.cjs');
 const phrases = require('./phrases.cjs');
-const { activeChoice, focusedControl } = require('./dry-reader.cjs');
 const { readerHealth } = require('./reader-health.cjs');
 const { provenReader, readerProof, silentState } = require('./reader-proof.cjs');
 const { openReader } = require('./readers.cjs');
+const { walkStops } = require('./tab-walk.cjs');
 const {
 	APP_FOLDER,
 	APP_SERVE_ROOT,
@@ -187,44 +186,10 @@ async function walkTarget(reader, page, target) {
 	}
 
 	// The Tab walk last: it leaves NVDA and Orca in focus mode on a field.
-	await reader.toContent(page);
-	const seen = new Set();
-	const fields = new Set();
-	for (let stop = 0; stop < TAB_STOPS; stop++) {
-		const said = await reader.tab();
-		spoken += said.length;
-		const control = await focusedControl(page);
-		if (!control) break;
-		const key = control.role + ' ' + control.name;
-		if (seen.has(key)) continue;
-		seen.add(key);
-		heard.controls.push(key + ' ← ' + said.join(' | '));
-		const mismatch = controls.controlMismatch(said.join(', '), control, reader.name);
-		if (mismatch) problems.controls.push(key + ': ' + mismatch);
-		if ((await activeChoice(page)).drives) fields.add(key);
-	}
-
-	// A field that filters a list keeps the focus while the arrows move through it. The arrow
-	// waits for a walk of its own: it takes the reader into the list, which then says nothing
-	// at its own stop, because the reader already is there.
-	if (fields.size) await reader.toContent(page);
-	for (let stop = 0; stop < TAB_STOPS && fields.size; stop++) {
-		spoken += (await reader.tab()).length;
-		const control = await focusedControl(page);
-		if (!control) break;
-		const key = control.role + ' ' + control.name;
-		if (!fields.delete(key)) continue;
-		const moved = await reader.arrow();
-		spoken += moved.length;
-		heard.controls.push(key + ', arrow down ← ' + moved.join(' | '));
-		const unsaid = controls.choiceMismatch(
-			moved.join(', '),
-			control.role,
-			(await activeChoice(page)).choice
-		);
-		if (unsaid) problems.controls.push(key + ': ' + unsaid);
-	}
-	for (const key of fields) problems.controls.push(key + ': not reached again to hear its choices');
+	const stops = await walkStops(reader, page, TAB_STOPS);
+	heard.controls = stops.heard;
+	problems.controls.push(...stops.problems);
+	spoken += stops.spoken;
 	return { spoken, problems, outline, heard };
 }
 
