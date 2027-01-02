@@ -27,7 +27,6 @@
 		"window/changelog | live | error: live region not said: « Impossible de joindre GitHub (délai dépassé). »",
 		"window/download_window | live | network-failure: live region not said: « ❌ »",
 		"window/emulation_picker | controls | listbox Layout to emulate: not its name « Layout to emulate »",
-		"window/field_report | landmarks | not announced in order: region « Steps »",
 		"window/healthcheck | controls | banner : the control has no accessible name",
 		"window/healthcheck | controls | main : the control has no accessible name",
 		"window/healthcheck | landmarks | not announced in order: main",

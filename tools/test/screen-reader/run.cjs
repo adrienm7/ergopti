@@ -189,6 +189,7 @@ async function walkTarget(reader, page, target) {
 	// The Tab walk last: it leaves NVDA and Orca in focus mode on a field.
 	await reader.toContent(page);
 	const seen = new Set();
+	const fields = new Set();
 	for (let stop = 0; stop < TAB_STOPS; stop++) {
 		const said = await reader.tab();
 		spoken += said.length;
@@ -200,8 +201,19 @@ async function walkTarget(reader, page, target) {
 		heard.controls.push(key + ' ← ' + said.join(' | '));
 		const mismatch = controls.controlMismatch(said.join(', '), control, reader.name);
 		if (mismatch) problems.controls.push(key + ': ' + mismatch);
-		// A field that filters a list keeps the focus while the arrows move through it.
-		if (!(await activeChoice(page)).drives) continue;
+		if ((await activeChoice(page)).drives) fields.add(key);
+	}
+
+	// A field that filters a list keeps the focus while the arrows move through it. The arrow
+	// waits for a walk of its own: it takes the reader into the list, which then says nothing
+	// at its own stop, because the reader already is there.
+	if (fields.size) await reader.toContent(page);
+	for (let stop = 0; stop < TAB_STOPS && fields.size; stop++) {
+		spoken += (await reader.tab()).length;
+		const control = await focusedControl(page);
+		if (!control) break;
+		const key = control.role + ' ' + control.name;
+		if (!fields.delete(key)) continue;
 		const moved = await reader.arrow();
 		spoken += moved.length;
 		heard.controls.push(key + ', arrow down ← ' + moved.join(' | '));
@@ -212,6 +224,7 @@ async function walkTarget(reader, page, target) {
 		);
 		if (unsaid) problems.controls.push(key + ': ' + unsaid);
 	}
+	for (const key of fields) problems.controls.push(key + ': not reached again to hear its choices');
 	return { spoken, problems, outline, heard };
 }
 
