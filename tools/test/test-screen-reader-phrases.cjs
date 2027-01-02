@@ -15,7 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { choiceMismatch, controlMismatch } = require('./screen-reader/control-phrases.cjs');
+const { controlMismatch } = require('./screen-reader/control-phrases.cjs');
 const sr = require('./screen-reader/phrases.cjs');
 const { DRY_ROLE_SPEECH } = require('./screen-reader/dry-reader.cjs');
 
@@ -279,18 +279,6 @@ check(
 		'y: z',
 	'a quoted option'
 );
-
-// The choice an arrow moves to, in the list a field drives.
-check(
-	choiceMismatch('Actions, List with 2 items, Copy', 'combobox', 'Copy') === null,
-	'the choice is said'
-);
-check(choiceMismatch('Copy, 1 of 2', 'combobox', 'Cut') !== null, 'another choice is said');
-check(choiceMismatch('', 'combobox', 'Cut') !== null, 'nothing is said');
-check(choiceMismatch('Cut', 'combobox', null) !== null, 'the field points at no choice');
-check(choiceMismatch('Cut', 'combobox', ' ') !== null, 'a choice with no name');
-check(choiceMismatch('Cut', 'textbox', 'Cut') === null, 'a text box may drive a list');
-check(choiceMismatch('Cut', 'searchbox', 'Cut') !== null, 'a search field may not');
 
 check(
 	controlMismatch('Nom, edit, blank', { role: 'textbox', name: 'Nom' }) === null,

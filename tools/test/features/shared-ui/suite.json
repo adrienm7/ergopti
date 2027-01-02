@@ -1874,6 +1874,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],
 			"repro": "npm run test:clipboard-history-page"
+		},
+		{
+			"id": "screen-reader-choices",
+			"ordinal": 1507,
+			"name": "the screen-reader walk refuses a list whose active choice is not said, after an arrow or when Tab reaches it from its field",
+			"cmd": "node",
+			"args": ["tools/test/test-screen-reader-choices.cjs"],
+			"repro": "npm run test:screen-reader-choices"
 		}
 	]
 }

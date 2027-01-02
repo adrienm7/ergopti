@@ -105,6 +105,29 @@ async function activeChoice(page) {
 }
 
 /**
+ * The active choice of the focused list, when the focus came to it straight from the
+ * combo box that drives it.
+ * @param {object} page
+ * @param {string} from - The id of the element focused before (focusedId).
+ * @returns {Promise<string|null>} Its first line; null when the focus is elsewhere or came
+ *   from elsewhere, or when the list points at no choice.
+ */
+async function choiceAfterField(page, from) {
+	return page.evaluate((id) => {
+		const list = document.activeElement;
+		const field = document.getElementById(id);
+		if (list?.getAttribute('role') !== 'listbox' || !field?.matches('input[role="combobox"]'))
+			return null;
+		if (!(field.getAttribute('aria-controls') ?? '').split(/\s+/).includes(list.id)) return null;
+		const active = document.getElementById(list.getAttribute('aria-activedescendant'));
+		return active ? active.innerText.trim().split('\n')[0] : null;
+	}, from);
+}
+
+/** The id of the focused element, '' for one without. */
+const focusedId = (page) => page.evaluate(() => document.activeElement?.id ?? '');
+
+/**
  * The dry reader: says what the page's accessibility tree holds, the way a
  * reader words it (« name, heading, level n »). It reads the tree through
  * Playwright's aria snapshot, the source of the expectations, so it checks
@@ -186,4 +209,11 @@ function dryReader() {
 	};
 }
 
-module.exports = { DRY_ROLE_SPEECH, activeChoice, dryReader, focusedControl };
+module.exports = {
+	DRY_ROLE_SPEECH,
+	activeChoice,
+	choiceAfterField,
+	dryReader,
+	focusedControl,
+	focusedId
+};

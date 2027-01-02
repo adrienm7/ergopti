@@ -1506,6 +1506,7 @@
 		"test:keyboard-walk": "node ./tools/test/test-keyboard-walk.cjs",
 		"test:keyboards-use-keyviz": "node ./tools/test/test-keyboards-use-keyviz.cjs",
 		"test:keyboard-sighting": "node ./tools/test/test-keyboard-sighting.cjs",
+		"test:screen-reader-choices": "node ./tools/test/test-screen-reader-choices.cjs",
 		"test:screen-reader-phrases": "node ./tools/test/test-screen-reader-phrases.cjs",
 		"test:screen-reader-transcript": "node ./tools/test/test-screen-reader-transcript.cjs",
 		"test:screen-reader": "node ./tools/test/screen-reader/run.cjs",

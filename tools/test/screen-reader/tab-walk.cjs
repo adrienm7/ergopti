@@ -17,7 +17,7 @@
 'use strict';
 
 const controls = require('./control-phrases.cjs');
-const { activeChoice, focusedControl } = require('./dry-reader.cjs');
+const { activeChoice, choiceAfterField, focusedControl, focusedId } = require('./dry-reader.cjs');
 
 const nameOf = (control) => control.role + ' ' + control.name;
 
@@ -25,6 +25,7 @@ const nameOf = (control) => control.role + ' ' + control.name;
 async function hearStops(reader, page, limit, walk) {
 	const seen = new Set();
 	for (let stop = 0; stop < limit; stop++) {
+		const from = await focusedId(page);
 		const said = await reader.tab();
 		walk.spoken += said.length;
 		const control = await focusedControl(page);
@@ -33,7 +34,11 @@ async function hearStops(reader, page, limit, walk) {
 		if (seen.has(key)) continue;
 		seen.add(key);
 		walk.heard.push(key + ' ← ' + said.join(' | '));
-		const mismatch = controls.controlMismatch(said.join(', '), control, reader.name);
+		const choice = await choiceAfterField(page, from);
+		const mismatch =
+			choice === null
+				? controls.controlMismatch(said.join(', '), control, reader.name)
+				: controls.listAfterFieldMismatch(said.join(', '), control, choice, reader.name);
 		if (mismatch) walk.problems.push(key + ': ' + mismatch);
 		if ((await activeChoice(page)).drives) walk.fields.add(key);
 	}

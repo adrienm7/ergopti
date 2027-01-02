@@ -118,4 +118,21 @@ function choiceMismatch(spoken, role, choice) {
 		: 'active choice not said: « ' + choice.slice(0, 80) + ' »';
 }
 
-module.exports = { choiceMismatch, controlMismatch };
+/**
+ * Why the phrases said at a list reached straight from the combo box that drives it do not
+ * announce it, or null when they do. Orca takes that list for the field's own: it leaves
+ * out the list and says the active choice alone (scripts/web/speech_generator.py,
+ * isItemForEditableComboBox), as it does for an arrow pressed in the field. It is then held
+ * to that choice. From any other control it says the list, as the other readers always do.
+ * @param {string} spoken - Every phrase said after the key, joined.
+ * @param {{role: string, name: string}} control - The list.
+ * @param {string} choice - Its active choice (choiceAfterField in dry-reader.cjs).
+ * @param {string} reader - The reader's name.
+ * @returns {string|null}
+ */
+function listAfterFieldMismatch(spoken, control, choice, reader) {
+	const mismatch = controlMismatch(spoken, control, reader);
+	return mismatch && reader === 'orca' ? choiceMismatch(spoken, 'combobox', choice) : mismatch;
+}
+
+module.exports = { choiceMismatch, controlMismatch, listAfterFieldMismatch };
