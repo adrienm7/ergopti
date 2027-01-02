@@ -12,6 +12,8 @@
 #SingleInstance Off
 #Warn All, Off
 
+#Include journal/child_limit.ahk
+
 class Child {
 	; The recorded calls and log lines since they were last taken.
 	static calls := []
@@ -113,12 +115,17 @@ Suspended(Body) {
 }
 
 ; Runs each case after Reset and writes the report to the file named on the command line.
+; A child that a change makes endless must not hold the suite: the case it is in is named.
 Child_RunCases(Reset, Cases*) {
-	; A child that a change makes endless must not hold the suite
-	Child_StopLater()
-	Report := ""
+	Report := "", Running := ""
+	; A body whose native calls are doubles has no such clock: it arms a timer of its own.
+	if DllCall.IsBuiltIn && CallbackCreate.IsBuiltIn {
+		ChildLimit.end := (*) => (FileAppend(Report . "STOPPED " . Running . "`n", A_Args[1], "UTF-8-RAW"), ExitApp(3))
+		ChildLimit.Start()
+	}
 	for Body in Cases {
-		Child.calls := [], Child.logs := [], Child.answers := Map()
+		Child.calls := [], Child.logs := [], Child.answers := Map(), Running := Body.Name
+		ChildLimit.Step()
 		Reset.Call()
 		try {
 			Body.Call()
@@ -128,9 +135,4 @@ Child_RunCases(Reset, Cases*) {
 	}
 	FileAppend(Report . "end`n", A_Args[1], "UTF-8-RAW")
 	ExitApp(0)
-}
-
-; The system's own timer: a script may stand in for SetTimer.
-Child_StopLater() {
-	DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", 10000, "Ptr", CallbackCreate((*) => ExitApp(3), , 4))
 }

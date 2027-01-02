@@ -13,7 +13,7 @@
 #Include password_doubles.ahk
 
 ; The native doubles below also take the harness's own timer away
-SetTimer(() => ExitApp(3), -10000)
+SetTimer(() => ExitApp(3), -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 
 DllCall(Name, Args*) => Called(Name, Args*)
 CallbackCreate(Callback, Options := "", Count := 0) => Called("callback", Callback, Options, Count)

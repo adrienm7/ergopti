@@ -397,6 +397,6 @@ Child_Main() {
 }
 
 ; A child that a change makes endless must not hold the suite
-SetTimer(() => ExitApp(3), -10000)
+SetTimer(() => ExitApp(3), -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 Child_Main()
 ExitApp(0)

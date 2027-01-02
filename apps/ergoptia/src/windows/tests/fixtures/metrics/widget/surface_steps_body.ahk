@@ -266,7 +266,7 @@ Case_NotMade() {
 }
 
 ; A child that a change makes endless must not hold the suite
-SetTimer(() => ExitApp(3), -10000)
+SetTimer(() => ExitApp(3), -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 Child_RunCases(Reset, Case_Wired, Case_Closed, Case_Dragged, Case_Region, Case_Named, Case_Started, Case_DrawnAlone,
 	Case_StartedHalf, Case_FrameSize, Case_FrameAlone,
 	Case_FrameRefused, Case_NotMade)

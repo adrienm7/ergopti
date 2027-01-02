@@ -14,7 +14,7 @@
 #Include ../../../../metrics/engine/capture/sensors.ahk
 
 ; The native doubles below also take the harness's own timer away
-SetTimer(() => ExitApp(3), -10000)
+SetTimer(() => ExitApp(3), -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 
 ; Written down as "name type value …", an address as *.
 DllCall(Name, Args*) {

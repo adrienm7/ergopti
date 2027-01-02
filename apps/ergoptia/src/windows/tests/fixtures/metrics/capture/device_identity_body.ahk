@@ -30,7 +30,7 @@ KL_WriteAtomic(Path, Content) => Called("write", Path, Content)
 DllCall(Name, Args*) => Called(Name, Args[1], Args[2] is Buffer ? Args[2].Size : Args[2], Args[3])
 
 ; The native double above also takes the harness's own timer away
-SetTimer(() => ExitApp(3), -10000)
+SetTimer(() => ExitApp(3), -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 
 ByName(Items, Folder) {
 	Names := []

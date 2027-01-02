@@ -24,5 +24,5 @@ Case_Owner() {
 }
 
 ; The harness's own timer goes through the double above
-SetTimer(() => ExitApp(3), -10000)
+SetTimer(() => ExitApp(3), -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 Child_RunCases(Reset, Case_Owner)
