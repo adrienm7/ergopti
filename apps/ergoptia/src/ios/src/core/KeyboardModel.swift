@@ -372,6 +372,7 @@ public final class KeyboardModel {
 
 	/// Opens Shift at the start of a sentence, unless the user chose a layer.
 	public func capitalize() {
+		if altgr.isOn, shift == .once, !isShiftAsked, settings.flag("capsAlt") { shift = .off }
 		defer { isShiftAsked = false }
 		guard shift != .locked, !altgr.isOn, typist.deadKey == nil else { return }
 		let isWanted = settings.flag("caps") && field == .text && manners.hasCapitals && !typist.options.isSearch && !isQuiet
@@ -407,7 +408,11 @@ public final class KeyboardModel {
 	public func hold(_ kind: KeyKind) {
 		held = (kind, kind == .shift ? shift : altgr, false)
 		if kind == .shift { shift = .locked } else { altgr = .locked }
+		if kind == .alt { yieldCapital() }
 	}
+
+	/// The layer of AltGr opened or closed: the capital of a sentence leaves or comes back, a Shift the user asked for stays.
+	private func yieldCapital() { if !isShiftAsked || shift != .once { capitalize() } }
 
 	/// The finger left the key of a layer.
 	/// - Returns: Whether something was typed meanwhile. If not, the key was only pressed, and does what it does then.
@@ -416,7 +421,7 @@ public final class KeyboardModel {
 		self.held = nil
 		let state = held.isUsed ? .off : held.before
 		if kind == .shift { shift = state } else { altgr = state }
-		if held.isUsed { capitalize() }
+		if held.isUsed { capitalize() } else if kind == .alt { yieldCapital() }
 		return held.isUsed
 	}
 
@@ -649,6 +654,7 @@ public final class KeyboardModel {
 			return nil
 		case .alt:
 			altgr = altgr == .off ? .once : altgr == .once ? .locked : .off
+			yieldCapital()
 			return nil
 		case .page:
 			show(page == .letters ? .signs : .letters)

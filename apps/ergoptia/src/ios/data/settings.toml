@@ -183,6 +183,7 @@ symbol = "hand.tap"
 rows = [
 	{ id = "momentary" },
 	{ id = "caps" },
+	{ id = "capsAlt" },
 	{ id = "listCase" },
 	{ id = "shiftCase" },
 	{ id = "point" },

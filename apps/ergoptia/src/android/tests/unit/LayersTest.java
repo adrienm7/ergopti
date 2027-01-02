@@ -8,6 +8,9 @@ import android.view.*;
 import android.view.inputmethod.*;
 import android.widget.*;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import org.json.*;
 import org.junit.*;
 import org.robolectric.*;
 import org.robolectric.annotation.*;
@@ -127,6 +130,49 @@ public class LayersTest extends Bench {
 		tap(Board.SHIFT, null);
 		tap(Board.BACK, null);
 		eq("utrois");
+	}
+
+	/** AltGr takes away the capital that came by itself, and no other: the cases that iOS answers too. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void altGrTakesTheCapitalAway() throws Exception {
+		start(1170);
+		JSONArray cases = new JSONObject(
+			new String(
+				Files.readAllBytes(Paths.get(System.getProperty("ergopti.touch"), "capital_vectors.json")),
+				StandardCharsets.UTF_8
+			)
+		).getJSONArray("altgr");
+		Assert.assertTrue(cases.length() > 8);
+		for (int i = 0; i < cases.length(); i++) {
+			JSONObject x = cases.getJSONObject(i);
+			Store.prefs(k).edit().putBoolean("capsAlt", x.optBoolean("capsAlt", true)).commit();
+			ShadowLooper.idleMainLooper();
+			k.f.e.replace(0, k.f.e.length(), x.getString("before"));
+			Selection.setSelection(k.f.e, k.f.e.length());
+			v.shift = v.alt = 0;
+			v.byHand = false;
+			k.layer();
+			JSONArray keys = x.getJSONArray("keys");
+			SystemClock.setCurrentTimeMillis(SystemClock.uptimeMillis() + 1000);
+			for (int n = 0; n < keys.length(); n++) tap(keys.getString(n).equals("alt") ? Board.ALT : Board.SHIFT, null);
+			Assert.assertEquals(x.toString(), x.getBoolean("shift"), v.shift > 0);
+			Assert.assertEquals(x.toString(), x.getBoolean("alt"), v.alt > 0);
+		}
+
+		// The signs close the layer of AltGr: the capital is there again when the letters come back.
+		Store.prefs(k).edit().remove("capsAlt").putString("rowFold", "alt,page,shift,space,back").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		k.f.e.clear();
+		v.shift = v.alt = 0;
+		v.byHand = false;
+		tap(Board.ALT, null);
+		Assert.assertEquals(0, v.shift);
+		tap(Board.PAGE, null);
+		tap(Board.PAGE, null);
+		Assert.assertEquals(0, v.alt);
+		Assert.assertEquals(1, v.shift);
 	}
 
 	@Test

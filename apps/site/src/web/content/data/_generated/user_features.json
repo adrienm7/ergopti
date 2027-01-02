@@ -5809,6 +5809,17 @@
 					]
 				},
 				{
+					"id": "capsAlt",
+					"name": {
+						"en": "AltGr drops the automatic capital",
+						"fr": "AltGr retire la majuscule automatique"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "point",
 					"name": {
 						"en": "Two spaces make a period",

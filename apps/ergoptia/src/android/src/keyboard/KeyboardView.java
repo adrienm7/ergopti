@@ -138,6 +138,9 @@ final class KeyboardView extends View {
 			return false;
 		}
 
+		/** AltGr opened or closed: the capital the keyboard had raised may have to leave, or to come back. */
+		default void layer() {}
+
 		/** A finger drew this over the keys, in key widths. */
 		default void drew(float[] x, float[] y, int n, Glide.Keys keys) {}
 
@@ -969,6 +972,12 @@ final class KeyboardView extends View {
 		if (alt == 1 && !a) alt = 0;
 	}
 
+	/** Opens or closes the layer of AltGr for what comes next. */
+	private void third(int layer) {
+		alt = layer;
+		host.layer();
+	}
+
 	/** Whether the user asked for the capitals, rather than the start of a sentence. */
 	boolean byHand;
 
@@ -1057,7 +1066,7 @@ final class KeyboardView extends View {
 	private void turn() {
 		sym = !sym;
 		stale = true;
-		alt = 0;
+		if (alt > 0) third(0);
 		build(getWidth());
 		requestLayout();
 	}
@@ -2923,7 +2932,7 @@ final class KeyboardView extends View {
 		if (f.key.kind == Board.SHIFT) {
 			shift = (int) f.y;
 			byHand = f.by;
-		} else alt = (int) f.y;
+		} else third((int) f.y);
 	}
 
 	/** Forgets a finger that was a palm: its key is not written. */
@@ -3106,7 +3115,7 @@ final class KeyboardView extends View {
 				byHand = true;
 			} else {
 				f.y = alt;
-				alt = 1;
+				third(1);
 			}
 			return;
 		}
@@ -3742,7 +3751,7 @@ final class KeyboardView extends View {
 			f.inside = false;
 			if (f.typed > 0) {
 				if (f.key.kind == Board.SHIFT) shift = 0;
-				else alt = 0;
+				else third(0);
 				return;
 			}
 			left(f);
@@ -3810,7 +3819,7 @@ final class KeyboardView extends View {
 				tapped(moment());
 				break;
 			case Board.ALT:
-				alt = alt == 0 ? 1 : alt == 1 && moment() - altAt < 400 ? 2 : 0;
+				third(alt == 0 ? 1 : alt == 1 && moment() - altAt < 400 ? 2 : 0);
 				altAt = moment();
 				break;
 			case Board.PAGE:

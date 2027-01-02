@@ -3915,6 +3915,14 @@ public class Clavier
 	/** How far back the item before is looked for. */
 	private static final int LIST = Shared.Tuning.TYPIST_LIST;
 
+	/** Whether AltGr takes away the capital of a sentence: who begins with one of its signs wants no Shift with it. */
+	private static final String CAPS_ALT = "capsAlt";
+
+	@Override
+	public void layer() {
+		auto();
+	}
+
 	private void auto() {
 		// A Shift the user pressed waits for its letter, wherever the cursor goes.
 		if (view.shift == 2 || view.held() || view.dead != null || view.kept()) return;
@@ -3939,7 +3947,8 @@ public class Clavier
 				(a.inputType & InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) != 0,
 				words.shortened()
 			);
-		view.shift = wanted && item(c, up) ? 1 : 0;
+		boolean yields = view.alt > 0 && Store.prefs(this).getBoolean(CAPS_ALT, Shared.Defaults.CAPS_ALT);
+		view.shift = wanted && !yields && item(c, up) ? 1 : 0;
 	}
 
 	// ----- Around the keys -----

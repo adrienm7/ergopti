@@ -32,6 +32,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "capsAlt",
+						"label": "AltGr retire la majuscule automatique",
+						"help": "En début de phrase, AltGr donne son propre signe. Une majuscule demandée à la main reste",
+						"default": true
+					},
+					{
+						"type": "switch",
 						"id": "lettersBack",
 						"label": "Retour aux lettres après un signe",
 						"help": "Espace ou l’apostrophe quitte la page des chiffres et des signes",

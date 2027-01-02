@@ -8,6 +8,10 @@
 		"caps": {
 			"label": "Capital at the start of a sentence"
 		},
+		"capsAlt": {
+			"label": "AltGr drops the automatic capital",
+			"help": "At the start of a sentence, AltGr gives its own sign. A capital asked by hand stays"
+		},
 		"shiftCase": {
 			"label": "Shift changes the case of the word",
 			"help": "Long press for the word at the cursor, one tap for selected text: small letters, one capital, all capitals"

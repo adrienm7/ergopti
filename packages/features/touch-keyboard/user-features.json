@@ -614,7 +614,7 @@
 			},
 			"switch": ["caps"],
 			"covers": {
-				"phone": ["caps", "point", "listCase"]
+				"phone": ["caps", "capsAlt", "point", "listCase"]
 			},
 			"systems": {
 				"windows": {

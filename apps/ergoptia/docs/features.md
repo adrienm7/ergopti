@@ -554,7 +554,7 @@ On at the start.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 
-Settings: Capital at the start of a sentence · Two spaces make a period · Lists: a capital like the line before
+Settings: Capital at the start of a sentence · AltGr drops the automatic capital · Two spaces make a period · Lists: a capital like the line before
 
 <a id="known-names"></a>
 

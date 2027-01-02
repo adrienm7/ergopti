@@ -554,7 +554,7 @@ Active au départ.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 
-Réglages : Majuscule en début de phrase · Deux espaces font un point · Listes : majuscule comme la ligne d’avant
+Réglages : Majuscule en début de phrase · AltGr retire la majuscule automatique · Deux espaces font un point · Listes : majuscule comme la ligne d’avant
 
 <a id="known-names"></a>
 

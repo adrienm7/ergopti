@@ -183,7 +183,36 @@ final class SharedCasesTests: XCTestCase {
 			let words: Bool?
 		}
 
+		struct Layers: Decodable {
+			let before: String
+			let capsAlt: Bool?
+			let keys: [String]
+			let shift, alt: Bool
+		}
+
 		let cases: [Case]
+		let altgr: [Layers]
+	}
+
+	/// AltGr takes away the capital that came by itself, and no other, pressed or held.
+	func testAltGrTakesTheCapitalOfASentenceAway() throws {
+		let all = try JSONDecoder().decode(Raised.self, from: cases("capital_vectors")).altgr
+		XCTAssertGreaterThan(all.count, 8)
+		for item in all {
+			let field = Field()
+			field.before = item.before
+			let model = try Fixtures.model(field, Fixtures.words()) { if let own = item.capsAlt { $0["capsAlt"] = .flag(own) } }
+			model.capitalize()
+			for (i, kind) in item.keys.enumerated() { _ = model.press(Key(kind: try XCTUnwrap(KeyKind(rawValue: kind))), time: Double(i) * 10) }
+			XCTAssertEqual([model.shift.isOn, model.altgr.isOn], [item.shift, item.alt], "« \(item.before) » \(item.keys)")
+		}
+		let field = Field()
+		let model = try Fixtures.model(field, Fixtures.words()) { $0["momentary"] = .flag(true) }
+		model.capitalize()
+		model.hold(.alt)
+		XCTAssertFalse(model.shift.isOn)
+		XCTAssertFalse(model.release(.alt))
+		XCTAssertTrue(model.shift.isOn, "nothing was typed on the layer")
 	}
 
 	/// Shift opens where Android opens it, and the words offered there agree.

@@ -42,5 +42,17 @@
 		{ "before": "\n- ", "up": false },
 		{ "before": "M. ", "up": true, "words": false },
 		{ "before": "avec le Dr. ", "up": true, "words": false }
+	],
+	"_altgr": "The capital that came by itself leaves when AltGr opens, unless capsAlt is off, and comes back when AltGr closes with nothing typed. before: the text before the cursor. keys: what is pressed, in order. shift, alt: whether each layer is open then. A Shift pressed by hand stays.",
+	"altgr": [
+		{ "before": "", "keys": [], "shift": true, "alt": false },
+		{ "before": "", "keys": ["alt"], "shift": false, "alt": true },
+		{ "before": "Fini. ", "keys": ["alt"], "shift": false, "alt": true },
+		{ "before": "", "keys": ["alt", "shift"], "shift": true, "alt": true },
+		{ "before": "", "keys": ["alt", "alt", "alt"], "shift": true, "alt": false },
+		{ "before": "un mot ", "keys": ["alt"], "shift": false, "alt": true },
+		{ "before": "un mot ", "keys": ["shift", "alt"], "shift": true, "alt": true },
+		{ "before": "un mot ", "keys": ["shift", "alt", "alt", "alt"], "shift": true, "alt": false },
+		{ "before": "", "capsAlt": false, "keys": ["alt"], "shift": true, "alt": true }
 	]
 }
