@@ -66,6 +66,13 @@ _TPR_Child(Runs) {
 		_SR_TreeOwnedTasks.Delete("residue")
 }
 
+_TPR_HiddenWindowsArePutBack() {
+	DetectHiddenWindows(true)
+	ProcessStatePutBack()
+	AssertFalse(A_DetectHiddenWindows, "the next test and its timers see the windows a person sees")
+}
+Test("process residue: no test looks for hidden windows because an earlier one did (process-residue)", _TPR_HiddenWindowsArePutBack)
+
 ; What a test leaves in these fails another one far away, which names nothing.
 _TPR_UnownedStateIsPutBack() {
 	global LayerEnabled, _ConfigBootReadFailed, _FLAT_HOTSTRING_V1_CATS, _V1CatToV2CatMap, _LegacyTopCategoryMap

@@ -21,15 +21,40 @@
 
 _GPW_Choices() => [Map("value", "one", "label", "First choice"), Map("value", "two", "label", "Second choice")]
 
+; The window named Title once it is on screen, as a person sees it. One that is still being
+; built can be found too where hidden windows are looked at: its buttons answer nothing yet,
+; and closing it there breaks the rest of its construction.
+; @returns {Gui|Integer} The window, or 0.
+_GPW_Shown(Title) {
+	for Hwnd in WinGetList("ahk_pid " . DllCall("GetCurrentProcessId", "UInt")) {
+		Window := GuiFromHwnd(Hwnd)
+		if IsObject(Window) && InStr(Window.Title, Title) && DllCall("IsWindowVisible", "Ptr", Hwnd, "Int")
+			return Window
+	}
+	return 0
+}
+
+_GPW_OnlyShownWindows() {
+	Title := "gpw-built", Built := Gui("+ToolWindow", Title)
+	Previous := DetectHiddenWindows(true)
+	try {
+		AssertTrue(WinExist("ahk_id " . Built.Hwnd) != 0, "the window being built can be found")
+		AssertEqual(0, _GPW_Shown(Title), "nobody can answer it yet")
+		Built.Show("NoActivate")
+		AssertEqual(Built.Hwnd, _GPW_Shown(Title).Hwnd)
+	} finally {
+		DetectHiddenWindows(Previous)
+		Built.Destroy()
+	}
+}
+Test("parameters: a pick list is answered only once it is on screen (gesture-pick-list-built)", _GPW_OnlyShownWindows)
+
 ; Waits for the window Title opens, hands its Gui to Act, and gives up loudly.
 ; @returns {Object} The timer, to stop once the dialog call has returned.
 _GPW_OnWindow(Title, Act, State) {
 	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	Watch() {
-		for Hwnd in WinGetList("ahk_pid " . DllCall("GetCurrentProcessId", "UInt")) {
-			Window := GuiFromHwnd(Hwnd)
-			if !IsObject(Window) || !InStr(Window.Title, Title)
-				continue
+		if Window := _GPW_Shown(Title) {
 			SetTimer(Watch, 0)
 			try Act.Call(Window)
 			catch as Err

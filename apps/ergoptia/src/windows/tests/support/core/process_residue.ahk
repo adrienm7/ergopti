@@ -91,6 +91,9 @@ ProcessStatePutBack() {
 	global HOTKEY_REGISTRAR_BINDINGS, HOTKEY_REGISTRAR_SPECS
 	static Bindings := HOTKEY_REGISTRAR_BINDINGS, Specs := HOTKEY_REGISTRAR_SPECS
 	static MinLevel := LOGGER_MIN_LEVEL, ModifierIsDown := _PrefixModifierIsDown
+	; A test that looked for hidden windows left every later one finding them, and the timers
+	; it starts: one answered a window another test was still building.
+	DetectHiddenWindows(false)
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
 	; tests of configuration writes in some orders, the first one far away.
