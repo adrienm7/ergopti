@@ -497,6 +497,7 @@ RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn :=
 				ItemId := _FindUniqueMenuItemIdByName(MenuObj, ItemName)
 		if (!ItemId) {
 				try LoggerWarn("MenuDispatcher", "Ambiguous or unresolvable menu label '{1}' - degrading to native dispatch (no bypass).", ItemName)
+				TrackedObj.Native := true
 				return 0
 		}
 
@@ -596,6 +597,10 @@ _MenuCommandAlreadyApplied(Registration) {
 
 _TrackedDispatch(TrackedObj, Args*) {
 		global _MenuDispatchLastFire, _MenuDispatchTokens
+		if TrackedObj.HasOwnProp("Native") {
+				_NativeDispatch(TrackedObj.Callback, Args*)
+				return
+		}
 		; Fenced on ItemId + TOKEN. The registration-time epoch used to be part of
 		; this test and had to come out, because it contradicted the intent
 		; TrayMenuStage_Publish states in its own comment: "retain dispatcher entries
@@ -631,6 +636,22 @@ _TrackedDispatch(TrackedObj, Args*) {
 				MenuCommandRun(TrackedObj.Callback, Args, 0, 0, 0,
 						_MenuDispatchClickRegistration(TrackedObj.ItemId, TrackedObj.Token, Args))
 		}
+}
+
+; Runs the command of a row whose identifier was not found. No retry covers it, so
+; AutoHotkey's own delivery is its only one. The row may have taken the place of a
+; tracked one that had the same caption: the stamp keeps the retry of that older
+; registration from running its command after this one.
+; @param Callback {Func} The row's command.
+; @param Args {Array} The caption, position and menu AutoHotkey gave.
+_NativeDispatch(Callback, Args*) {
+		global _MenuDispatchLastFire
+		if (Args.Length >= 3) {
+				ItemId := _MenuItemIdAtPosition(Args[3], Args[2] - 1)
+				if _MenuDispatchLastFire.Has(ItemId)
+						_MenuDispatchLastFire[ItemId] := A_TickCount
+		}
+		MenuCommandRun(Callback, Args)
 }
 
 ; Runs a menu command now, or once the configuration write it interrupted has
@@ -783,82 +804,6 @@ _MenuCommandRetry(Callback, Args, Attempt, BusyFn, ArmFn, Registration := 0, Hel
 		MenuCommandRun(Callback, Args, Attempt, BusyFn, ArmFn, Registration, HeldKey)
 }
 
-; Variant for items added via ``Menu.Insert(BeforeItem, ItemName, Callback)``.
-; AHK's Insert places the new item BEFORE the position named in BeforeItem
-; (the "1&" / "2&" notation = 1-based position with literal trailing &) and
-; shifts everything else down.
-;
-; BeforeItem accepts AHK's standard syntax: "Nname" / "&n" / "Nn&" — see
-; AHK 2.0 Menu.Insert docs.
-RegisterMenuItemInsert(MenuObj, BeforeItem, ItemName, Callback, ReplayIdentity := "") {
-		if !(ReplayIdentity is String)
-				throw TypeError("A menu replay identity must be a String.")
-		global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatcherEpoch, _MenuDispatchTokens, _MenuDispatchTokenCounter
-
-		; Keep the same registration identity as RegisterMenuItem. _TrackedDispatch
-		; atomically fences wrappers from obsolete menu generations; omitting either
-		; field here made a click on an inserted item dereference a missing property.
-		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }
-		Wrapper    := (Args*) => _TrackedDispatch(TrackedObj, Args*)
-
-		try {
-				MenuObj.Insert(BeforeItem, ItemName, Wrapper)
-		} catch as Err {
-				try LoggerError("MenuDispatcher", "Menu.Insert failed for '{1}' before '{2}': {3}", ItemName, BeforeItem, Err.Message)
-				return 0
-		}
-
-		; Resolve the inserted item's ID by POSITION first. Insert places the new
-		; item BEFORE the 1-based position named in BeforeItem ("N&"), so the new
-		; item itself lands AT that position (index N-1). Position is unambiguous;
-		; the text-match fallback below binds the wrong ID when two items in the
-		; same HMENU share a label.
-		InsertPos := _ParseInsertPosition(BeforeItem)
-		ItemId := 0
-		if (InsertPos > 0) {
-				ItemId := _MenuItemIdAtPosition(MenuObj, InsertPos - 1)
-		}
-		; Fall back to a UNIQUE text match only when the position cannot be derived
-		; (BeforeItem given as a name, not "N&"). A non-unique label degrades to
-		; native dispatch (returns 0) rather than binding the wrong ID.
-		if (!ItemId) {
-				ItemId := _FindUniqueMenuItemIdByName(MenuObj, ItemName)
-		}
-		if (!ItemId) {
-				; Degrades to native dispatch, which AHK drops 30-50% of the time — the
-				; exact failure this module exists to prevent. Its sibling
-				; RegisterMenuItem warns here; this path said nothing.
-				try LoggerWarn("MenuDispatcher", "Could not resolve an item id for '{1}' — falling back to native dispatch, which AHK drops intermittently.", ItemName)
-				return 0
-		}
-
-		; Update the mutable object so the already-registered closure knows its ID
-		TrackedObj.ItemId := ItemId
-		_MenuDispatchTokenCounter += 1
-		TrackedObj.Token := _MenuDispatchTokenCounter
-		_MenuDispatchCallbacks[ItemId] := Callback
-		_MenuDispatchLastFire[ItemId]  := 0
-		_MenuDispatchTokens[ItemId]    := TrackedObj.Token
-		MenuReloadReplay_RegisterIdentity(ItemId, TrackedObj.Token, ReplayIdentity)
-		_MenuDispatchTrackOwner(MenuObj)
-		return 1
-}
-
-; Parse the leading 1-based position out of AHK's "N&" Insert notation
-; (e.g. "1&" -> 1, "2&" -> 2). Returns 0 for the name form ("SomeLabel") or
-; any string that does not start with a positive integer followed by "&", so
-; the caller falls back to a (unique) text match.
-_ParseInsertPosition(BeforeItem) {
-		if (Type(BeforeItem) != "String") {
-				return 0
-		}
-		if !RegExMatch(BeforeItem, "^(\d+)&$", &M) {
-				return 0
-		}
-		Pos := Integer(M[1])
-		return (Pos >= 1) ? Pos : 0
-}
-
 ; Read the Win32 ItemId of the entry at a 0-based position via GetMenuItemID.
 ; Position-based discovery is unambiguous, unlike text matching — two items
 ; sharing a label cannot collide. Returns 0 when the menu has no handle, the
@@ -936,7 +881,7 @@ _FindUniqueMenuItemIdByName(MenuObj, ItemName) {
 				}
 				if (Matches > 1) {
 						try LoggerWarn("MenuDispatcher",
-								"Ambiguous insert label (matched {1} items) — degrading to native dispatch.", Matches)
+								"Ambiguous label (matched {1} items) — degrading to native dispatch.", Matches)
 				}
 		} catch {
 				; Same fallback policy as RegisterMenuItem — bypass coverage

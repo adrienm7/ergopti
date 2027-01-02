@@ -38,7 +38,6 @@ _DBB_Reasons() {
 	NativeMenu := Menu()
 	Identity := "A menu replay identity must be a String."
 	AssertEqual(Identity, _RRA_Message(() => RegisterMenuItem(NativeMenu, "x", (*) => 0, 5)))
-	AssertEqual(Identity, _RRA_Message(() => RegisterMenuItemInsert(NativeMenu, "1&", "x", (*) => 0, 5)))
 	AssertEqual("A menu checkmark predicate must be callable or 0.",
 		_RRA_Message(() => RegisterMenuItem(NativeMenu, "x", (*) => 0, "", 5)))
 	AssertEqual("A menu command must be callable.", _RRA_Message(() => MenuCommandRun("x", [])))
@@ -49,7 +48,6 @@ _DBB_Reasons() {
 		_RRA_Message(() => _MenuCommandRegistrationSnapshot({ItemId: 0, Token: 1})))
 	AssertEqual("A menu click's requested check state must be 0 or 1.",
 		_RRA_Message(() => _MenuCommandRegistrationSnapshot({ItemId: 1, Token: 1, Desired: 2})))
-	AssertEqual(0, _ParseInsertPosition({}), "an object names no position")
 }
 Test("dispatcher boundaries: each refused registration says why (dispatcher-boundaries)", _DBB_Reasons)
 
@@ -77,10 +75,9 @@ _DBB_Captions(Menus) {
 	AssertEqual(0, _DRB_Count(Lines, "Ambiguous"), "an absent caption is not an ambiguous one")
 	_DBB_Retitle(Short, 1, "")
 	AssertEqual(0, _FindUniqueMenuItemIdByName(Short, ""), "a row without text has no caption to find")
-	Inserted := _DRB_Menu(Menus)
-	RegisterMenuItem(Inserted, "Last", (*) => 0)
-	RegisterMenuItemInsert(Inserted, "1&", "First", (*) => 0)
-	AssertEqual("", _MenuReloadReplayIdentityOf(_MenuItemIdAtPosition(Inserted, 0)))
+	Anonymous := _DRB_Menu(Menus)
+	RegisterMenuItem(Anonymous, "First", (*) => 0)
+	AssertEqual("", _MenuReloadReplayIdentityOf(_MenuItemIdAtPosition(Anonymous, 0)))
 }
 Test("dispatcher boundaries: a row is found by its place, else by a caption it really has (dispatcher-boundaries)",
 	(*) => _DRB_Isolated(_DBB_Captions))
@@ -89,8 +86,8 @@ Test("dispatcher boundaries: a row is found by its place, else by a caption it r
 _DBB_NativeDelivery(Menus) {
 	NativeMenu := _DRB_Menu(Menus)
 	Seen := []
-	RegisterMenuItem(NativeMenu, "Added", (Name, *) => Seen.Push(Name))
-	RegisterMenuItemInsert(NativeMenu, "1&", "Inserted", (Name, *) => Seen.Push(Name))
+	RegisterMenuItem(NativeMenu, "First", (Name, *) => Seen.Push(Name))
+	RegisterMenuItem(NativeMenu, "Second", (Name, *) => Seen.Push(Name))
 	OnMessage(0x0111, _OnMenuCommandWmCommand, 0)
 	try {
 		for Position in [0, 1] {
@@ -101,9 +98,9 @@ _DBB_NativeDelivery(Menus) {
 				Sleep(5)
 		}
 	} finally OnMessage(0x0111, _OnMenuCommandWmCommand)
-	AssertEqual("Inserted|Added", _TSCS_Join(Seen), "each row runs its own command")
+	AssertEqual("First|Second", _TSCS_Join(Seen), "each row runs its own command")
 }
-Test("dispatcher boundaries: AutoHotkey's own delivery runs added and inserted rows (dispatcher-boundaries)",
+Test("dispatcher boundaries: AutoHotkey's own delivery runs each registered row (dispatcher-boundaries)",
 	(*) => _DRB_Isolated(_DBB_NativeDelivery))
 
 _DBB_Predicates(Menus) {

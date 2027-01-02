@@ -1,22 +1,15 @@
 ﻿; tests/meta/menu/test_insert_id_discovery_label_collision.ahk
 
 ; ==============================================================================
-; MODULE: Insert-Item ID Discovery Label-Collision Meta Test
+; MODULE: Item ID Discovery Label-Collision Meta Test
 ; DESCRIPTION:
 ; Static source guard for finding insert-id-discovery-label-collision.
 ;
-; RegisterMenuItemInsert used to resolve the just-inserted item's Win32 ID by
-; matching the visible text (first occurrence). When two items in the same
-; HMENU share a label, the bypass bound the OLDER item's ID to the new
-; callback; a dropped click on the new item then re-dispatched the wrong
-; (or no) action, reintroducing the very drop the bypass exists to cure.
-;
-; The fix resolves the inserted item by POSITION first: BeforeItem encodes the
-; 1-based insert position ("N&"), parsed by _ParseInsertPosition, and the ID is
-; read by index via _MenuItemIdAtPosition (GetMenuItemID at a position is
-; unambiguous). The name match is only a fallback, and it now requires a UNIQUE
-; match (_FindUniqueMenuItemIdByName) so a collision degrades to native dispatch
-; instead of binding the wrong ID.
+; A row's Win32 ID was once found by its visible text, first occurrence. When two
+; rows of one menu share a caption, the retry was bound to the OTHER row, and a
+; dropped click then ran the wrong command. A caption now names a row only when it
+; is UNIQUE (_FindUniqueMenuItemIdByName); a shared one leaves the row to
+; AutoHotkey's own delivery.
 ;
 ; This is a meta-static test (scans source text) because menu_dispatcher.ahk
 ; calls _MenuDispatcherInit() at top level (registers an OnMessage WM_COMMAND
@@ -29,32 +22,12 @@
 
 
 
-; ==================================================
-; ==================================================
-; ======= 1/ Position-first discovery assertions ===
-; ==================================================
-; ==================================================
 
-_IIDLC_InsertResolvesByPositionFirst() {
-	Seg := _DriverFuncBody("RegisterMenuItemInsert")
-	Assert(Seg != "", "RegisterMenuItemInsert must exist in menu_dispatcher.ahk")
-	Assert(InStr(Seg, "_ParseInsertPosition(BeforeItem)") > 0,
-		"RegisterMenuItemInsert must derive the insert position from BeforeItem via _ParseInsertPosition - position is unambiguous, text match is not")
-	Assert(InStr(Seg, "_MenuItemIdAtPosition(") > 0,
-		"RegisterMenuItemInsert must read the inserted item's ID by position via _MenuItemIdAtPosition so duplicate labels cannot collide")
-}
-Test("menu_dispatcher: RegisterMenuItemInsert resolves ID by position first (insert-id-discovery-label-collision)", _IIDLC_InsertResolvesByPositionFirst)
-
-
-_IIDLC_NameFallbackIsUniquenessChecked() {
-	Seg := _DriverFuncBody("RegisterMenuItemInsert")
-	Assert(InStr(Seg, "_FindUniqueMenuItemIdByName(") > 0,
-		"RegisterMenuItemInsert text fallback must use _FindUniqueMenuItemIdByName so a duplicate label degrades to native dispatch instead of binding the wrong ID")
-	Assert(InStr(Seg, "_FindMenuItemIdByName(") == 0,
-		"RegisterMenuItemInsert must NOT use the old first-match _FindMenuItemIdByName - that bound the wrong ID under label collisions")
-}
-Test("menu_dispatcher: RegisterMenuItemInsert name fallback is uniqueness-checked (insert-id-discovery-label-collision)", _IIDLC_NameFallbackIsUniquenessChecked)
-
+; ============================================
+; ============================================
+; ======= 1/ Unique caption assertions =======
+; ============================================
+; ============================================
 
 _IIDLC_UniqueFinderRejectsCollisions() {
 	Seg := _DriverFuncBody("_FindUniqueMenuItemIdByName")

@@ -455,8 +455,6 @@ Theme 6.
       ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Decided on
       2026-12-29: the script creates these hotkeys once it is ready, with tests that go red without it. Also proves
       `ahk-reload-prepared`.
-- [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to
-      AutoHotkey's own delivery, but its wrapper then refuses every click. Remove `RegisterMenuItemInsert` too: nothing calls it.
 - [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
       for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).

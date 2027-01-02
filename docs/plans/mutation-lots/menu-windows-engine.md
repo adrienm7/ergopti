@@ -91,9 +91,8 @@ Nothing of this lot was tried on Windows itself, only under Wine:
 - the filling of the submenus while the menu is open;
 - the build probe of `population.ahk`, whose process counters Wine lacks in part.
 
-## Seen, not fixed
+## Seen, fixed afterwards
 
-- `RegisterMenuItemInsert` has no caller in the shipped code.
-- When the identifier of a row cannot be found, `RegisterMenuItem` says it degrades to
-  AutoHotkey's own delivery, but the wrapper it installed then refuses every click
-  (an unbound item 0): the row would do nothing. It takes two rows of one caption.
+- When the identifier of a row could not be found, `RegisterMenuItem` said it
+  degraded to AutoHotkey's own delivery, but the wrapper it installed refused every click
+  (an unbound item 0): the row would do nothing. It took two rows of one caption.

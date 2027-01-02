@@ -360,14 +360,16 @@ _MRRF_Refused(Canonical, Mode, Fixture) {
 				"the current caption names a different real declared action")
 		case "ambiguous":
 			Identity := Canonical ? HeldPath.ReplayIdentity : ""
-			AssertEqual(1, RegisterMenuItemInsert(Current.Sub, "1&", "Toggle",
+			AssertEqual(1, RegisterMenuItem(Current.Sub, "Twin",
 				_MRR_Command.Bind(Fixture.Runs, "ambiguous twin"), Identity))
+			_DBB_Retitle(Current.Sub, _MenuReloadReplayCount(Current.Sub.Handle) - 1, "Toggle")
 			Matches := 0
 			loop _MenuReloadReplayCount(Current.Sub.Handle)
 				if _MenuReloadReplayLabel(Current.Sub.Handle, A_Index - 1) == "Toggle"
 					Matches += 1
 			AssertEqual(2, Matches, "the actual native menu contains two equal captions")
-			AssertTrue(_MenuItemIdAtPosition(Current.Sub, 0) != _MenuItemIdAtPosition(Current.Sub, Current.Position),
+			AssertTrue(_MenuItemIdAtPosition(Current.Sub, Current.Position - 1)
+					!= _MenuItemIdAtPosition(Current.Sub, _MenuReloadReplayCount(Current.Sub.Handle) - 1),
 				"the duplicate rows have different real tracked command IDs")
 	}
 	MenuDispatcher_PruneMenu(Current.Sub)
