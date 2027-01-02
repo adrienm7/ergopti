@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { cutByLeaving } = require('./browser/site-page-failures.cjs');
+const { cutByLeaving, departures } = require('./browser/site-page-failures.cjs');
 const {
 	directorySlash,
 	directorySlashTargets
@@ -82,5 +82,31 @@ for (const [unanswered, why] of [
 	[['http://127.0.0.1:4001/js/motion.js Load request cancelled'], 'nor is another origin']
 ])
 	assert.equal(cutByLeaving(MODULE, ORIGIN, unanswered), false, why);
+
+/** A request as Playwright gives it: of the page itself or of a frame in it, and why it failed. */
+const main = { page: () => ({ mainFrame: () => main }) };
+const tool = { page: () => ({ mainFrame: () => main }) };
+const asks = (frame, opens, errorText) => ({
+	frame: () => frame,
+	isNavigationRequest: () => opens,
+	failure: () => (errorText ? { errorText } : null)
+});
+for (const canceled of ['Load request cancelled', 'net::ERR_ABORTED']) {
+	const left = departures();
+	const late = asks(tool, false, canceled);
+	const dropped = asks(tool, false, 'The network connection was lost.');
+	left.asked(asks(main, true));
+	left.asked(late);
+	left.asked(dropped);
+	assert.equal(left.cut(late), false, 'a request canceled while its page stays is an error');
+	left.asked(asks(tool, true));
+	assert.equal(left.cut(late), false, 'a tool that opens in the page leaves it open');
+	left.asked(asks(main, true));
+	assert.equal(left.cut(late), true, 'a request the next page cut is none');
+	assert.equal(left.cut(dropped), false, 'one the server dropped stays an error');
+	const next = asks(tool, false, canceled);
+	left.asked(next);
+	assert.equal(left.cut(next), false, 'nor does an earlier departure excuse a later request');
+}
 
 console.log('[OK] the site server redirects only to its own directories.');

@@ -72,6 +72,31 @@ function cutByLeaving(error, origin, unanswered) {
 	return path !== undefined && unanswered.some((request) => request.startsWith(origin + path));
 }
 
+/** What each engine says of a request it cut, not of one the server failed. */
+const CUT_REASONS = Object.freeze([WEBKIT_CANCELED, 'net::ERR_ABORTED']);
+
+/**
+ * Tells the requests a page lost because the walk went on to another address. A tool may ask
+ * for a script long after its load: no wait for a quiet network can know that it will, and on
+ * 2027-01-01 the ranking of the analyzer, cut that way, counted as a missing file.
+ * @returns {{asked: (request: object) => void, cut: (request: object) => boolean}} asked()
+ *   takes every request as it starts; cut() says whether a failed one was asked before the
+ *   page began to open another address, and was then given up by the browser itself.
+ */
+function departures() {
+	let openings = 0;
+	const askedIn = new WeakMap();
+	return {
+		asked(request) {
+			const frame = request.frame();
+			if (request.isNavigationRequest() && frame === frame.page().mainFrame()) openings += 1;
+			askedIn.set(request, openings);
+		},
+		cut: (request) =>
+			CUT_REASONS.includes(request.failure()?.errorText) && askedIn.get(request) < openings
+	};
+}
+
 /**
  * Leaves out what WebKit wrote in the console of an opening it gave up, once the same address
  * was opened again and reached (run 52898002862). One line goes per opening given up: the
@@ -145,5 +170,6 @@ module.exports = {
 	networkProcesses,
 	networkProcessFate,
 	cutByLeaving,
+	departures,
 	recordFailures
 };

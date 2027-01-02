@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const artifact = require('../../ci/release/site-artifact.cjs');
+const { departures } = require('./site-page-failures.cjs');
 const { SITE_ROUTES } = artifact;
 
 // Site structure (apps/site/src/web/lib/js/siteNavigation.js): the Disposition Ergopti pages
@@ -314,13 +315,15 @@ async function runBrowsers(site, basePath, engines, names = artifact.SITE_BROWSE
 					});
 					// Local requests in flight, so a page is only left once they settle.
 					const inflight = new Set();
+					const left = departures();
 					page.on('request', (request) => {
+						left.asked(request);
 						if (new URL(request.url()).origin === origin) inflight.add(request);
 					});
 					page.on('requestfinished', (request) => inflight.delete(request));
 					page.on('requestfailed', (request) => {
 						inflight.delete(request);
-						if (new URL(request.url()).origin === origin)
+						if (new URL(request.url()).origin === origin && !left.cut(request))
 							errors.local.push(
 								request.url() + ' transport: ' + (request.failure()?.errorText || 'unknown failure')
 							);
