@@ -368,7 +368,10 @@ function checkNames() {
 		.split('\n');
 	assert.deepEqual(listed, [...new Set(listed)].toSorted(), 'each name once, in order');
 	const swift = fs.readFileSync(repoPaths.abs('tools', 'coverage', 'phones', 'swift.cjs'), 'utf8');
-	assert.match(swift, /await checkNames\(path\.join\(built, 'Modules'\)\);/);
+	assert.match(
+		swift,
+		/const \{ suite, modules \} = productsOf\(built\);\n\tawait checkNames\(modules\);/
+	);
 }
 
 /** A line one part ran is run, whatever the others did; the core and other folders are not counted here. */
