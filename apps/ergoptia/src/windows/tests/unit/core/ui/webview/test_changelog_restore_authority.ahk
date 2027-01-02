@@ -151,6 +151,26 @@ _CRAW_AssertLoggerLevel(Path, ExpectedLevel) {
 	}
 }
 
+; Adds the files that own what the included backup files call, and what those call in turn.
+; AutoHotkey reads an unknown function as an unset variable: twice a part of the backup moved to
+; a file of its own, and the child then refused the restore instead of failing to load.
+_CRAW_WithBackupOwners(Source) {
+	Position := 1, Found := 0, Calls := 0
+	while Position := RegExMatch(Source, "m)^#Include (.+\\config_(?:backup|restore)\w*\.ahk)$", &Found, Position) {
+		Position += Found.Len
+		Code := RegExReplace(FileRead(Found[1], "UTF-8"), "m)^\s*;.*$"), At := 1, Called := 0
+		while At := RegExMatch(Code, "\b(_?Config(?:Backup|Restore)_\w+)\(", &Called, At) {
+			At += Called.Len, Calls += 1
+			Owner := _DriverProductionFileForSymbol(Called[1])
+			AssertTrue(Owner != "", "the restore component calls a function nobody owns: " . Called[1])
+			if !InStr(Source, "#Include " . Owner . "`n")
+				Source .= "#Include " . Owner . "`n"
+		}
+	}
+	AssertTrue(Calls > 0, "the child includes the backup files and their calls are read")
+	return Source
+}
+
 _CRAW_LifecycleSource(Root) {
 	global _DriverDir, _EDOT_NEVER_RELOADS
 	Source := _EDOT_Source(Root)
@@ -168,6 +188,7 @@ _CRAW_LifecycleSource(Root) {
 		AssertTrue(Owner != "", "the restore component requires the genuine whole owner: " . Symbol)
 		Source .= "#Include " . Owner . "`n"
 	}
+	Source := _CRAW_WithBackupOwners(Source)
 	Source .= "#Include " . _DriverDir . "\tests\test_framework.ahk`n"
 		. "#Include " . _DriverDir . "\tests\unit\core\lifecycle\engine\reload\test_terminal_pending.ahk`n"
 		. "global _CRAWC_SchemaVersion := " . ConfigMigrateCurrentVersion() . "`n"
@@ -210,6 +231,15 @@ _CRAW_LifecycleComponent() {
 			DirDelete(Root, true)
 	}
 }
+_CRAW_LifecycleOwnersComplete() {
+	Source := _CRAW_LifecycleSource(A_Temp)
+	for Symbol in ["_ConfigBackup_WriteBack", "ConfigBackup_HoldsCode", "ConfigRestore_Run"] {
+		Owner := _DriverProductionFileForSymbol(Symbol)
+		AssertTrue(Owner != "", Symbol . " has an owner")
+		AssertEqual(1, StrSplit(Source, "#Include " . Owner . "`n").Length - 1, "the child includes once the owner of " . Symbol)
+	}
+}
+Test("Changelog restore authority: the reload child holds every owner of the backup (changelog-restore-child-owners)", _CRAW_LifecycleOwnersComplete)
 Test("Changelog restore authority: whole native reload owner and retained recovery (changelog-restore-authority-native-lifecycle)", _CRAW_LifecycleComponent)
 
 
