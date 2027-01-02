@@ -1,0 +1,57 @@
+# .github/actions/download-file/action.yml
+#
+# Receives an artifact of one large file, whole or not at all. In run 53291973992
+# actions/download-artifact stopped before the end of 213 MB on a Mac, said nothing and
+# answered 0: half a tree failed a minute later, as « Truncated tar archive ». The file
+# is compared with the digest its job took, and received once more when it differs.
+
+name: Download one file, whole
+description: 'Runs actions/download-artifact, again when the file is not the one that was kept, and refuses it when neither is'
+
+inputs:
+  name:
+    description: 'Name of the artifact'
+    required: true
+  path:
+    description: 'Folder that receives the file'
+    required: true
+  file:
+    description: 'Name of the file in the artifact'
+    required: true
+  sha256:
+    description: 'Digest of the file where it was made (tools/ci/runner/file-digest.cjs)'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download the artifact
+      continue-on-error: true
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+
+    - name: Compare the file with the one that was kept
+      id: first
+      continue-on-error: true
+      shell: bash
+      env:
+        FILE: ${{ inputs.path }}/${{ inputs.file }}
+        SHA256: ${{ inputs.sha256 }}
+      run: node tools/ci/runner/file-digest.cjs "$FILE" "$SHA256"
+
+    - name: Download the artifact again
+      if: ${{ !cancelled() && steps.first.outcome == 'failure' }}
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+
+    - name: Refuse a file that is not the one that was kept
+      if: ${{ !cancelled() && steps.first.outcome == 'failure' }}
+      shell: bash
+      env:
+        FILE: ${{ inputs.path }}/${{ inputs.file }}
+        SHA256: ${{ inputs.sha256 }}
+      run: node tools/ci/runner/file-digest.cjs "$FILE" "$SHA256"

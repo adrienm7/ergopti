@@ -17,7 +17,9 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { parseArgs, PLATFORM_GATES } = require('../ci/drills/rename-drill.cjs');
 const { drillTarget, fixedRoots } = require('../ci/drills/rename-drill-roots.cjs');
@@ -86,9 +88,61 @@ for (const [platform, list] of Object.entries(PLATFORM_GATES)) {
 }
 assert(gates >= 6, `the platform gates are listed (${gates})`);
 
+// Every tree is received whole or not at all: download-artifact once stopped halfway and
+// answered 0.
+const drill = fs.readFileSync(repoPaths.abs('github.workflows', 'rename-drill.yml'), 'utf8');
+assert.doesNotMatch(drill, /uses: actions\/download-artifact/);
+const received = [...drill.matchAll(/actions\/download-file\n {8}with:\n((?: {10}.*\n)+)/g)].map(
+	(match) => match[1].replace(/ {10}/g, '')
+);
+const tree = (name) =>
+	`name: rename-drill-${name}-tree\npath: \${{ runner.temp }}/${name}\nfile: ${name}.tar\nsha256: \${{ needs.move.outputs.${name} }}\n`;
+const trees = ['moved', 'renamed'].map(tree);
+assert.deepEqual(received, [...trees, ...trees], 'Windows, then macOS');
+for (const name of ['moved', 'renamed']) {
+	assert(
+		drill.includes(`      ${name}: \${{ steps.${name}.outputs.sha256 }}\n`),
+		`${name}: its digest leaves the job`
+	);
+	assert(
+		drill.includes(
+			`id: ${name}\n        run: node ${repoPaths.rel('tools.ci')}/runner/file-digest.cjs "$RUNNER_TEMP/${name}.tar"\n`
+		),
+		`${name}: its digest is taken`
+	);
+}
+
+// The digest tells half a file, and none, from the whole one.
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'file-digest-'));
+try {
+	const [file, output] = ['tree.tar', 'output'].map((name) => path.join(scratch, name));
+	const digest = (...args) =>
+		spawnSync(
+			process.execPath,
+			[path.join(repoPaths.abs('tools.ci'), 'runner', 'file-digest.cjs'), ...args],
+			{
+				encoding: 'utf8',
+				env: { ...process.env, GITHUB_OUTPUT: output }
+			}
+		);
+	fs.writeFileSync(file, 'the whole tree');
+	assert.equal(digest(file).status, 0);
+	const sha256 = /^sha256=([0-9a-f]{64})\n$/.exec(fs.readFileSync(output, 'utf8'))[1];
+	assert.equal(digest(file, sha256).status, 0, 'the whole file');
+	assert.match(digest(file, '').stderr, /is no sha256/, 'a job that gave no digest');
+	fs.truncateSync(file, 7);
+	const half = digest(file, sha256);
+	assert.equal(half.status, 1);
+	assert.match(half.stderr, /is not whole: 7 bytes/);
+	fs.rmSync(file);
+	assert.equal(digest(file, sha256).status, 1, 'no file at all');
+} finally {
+	fs.rmSync(scratch, { recursive: true, force: true });
+}
+
 // The scarce Apple silicon Macs are kept for what is about arm64, which this is not.
 assert.match(
-	fs.readFileSync(repoPaths.abs('github.workflows', 'rename-drill.yml'), 'utf8'),
+	drill,
 	/\n    name: 'Rename drill \(macOS\)'\n(?: {4}.*\n)*? {4}runs-on: macos-15-intel\n/
 );
 

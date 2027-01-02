@@ -42,6 +42,9 @@ jobs:
     name: 'Rename drill (move on Linux)'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      moved: ${{ steps.moved.outputs.sha256 }}
+      renamed: ${{ steps.renamed.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,6 +66,10 @@ jobs:
       - name: Move every movable root and keep the moved tree
         run: node tools/ci/drills/rename-drill.cjs --skip-build --emit "$RUNNER_TEMP/moved.tar"
 
+      - name: Keep the digest of the moved tree
+        id: moved
+        run: node tools/ci/runner/file-digest.cjs "$RUNNER_TEMP/moved.tar"
+
       - uses: actions/upload-artifact@v4
         with:
           name: rename-drill-moved-tree
@@ -72,6 +79,10 @@ jobs:
 
       - name: Rename the application to a dummy name, run the product and Linux migration gates
         run: node tools/ci/drills/rename-drill.cjs --product --platform linux --scratch "$RUNNER_TEMP/renamed" --emit "$RUNNER_TEMP/renamed.tar"
+
+      - name: Keep the digest of the renamed tree
+        id: renamed
+        run: node tools/ci/runner/file-digest.cjs "$RUNNER_TEMP/renamed.tar"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -100,10 +111,13 @@ jobs:
       - run: npm ci
         shell: pwsh
 
-      - uses: actions/download-artifact@v4
+      - name: Receive the moved tree
+        uses: ./.github/actions/download-file
         with:
           name: rename-drill-moved-tree
           path: ${{ runner.temp }}/moved
+          file: moved.tar
+          sha256: ${{ needs.move.outputs.moved }}
 
       - name: Export the manifest paths
         shell: pwsh
@@ -128,10 +142,13 @@ jobs:
         shell: pwsh
         run: node tools/ci/drills/rename-drill.cjs --moved "$env:RUNNER_TEMP\moved\moved.tar" --platform windows
 
-      - uses: actions/download-artifact@v4
+      - name: Receive the renamed tree
+        uses: ./.github/actions/download-file
         with:
           name: rename-drill-renamed-tree
           path: ${{ runner.temp }}/renamed
+          file: renamed.tar
+          sha256: ${{ needs.move.outputs.renamed }}
 
       - name: Windows folder migration in the renamed tree
         shell: pwsh
@@ -154,10 +171,13 @@ jobs:
 
       - run: npm ci
 
-      - uses: actions/download-artifact@v4
+      - name: Receive the moved tree
+        uses: ./.github/actions/download-file
         with:
           name: rename-drill-moved-tree
           path: ${{ runner.temp }}/moved
+          file: moved.tar
+          sha256: ${{ needs.move.outputs.moved }}
 
       # The runner needs LuaFileSystem and luv, as on the Linux unit lots.
       - name: Install Lua 5.4, LuaFileSystem and luv
@@ -180,10 +200,13 @@ jobs:
           lua5.4 -e 'require("lfs"); require("luv")'
           node tools/ci/drills/rename-drill.cjs --moved "$RUNNER_TEMP/moved/moved.tar" --platform macos
 
-      - uses: actions/download-artifact@v4
+      - name: Receive the renamed tree
+        uses: ./.github/actions/download-file
         with:
           name: rename-drill-renamed-tree
           path: ${{ runner.temp }}/renamed
+          file: renamed.tar
+          sha256: ${{ needs.move.outputs.renamed }}
 
       - name: macOS folder migration in the renamed tree
         run: node tools/ci/drills/rename-drill.cjs --product --moved "$RUNNER_TEMP/renamed/renamed.tar" --platform macos --scratch "$RUNNER_TEMP/renamed-tree"
